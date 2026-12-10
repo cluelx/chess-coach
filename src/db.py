@@ -109,6 +109,37 @@ CREATE TABLE IF NOT EXISTS learning_source_cache (
   expires_at    REAL NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_source_cache_expiry ON learning_source_cache(expires_at);
+
+CREATE TABLE IF NOT EXISTS engine_analysis_cache(
+  cache_key TEXT PRIMARY KEY,
+  payload   TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  last_used REAL NOT NULL,
+  hits      INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_engine_cache_used ON engine_analysis_cache(last_used);
+
+CREATE TABLE IF NOT EXISTS platform_identity(
+  id         TEXT PRIMARY KEY,
+  learner_id TEXT NOT NULL,
+  platform   TEXT NOT NULL,
+  username   TEXT NOT NULL,
+  created_at REAL NOT NULL,
+  UNIQUE(learner_id, platform, username)
+);
+CREATE INDEX IF NOT EXISTS idx_platform_identity_user ON platform_identity(learner_id);
+
+CREATE TABLE IF NOT EXISTS game_identity_resolution(
+  game_id     TEXT PRIMARY KEY,
+  learner_id  TEXT NOT NULL,
+  platform    TEXT NOT NULL,
+  white_user  TEXT,
+  black_user  TEXT,
+  color       TEXT,
+  status      TEXT NOT NULL,
+  resolved_by TEXT NOT NULL,
+  updated_at  REAL NOT NULL
+);
 """
 
 
@@ -256,12 +287,25 @@ def local_learner_id() -> str:
 
 
 def save_review(learner_id: str, payload: dict, pgn: str, color: str, depth: int, analysis: dict) -> int:
+    import hashlib, io
+    import chess.pgn
+    game = chess.pgn.read_game(io.StringIO(pgn))
+    fingerprint = hashlib.sha256(json.dumps([game.board().fen(), [m.uci() for m in game.mainline_moves()],
+        analysis.get("player",color),bool(analysis.get("player_unknown"))]).encode()).hexdigest() if game else pgn
     with db() as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS review_identity(learner_id TEXT, fingerprint TEXT, review_id INTEGER, PRIMARY KEY(learner_id,fingerprint))")
+        existing = conn.execute("SELECT review_id FROM review_identity WHERE learner_id=? AND fingerprint=?",(learner_id,fingerprint)).fetchone()
+        if existing and conn.execute("SELECT 1 FROM review_detail WHERE review_id=?",(existing["review_id"],)).fetchone():
+            review_id=existing["review_id"]
+            conn.execute("UPDATE review_log SET payload=? WHERE id=?",(json.dumps(payload,ensure_ascii=False),review_id))
+            conn.execute("UPDATE review_detail SET pgn=?,color=?,depth=?,analysis=? WHERE review_id=?",(pgn,color,depth,json.dumps(analysis,ensure_ascii=False),review_id))
+            return review_id
         cur = conn.execute(
             "INSERT INTO review_log(learner_id, created_at, payload) VALUES(?,?,?)",
             (learner_id, time.time(), json.dumps(payload, ensure_ascii=False)),
         )
         review_id = int(cur.lastrowid)
+        conn.execute("INSERT OR REPLACE INTO review_identity VALUES(?,?,?)",(learner_id,fingerprint,review_id))
         conn.execute(
             "INSERT INTO review_detail(review_id, pgn, color, depth, analysis) VALUES(?,?,?,?,?)",
             (review_id, pgn, color, depth, json.dumps(analysis, ensure_ascii=False)),

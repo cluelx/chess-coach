@@ -118,6 +118,7 @@
     [/^#\/courses(?:\/(\d))?$/, viewCourses],
     [/^#\/lesson\/([\w-]+)$/, viewLesson],
     [/^#\/practice(?:\?.*)?$/, viewPractice],
+    [/^#\/analysis$/, () => window.AnalysisBoard.render(app)],
     [/^#\/review(?:\?.*)?$/, viewReview],
     [/^#\/profile$/, () => window.CoachProfile.render(app)],
     [/^#\/training(?:\?.*)?$/, () => window.TrainingPage.render(app,openPuzzleModal)],
@@ -895,6 +896,64 @@
     }
     form.append(status);
     page.append(form);
+
+    const identityCard = el("section", "card");
+    identityCard.append(label("h2", "", "棋谱平台用户名"),
+      label("p", "muted", "同一平台可以保存多个用户名或别名。导入与复盘只用大小写不敏感的用户名匹配执子颜色，绝不用 Elo 猜测。双方都匹配或都不匹配时，按盘让用户手动确认。"));
+    const platform = el("select");
+    platform.add(new Option("Lichess", "lichess"));
+    platform.add(new Option("Chess.com", "chesscom"));
+    platform.add(new Option("本地/其他", "other"));
+    const username = el("input");
+    username.placeholder = "平台用户名（不是主页链接）";
+    username.maxLength = 50;
+    const addIdentity = label("button", "btn sm primary", "添加用户名");
+    const identityList = el("div", "board-tools");
+    const identityStatus = label("p", "muted", "");
+    identityStatus.setAttribute("role", "status");
+    const identityRows = el("div");
+    async function loadIdentities() {
+      try {
+        const data = await api("/api/settings/identities");
+        identityRows.replaceChildren();
+        if (!data.items.length) identityRows.append(label("p", "muted", "还没有保存用户名；auto 模式会显示为未匹配，不会自动写入画像。"));
+        for (const item of data.items) {
+          const row = el("div", "board-tools");
+          row.append(label("span", "pill", item.platform), label("span", "", item.username));
+          const remove = label("button", "btn sm ghost", "删除");
+          remove.onclick = async () => {
+            remove.disabled = true;
+            try { await api("/api/settings/identities/" + item.id, {method: "DELETE"}); await loadIdentities(); }
+            catch (e) { identityStatus.textContent = e.message; remove.disabled = false; }
+          };
+          row.append(remove);
+          identityRows.append(row);
+        }
+      } catch (e) { identityStatus.textContent = e.message; }
+    }
+    addIdentity.onclick = async () => {
+      addIdentity.disabled = true;
+      try {
+        await apiPost("/api/settings/identities", {platform: platform.value, username: username.value.trim()});
+        username.value = "";
+        identityStatus.textContent = "已保存。下一盘 auto 复盘会重新匹配。";
+        await loadIdentities();
+      } catch (e) { identityStatus.textContent = e.message; }
+      finally { addIdentity.disabled = false; }
+    };
+    identityCard.append(platform, username, addIdentity, identityStatus, identityList, identityRows);
+    page.append(identityCard);
+    const engineCard=el('section','card');engineCard.append(label('h2','','引擎设置'));page.append(engineCard);
+    api('/api/analysis-board/settings').then(config=>{
+      const fields={};
+      for(const [key,title,min,max] of [['review_depth','初始复盘深度',1,40],['realtime_depth','实时目标深度',1,40],['threads','每个引擎线程数',1,32],['hash_mb','每个引擎 Hash（MB）',16,4096],['concurrency','引擎并发数量',1,8]]){
+        const row=label('label','',title),input=el('input');input.type='number';input.min=min;input.max=max;input.value=config[key];input.setAttribute('aria-label',title);fields[key]=input;row.append(input);engineCard.append(row);
+      }
+      const save=label('button','btn primary','保存引擎设置'),status=label('p','muted','实时分析始终只显示第一选择；新搜索采用新配置。');engineCard.append(save,status);
+      save.onclick=async()=>{try{await apiPost('/api/analysis-board/settings',Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,Number(v.value)])));status.textContent='已保存';}catch(e){status.textContent=e.message;}};
+    }).catch(e=>engineCard.append(label('p','',e.message)));
+
+    loadIdentities();
   }
 
   function viewFavorites() {
@@ -921,6 +980,12 @@
       bookmark.textContent = "已收藏";
     };
     header.append(link("学习助手", "#/learning"), link("我的收藏", "#/favorites"), bookmark);
+    if (item.fen || item.pgn || item.tree) {
+      const analysis = label("button", "btn sm", "在分析棋盘打开");
+      analysis.onclick = () => window.AnalysisBoard.open(
+        item.tree?{type:"tree",tree:item.tree}:item.pgn?{type:"pgn",pgn:item.pgn}:{type: "fen", fen: item.fen}, "white", {route: "#/material/" + id, label: "返回资料"});
+      header.append(analysis);
+    }
     page.append(header, label("h1", "", item.title));
     const grid = el("div", "learning-material");
     const boardPanel = el("div");
@@ -1561,7 +1626,18 @@
     const tools = el("div", "board-tools");
     const btnHint = el("button", "btn sm", "提示");
     const btnClose = el("button", "btn sm ghost", "关闭");
-    tools.append(btnHint, btnClose);
+    const btnAnalysis = el("button", "btn sm", "在分析棋盘打开");
+    btnAnalysis.type = "button";
+    btnAnalysis.onclick = () => {
+      if(!confirm("进入分析棋盘会结束本次独立练习；启用引擎可看到推荐走法。继续？"))return;
+      close();
+      window.AnalysisBoard.open(
+        {type: "puzzle", puzzle_id: puzzle.training_key?.startsWith("personal:")?puzzle.training_key:puzzle.id},
+        board.orientation,
+        {route: location.hash, label: "返回题目"},
+      );
+    };
+    tools.append(btnHint, btnAnalysis, btnClose);
     card.append(head, boardHost, fb, tools);
 
     const board = new Board(boardHost, { fen: puzzle.fen, interactive: false });
@@ -1830,6 +1906,7 @@
     const cache = new Map();
     let lineIdx = 0;
     let idx = startIndex;
+    const explore=label('button','btn sm','公共分析棋盘');explore.onclick=()=>{close();window.AnalysisBoard.openLines(fen,lines,lineIdx,idx,board.orientation);};foot.append(explore);
 
     function stepsFor(i) {
       if (!cache.has(i)) cache.set(i, lineSteps(fen, lines[i].san));
@@ -2072,7 +2149,8 @@
     const sel = el("select", "btn sm");
     sel.style.paddingRight = "8px";
     sel.innerHTML = `<option value="auto">执子：自动判断</option><option value="white">我执白</option><option value="black">我执黑</option>`;
-    const depth = reviewSearchDepth(19);
+    const depth = reviewSearchDepth(20);
+    api("/api/analysis-board/settings").then(c=>depth.value=c.review_depth).catch(()=>{});
     const btn = el("button", "btn primary", "开始复盘");
     const btnDemo = el("button", "btn sm ghost", "填入示例");
     row.append(sel, depth, btn, btnDemo);
@@ -2113,6 +2191,15 @@
       const trainingBox=el('section','card review-training-feedback');
       trainingBox.append(label('h3','','围绕本盘练习'),link('查看本盘练习与训练计划','#/training?review_id='+entry.res.id));
       out.prepend(trainingBox);
+      if (entry.pgn) {
+        const analysisLink = label("button", "btn sm", "在分析棋盘打开整盘（源只读）");
+        analysisLink.onclick = () => {const ctx=window.CoachBridge.snapshot();window.AnalysisBoard.open(
+          {type:"pgn",pgn:entry.pgn,exploration_history:ctx.history||[],selected_ply:ctx.ply||0},
+          ctx.orientation||entry.res.player,
+          {route:"#/review",review_id:entry.res.id,ply:ctx.ply||0,label:"返回复盘",orientation:ctx.orientation},
+        );};
+        trainingBox.append(analysisLink);
+      }
       api('/api/training/recommendations?review_id='+entry.res.id+'&limit=3').then(data=>{
         if(!trainingBox.isConnected)return;
         if(!data.profile_evidence.length&&!data.items.some(p=>p.origin.kind==='personal'))trainingBox.append(label('p','muted','本盘暂无已验证的战术主题证据，以下提供基础混合练习。'));
@@ -2121,7 +2208,7 @@
       }).catch(e=>{if(trainingBox.isConnected)trainingBox.append(label('p','muted',e.message));});
       const requested = new URLSearchParams(location.hash.split("?")[1] || "");
       const startPly = Number(requested.get("review_id")) === entry.res.id && requested.has("ply") ? Number(requested.get("ply")) : entry.ply || 0;
-      renderReviewResult(player, entry.res, { startPly, depth: entry.depth });
+      renderReviewResult(player, entry.res, { startPly, depth: entry.depth, pgn:entry.pgn });
     }
 
     async function openGame(id) {
@@ -2246,6 +2333,7 @@
 
   function fmtEval(cp, mate) {
     if (cp == null) return "—";
+    if (mate === 0) return cp>0?"胜势（已将杀）":"败势（已被将杀）";
     if (mate != null) return (mate > 0 ? "+M" : "-M") + Math.abs(mate);
     if (Math.abs(cp) >= 9000) return cp > 0 ? "胜势" : "败势";
     return (cp > 0 ? "+" : "") + (cp / 100).toFixed(1);
@@ -2350,13 +2438,13 @@
 
   function clampReviewDepth(value) {
     const level = Number.parseInt(value, 10);
-    return Number.isFinite(level) ? Math.max(10, Math.min(19, level)) : 19;
+    return Number.isFinite(level) ? Math.max(1, Math.min(40, level)) : 20;
   }
 
   function reviewSearchDepth(value) {
     const select = el("select", "btn sm");
     select.setAttribute("aria-label", "Stockfish 搜索深度");
-    for (let level = 10; level <= 19; level++) {
+    for (let level = 1; level <= 40; level++) {
       select.add(new Option(`深度 ${level}`, String(level)));
     }
     select.value = String(clampReviewDepth(value));
@@ -2371,6 +2459,7 @@
       return;
     }
     const playerIsWhite = res.player === "white";
+    let analysisIsWhite=playerIsWhite;
     const orientation = playerIsWhite ? "white" : "black";
     const curve = res.eval_curve || [];
     const tps = res.turning_points || [];
@@ -2465,7 +2554,8 @@
       dialog.showModal();
       rvModalOpen++;
     };
-    branchBar.append(reply,undo,back,exportFen,choose);
+    const flipReview=label("button","btn sm","翻转棋盘");flipReview.onclick=()=>board.setOrientation(board.orientation==="white"?"black":"white");
+    branchBar.append(reply,undo,back,exportFen,choose,flipReview);
     boardCard.insertBefore(branchBar,movelist);
     boardCard.insertBefore(branchInfo,movelist);
     const visualButton = label("button", "btn sm", "可视化当前概念");
@@ -2473,13 +2563,35 @@
     const visualOutput = el("div", "concept-visualization");
     boardCard.append(visualButton, visualOutput);
     const roots=new Map();
+    let restoredBranches=null;
+    try{
+      const saved=JSON.parse(sessionStorage.getItem('cc-review-branches-'+res.id)||'null');
+      if(saved){restoredBranches=saved;const inflate=(row,parent=null)=>{const n={...row,parent,children:[]};n.children=(row.children||[]).map(c=>inflate(c,n));return n;};for(const [ply,row] of saved.roots)roots.set(ply,inflate(row));}
+    }catch{}
+
     let branch=null, revision=0, activeRole=null, activeDecisionPly=null;
+    let reviewLive=null;
     const board = new Board(boardHost, {
       fen: moves[0].fen,
       orientation,
       interactive: true,
       onMove(mv) { addBranch(mv); },
     });
+
+    const liveControls=el('div','board-tools'), livePv=el('div','analysis-pv'), liveEval=el('div','review-live-eval');
+    boardCard.append(liveControls,liveEval,livePv);
+    reviewLive=LiveAnalysis({host:liveControls,onPending:()=>{livePv.replaceChildren();liveEval.textContent="待分析";liveEval.style.background="";delete liveEval.dataset.fen;},position:()=>({initial:moves[0].fen,history:[...moves.slice(0,cur).map(m=>m.uci),...chain(branch).map(n=>n.uci)]}),onResult:r=>{
+      liveEval.dataset.fen=r.fen;
+      liveEval.textContent=`白方 ${r.eval} · 深度 ${r.depth}`;
+      liveEval.style.background=`linear-gradient(90deg,#eee ${r.scores.win_chance_white}%,#555 ${r.scores.win_chance_white}%)`;
+      evalBadge.textContent=fmtEval(r.cp*(analysisIsWhite?1:-1),r.mate==null?null:r.mate*(analysisIsWhite?1:-1));livePv.replaceChildren();
+      board.setArrows(r.best_uci?[{from:r.best_uci.slice(0,2),to:r.best_uci.slice(2,4),color:'green'}]:[]);
+      const initialFen=board.fen;
+      (r.pv_san||[]).forEach((san,i)=>{const b=label('button','btn sm',san);b.onclick=()=>{const probe=new Chess(initialFen);for(const token of r.pv_san.slice(0,i+1)){const mv=probe.move(token);board.setFen(probe.fen());addBranch(mv);}};livePv.append(b);});
+    }});
+    const explore=label('button','btn sm','在公共棋盘探索当前节点');
+    explore.onclick=()=>{const ctx=window.CoachBridge.snapshot();window.AnalysisBoard.open({type:'pgn',pgn:opts.pgn||res.source_pgn,exploration_history:[...moves.slice(0,cur).map(m=>m.uci),...chain(branch).map(n=>n.uci)],selected_ply:cur},board.orientation,{route:'#/review',review_id:res.id,ply:cur,label:'返回复盘',orientation:board.orientation,analysis_perspective:perspectiveFilter.value});};
+    branchBar.append(explore);
 
     function chain(node) {
       const path=[];
@@ -2492,6 +2604,7 @@
     }
     function updateBranch() {
       revision++;
+      reviewLive?.changed();
       window.CoachBridge?.changed();
       reply.disabled=false;
       undo.disabled=!branch;
@@ -2539,7 +2652,7 @@
           depth: Number(searchDepth.value)
         });
         if(version!==revision||!boardHost.isConnected)return;
-        if(result.status!=="ok"){toast(result.status==="finished"?"这条变化已经结束":"引擎暂不可用");return;}
+        if(result.status!=="ok"||!result.uci){toast(result.terminal?"这条变化已经结束":"引擎暂不可用");return;}
         const u=result.uci;
         const mv=board.chess.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
         if(mv){addBranch(mv);branchInfo.textContent+=" · 引擎："+result.san;}
@@ -2604,15 +2717,17 @@
       } else {
         posLabel.innerHTML = `开局 · ${playerIsWhite ? "你执白" : "你执黑"}`;
       }
-      const cp = node?.cp == null ? null : node.cp * (playerIsWhite ? 1 : -1);
-      const mate = node && node.mate != null ? node.mate * (playerIsWhite ? 1 : -1) : null;
+      const cp = node?.cp == null ? null : node.cp * (analysisIsWhite ? 1 : -1);
+      const mate = node && node.mate != null ? node.mate * (analysisIsWhite ? 1 : -1) : null;
       evalBadge.textContent = cp === null ? "待分析" : fmtEval(cp, mate);
       const selectedMove = cur > 0 ? moves[cur - 1] : null;
-      scoreBanner.replaceChildren(label("span", "", "局面评估 · " + (playerIsWhite ? "白方" : "黑方") + "视角"), label("strong", "", selectedMove?.eval_before != null ? selectedMove.eval_before + " → " + selectedMove.eval_after : evalBadge.textContent));
+      const sign=analysisIsWhite?1:-1;
+      const pair=selectedMove?.cp_before!=null?fmtEval(selectedMove.cp_before*sign,selectedMove.mate_before==null?null:selectedMove.mate_before*sign)+" → "+fmtEval(selectedMove.cp_after*sign,selectedMove.mate_after==null?null:selectedMove.mate_after*sign):evalBadge.textContent;
+      scoreBanner.replaceChildren(label("span", "", "局面评估 · " + (analysisIsWhite ? "白方" : "黑方") + "视角"), label("strong", "", pair));
       evalBadge.className = "badge " + (cp >= 60 ? "good" : cp <= -60 ? "bad" : "");
 
       const tag = m ? m.tag : null;
-      const tagText = { blunder: "重大失误", mistake: "明显失误", inaccuracy: "不够精确", great: "好棋" }[tag] || "";
+      const tagText = { blunder: "重大失误", mistake: "明显失误", inaccuracy: "不够精确", great: "好棋", best:"一选",good:"好棋",normal:"普通着" }[tag] || "";
       tagBadge.className = "tag " + (tag || "");
       tagBadge.textContent = tagText;
 
@@ -2668,6 +2783,8 @@
         if (!m) { movelist.appendChild(el("div")); continue; }
         const cls = "mv" + (m.tag === "blunder" ? " bad" : m.tag === "mistake" || m.tag === "inaccuracy" ? " warn" : "");
         const span = el("div", cls, m.san);
+        const quality={best:'★ 一选',good:'✓ 好棋',normal:'普通',inaccuracy:'?! 不精确',mistake:'? 失误',blunder:'?? 重大失误'}[m.classification];
+        if(quality){span.append(label('small','move-quality '+m.classification,quality));span.title=quality+(m.win_chance_loss!=null?' · 胜率损失 '+m.win_chance_loss+'%':'');}
         span.dataset.ply = m.ply;
         span.onclick = () => renderPly(m.ply);
         movelist.appendChild(span);
@@ -2685,7 +2802,7 @@
       const peak = curve.reduce((m, p) => Math.max(m, Math.min(900, Math.abs(p.cp))), 120);
       const span = Math.max(180, peak * 1.15);
       const clamp = (cp) => Math.max(-span, Math.min(span, cp));
-      const y = (cp) => MID - (clamp(cp) / span) * (MID - 8) * (playerIsWhite ? 1 : -1);
+      const y = (cp) => MID - (clamp(cp) / span) * (MID - 8) * (analysisIsWhite ? 1 : -1);
       const x = (ply) => (curve.length === 1 ? 0 : (ply / (curve.length - 1)) * W);
 
       const mid = document.createElementNS("http://www.w3.org/2000/svg", "line");
@@ -2736,7 +2853,7 @@
         moveCursor();
       };
       chart.appendChild(svg);
-      chart.appendChild(el("div", "cap", `${playerIsWhite ? "白" : "黑"}方视角 · 曲线往上是你更好，往下掉的地方就是转折点`));
+      chart.appendChild(el("div", "cap", `${analysisIsWhite ? "白" : "黑"}方视角 · 曲线向上表示该方更好`));
     }
 
     function moveCursor() {
@@ -2762,6 +2879,18 @@
       <div class="s"><b>${res.avg_loss == null ? "—" : res.avg_loss}</b><span>平均每步损失（厘兵）</span></div>
       <div class="s"><b>${res.engine && res.engine.used ? "引擎" : "规则"}</b><span>分析来源</span></div>`;
     rightCol.appendChild(sum);
+    if (res.player_unknown) {
+      const warning = el("div", "card");
+      warning.append(label("p", "", "未能从用户名确定你执哪一方。为避免把对手的失误写入画像，本盘暂不写入个人证据。"),
+        link("去设置添加平台用户名", "#/settings"),
+        label("p", "muted", "也可以关闭这盘复盘，用「我执白/我执黑」重新导入。"));
+      rightCol.appendChild(warning);
+    }
+    if (res.legacy_analysis) {
+      const warning = el("div", "card");
+      warning.append(label("p", "", "这是旧版分析结果，缺少新分类或完整 PV。需要更新时请重新导入这盘棋并显式分析。"));
+      rightCol.appendChild(warning);
+    }
 
     let activeTp = -1;
     let activeTab = 'explanation';
@@ -2773,7 +2902,15 @@
     turnSelect.setAttribute("aria-label", "选择转折点");
     tps.forEach((t, i) => turnSelect.add(new Option(`${i + 1}. ${t.move_no}${t.side === "white" ? "." : "…"} ${t.san}`, String(i))));
     turnSelect.onchange = () => jumpTurn(Number(turnSelect.value));
-    turnHead.append(turnTitle, turnSelect);
+    const perspectiveFilter = el("select", "btn sm");
+    perspectiveFilter.setAttribute("aria-label", "按执子视角筛选转折点");
+    perspectiveFilter.innerHTML = `<option value="all">双方转折点</option><option value="player">只看我方</option><option value="opponent">只看对手</option>`;
+    let restoredReviewContext={};try{restoredReviewContext=JSON.parse(sessionStorage.getItem('cc-review-context')||'{}');}catch{}
+    perspectiveFilter.value=restoredReviewContext.review_id===res.id?restoredReviewContext.analysis_perspective || 'player':res.player_unknown?'all':'player';
+    analysisIsWhite=perspectiveFilter.value==="opponent"?!playerIsWhite:playerIsWhite;
+    if(restoredReviewContext.review_id===res.id && restoredReviewContext.orientation)board.setOrientation(restoredReviewContext.orientation);
+    perspectiveFilter.onchange = () => {analysisIsWhite=perspectiveFilter.value==="opponent"?!playerIsWhite:playerIsWhite;applyPerspectiveFilter();drawChart();renderPly(cur);};
+    turnHead.append(turnTitle, turnSelect, perspectiveFilter);
     const turnMeta = el("div", "rv-turn-meta");
     const turnTabs = el("div", "rv-turn-tabs");
     turnTabs.setAttribute("role", "tablist");
@@ -2781,8 +2918,8 @@
     const turnNav = el("div", "rv-turn-nav");
     const prevTurn = label("button", "btn sm", "↑ 上个转折点");
     const nextTurn = label("button", "btn sm", "下个转折点 ↓");
-    prevTurn.onclick = () => jumpTurn(activeTp - 1);
-    nextTurn.onclick = () => jumpTurn(activeTp + 1);
+    prevTurn.onclick = () => jumpTurn(stepTurn(-1));
+    nextTurn.onclick = () => jumpTurn(stepTurn(1));
     turnNav.append(prevTurn, nextTurn);
     for (const [id, text] of [["learning", "关联知识点"], ["explanation", "引擎分析"]]) {
       const button = label("button", "", text);
@@ -3023,6 +3160,39 @@
       renderTurn();
     };
 
+    function visibleIndices() {
+      const mode = perspectiveFilter.value;
+      return tps.map((t, i) => ({ t, i }))
+        .filter(({ t }) => mode === "all" || (mode === "player" ? t.is_player : !t.is_player))
+        .map(({ i }) => i);
+    }
+
+    function stepTurn(direction) {
+      const visible = visibleIndices();
+      const position = visible.indexOf(activeTp);
+      if (position < 0) return visible[0] ?? -1;
+      return visible[position + direction] ?? -1;
+    }
+
+    function applyPerspectiveFilter() {
+      const visible = visibleIndices();
+      turnSelect.replaceChildren();
+      for (const i of visible) {
+        const t = tps[i];
+        turnSelect.add(new Option(`${i + 1}. ${t.move_no}${t.side === "white" ? "." : "…"} ${t.san}`, String(i)));
+      }
+      host.querySelectorAll(".rv-moment").forEach(button => {
+        button.hidden = !visible.includes(Number(button.dataset.turnIndex));
+      });
+      if (!visible.includes(activeTp)) {
+        if (visible.length) jumpTurn(visible[0]);
+        else {
+          activeTp = -1;
+          turnBody.replaceChildren(label("p", "muted", "当前视角没有转折点。"));
+        }
+      }
+    }
+
     function jumpTurn(i) {
       if (i < 0 || i >= tps.length) return;
       renderPly(tps[i].ply);
@@ -3044,10 +3214,11 @@
       turnTitle.textContent = `${t.move_no}${t.side === "white" ? "." : "…"} ${t.san} · ${t.title || "转折点"}`;
       prevTurn.disabled = activeTp <= 0;
       nextTurn.disabled = activeTp >= tps.length - 1;
-      const tag = {blunder:"重大失误",mistake:"明显失误",inaccuracy:"不够精确",rule:"规则检测"}[t.tag] || "转折点";
-      turnMeta.replaceChildren(label("span", "pill", tag));
+      const tag = {blunder:"重大失误",mistake:"明显失误",inaccuracy:"不够精确",rule:"规则检测",best:"最佳",good:"好棋",normal:"正常",missed_opportunity:"错过机会"}[t.tag] || t.classification || "转折点";
+      turnMeta.replaceChildren(label("span", "pill", tag), label("span", "pill " + (t.is_player ? "green" : ""), t.is_player ? "我方" : "对手"));
+      if (t.win_chance_loss != null) turnMeta.append(label("span", "muted", `胜率损失 ${t.win_chance_loss.toFixed?.(1) ?? t.win_chance_loss}%`));
       if (t.eval_before != null && t.eval_after != null)
-        turnMeta.append(label("span", "muted", `${t.eval_before} → ${t.eval_after}`));
+        turnMeta.append(label("span", "muted", `白方 ${t.eval_before} → ${t.eval_after}`));
       if (t.best?.san) turnMeta.append(label("span", "best-line", `更好：${t.best.san}`));
       if (branch || cur !== t.ply) turnMeta.append(label("p", "muted rv-turn-context", `当前棋盘${branch ? "正在试走变化" : "停在其他棋步"}；本卡片分析第 ${t.move_no} 回合 ${t.san}。`));
       for (const button of turnTabs.children) {
@@ -3058,6 +3229,26 @@
       turnBody.replaceChildren();
       const selectedDepth = Number(searchDepth.value);
       const cacheKey = `${selectedDepth}:${t.ply}`;
+      const pvRow = el("div", "board-tools");
+      if (t.played_pv_san?.length || t.recommended_pv_san?.length) {
+        const actual = label("button", "btn sm", "实战着最佳应对（假设）");
+        actual.type = "button";
+        actual.onclick = () => openVariationPlayer({
+          title: "实战着 → 引擎推演", subtitle: "首手为实战着，之后为预计算引擎 PV；原始实战棋谱单独保留",
+          fen: t.fen, orientation,
+          lines: [{ label: "实战着最佳应对（假设）", san: t.played_pv_san || [] }],
+        });
+        const hypothetical = label("button", "btn sm", "推荐最佳应对（假设）");
+        hypothetical.type = "button";
+        hypothetical.disabled = !(t.recommended_pv_san?.length);
+        hypothetical.onclick = () => openVariationPlayer({
+          title: "推荐最佳应对", subtitle: "推荐着之后的引擎最佳应对，属于假设变化",
+          fen: t.fen, orientation,
+          lines: [{ label: "推荐最佳应对（假设）", san: t.recommended_pv_san || [] }],
+        });
+        pvRow.append(actual, hypothetical);
+        turnBody.append(pvRow);
+      }
       if (activeTab === "explanation") {
         const tools = el("div", "board-tools");
         const decode = label("button", "btn sm primary", pendingExplanations.has(cacheKey) ? "Decode 分析中…" : "Decode 这个转折点");
@@ -3076,6 +3267,7 @@
         const result = moveExplanations.get(cacheKey);
         if (result) renderMoveExplanation(turnBody, t, result);
         else {
+          if(t.decode) savedDecisions.set(t.ply,t.decode);
           if(savedDecisions.has(t.ply)) renderMoveExplanation(turnBody,t,{standard:savedDecisions.get(t.ply),source:"saved_review"});
           else if(res.id) {
             const target=el("div");turnBody.append(target);
@@ -3221,15 +3413,21 @@
     host.style.alignItems = "start";
     if (window.innerWidth < 940) host.style.gridTemplateColumns = "1fr";
 
+    applyPerspectiveFilter();
     drawChart();
     const startPly = Number.isFinite(opts.startPly)
       ? Math.max(0, Math.min(moves.length, Math.round(opts.startPly)))
       : 0;
     renderPly(startPly, startPly ? {} : { noArrows: true });
+    if(restoredBranches && restoredBranches.cur===startPly){let n=roots.get(cur);for(const uci of restoredBranches.path||[])n=n?.children.find(c=>c.uci===uci);if(n?.parent)showBranch(n);}
+    function rememberReviewBranches(){
+      const flatten=n=>({fen:n.fen,uci:n.uci,san:n.san,children:n.children.map(flatten)});
+      sessionStorage.setItem('cc-review-branches-'+res.id,JSON.stringify({cur,path:chain(branch).map(n=>n.uci),roots:[...roots].map(([ply,r])=>[ply,flatten(r)])}));
+    }
     window.CoachBridge?.attach({
-      context: () => ({review_id:res.id || null, ply:cur, initial:moves[0].fen,
+      context: () => (rememberReviewBranches(),{review_id:res.id || null, ply:cur, initial:moves[0].fen,
         history:moves.slice(0,cur).map(m=>m.uci).concat(chain(branch).map(m=>m.uci)),
-        fen:board.fen, line_role:activeRole, decision_ply:activeDecisionPly}),
+        fen:board.fen, source_pgn:opts.pgn||res.source_pgn,orientation:board.orientation, line_role:activeRole, decision_ply:activeDecisionPly}),
       apply(command) {
         if (!boardHost.isConnected) throw Error("复盘页面已关闭");
         if (command.action === "jump_ply") {
@@ -3244,7 +3442,7 @@
         }
       }
     });
-    if (tps.length && activeTp < 0) selectTp(0);
+    if (visibleIndices().length && activeTp < 0) selectTp(visibleIndices()[0]);
 
     // 键盘左右翻步（切到别的页面后自动解绑）
     const onKey = (e) => {

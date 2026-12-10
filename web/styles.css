@@ -960,3 +960,15 @@ main:has(.rv-workbench){max-width:1600px;width:100%;padding-inline:24px}
 @media(max-width:1200px){.rv-workbench{grid-template-columns:180px minmax(300px,1fr) minmax(270px,.8fr)!important;gap:16px!important}}
 @media(max-width:940px){.rv-workbench{grid-template-columns:minmax(300px,1.1fr) minmax(270px,1fr)!important}.rv-workbench-nav{grid-column:1/-1;border:0;padding:0}.rv-workbench-nav>.eyebrow,.rv-workbench-nav>h2,.rv-workbench-nav>p,.rv-workbench-nav>h3,.rv-workbench-nav>.rv-summary-details{display:none}.rv-moment{font-size:11px}}
 @media(max-width:680px){.rv-workbench{display:block!important}.app:has(.rv-workbench){padding:12px!important}.rv-workbench-nav{margin-bottom:14px}.rv-workbench .rv-side{margin-top:24px}.rv-workbench .rv-restore select{max-width:100%}}
+
+/* Shared analysis workspace, using the existing board and palette. */
+.analysis-board-page{max-width:1400px;margin:auto}.analysis-board-page>div>h1{margin:6px 0 14px}
+.analysis-board-layout{display:grid;grid-template-columns:minmax(300px,560px) minmax(280px,1fr);gap:20px;align-items:start}
+.analysis-board-page input:not([type=number]),.analysis-board-page textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#ddd);border-radius:6px;margin:8px 0}
+.analysis-board-page .card{margin-bottom:14px}.analysis-board-page pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:340px;overflow:auto}
+.analysis-eval-bar{height:24px!important;position:relative}.analysis-eval-text{display:block;font-weight:600;background:rgba(255,255,255,.84);width:max-content;padding:1px 7px;border-radius:4px}
+.analysis-pv{padding:8px 0;line-height:1.8}.analysis-pv button{margin:2px}.review-live-eval{padding:5px 8px;border-radius:5px;text-shadow:0 0 4px white;color:#111}
+.analysis-board-layout .variation-tree{overflow:auto;max-height:460px}.analysis-move-list{display:flex;flex-wrap:wrap;gap:5px}
+@media(max-width:900px){.analysis-board-layout{grid-template-columns:1fr}.analysis-board-page{padding:0 8px}}
+
+.move-quality{font-size:10px;margin-left:8px;opacity:.8}.move-quality.best,.move-quality.good{color:#28714c;font-weight:600}.mv.on .move-quality{color:inherit}

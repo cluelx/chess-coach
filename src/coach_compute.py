@@ -10,7 +10,8 @@ COMPUTE_LIMIT=asyncio.Semaphore(1)
 
 
 async def compute(payload,timeout=90):
-    async with COMPUTE_LIMIT:
+    limiter=COMPUTE_LIMIT if payload.get("operation")=="game" else asyncio.Semaphore(1)
+    async with limiter:
         process=await asyncio.create_subprocess_exec(sys.executable,"-B","-X","utf8","-m","src.coach_worker",
             cwd=str(Path(__file__).resolve().parents[1]),env={**os.environ,"PYTHONIOENCODING":"utf-8"},
             stdin=asyncio.subprocess.PIPE,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE,

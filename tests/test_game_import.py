@@ -39,7 +39,10 @@ class ImportTests(unittest.TestCase):
         games, errors = gi.prepare(WHITE + '\n\n' + BLACK, 'alice')
         self.assertEqual([g['player'] for g in games], ['white', 'black'])
         self.assertFalse(errors)
-        self.assertEqual(len(gi.prepare(WHITE, 'other')[1]), 1)
+        unresolved, errors = gi.prepare(WHITE, 'other')
+        self.assertFalse(errors)
+        self.assertTrue(unresolved[0]['needs_resolution'])
+        self.assertIsNone(unresolved[0]['player'])
 
     def test_idempotent_storage_and_annotations(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(db, 'DB_PATH', str(Path(temp) / 'test.db')):

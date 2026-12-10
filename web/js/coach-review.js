@@ -8,7 +8,13 @@
     snapshot() { return {route: location.hash, revision: String(generation), ...(adapter?.context() || {})}; },
     apply(command, expectedRevision) {
       const snapshot = bridge.snapshot();
-      if (!adapter || expectedRevision !== snapshot.revision || command.review_id !== snapshot.review_id || !snapshot.route.startsWith("#/review"))
+      if (!adapter || expectedRevision !== snapshot.revision) throw Error("页面或局面已变化，已拒绝旧操作；请重新提问。");
+      if (snapshot.route.startsWith("#/analysis")) {
+        if (!["jump_ply", "select_pv", "locate_analysis_node"].includes(command.action)) throw Error("不允许的分析棋盘操作");
+        adapter.apply(command); generation++;
+        return bridge.snapshot().revision;
+      }
+      if (command.review_id !== snapshot.review_id || !snapshot.route.startsWith("#/review"))
         throw Error("页面或局面已变化，已拒绝旧操作；请重新提问。");
       if (!["jump_ply", "select_pv", "highlight_concept"].includes(command.action)) throw Error("不允许的棋盘操作");
       adapter.apply(command); generation++;

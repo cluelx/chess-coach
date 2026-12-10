@@ -3,6 +3,18 @@ import unittest
 from src.sdk_tools import register_tools, TOOL_DEFINITIONS
 
 class SDKToolTests(unittest.IsolatedAsyncioTestCase):
+    async def test_shared_board_tool_validates_complete_tree_without_code_execution(self):
+        events=[]
+        server,names=register_tools(lambda kind,**data:events.append({'type':kind,**data}))
+        handler=server['server'].tools['open_analysis_board'].handler
+        good=await handler({'kind':'pgn','pgn':'1. e4 (1. d4 d5) e5 *'})
+        self.assertFalse(good.get('isError'))
+        bad=await handler({'kind':'pgn','pgn':'1. e4 e9 *'})
+        self.assertTrue(bad.get('isError'))
+        command=next(e['result'] for e in events if e['type']=='tool_completed')
+        self.assertEqual(command['action'],'open_analysis_board')
+        self.assertEqual(len(command['session']['nodes']),5)
+
     async def test_registration_execution_and_trace(self):
         events=[]
         server,names=register_tools(lambda kind,**data:events.append({'type':kind,**data}))

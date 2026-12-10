@@ -37,16 +37,16 @@ def save_comparison(review_id,ply,request,result):
 def decision(review_id:int,ply:int):
     saved=owned_review(review_id)
     if not 1<=ply<=len(saved["res"]["moves"]):raise HTTPException(400,"棋步超出范围")
-    row=db.one("SELECT payload FROM coach_analysis_record WHERE learner_id=? AND review_id=? AND ply=? ORDER BY created_at DESC LIMIT 1",(db.local_learner_id(),review_id,ply))
-    if row:
-        raw=json.loads(row["payload"])
-        standard=analysis_contract.comparison(saved["res"]["moves"][ply-1]["fen"],raw,
-            initial=saved["res"]["moves"][0]["fen"],history=[m["uci"] for m in saved["res"]["moves"][:ply-1]],
-            weaknesses=personal.weakness_priorities(db.local_learner_id()))
-        standard.update(mistake_evidence=[f for f in saved["res"].get("findings",[]) if f.get("ply")==ply],review_id=review_id,ply=ply)
-        return standard
-    try:return {**analysis_contract.review_decision(saved["res"],ply),"review_id":review_id,"ply":ply}
-    except ValueError as exc:raise HTTPException(400,str(exc)) from exc
+    # Always project the persisted actual continuation and persisted PV.
+    # Historical search-based comparison records remain available at /raw,
+    # but cannot masquerade as the current replay-only Decode.
+    try:
+        from .decode_saved import decode_review
+        return {**decode_review(review_id, ply),
+                "mistake_evidence": [f for f in saved["res"].get("findings", []) if f.get("ply") == ply],
+                "review_id": review_id, "ply": ply}
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
 @router.get("/reviews/{review_id}/decisions/{ply}/raw")
@@ -172,7 +172,7 @@ def search(body:SearchIn):
 
 class AnalyseIn(BaseModel):
     game_ids:list[str]=Field(min_length=1,max_length=20)
-    depth:int=Field(default=10,ge=10,le=16)
+    depth:int=Field(default=20,ge=1,le=40)
     confirmed:bool=False
     force:bool=False
 
@@ -192,10 +192,10 @@ async def analyse_games(job_id,lid,body):
         for index,game_id in enumerate(dict.fromkeys(body.game_ids)):
             row=db.one("SELECT * FROM personal_game WHERE id=? AND learner_id=?",(game_id,lid))
             if not row:raise ValueError("棋局不存在或不属于当前用户")
-            if row["analysis"] and row["analysis_depth"]==body.depth and not body.force:
+            if row["analysis"] and not body.force:
                 skipped.append(game_id);continue
             job_update(job_id,progress={"done":index,"total":len(body.game_ids),"game_id":game_id})
-            result=await compute({"operation":"game","pgn":row["pgn"],"player":row["player"],"learner_id":lid,"depth":body.depth},timeout=180)
+            result=await compute({"operation":"game","pgn":row["pgn"],"player":row["player"],"learner_id":lid,"depth":body.depth},timeout=1800)
             if not result.get("engine",{}).get("used") or any(m.get("cp_before") is None for m in result.get("moves",[])):
                 raise RuntimeError("引擎分析不完整，未覆盖已有分析；可重试")
             personal.store_analysis(lid,game_id,result,body.depth);completed.append(game_id)

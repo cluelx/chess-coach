@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import coach, db, demos, engine, knowledge, motifs, openings, puzzles, review, similar
-from . import learning, move_explanation
+from . import learning, move_explanation, identity, analysis_board, decode_saved, engine_service
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "web")
@@ -56,6 +56,11 @@ async def lifespan(application):
     tasks=[item["task"] for item in list(ACTIVE.values())]+list(JOBS.values())+list(ACTIVE_RUNS.values())
     for task in tasks:task.cancel()
     if tasks:await asyncio.gather(*tasks,return_exceptions=True)
+    sessions=list(engine_service.REALTIME.sessions.values())
+    for session in sessions:session.stop()
+    if sessions:
+        await asyncio.gather(*(asyncio.to_thread(session.thread.join,3) for session in sessions if session.thread))
+    engine_service.REALTIME.sessions.clear()
     engine.shutdown()
 
 
@@ -81,6 +86,7 @@ from . import training
 app.include_router(training_router)
 from .game_import import router as game_import_router
 app.include_router(game_import_router)
+app.include_router(analysis_board.router)
 
 
 class AttemptIn(BaseModel):
@@ -97,7 +103,7 @@ class LevelIn(BaseModel):
 class ReviewIn(BaseModel):
     pgn: str
     color: str = "auto"
-    depth: int = 16
+    depth: int = Field(default_factory=lambda: engine_service.settings()["review_depth"], ge=1, le=40)
 
 
 # ---------------------------------------------------------------- 学员画像
@@ -241,7 +247,7 @@ def do_review(body: ReviewIn):
     learner = db.ensure_learner(lid)
     if not body.pgn.strip():
         raise HTTPException(400, "PGN 是空的")
-    depth = max(10, min(19, body.depth))
+    depth = max(1, min(40, body.depth))
     try:
         result = review.analyze_pgn(
             body.pgn,
@@ -282,11 +288,26 @@ def do_review(body: ReviewIn):
         "stats": result["stats"],
         "opening": openings.identify(result["moves"]),
         "player": result["player"],
+        "player_resolution": result.get("player_resolution"),
+        "analysis_version": result.get("analysis_version"),
+        "classifier_version": result.get("classifier_version"),
         "verified_topics": sorted({f["kp_id"] for f in result["findings"]}),
         "focus": [f.get("kp_id") for f in [result["focus"].get("review"), result["focus"].get("new")] if f],
     }, body.pgn, body.color, depth, result)
     result["id"] = review_id
-    personal.import_games(lid,body.pgn,result["player"],review_id=review_id,analysis=result)
+    for turning in result.get("turning_points", []):
+        if turning.get("decode"):
+            from .coach_api import save_comparison
+            turning["decode_record_id"] = save_comparison(review_id, turning["ply"],
+                {"source": "auto_review_decode"}, turning["decode"])
+    if result.get("player_unknown"):
+        result["personal_import"] = {
+            "imported": False,
+            "reason": "auto 执子颜色未匹配到平台用户名，未写入个人画像；可在设置添加用户名或手动选择执白/执黑后重新导入。",
+        }
+    else:
+        result["personal_import"] = personal.import_games(
+            lid, body.pgn, result["player"], review_id=review_id, analysis=result)
     result['training_feedback']=training.reconcile(lid,'review_finished')
     return result
 
@@ -311,6 +332,9 @@ def saved_review(review_id: int):
         for focus in (entry["res"].get("focus") or {}).values():
             if isinstance(focus, dict):
                 focus.pop("kp", None)
+    result = entry["res"]
+    result.setdefault("analysis_version", "legacy")
+    result["legacy_analysis"] = result.get("analysis_version") == "legacy"
     return entry
 
 
@@ -341,6 +365,75 @@ def engine_info():
     return engine.info()
 
 
+class IdentityIn(BaseModel):
+    platform: str = "lichess"
+    username: str = Field(min_length=1, max_length=50)
+
+
+@app.get("/api/settings/identities")
+def identities():
+    lid = db.local_learner_id()
+    return {"items": identity.list_identities(lid),
+            "matching": "case_insensitive_alias_only", "elo_used": False}
+
+
+@app.post("/api/settings/identities")
+def add_identity(body: IdentityIn):
+    try:
+        return identity.add_identity(db.local_learner_id(), body.platform, body.username)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+
+@app.delete("/api/settings/identities/{identity_id}")
+def remove_identity(identity_id: str):
+    if not identity.delete_identity(db.local_learner_id(), identity_id):
+        raise HTTPException(404, "用户名不存在")
+    return {"ok": True}
+
+
+class IdentityResolutionIn(BaseModel):
+    game_id: str = Field(min_length=1, max_length=64)
+    platform: str = "lichess"
+    white_user: str = ""
+    black_user: str = ""
+    color: str = Field(pattern="^(white|black)$")
+    confirmed: bool = False
+
+
+@app.post("/api/settings/identities/resolve")
+def resolve_identity(body: IdentityResolutionIn):
+    if not body.confirmed:
+        raise HTTPException(409, "需要用户逐盘确认执子颜色")
+    lid=db.local_learner_id()
+    game=db.one("SELECT * FROM personal_game WHERE id=? AND learner_id=?",(body.game_id,lid))
+    if not game: raise HTTPException(404,"棋局不存在或不属于当前档案")
+    import json
+    headers=json.loads(game["headers"])
+    identity.record_resolution(lid, body.game_id, body.platform,
+                               headers.get("White",""),headers.get("Black",""),body.color,"manual","user")
+    db.execute("UPDATE personal_game SET player=? WHERE id=? AND learner_id=?",(body.color,body.game_id,lid))
+    if game["analysis"]:
+        result=json.loads(game["analysis"])
+        result["player"]=body.color;result["player_unknown"]=False
+        result["player_resolution"]={"status":"matched","color":body.color,"method":"manual","resolved":True}
+        for move in result.get("moves",[]):move["is_player"]=move.get("side")==body.color
+        result["findings"]=[f for f in result.get("all_findings",result.get("findings",[])) if f.get("side")==body.color]
+        for turn in result.get("turning_points",[]):turn["is_player"]=turn.get("side")==body.color
+        personal.store_analysis(lid,body.game_id,result,game["analysis_depth"] or 20)
+        # Keep the dedup identity in sync with an explicit correction.
+        import hashlib
+        parsed,_=personal.parse_batch(game["pgn"],body.color)
+        fingerprint=hashlib.sha256(json.dumps([game["initial"],parsed[0]["moves"],body.color,False]).encode()).hexdigest()
+        with db.db() as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS review_identity(learner_id TEXT,fingerprint TEXT,review_id INTEGER,PRIMARY KEY(learner_id,fingerprint))")
+            conn.execute("DELETE FROM review_identity WHERE learner_id=? AND review_id=?",(lid,result["id"]))
+            conn.execute("INSERT OR REPLACE INTO review_identity VALUES(?,?,?)",(lid,fingerprint,result["id"]))
+
+    return {"ok":True,"game_id":body.game_id,"color":body.color,"engine_searches":0}
+
+
+
 @app.get("/api/health")
 def health():
     total = db.one("SELECT COUNT(*) c FROM puzzle")
@@ -350,13 +443,18 @@ def health():
 class BranchIn(BaseModel):
     initial: str = Field(max_length=120)
     history: list[str] = Field(max_length=800)
-    depth: int = Field(default=19, ge=10, le=19)
+    depth: int = Field(default=20, ge=1, le=30)
 
 
 @app.post("/api/analysis/position")
 def position(body: BranchIn):
     try:
-        return engine.analyse_branch(body.initial, body.history, depth=body.depth)
+        result = engine_service.analyse_position(
+            None, initial=body.initial, history=body.history,
+            depth=body.depth, multipv=1, priority="realtime")
+        result.update(uci=result.get("best_uci"), san=result.get("best_san"),
+                      pv=result.get("pv_san") or [])
+        return result
     except ValueError as exc:
         raise HTTPException(400, "局面或变化走法非法") from exc
 
@@ -367,7 +465,7 @@ class MoveExplanationIn(BaseModel):
     played: str = Field(min_length=4, max_length=5)
     initial: str | None = Field(default=None, max_length=120)
     history: list[str] = Field(default_factory=list, max_length=800)
-    depth: int = Field(default=19, ge=10, le=19)
+    depth: int = Field(default=20, ge=1, le=30)
     reply_counts: tuple[int, int] = (3, 2)
     review_id: int | None = None
     ply: int | None = Field(default=None,ge=1,le=800)
@@ -376,22 +474,35 @@ class MoveExplanationIn(BaseModel):
 @app.post("/api/analysis/explain-move")
 def explain_move(body: MoveExplanationIn):
     try:
-        result = move_explanation.explain(
+        if body.review_id is not None:
+            # Saved-review Decode is strictly replay-only: no branch
+            # generation, extension or engine search is allowed here.
+            from .coach_api import owned_review, save_comparison
+            if body.ply is None:
+                raise ValueError("已保存复盘 Decode 需要 ply")
+            saved = owned_review(body.review_id)
+            if body.ply > len(saved["res"]["moves"]):
+                raise ValueError("棋步非法")
+            selected = saved["res"]["moves"][body.ply - 1]
+            if selected["fen"] != body.fen or selected["uci"] != body.played:
+                raise ValueError("比较与历史复盘不一致")
+            decoded = decode_saved.decode_review(body.review_id, body.ply)
+            result = {
+                "status": decoded.get("status", "ok"),
+                "source": "saved_review_pv_only",
+                "generation": "stored_pv_no_search",
+                "standard": decoded,
+                "decode": decoded,
+                "reused_actual_pv": True,
+                "searches": 0,
+            }
+            result["analysis_record_id"] = save_comparison(
+                body.review_id, body.ply, body.model_dump(), result)
+            return result
+        return move_explanation.explain(
             body.fen, body.recommended, body.played, initial=body.initial, history=body.history,
             depth=body.depth, reply_counts=body.reply_counts
         )
-        if body.review_id is not None:
-            from .coach_api import owned_review,save_comparison
-            saved=owned_review(body.review_id)
-            if body.ply is None or body.ply>len(saved["res"]["moves"]):raise ValueError("棋步非法")
-            selected=saved["res"]["moves"][body.ply-1]
-            if selected["fen"]!=body.fen or selected["uci"]!=body.played:raise ValueError("比较与历史复盘不一致")
-            result["analysis_record_id"]=save_comparison(body.review_id,body.ply,body.model_dump(),result)
-            from .analysis_contract import comparison
-            result["standard"]=comparison(body.fen,result,initial=body.initial,history=body.history,
-                                          weaknesses=personal.weakness_priorities(db.local_learner_id()))
-            result["standard"]["mistake_evidence"]=[f for f in saved["res"].get("findings",[]) if f.get("ply")==body.ply]
-        return result
     except ValueError as exc:
         raise HTTPException(400, "局面、走法、棋步历史或搜索参数非法") from exc
 
@@ -404,11 +515,10 @@ class PositionDecodeIn(BranchIn):
 @app.post("/api/analysis/decode-position")
 def decode_position(body: PositionDecodeIn):
     try:
-        return move_explanation.explain_position(
-            body.initial, body.history, body.candidate, body.depth, body.reply_counts
-        )
+        return decode_saved.decode_path(body.initial, body.history)
     except ValueError as exc:
-        raise HTTPException(400, "局面、棋步历史或候选着非法") from exc
+        raise HTTPException(400, str(exc)) from exc
+
 
 
 class StabilityIn(MoveExplanationIn):

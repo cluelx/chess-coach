@@ -186,7 +186,7 @@ def test_agent_uses_real_sdk_tools_and_only_validated_ui(store):
     rid,a=save_game();events=[];commands=[]
     ctx=coach_agent.validate_context(coach_agent.Context(route="#/review",revision="5",review_id=rid,initial=chess.STARTING_FEN,fen=chess.STARTING_FEN))
     server,names=coach_agent.register_tools(ctx,lambda kind,**data:events.append({"kind":kind,**data}),commands.append,"local")
-    assert len(names)==10 and not any("Bash" in n or "download" in n for n in names)
+    assert len(names)==14 and not any("Bash" in n or "download" in n for n in names)
     handlers=server["server"].tools
     async def run():
         result=await handlers["get_current_position"].handler({});assert not result.get("isError")
@@ -196,6 +196,26 @@ def test_agent_uses_real_sdk_tools_and_only_validated_ui(store):
     asyncio.run(run())
     assert len(commands)==1 and commands[0]["ply"]==2
     assert any(e["kind"]=="tool_failed" and "elapsed_ms" in e for e in events)
+
+
+def test_agent_opens_full_pgn_tree_and_rejects_illegal_supplied_moves(store):
+    pgn='1. e4 (1. d4 d5) e5 *'
+    a=analyse(pgn)
+    rid=db.save_review('local',{'headers':a['headers']},pgn,'white',0,a)
+    commands=[]
+    ctx=coach_agent.validate_context(coach_agent.Context(route='#/review',revision='r',review_id=rid,
+        ply=1,initial=chess.STARTING_FEN,history=['e2e4']))
+    server,_=coach_agent.register_tools(ctx,lambda *a,**k:None,commands.append,'local')
+    async def run():
+        good=await server['server'].tools['open_analysis_board'].handler({'source_type':'current'})
+        assert not good.get('isError')
+        bad=await server['server'].tools['open_analysis_board'].handler({'source_type':'pgn','pgn':'1. e4 e9 *'})
+        assert bad.get('isError')
+    asyncio.run(run())
+    assert len(commands)==1
+    tree=commands[0]['session']
+    assert len(tree['nodes'])==5 and tree['source']['pgn']==pgn
+    assert tree['nodes'][tree['selected_id']]['uci']=='e2e4'
 
 
 def test_context_rejects_mismatched_game_or_illegal_fen(store):
@@ -347,6 +367,21 @@ def test_deleted_review_does_not_leave_profile_evidence(client):
     assert client.delete(f"/api/review/saved/{rid}").status_code==200
     assert not personal.games("local")
     assert not personal.search_positions("local")["items"]
+
+
+def test_explicit_identity_correction_reindexes_without_engine(client, monkeypatch):
+    from src import engine_service
+    rid,_=save_game()
+    game_id=personal.games('local')[0]['id']
+    monkeypatch.setattr(engine_service,'analyse_position',lambda *a,**k:pytest.fail('identity correction searched'))
+    response=client.post('/api/settings/identities/resolve',json={'game_id':game_id,'color':'black','confirmed':True})
+    assert response.status_code==200 and response.json()['engine_searches']==0
+    assert personal.games('local')[0]['player']=='black'
+    positions=db.query('SELECT ply,evidence FROM personal_position WHERE game_id=? ORDER BY ply',(game_id,))
+    for row in positions[:-1]:
+        assert json.loads(row['evidence'])['is_player'] == (row['ply']%2==1)
+    assert db.saved_review('local',rid)['res']['player']=='black'
+    assert client.post('/api/settings/identities/resolve',json={'game_id':'not-owned','color':'black','confirmed':True}).status_code==404
 
 
 def test_mate_display_shortcut_preserves_raw_concepts():

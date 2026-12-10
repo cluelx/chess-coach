@@ -61,9 +61,17 @@ def _get() -> chess.engine.SimpleEngine | None:
         return None
     try:
         eng = chess.engine.SimpleEngine.popen_uci(path)
-        eng.timeout = 60  # A depth-19 MultiPV search may take longer than the default.
+        # The unified service sets the same bounds for every process.  Keeping
+        # one thread and a bounded hash avoids multiplying CPU/memory across
+        # review workers and subprocesses.
         try:
-            eng.configure({"Threads": 1, "Hash": 96})
+            threads = max(1, min(32, int(os.environ.get("CHESS_ENGINE_THREADS", "1"))))
+            hash_mb = max(16, min(4096, int(os.environ.get("CHESS_ENGINE_HASH", "128"))))
+        except (TypeError, ValueError):
+            threads, hash_mb = 1, 128
+        eng.timeout = 60
+        try:
+            eng.configure({"Threads": threads, "Hash": hash_mb})
         except Exception:
             pass
         _engine = eng
@@ -205,7 +213,7 @@ CONCEPT_MAX_ROUNDS = 10
 
 
 # Both review explanations and the board button use the same main-line search.
-REVIEW_REPLY_DEPTH = 19
+REVIEW_REPLY_DEPTH = 20
 
 
 _review_cache = OrderedDict()
@@ -287,8 +295,8 @@ def comparison_positions(fen: str, recommended: str, played: str, *,
                          depth: int = REVIEW_REPLY_DEPTH,
                          reply_counts: tuple[int, int] = (3, 2)) -> dict | None:
     """Branch on configurable top replies; retain a separate best-response line."""
-    if not 10 <= depth <= 19 or len(reply_counts) != 2 or any(type(n) is not int or not 1 <= n <= 4 for n in reply_counts):
-        raise ValueError("深度须为10–19，两层候选数量须为1–4")
+    if not 1 <= depth <= 30 or len(reply_counts) != 2 or any(type(n) is not int or not 1 <= n <= 4 for n in reply_counts):
+        raise ValueError("深度须为1–30，两层候选数量须为1–4")
     position = chess.Board(fen)
     if not position.is_valid():
         raise ValueError("局面非法")

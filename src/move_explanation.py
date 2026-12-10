@@ -285,8 +285,8 @@ def _explain(fen: str, recommended: str, played: str, *,
 def explain(fen: str, recommended: str, played: str, *, initial=None, history=None,
             depth=engine.REVIEW_REPLY_DEPTH, reply_counts=(3, 2)) -> dict:
     from .coach_analysis import build
-    if not 10 <= depth <= 19 or len(reply_counts) != 2 or any(type(n) is not int or not 1 <= n <= 4 for n in reply_counts):
-        raise ValueError("深度须为10–19，两层候选数量须为1–4")
+    if not 1 <= depth <= 30 or len(reply_counts) != 2 or any(type(n) is not int or not 1 <= n <= 4 for n in reply_counts):
+        raise ValueError("深度须为1–30，两层候选数量须为1–4")
     # Keep history in the key: repetition and draw rights can change the search.
     board = engine._replay_history(initial, history or []) if initial else chess.Board(fen)
     if board.fen() != chess.Board(fen).fen():
@@ -395,3 +395,34 @@ def explain_position(initial: str, history: list[str], candidate: str | None = N
     except (chess.engine.EngineError, TimeoutError):
         engine._reset()
         return {"status": "unavailable"}
+
+
+# Production comparison boundary. Legacy research helpers above remain for the
+# isolated stability experiments, never for Decode or public-board requests.
+def _explain_complete(fen, recommended, played, *, initial=None, history=None, depth=20, reply_counts=(1,1)):
+    from . import engine_service, decode_saved
+    root = engine_service.replay(initial, history, fen)
+    for uci in (recommended, played): root.parse_uci(uci)
+    first = engine_service.analyse_position(initial=initial or fen,history=history or [],depth=depth)
+    if first.get("status") != "ok": return first
+    if first.get("best_uci") != recommended:
+        first = engine_service.analyse_position(initial=initial or fen,history=history or [],depth=depth,root_moves=[recommended])
+    played_result = engine_service.analyse_position(initial=initial or fen,history=[*(history or []),played],depth=depth)
+    if played_result.get("status") != "ok": return played_result
+    synthetic = {"moves":[{"fen":fen,"uci":played,"san":root.san(root.parse_uci(played)),
+        "best":{"uci":recommended,"pv_uci":first.get("pv_uci",[])},"pv_after":played_result.get("pv_uci",[]),
+        "cp_before":first.get("cp"),"cp_after":played_result.get("cp"),"engine_before":first}]}
+    standard = decode_saved.decode_analysis(synthetic,1)
+    return {"status":standard["status"],"standard":standard,"raw_concept_analysis":standard["raw_concept_analysis"],
+            "positive_example":standard["lines"][1]["san"],"negative_example":standard["lines"][0]["san"],
+            "round_events":{"main":[{"san":l["san"],"concepts":l["concept_changes"],"events":l["events"]} for l in reversed(standard["lines"])]},
+            "search":{"method":"single_pv_adjacent_reuse","depth":depth},"generation":"unified_engine_pv_then_decode"}
+
+
+def explain(fen, recommended, played, *, initial=None, history=None, depth=20, reply_counts=(1,1)):
+    return _explain_complete(fen,recommended,played,initial=initial,history=history,depth=depth,reply_counts=reply_counts)
+
+
+def explain_position(initial, history, candidate=None, depth=20, reply_counts=(1,1)):
+    from .decode_saved import decode_path
+    return {"status":"ok","analysis":decode_path(initial,history),"turn":chess.COLOR_NAMES[engine._replay_history(initial,history).turn]}

@@ -173,11 +173,12 @@ def analyse_position(fen="", depth=12):
     depth = max(6, min(22, int(depth or 12)))
     if not engine.available():
         raise ValueError("本机没有 Stockfish，无法分析局面")
-    rows = engine.analyse_positions([board.fen()], depth=depth, multipv=3)
-    if not rows:
-        raise ValueError("引擎没有返回分析结果")
-    return {"fen": board.fen(), "lines": rows[0].get("candidates", rows), "summary": rows[0],
-            "note": "score.perspective 为白方；保留引擎实际返回的全部候选与PV。"}
+    from .engine_service import analyse_position as unified_analyse
+    result = unified_analyse(board.fen(),depth=depth,multipv=1)
+    if result.get("status") != "ok": raise ValueError("引擎没有返回分析结果")
+    return {"fen":board.fen(),"lines":result.get("candidates",[]),"summary":result,
+            "note":"白方视角；统一引擎服务第一选择与完整PV。"}
+
 
 
 def call_tool(name, arguments):

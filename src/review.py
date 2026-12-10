@@ -14,7 +14,7 @@ from typing import Iterable
 import chess
 import chess.pgn
 
-from . import db, engine, knowledge
+from . import db, engine, engine_service, identity, knowledge
 from .motifs import (
     PIECE_CN,
     back_rank_exposed,
@@ -247,7 +247,7 @@ def analyze_pgn(
     learner_id: str = "demo",
     learner_level: int = 1,
     engine_time: float = 0.0,
-    engine_depth: int = 16,
+    engine_depth: int = engine_service.DEFAULT_REVIEW_DEPTH,
 ) -> dict:
     game = chess.pgn.read_game(io.StringIO(pgn_text))
     if game is None:
@@ -256,16 +256,17 @@ def analyze_pgn(
         first = game.errors[0]
         raise ValueError(f"棋谱第 {getattr(first, 'move_number', '?')} 步有问题：{first}")
 
+    headers = {k: v for k, v in game.headers.items()}
+    resolution = identity.resolve_player(headers, player_color, learner_id)
     if player_color == "auto":
-        player = chess.WHITE
-        try:
-            we = int(game.headers.get("WhiteElo", "0") or 0)
-            be = int(game.headers.get("BlackElo", "0") or 0)
-            player = chess.WHITE if we >= be else chess.BLACK
-        except Exception:
-            player = chess.WHITE
+        # Never infer colour from Elo.  If aliases are missing or ambiguous,
+        # keep an explicit unresolved state; the fallback orientation is not
+        # treated as the user's identity and is never imported as evidence.
+        player = resolution.get("color") or "white"
     else:
-        player = player_color == "white"
+        player = player_color
+    player_known = resolution.get("status") == "matched"
+    player_side = player == "white"
 
     board = game.board()
     timeline = []
@@ -275,7 +276,7 @@ def analyze_pgn(
 
     for move in game.mainline_moves():
         ply += 1
-        is_player = board.turn == player
+        is_player = player_known and board.turn == (chess.WHITE if player_side else chess.BLACK)
         timeline.append(
             {
                 "ply": ply,
@@ -295,22 +296,35 @@ def analyze_pgn(
     findings = _dedupe(findings)
     final_fen = board.fen()
 
-    # ---- 引擎层：评估曲线 + 每步最优解 ----
-    eng_meta = {"used": False, "name": None, "depth": engine_depth, "per_move": engine_time}
+    # ---- 引擎层：每个局面只搜索一次，相邻结果复用 ----
+    eng_meta = {"used": False, "name": None, "depth": engine_depth, "per_move": engine_time,
+                "analysis_version": engine_service.ANALYSIS_VERSION,
+                "classifier_version": engine_service.CLASSIFIER_VERSION,
+                "searches": 0, "method": "one_search_per_position_adjacent_reuse"}
     eval_curve: list[dict] = []
     turning: list[dict] = []
     avg_loss = None
+    game_analysis = None
     if (engine_depth or engine_time) and engine.available():
-        rows = engine.analyse_positions(
-            [m["fen"] for m in timeline] + [final_fen],
-            per_move=engine_time,
-            depth=engine_depth or None,
-        )
-        if len(rows) == len(timeline) + 1:
-            _attach_eval(timeline, rows, player)
-            eval_curve = [{"ply": i, "cp": r["cp"], "mate": r["mate"]} for i, r in enumerate(rows)]
-            findings = verified_findings(timeline)
-            turning = _turning_points(timeline, findings, player)
+        try:
+            game_analysis = engine_service.analyse_game(
+                game.board().fen(),
+                [m["uci"] for m in timeline],
+                depth=engine_depth or engine_service.DEFAULT_REVIEW_DEPTH,
+                priority="batch",
+            )
+        except (ValueError, chess.engine.EngineError):
+            game_analysis = None
+        if game_analysis and game_analysis.get("status") == "ok":
+            _apply_game_analysis(timeline, game_analysis, player_side, player_known)
+            eval_curve = [
+                {"ply": index, "cp": item.get("cp"), "mate": item.get("mate"),
+                 "win_chance_white": item.get("scores", {}).get("win_chance_white")}
+                for index, item in enumerate(game_analysis.get("positions", []))
+            ]
+            all_findings = verified_findings([{**m,"is_player":True} for m in timeline])
+            findings = [f for f in all_findings if timeline[f["ply"]-1]["is_player"]]
+            turning = _turning_points(timeline, all_findings, player_side)
             losses = [m["loss"] for m in timeline if m["is_player"] and m.get("loss") is not None]
             if losses:
                 avg_loss = int(sum(max(0, x) for x in losses) / len(losses))
@@ -319,7 +333,15 @@ def analyze_pgn(
                 "name": (engine.info().get("name") or "Stockfish"),
                 "depth": engine_depth,
                 "per_move": engine_time,
+                "analysis_version": engine_service.ANALYSIS_VERSION,
+                "classifier_version": engine_service.CLASSIFIER_VERSION,
+                "searches": game_analysis.get("metadata", {}).get("searches"),
+                "method": "one_search_per_position_adjacent_reuse",
+                "threads": engine_service.THREADS,
+                "hash_mb": engine_service.HASH_MB,
             }
+        elif engine.available():
+            eng_meta["error"] = "引擎搜索未完成；保留规则检测结果"
 
     if not eng_meta["used"]:
         # 没有引擎时，用规则检测器的结果当转折点，播放器仍可用
@@ -376,10 +398,16 @@ def analyze_pgn(
     mistakes = sum(1 for m in timeline if m.get("tag") == "mistake")
     inacc = sum(1 for m in timeline if m.get("tag") == "inaccuracy")
 
-    return {
-        "headers": {k: v for k, v in game.headers.items()},
+    result = {
+        "headers": headers,
+        "source_pgn": pgn_text,
         "result": game.headers.get("Result", "*"),
-        "player": "white" if player else "black",
+        "player": player,
+        "player_resolution": {**resolution, "resolved": player_known,
+                              "display_fallback": player if not player_known else None},
+        "player_unknown": not player_known,
+        "analysis_version": engine_service.ANALYSIS_VERSION,
+        "classifier_version": engine_service.CLASSIFIER_VERSION,
         "plies": len(timeline),
         "moves": timeline,
         "final_fen": final_fen,
@@ -387,6 +415,8 @@ def analyze_pgn(
         "turning_points": turning,
         "engine": eng_meta,
         "avg_loss": avg_loss,
+        "all_findings": locals().get("all_findings",findings),
+        "stats_by_side": {side:{tag:sum(m.get("tag")==tag for m in timeline if m["side"]==side) for tag in ("best","good","normal","inaccuracy","mistake","blunder")} for side in ("white","black")},
         "findings": sorted(findings, key=lambda f: (-f["severity"], f["ply"])),
         "by_kp": ranked,
         "focus": {"review": review_kps[0] if review_kps else None,
@@ -398,9 +428,61 @@ def analyze_pgn(
             "blunders": blunders,
             "mistakes": mistakes,
             "inaccuracies": inacc,
+            "best": sum(1 for m in timeline if m.get("classification") == "best"),
+            "good": sum(1 for m in timeline if m.get("classification") == "good"),
+            "normal": sum(1 for m in timeline if m.get("classification") == "normal"),
+            "missed_opportunities": sum(1 for m in timeline if m.get("missed_opportunity")),
         },
         "analyzed_at": time.time(),
     }
+    from .decode_saved import decode_analysis
+    for turn in turning:
+        turn["decode"] = decode_analysis(result, turn["ply"])
+    return result
+
+
+
+def _apply_game_analysis(timeline: list[dict], game_analysis: dict, player_side: bool,
+                         player_known: bool) -> None:
+    """Attach a single-search-per-position result to the review timeline."""
+    rows = game_analysis.get("moves", [])
+    for index, move in enumerate(timeline):
+        if index >= len(rows):
+            break
+        row = rows[index]
+        best = dict(row.get("best") or {})
+        if best:
+            best["pv"] = best.get("pv_san") or []
+        move.update({
+            "cp_before": row.get("cp_before"),
+            "cp_after": row.get("cp_after"),
+            "mate_before": row.get("mate_before"),
+            "mate_after": row.get("mate_after"),
+            "eval_before": row.get("eval_before"),
+            "eval_after": row.get("eval_after"),
+            "win_chance_before": row.get("win_chance_before"),
+            "win_chance_after": row.get("win_chance_after"),
+            "win_chance_loss": row.get("win_chance_loss"),
+            "importance_score":row.get("importance_score"),
+            "loss": row.get("loss"),
+            "classification": row.get("classification"),
+            "tag": row.get("tag"),
+            "missed_opportunity": row.get("missed_opportunity"),
+            "best": best or None,
+            "best_is_played": row.get("best_is_played"),
+            "played_pv_uci": row.get("played_pv_uci"),
+            "played_pv_san": row.get("played_pv_san"),
+            "played_pv_is_actual": False,
+            "recommended_pv_uci": row.get("recommended_pv_uci"),
+            "recommended_pv_san": row.get("recommended_pv_san"),
+            "recommended_pv_is_hypothetical": True,
+            "pv_after": row.get("pv_after"),
+            "engine_before": row.get("engine_before"),
+            "engine_after": row.get("engine_after"),
+            "turning_point": row.get("turning_point"),
+            "is_player": bool(player_known and move.get("is_player")),
+            "perspective": "player" if player_known and move.get("is_player") else "opponent",
+        })
 
 
 # --------------------------------------------------------------------------
@@ -606,10 +688,12 @@ def _turning_points(timeline: list[dict], findings: list[dict], player: bool) ->
 
     out: list[dict] = []
     for m in timeline:
-        if not m.get("is_player"):
-            continue
         tag = m.get("tag")
-        if tag not in ("blunder", "mistake"):
+        position = chess.Board(m["fen"])
+        tactical = position.is_check() or position.gives_check(chess.Move.from_uci(m["uci"]))
+        positive_key = m.get("classification") in ("best", "good") and tactical and abs(m.get("cp_before") or 0) < 300
+        important = tag in ("blunder", "mistake") or bool(m.get("missed_opportunity")) or positive_key
+        if not important:
             continue
         fs = sorted(by_ply.get(m["ply"], []), key=lambda x: -x["severity"])
         rule = fs[0] if fs else None
@@ -626,12 +710,18 @@ def _turning_points(timeline: list[dict], findings: list[dict], player: bool) ->
         if best and best.get("san") and not m.get("best_is_played"):
             suggest = f" 引擎认为 {best['san']} 更好。"
 
-        if rule and rule["severity"] >= 55:
+        if positive_key:
+            title = "关键一选" if m.get("classification") == "best" else "关键好棋"
+            explain = "在需精确处理的局面保持了局面质量。"
+        elif rule and rule["severity"] >= 55:
             # 规则检测器和引擎都指向这一步：用规则给出的具体说法
             title = rule["title"]
             explain = rule["detail"] + suggest
+        elif m.get("missed_opportunity") and not m.get("is_player"):
+            title = "对手错过机会"
+            explain = "引擎认为这一步有更强的走法；只作为对手视角证据，不进入用户画像。" + suggest
         else:
-            title = "致命失误" if tag == "blunder" else "明显失误"
+            title = "致命失误" if tag == "blunder" else "明显失误" if tag == "mistake" else "错过机会"
             explain = ""
             if rule:
                 explain += f"（程序另外检测到：{rule['title']}）"
@@ -647,11 +737,23 @@ def _turning_points(timeline: list[dict], findings: list[dict], player: bool) ->
                 "to": m["to"],
                 "fen": m["fen"],
                 "loss": m["loss"],
-                "tag": tag,
+                "tag": tag or "missed_opportunity",
+                "classification": m.get("classification"),
+                "win_chance_loss": m.get("win_chance_loss"),
+                "importance_score":m.get("importance_score"),
+                "missed_opportunity": m.get("missed_opportunity"),
+                "is_player": bool(m.get("is_player")),
+                "perspective": "player" if m.get("is_player") else "opponent",
                 "eval_before": m["eval_before"],
                 "eval_after": m["eval_after"],
                 "best": m.get("best"),
                 "best_is_played": m.get("best_is_played"),
+                "best_pv": m.get("recommended_pv_uci") or [],
+                "actual_pv": m.get("played_pv_uci") or [],
+                "played_pv_san": m.get("played_pv_san") or [],
+                "recommended_pv_san": m.get("recommended_pv_san") or [],
+                "played_pv_is_actual": False,
+                "recommended_pv_is_hypothetical": True,
                 "kp_id": kp_id,
                 "kp_ids": kp_ids,
                 "title": title,
@@ -667,7 +769,7 @@ def _turning_points(timeline: list[dict], findings: list[dict], player: bool) ->
         done = {x["ply"] for x in out}
         soft = [
             m for m in timeline
-            if m.get("is_player") and m.get("tag") == "inaccuracy" and m["ply"] not in done
+            if m.get("classification") == "inaccuracy" and m["ply"] not in done
         ]
         for m in sorted(soft, key=lambda x: -x["loss"])[:need]:
             fs = sorted(by_ply.get(m["ply"], []), key=lambda x: -x["severity"])
@@ -677,6 +779,11 @@ def _turning_points(timeline: list[dict], findings: list[dict], player: bool) ->
                     "ply": m["ply"], "move_no": m["move_no"], "side": m["side"],
                     "san": m["san"], "uci": m["uci"], "from": m["from"], "to": m["to"],
                     "fen": m["fen"], "loss": m["loss"], "tag": "inaccuracy",
+                    "classification": m.get("classification"),
+                    "win_chance_loss": m.get("win_chance_loss"),
+                "importance_score":m.get("importance_score"),
+                    "is_player": bool(m.get("is_player")),
+                    "perspective": "player" if m.get("is_player") else "opponent",
                     "eval_before": m["eval_before"], "eval_after": m["eval_after"],
                     "best": m.get("best"), "best_is_played": m.get("best_is_played"),
                     "kp_id": (rule["kp_id"] if rule else None),
@@ -688,8 +795,8 @@ def _turning_points(timeline: list[dict], findings: list[dict], player: bool) ->
             )
     out.sort(key=lambda x: x["ply"])
 
-    if len(out) > 14:
-        keep = sorted(sorted(out, key=lambda x: -x["loss"])[:14], key=lambda x: x["ply"])
+    if len(out) > 20:
+        keep = sorted(sorted(out, key=lambda x: -x["loss"])[:20], key=lambda x: x["ply"])
         out = keep
     return out
 

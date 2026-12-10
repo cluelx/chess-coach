@@ -1,0 +1,49 @@
+{
+  "fixture": {
+    "initial": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+    "moves": [
+      "f1c4",
+      "a7a6"
+    ],
+    "comparison": [
+      "Bb5",
+      "Bc4"
+    ],
+    "threads": 1,
+    "hash_mb": 96,
+    "concurrency": 1,
+    "baseline": "0ec8045",
+    "analysis_version": "engine-service-v3",
+    "classifier_version": "winchance-v2",
+    "warm_cache": false,
+    "note": "Small controlled fixture; legacy pair uses minimal 1x1 branches. Concept runtime excluded."
+  },
+  "equal_depth_10": {
+    "before": {
+      "searches": 33,
+      "wall_seconds": 0.809,
+      "cpu_seconds_sampled": 0.875,
+      "peak_process_tree_rss_mb": 364.5
+    },
+    "after": {
+      "searches": 3,
+      "wall_seconds": 0.692,
+      "cpu_seconds_sampled": 0.688,
+      "peak_process_tree_rss_mb": 365.6
+    }
+  },
+  "default_budgets": {
+    "before_review16_comparison19": {
+      "searches": 33,
+      "wall_seconds": 8.746,
+      "cpu_seconds_sampled": 9.203,
+      "peak_process_tree_rss_mb": 366.1
+    },
+    "after_review20": {
+      "searches": 3,
+      "wall_seconds": 2.08,
+      "cpu_seconds_sampled": 2.25,
+      "peak_process_tree_rss_mb": 366.0
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "navigation: shared board visible; old entries hidden",
+    "real Stockfish progressive evaluation/PV, default realtime depth30",
+    "legal move + rapid back/forward: current score matches current FEN",
+    "stop/resume and clickable engine PV exploration",
+    "full PGN branches + selected node + manual full-library Decode",
+    "Markdown headings/lists/table/quote/code/emphasis and HTML safety",
+    "streaming Markdown + controlled Agent open command preserves full tree",
+    "black review + two saved PVs + perspective switch + idempotent reanalysis",
+    "review -> shared board preserves complete tree plus exploration -> restores selected trial branch",
+    "settings default review20/realtime30 and persisted resource/depth controls",
+    "local mixed-colour batch alias matching plus per-game manual resolution",
+    "puzzle hidden solution is absent until explicit reveal, then complete solution tree",
+    "existing video tutorial -> complete 130-node tree -> restores tutorial context",
+    "responsive shared analysis layout"
+  ],
+  "page_errors": []
+}

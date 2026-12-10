@@ -721,6 +721,17 @@
     board.setOrientation(board.orientation === 'white' ? 'black' : 'white');
     if (editor.isOpen) editor.refresh();
   };
+  const analyse=document.createElement('button');analyse.className='btn secondary';analyse.textContent='在公共分析棋盘探索';
+  $('flip').parentElement.append(analyse);
+  analyse.onclick=()=>{
+    const original=DATA.trees[activeTree],nodes={};
+    for(const [id,n] of Object.entries(original.nodes))nodes[id]={...n,uci:n.move_uci,parent_id:n.parentId,fen:effectiveFen(id)};
+    const history=[];for(let id=String(activeNode);nodes[id]?.parent_id;id=nodes[id].parent_id)history.unshift(nodes[id].uci);
+    sessionStorage.setItem('cc-analysis-source',JSON.stringify({source:{type:'tree',tree:{root_id:original.root,nodes},selected_history:history},orientation:board.orientation,
+      return_context:{route:location.href,label:'返回视频棋谱',source_id:String(activeNode)}}));
+    sessionStorage.setItem('cc-tutorial-return',JSON.stringify({tree:activeTree,node:activeNode,orientation:board.orientation}));
+    location.href='/#/analysis';
+  };
   $('edit-toggle').onclick = toggleEditor;
   $('only-positions').onchange = (e) => document.body.classList.toggle('only-positions', e.target.checked);
   $('show-issues').onchange = onMasterToggle;
@@ -736,5 +747,6 @@
     showNode(activeNode, null);
     updateNav();
   }
+  try{const restore=JSON.parse(sessionStorage.getItem('cc-tutorial-return')||'null');if(restore&&DATA.trees[restore.tree]?.nodes[restore.node]){activeTree=restore.tree;activeNode=restore.node;showNode(activeNode,null);board.setOrientation(restore.orientation);}}catch{}
   refreshAll();
 })();

@@ -10,7 +10,7 @@ import urllib.request
 import chess.pgn
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from . import db, personal
+from . import db, identity, personal
 
 router = APIRouter(prefix="/api/game-import", tags=["game-import"])
 REMOTE_LOCK = threading.Lock()
@@ -19,7 +19,7 @@ MAX_BYTES = 8_000_000
 
 class DownloadIn(BaseModel):
     platform: str
-    username: str = Field(min_length=1, max_length=50)
+    username: str = Field(default="", max_length=50)
     count: int = Field(default=100, ge=1, le=100)
 
 
@@ -27,6 +27,8 @@ class ImportIn(BaseModel):
     pgn: str = Field(min_length=1, max_length=2_000_000)
     username: str = Field(default="", max_length=50)
     player: str = "white"
+    platform: str = "lichess"
+    resolutions: dict[str, str] = Field(default_factory=dict)
 
 
 def get(url, accept="application/json"):
@@ -70,19 +72,35 @@ def download(body):
     return "\n\n".join(games[:body.count])
 
 
-def prepare(text, username="", player="white"):
-    games, errors = personal.parse_batch(text, player)
+def prepare(text, username="", player="white", *, learner_id=None, platform="lichess"):
+    games, errors = personal.parse_batch(text, player if player in ("white", "black") else "white")
+    learner_id = learner_id or db.local_learner_id()
     accepted = []
     for game in games:
         if game["headers"].get("Variant", "Standard").lower() not in ("standard", "chess", "normal"):
             errors.append({"error": "目前仅支持标准国际象棋，已跳过变体棋局"})
             continue
-        if username:
-            sides = [side for side in ("white", "black") if game["headers"].get(side.title(), "").casefold() == username.strip().casefold()]
-            if len(sides) != 1:
-                errors.append({"error": "棋局双方与用户名不匹配，已跳过"})
-                continue
-            game["player"] = sides[0]
+        # Explicit colour is authoritative.  Auto/match mode uses aliases only;
+        # Elo is never consulted.  Ambiguous or unmatched games stay visible
+        # for per-game manual resolution instead of being silently assigned.
+        if player in ("white", "black") and not username:
+            match = {"status": "explicit", "color": player, "white_match": False,
+                     "black_match": False, "white_user": game["headers"].get("White", ""),
+                     "black_user": game["headers"].get("Black", "")}
+        else:
+            match = identity.match_game(
+                game["headers"], learner_id, None if platform in ("local","other") else platform,
+                extra_names=[username] if username else None,
+            )
+        if match.get("color") is None:
+            try: previous=identity.get_resolution(learner_id,game["fingerprint"])
+            except __import__('sqlite3').OperationalError: previous=None
+            if previous and previous.get("color") in ("white","black"):
+                match={**match,"status":"matched","color":previous["color"],"method":"saved_manual_resolution"}
+        game["identity"] = match
+        game["identity_status"] = "explicit" if match.get("status") == "explicit" else match["status"]
+        game["player"] = match.get("color")
+        game["needs_resolution"] = game["player"] is None
         accepted.append(game)
     return accepted, errors
 
@@ -94,26 +112,59 @@ def download_games(body: DownloadIn):
     try:
         text = download(body)
         if not text.strip():
-            return {"pgn": "", "games": [], "errors": []}
-        games, errors = prepare(text, body.username)
-        return {"pgn": "\n\n".join(g["pgn"] for g in games), "games": [{"headers": g["headers"], "pgn": g["pgn"], "player": g["player"]} for g in games], "errors": errors}
+            return {"pgn": "", "games": [], "errors": [], "needs_resolution": []}
+        games, errors = prepare(text, body.username, platform=body.platform,
+                                learner_id=db.local_learner_id())
+        return {
+            "pgn": "\n\n".join(g["pgn"] for g in games),
+            "games": [{"headers": g["headers"], "pgn": g["pgn"], "player": g["player"],
+                       "fingerprint": g["fingerprint"], "identity": g.get("identity"),
+                       "needs_resolution": g.get("needs_resolution", False)} for g in games],
+            "needs_resolution": [{"headers": g["headers"], "pgn": g["pgn"],
+                                  "fingerprint": g["fingerprint"], "identity": g.get("identity")}
+                                 for g in games if g.get("needs_resolution")],
+            "errors": errors,
+        }
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(400, str(exc)) from exc
     finally:
         REMOTE_LOCK.release()
 
 
+@router.post("/preview")
+def preview_games(body: ImportIn):
+    games, errors = prepare(body.pgn, body.username, body.player, platform=body.platform)
+    return {"games":games,"errors":errors,"needs_resolution":[g for g in games if g.get("needs_resolution")]}
+
+
 @router.post("/save")
 def save_games(body: ImportIn):
     try:
-        games, errors = prepare(body.pgn, body.username, body.player)
-        result = {"imported": 0, "duplicates": 0, "errors": errors, "games": []}
+        games, errors = prepare(body.pgn, body.username, body.player,
+                                platform=body.platform)
+        result = {"imported": 0, "duplicates": 0, "errors": errors, "games": [],
+                  "unresolved": []}
         for game in games:
-            saved = personal.import_games(db.local_learner_id(), game["pgn"], game["player"])
+            color = game.get("player")
+            if game.get("needs_resolution"):
+                color = body.resolutions.get(game["fingerprint"]) or body.resolutions.get(game["pgn"])
+                if color not in ("white", "black"):
+                    result["unresolved"].append({
+                        "headers": game["headers"], "pgn": game["pgn"],
+                        "fingerprint": game["fingerprint"], "identity": game.get("identity"),
+                    })
+                    continue
+                game["player"] = color
+                identity.record_resolution(
+                    db.local_learner_id(), game["fingerprint"], body.platform,
+                    game["headers"].get("White", ""), game["headers"].get("Black", ""),
+                    color, "manual", "user")
+            saved = personal.import_games(db.local_learner_id(), game["pgn"], color)
             for key in ("imported", "duplicates"):
                 result[key] += saved[key]
             result["errors"].extend(saved["errors"])
-            result["games"].append({"headers": game["headers"], "pgn": game["pgn"], "player": game["player"]})
+            result["games"].append({"headers": game["headers"], "pgn": game["pgn"],
+                                    "player": color, "fingerprint": game["fingerprint"]})
         return result
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc

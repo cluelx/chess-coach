@@ -99,7 +99,7 @@ docs/agent-handoff.md  Codex ↔ CodeBuddy 的交接与通信日志（状态、�
 
 | 链路 | 负责 | 依据 |
 | --- | --- | --- |
-| 引擎 | 每步评估、整盘曲线、更优走法 | Stockfish 17.1，本地，默认 16 层 |
+| 引擎 | 每步评估、整盘曲线、更优走法 | Stockfish 17.1，本地，默认 20 层 |
 | 棋规核验 | 把有直接证据的失误对到知识点 | 漏掉一步杀、允许对手一步杀、经核验的直接得子 |
 
 复盘结果默认显示经棋规核验的战术解释，其他转折点显示评价变化与更优走法。
@@ -156,3 +156,18 @@ python run.py
 - 目前为手动触发同步，仅支持公开的标准国际象棋对局，不设置后台定时同步。
 
 平台接口参考：[Lichess API](https://lichess.org/api)、[Chess.com PubAPI](https://www.chess.com/news/view/published-data-api)。平台失败、限流或网络超时会显示提示，可稍后重试或上传本地 PGN。已运行的旧服务需重启以加载新接口。
+
+
+## 公共分析棋盘与复盘（2026-12-10）
+
+- 导航「分析棋盘」或 `/#/analysis`：加载 FEN、PGN（保留注释与原变化）或完整棋谱树 JSON。试走与引擎变化单独标记，源棋谱不被覆盖。
+- 设置中配置平台用户名/别名；本地混合执子 PGN 可自动匹配，未匹配逐盘选择。棋盘方向、分析视角与用户真实身份互不覆盖。
+- 初始复盘默认深度20，实时目标30；设置可调整深度、Threads、Hash 和并发。实时分析固定 MultiPV=1，支持停止、继续、点击PV；切换局面取消旧搜索。
+- Decode 仅重放现有PV或用户已有变化，调用完整概念库并保留原筛选机制，不重新搜索或延长变化。旧数据缺失PV时明确标记，可按需重新分析。
+- 从复盘、历史证据、训练题/错题、资料、视频教程棋谱及受控教练工具进入同一个分析工作台。战术题进入引擎探索前明确结束独立练习，解答树需单独揭示。
+- 算法版本：`engine-service-v3` / `winchance-v2`；旧数据保留，不自动批量重算，重复导入和复盘采用幂等更新。
+
+测试：`python -m pytest tests -q`。可选浏览器/性能验证依赖见 `requirements-dev.txt`。
+浏览器验收先使用 `CHESS_COACH_DB_PATH` 指向测试数据库副本启动服务，再运行 `python scripts/check_analysis_board_browser.py`（默认127.0.0.1:8771，可通过 `COACH_TEST_URL` 改地址）。浏览器脚本会写入测试棋局，不要对正式数据库运行。
+性能复测：`python scripts/benchmark_analysis_overhaul.py`，读取 Git 基线 `0ec8045`，结果写入 `docs/analysis-overhaul-performance.json`。
+完整改造、测试与边界见 [专项改造报告](docs/analysis-overhaul-report.md)。

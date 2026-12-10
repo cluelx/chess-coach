@@ -24,6 +24,10 @@ TOOL_DEFINITIONS.append({'name':'build_tutorial_page','description':'把已获�
 TOOL_DEFINITIONS.append({'name':'correct_chess_terms','description':'校对并修正字幕里被语音识别写错的国际象棋术语（棋子名、格子坐标、开局体系名、战术与规则术语、棋手名）。先跑固定词典（同音误写，确定性、零成本），再按设置里配置的模型分批复核；模型的每条建议都要通过校验（不允许整句改写、不允许繁简翻转、数字与坐标数量不得变化），不合格就丢弃并记录。不修改原字幕文件，产出修正版字幕、逐条 diff 与可读报告。只在用户明确要求校对字幕、修术语、改错字时调用；只要字幕原文或只要棋谱不要调用。','input_schema':{'type':'object','properties':{'artifact_id':{'type':'string','description':'acquire_video_transcript 返回的24位媒体产物ID'},'use_llm':{'type':'boolean','description':'是否调用模型复核，默认true；模型不可用时会降级为仅词典并在 warnings 说明'}},'required':['artifact_id'],'additionalProperties':False}})
 # Temporarily disabled for tutorial end-to-end acceptance; retain implementation.
 DISABLED_TERM_FIX_DEFINITION = TOOL_DEFINITIONS.pop()
+TOOL_DEFINITIONS.append({'name':'open_analysis_board','description':'用受控协议打开公共棋盘：FEN/PGN/完整树、已保存历史/复盘、视频产物已有完整树或隐藏解法题目。逐手合法性校验，不能执行代码；视频须已生成教程棋谱，缺失时如实报告。',
+    'input_schema':{'type':'object','properties':{'kind':{'type':'string','enum':['fen','pgn','tree','history','review','video','puzzle']},
+        'source_id':{'type':'string'},'fen':{'type':'string'},'pgn':{'type':'string'},'tree':{'type':'object'},'tree_id':{'type':'string'},
+        'ply':{'type':'integer','minimum':0},'orientation':{'type':'string','enum':['white','black']}},'required':['kind'],'additionalProperties':False}})
 TOOLS_VERSION = hashlib.sha256(json.dumps(TOOL_DEFINITIONS, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
@@ -211,5 +215,24 @@ def register_tools(record, candidates=None, user_message=""):
             error=f'{type(exc).__name__}: {exc}'
             record('tool_failed',call_id=call_id,tool=name,error=error,duration_s=round(time.monotonic()-start,3))
             return {'isError':True,'content':[{'type':'text','text':error}]}
-    server = create_sdk_mcp_server('chess-coach', tools=[parse,video,probe,parser,batch,tutorial])
+    board_def=next(d for d in TOOL_DEFINITIONS if d['name']=='open_analysis_board')
+    @tool(board_def['name'],board_def['description'],board_def['input_schema'])
+    async def open_board(args):
+        name='open_analysis_board';call_id=uuid.uuid4().hex;started=time.monotonic()
+        record('tool_started',call_id=call_id,tool=name,arguments=args)
+        try:
+            from .analysis_board import SessionIn,create_session,source_session
+            if args['kind'] in ('history','review','video'):
+                session=await asyncio.to_thread(source_session,args['kind'],args['source_id'],args.get('ply',0),args.get('tree_id'))
+            else:
+                session=await asyncio.to_thread(create_session,SessionIn(type=args['kind'],fen=args.get('fen'),pgn=args.get('pgn'),tree=args.get('tree'),
+                    puzzle_id=args.get('source_id'),selected_ply=args.get('ply',0),orientation=args.get('orientation','white')))
+            session['orientation']=args.get('orientation',session['orientation'])
+            result={'action':'open_analysis_board','session':session}
+            record('tool_completed',call_id=call_id,tool=name,result=result,duration_s=round(time.monotonic()-started,3))
+            return {'content':[{'type':'text','text':json.dumps({'status':'validated_board_command_emitted','nodes':len(session['nodes'])},ensure_ascii=False)}]}
+        except Exception as exc:
+            record('tool_failed',call_id=call_id,tool=name,error=str(exc),duration_s=round(time.monotonic()-started,3))
+            return {'isError':True,'content':[{'type':'text','text':str(exc)}]}
+    server = create_sdk_mcp_server('chess-coach', tools=[parse,video,probe,parser,batch,tutorial,open_board])
     return server, [f"mcp__chess-coach__{d['name']}" for d in TOOL_DEFINITIONS]

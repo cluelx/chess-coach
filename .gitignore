@@ -31,3 +31,6 @@ data/video-probes/
 data/video-parses/
 data/tutorial-pages/
 data/term-fixes/
+
+# Runtime cross-process engine budget files
+data/.engine-budget/

@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS coach_migration(version INTEGER PRIMARY KEY, applied_
 CREATE TABLE IF NOT EXISTS personal_game(
  id TEXT PRIMARY KEY, learner_id TEXT NOT NULL, fingerprint TEXT NOT NULL, pgn TEXT NOT NULL,
  initial TEXT NOT NULL, headers TEXT NOT NULL, player TEXT NOT NULL, created_at REAL NOT NULL,
- review_id INTEGER, analysis TEXT, analysis_depth INTEGER, updated_at REAL NOT NULL,
+ review_id INTEGER, analysis TEXT, analysis_depth INTEGER, analysis_version TEXT, updated_at REAL NOT NULL,
  UNIQUE(learner_id,fingerprint));
 CREATE TABLE IF NOT EXISTS personal_position(
  id TEXT PRIMARY KEY, game_id TEXT NOT NULL, ply INTEGER NOT NULL, fen TEXT NOT NULL,
@@ -60,6 +60,10 @@ def migrate():
                 source.backup(target)
     with db.db() as conn:
         conn.executescript(SCHEMA)
+        # Additive compatibility for databases created before analysis versioning.
+        columns = {row["name"] for row in conn.execute("PRAGMA table_info(personal_game)")}
+        if "analysis_version" not in columns:
+            conn.execute("ALTER TABLE personal_game ADD COLUMN analysis_version TEXT")
         conn.execute("INSERT OR IGNORE INTO coach_migration VALUES(1,?)", (time.time(),))
         conn.execute("UPDATE coach_job SET status='interrupted',error='服务重启，请显式重试',updated_at=? WHERE status IN ('running','queued','cancel_requested')", (time.time(),))
     from . import training
@@ -158,8 +162,13 @@ def index_positions(conn, game_id, parsed, analysis=None):
         evidence = {"findings": [x for x in (analysis or {}).get("findings", []) if x.get("ply") == ply+1]}
         if ply < len(analysed):
             m = analysed[ply]
-            evidence.update(loss_cp=m.get("loss"), tag=m.get("tag"), is_player=m.get("is_player"),
+            evidence.update(loss_cp=m.get("loss"), tag=m.get("tag"), classification=m.get("classification"),
+                            win_chance_loss=m.get("win_chance_loss"),analysis_version=(analysis or {}).get("analysis_version"),is_player=m.get("is_player"),
                             best=m.get("best"), played=m.get("uci"), cp_before=m.get("cp_before"), cp_after=m.get("cp_after"))
+        turn=next((t for t in (analysis or {}).get("turning_points",[]) if t.get("ply")==ply+1),None)
+        if turn and turn.get("decode"):
+            evidence["decode_ref"]={"review_id":(analysis or {}).get("id"),"ply":turn["ply"],"decision_id":turn["decode"].get("decision_id")}
+            evidence["concept_quality"]=turn["decode"].get("concept_quality")
         conn.execute("INSERT INTO personal_position VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(game_id,ply) DO UPDATE SET features=excluded.features,evidence=excluded.evidence,opening=excluded.opening",
                      (f"{game_id}:{ply}",game_id,ply,board.fen(),f["phase"],json.dumps(f),json.dumps(evidence,ensure_ascii=False),opening))
         if ply < len(moves):
@@ -184,8 +193,9 @@ def import_games(learner_id, text, player, *, review_id=None, analysis=None):
             if not old:
                 index_positions(conn,game_id,game)
             if analysis is not None:
-                conn.execute("UPDATE personal_game SET analysis=?,analysis_depth=?,updated_at=?,review_id=COALESCE(?,review_id) WHERE id=?",
-                             (json.dumps(analysis,ensure_ascii=False),(analysis.get("engine") or {}).get("depth"),time.time(),review_id,game_id))
+                version = analysis.get("analysis_version") or "legacy"
+                conn.execute("UPDATE personal_game SET analysis=?,analysis_depth=?,analysis_version=?,updated_at=?,review_id=COALESCE(?,review_id) WHERE id=?",
+                             (json.dumps(analysis,ensure_ascii=False),(analysis.get("engine") or {}).get("depth"),version,time.time(),review_id,game_id))
                 index_positions(conn,game_id,game,analysis)
     return {"imported":added,"duplicates":duplicates,"game_ids":ids,"errors":errors}
 
@@ -200,9 +210,10 @@ def store_analysis(learner_id,game_id,analysis,depth):
              "player":analysis["player"],"verified_topics":sorted({f["kp_id"] for f in analysis.get("findings",[])})}
     if review_id is None or not db.saved_review(learner_id,review_id):
         review_id=db.save_review(learner_id,summary,row["pgn"],row["player"],depth,analysis)
+    analysis["id"]=review_id
     with db.db() as conn:
-        conn.execute("UPDATE personal_game SET analysis=?,analysis_depth=?,updated_at=?,review_id=? WHERE id=? AND learner_id=?",
-                     (json.dumps(analysis,ensure_ascii=False),depth,time.time(),review_id,game_id,learner_id))
+        conn.execute("UPDATE personal_game SET analysis=?,analysis_depth=?,analysis_version=?,updated_at=?,review_id=? WHERE id=? AND learner_id=?",
+                     (json.dumps(analysis,ensure_ascii=False),depth,analysis.get("analysis_version") or "legacy",time.time(),review_id,game_id,learner_id))
         conn.execute("UPDATE review_detail SET analysis=?,depth=? WHERE review_id=?",(json.dumps(analysis,ensure_ascii=False),depth,review_id))
         conn.execute("UPDATE review_log SET payload=? WHERE id=? AND learner_id=?",(json.dumps(summary,ensure_ascii=False),review_id,learner_id))
         index_positions(conn,game_id,games[0],analysis)
@@ -212,7 +223,7 @@ def store_analysis(learner_id,game_id,analysis,depth):
 
 def games(learner_id):
     return [{**dict(r),"headers":json.loads(r["headers"])} for r in db.query(
-        "SELECT id,headers,player,created_at,updated_at,review_id,analysis_depth,analysis IS NOT NULL AS analysed FROM personal_game WHERE learner_id=? ORDER BY created_at DESC",(learner_id,))]
+        "SELECT id,headers,player,created_at,updated_at,review_id,analysis_depth,analysis_version,analysis IS NOT NULL AS analysed FROM personal_game WHERE learner_id=? ORDER BY created_at DESC",(learner_id,))]
 
 
 def profile(learner_id):
@@ -231,7 +242,7 @@ def profile(learner_id):
             group=groups[key]; group["samples"]+=1;group["games"].add(row["game_id"])
             group["updated_at"]=max(group["updated_at"] or 0,row["updated_at"])
             has_problem=(bool(forcing_omissions) if key=="decision_habits" else
-                         bool(e["findings"]) or e.get("loss_cp",0)>=120 or (key=="strategy" and e.get("concept_evidence")))
+                         bool(e["findings"]) or (e.get("classification") in ("mistake","blunder") if e.get("classification") else e.get("loss_cp",0)>=120) or (key=="strategy" and e.get("concept_evidence")))
             if has_problem:
                 group["evidence"].append({"position_id":row["id"],"game_id":row["game_id"],"ply":row["ply"]+1,"position_ply":row["ply"],"fen":row["fen"],"loss_cp":e["loss_cp"],"findings":e["findings"],"concept_evidence":e.get("concept_evidence",[]),"opening":row["opening"]})
     result=[]
@@ -271,7 +282,9 @@ def attach_comparison(learner_id,review_id,ply,record_id,result):
     with db.db() as conn:
         rows=conn.execute("SELECT p.id,p.evidence FROM personal_position p JOIN personal_game g ON g.id=p.game_id WHERE g.learner_id=? AND g.review_id=? AND p.ply=?",(learner_id,review_id,ply-1)).fetchall()
         for row in rows:
-            payload=json.loads(row["evidence"]);payload.update(concept_evidence=evidence,comparison_record_id=record_id)
+            payload=json.loads(row["evidence"])
+            if not payload.get("is_player"): continue
+            payload.update(concept_evidence=evidence,comparison_record_id=record_id)
             conn.execute("UPDATE personal_position SET evidence=? WHERE id=?",(json.dumps(payload,ensure_ascii=False),row["id"]))
 
 
