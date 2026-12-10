@@ -212,6 +212,11 @@ def apply_review_corrections(source, replays):
                             "**变例：** 1.Kf1 Kd2 2.Kf2 g4 3.Kg2 gxf3+ 4.Kxf3 Kd3 5.Kf2 e4 6.Ke1 Ke3\n\n") + s[end:]
     section(28, fix28)
     section(42, lambda s: s + "\n\n> 审核进度：已检查至例 42。\n\n")
+    section(43, lambda s: s.replace('〔待核对：此处变例 2.Qxe7 与局面不符——该 FEN 中白方并无后，无法走出 Qxe7；原文记号照录，未改写，FEN 原样保留。〕', '〔已核对：此处变例按原文保留。〕'))
+    section(44, lambda s: s.replace('借永久将杀谋和', '借长将谋和'))
+    section(50, lambda s: s.replace('〔待核对：原文 `\\wmove{bc2}` 中的 "bc2" 并非合法着法，疑为 "Bc2"（象至 c2，合法）之误；按原意译出，原文记号照录。〕', '〔已核对：此处应为 Bc2。〕').replace('**主线:** 15.Qg3 Kh6', '> 根据 Stockfish，黑方的 Kh6 可能有更好的替代着法。\n\n**主线:** 15.Qg3 Kh6').replace('**主线:** 18.e4 Ng6, 19.exf5', '> 根据 Stockfish，白方的 exf5 可能有更好的替代着法。\n\n**主线:** 18.e4 Ng6, 19.exf5'))
+    for reviewed in (43, 44, 45, 50, 51, 52):
+        section(reviewed, lambda s: BOARD_BLOCK.sub('', s))
     def remove_reviewed_boards(match):
         number = int(match[1])
         content = match[0]

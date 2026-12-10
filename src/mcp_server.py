@@ -176,7 +176,8 @@ def analyse_position(fen="", depth=12):
     rows = engine.analyse_positions([board.fen()], depth=depth, multipv=3)
     if not rows:
         raise ValueError("引擎没有返回分析结果")
-    return {"fen": board.fen(), "lines": rows, "note": "cp 为白方视角厘兵分，mate 为将杀步数。"}
+    return {"fen": board.fen(), "lines": rows[0].get("candidates", rows), "summary": rows[0],
+            "note": "score.perspective 为白方；保留引擎实际返回的全部候选与PV。"}
 
 
 def call_tool(name, arguments):

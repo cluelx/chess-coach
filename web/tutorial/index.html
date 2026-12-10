@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教程页 · 字幕与棋谱对齐 | chess-coach</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/tutorial/page.css?v=20261130">
+</head>
+<body>
+<header>
+  <div>
+    <span class="eyebrow">CHESS COACH / 教程页 · 字幕与棋谱确定性对齐</span>
+    <h1 id="title">教程页</h1>
+    <p id="subtitle" class="muted"></p>
+  </div>
+  <div class="actions">
+    <a id="video-link" class="btn" href="#" target="_blank" rel="noopener">打开原视频</a>
+    <button id="prev" class="btn secondary">上一个局面</button>
+    <button id="next" class="btn secondary">下一个局面</button>
+    <button id="flip" class="btn secondary">翻转棋盘</button>
+    <button id="edit-toggle" class="btn secondary" title="自由摆放棋子修正当前局面；保存为覆盖层，不修改 parser 产物">修正此局面</button>
+  </div>
+</header>
+
+<section class="panel stats" id="stats"></section>
+
+<section class="panel filters">
+  <div class="section-head">
+    <h2>显示范围与问题过滤</h2>
+    <label class="chk"><input type="checkbox" id="show-issues" checked>显示有问题的局面</label>
+  </div>
+  <div class="filter-row" id="filter-scope"></div>
+  <div class="filter-row" id="filter-issues"></div>
+  <p class="muted" id="filter-note"></p>
+</section>
+
+<main>
+  <section class="panel board-panel">
+    <div class="section-head"><h2>棋盘</h2><span id="position-badge"></span></div>
+    <div id="board"></div>
+    <div id="editor-host"></div>
+    <div id="position-info"></div>
+    <div class="corrections" id="corrections"></div>
+    <input type="file" id="corrections-file" accept="application/json,.json" hidden>
+  </section>
+
+  <section class="panel tree-panel">
+    <div class="section-head"><h2>棋谱树</h2><span id="tree-meta" class="muted"></span></div>
+    <div class="tree-tabs" id="tree-tabs"></div>
+    <div class="tree-scroll" id="tree-scroll"><div id="tree-host"></div></div>
+    <p class="muted legend">蓝色节点＝同一局面在视频里出现多次（点击信息区的出现时刻可跳转）。琥珀色＝带待复核标签。虚线为变例分支。树来自解析产物原样保留，含孤立子树与推断着法。</p>
+  </section>
+
+  <section class="panel narration-panel">
+    <div class="section-head">
+      <h2>讲解字幕流</h2>
+      <label class="chk"><input type="checkbox" id="only-positions">只看有局面的段落</label>
+    </div>
+    <p class="muted" id="narration-note"></p>
+    <div class="narration" id="narration"></div>
+  </section>
+</main>
+
+<details class="panel notes">
+  <summary>方法与限制</summary>
+  <div id="notes"></div>
+</details>
+
+<script src="/static/vendor/chess.min.js"></script>
+<script src="/static/js/board.js"></script>
+<script src="/static/tutorial/variation-tree.js?v=20261130"></script>
+<script src="/static/tutorial/editor.js?v=20261130"></script>
+<!-- Page data is inlined by the server (src/tutorial_page.render_page): no client-side fetch,
+     no model-generated markup. -->
+<script>window.TUTORIAL_DATA = __TUTORIAL_DATA__; window.TUTORIAL_META = __TUTORIAL_META__;</script>
+<script src="/static/tutorial/page.js?v=20261130"></script>
+</body>
+</html>

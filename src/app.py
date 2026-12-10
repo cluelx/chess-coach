@@ -10,6 +10,7 @@ import logging
 import os
 import time
 from logging.handlers import RotatingFileHandler
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
@@ -25,7 +26,7 @@ WEB = os.path.join(ROOT, "web")
 
 def _configure_logging():
     """Agent 排错日志写到 data/logs，按大小滚动，避免无限增长。"""
-    log_dir = os.path.join(ROOT, "data", "logs")
+    log_dir = os.environ.get("CHESS_COACH_LOG_DIR", os.path.join(ROOT, "data", "logs"))
     os.makedirs(log_dir, exist_ok=True)
     logger = logging.getLogger("chess_coach")
     if any(getattr(handler, "_chess_coach_handler", False) for handler in logger.handlers):
@@ -41,17 +42,51 @@ def _configure_logging():
 
 
 _configure_logging()
-app = FastAPI(title="chess-coach")
+
+
+@asynccontextmanager
+async def lifespan(application):
+    yield
+    from . import coach_auth
+    await coach_auth.shutdown()
+    from .coach_agent import ACTIVE
+    from .coach_api import JOBS
+    from .sdk_chat import ACTIVE_RUNS
+    import asyncio
+    tasks=[item["task"] for item in list(ACTIVE.values())]+list(JOBS.values())+list(ACTIVE_RUNS.values())
+    for task in tasks:task.cancel()
+    if tasks:await asyncio.gather(*tasks,return_exceptions=True)
+    engine.shutdown()
+
+
+app = FastAPI(title="chess-coach",lifespan=lifespan)
 app.include_router(learning.router)
+from .sdk_chat import router as sdk_chat_router
+app.include_router(sdk_chat_router)
+from .tutorial_routes import router as tutorial_router
+app.include_router(tutorial_router)
 db.init_db()
 coach.init()
 db.ensure_learner(db.local_learner_id())
+from . import personal
+personal.migrate()
+from .coach_api import router as coach_v1_router
+from .coach_agent import router as coach_agent_router
+app.include_router(coach_v1_router)
+app.include_router(coach_agent_router)
+from .coach_auth import router as coach_auth_router
+app.include_router(coach_auth_router)
+from .training_api import router as training_router
+from . import training
+app.include_router(training_router)
+from .game_import import router as game_import_router
+app.include_router(game_import_router)
 
 
 class AttemptIn(BaseModel):
     puzzle_id: str
     correct: bool
-    ms: int = 0
+    ms: int = Field(default=0,ge=0,le=86_400_000)
     kp_ids: list[str] = []
 
 
@@ -189,7 +224,11 @@ def attempt(body: AttemptIn):
         if item:
             for t in item["themes"]:
                 kp_ids.extend(knowledge.THEME_TO_KPS.get(t, []))
-    progress = db.record_attempt(lid, body.puzzle_id, body.correct, body.ms, sorted(set(kp_ids)))
+    progress,attempt_id = db.record_attempt(lid, body.puzzle_id, body.correct, body.ms, sorted(set(kp_ids)),return_id=True)
+    personal.event(lid,"practice",str(attempt_id),
+                   {"puzzle_id":body.puzzle_id,"correct":body.correct,"ms":body.ms,"kp_ids":kp_ids,"source":"client_reported"})
+    training.record_legacy(lid,attempt_id,body.puzzle_id,body.correct,body.ms)
+    training.reconcile(lid,'legacy_practice_finished')
     return {"ok": True, "progress": progress, "stats": db.stats(lid)}
 
 
@@ -247,6 +286,8 @@ def do_review(body: ReviewIn):
         "focus": [f.get("kp_id") for f in [result["focus"].get("review"), result["focus"].get("new")] if f],
     }, body.pgn, body.color, depth, result)
     result["id"] = review_id
+    personal.import_games(lid,body.pgn,result["player"],review_id=review_id,analysis=result)
+    result['training_feedback']=training.reconcile(lid,'review_finished')
     return result
 
 
@@ -288,6 +329,7 @@ def save_review_position(review_id: int, body: ReviewPlyIn):
 def delete_review(review_id: int):
     if not db.delete_review(db.local_learner_id(), review_id):
         raise HTTPException(404, "没有这盘复盘")
+    personal.remove_review(db.local_learner_id(),review_id)
     return {"ok": True}
 
 
@@ -326,30 +368,62 @@ class MoveExplanationIn(BaseModel):
     initial: str | None = Field(default=None, max_length=120)
     history: list[str] = Field(default_factory=list, max_length=800)
     depth: int = Field(default=19, ge=10, le=19)
+    reply_counts: tuple[int, int] = (3, 2)
+    review_id: int | None = None
+    ply: int | None = Field(default=None,ge=1,le=800)
 
 
 @app.post("/api/analysis/explain-move")
 def explain_move(body: MoveExplanationIn):
     try:
-        return move_explanation.explain(
-            body.fen, body.recommended, body.played, initial=body.initial, history=body.history, depth=body.depth
+        result = move_explanation.explain(
+            body.fen, body.recommended, body.played, initial=body.initial, history=body.history,
+            depth=body.depth, reply_counts=body.reply_counts
         )
+        if body.review_id is not None:
+            from .coach_api import owned_review,save_comparison
+            saved=owned_review(body.review_id)
+            if body.ply is None or body.ply>len(saved["res"]["moves"]):raise ValueError("棋步非法")
+            selected=saved["res"]["moves"][body.ply-1]
+            if selected["fen"]!=body.fen or selected["uci"]!=body.played:raise ValueError("比较与历史复盘不一致")
+            result["analysis_record_id"]=save_comparison(body.review_id,body.ply,body.model_dump(),result)
+            from .analysis_contract import comparison
+            result["standard"]=comparison(body.fen,result,initial=body.initial,history=body.history,
+                                          weaknesses=personal.weakness_priorities(db.local_learner_id()))
+            result["standard"]["mistake_evidence"]=[f for f in saved["res"].get("findings",[]) if f.get("ply")==body.ply]
+        return result
     except ValueError as exc:
-        raise HTTPException(400, "局面或走法非法，且两手走法必须不同") from exc
+        raise HTTPException(400, "局面、走法、棋步历史或搜索参数非法") from exc
 
 
 class PositionDecodeIn(BranchIn):
     candidate: str | None = Field(default=None, max_length=16)
+    reply_counts: tuple[int, int] = (3, 2)
 
 
 @app.post("/api/analysis/decode-position")
 def decode_position(body: PositionDecodeIn):
     try:
         return move_explanation.explain_position(
-            body.initial, body.history, body.candidate, body.depth
+            body.initial, body.history, body.candidate, body.depth, body.reply_counts
         )
     except ValueError as exc:
         raise HTTPException(400, "局面、棋步历史或候选着非法") from exc
+
+
+class StabilityIn(MoveExplanationIn):
+    depths: list[int] = Field(default_factory=lambda: [10, 12], min_length=1, max_length=4)
+    reply_profiles: list[tuple[int, int]] = Field(default_factory=lambda: [(1, 1), (3, 2)], min_length=1, max_length=4)
+
+
+@app.post("/api/analysis/concept-stability")
+def concept_stability(body: StabilityIn):
+    from .concept_stability import experiment
+    try:
+        return experiment(body.fen, body.recommended, body.played, depths=body.depths,
+                          reply_profiles=body.reply_profiles, initial=body.initial, history=body.history)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
 class StaticFeaturesIn(BaseModel):

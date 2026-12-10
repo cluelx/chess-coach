@@ -1,0 +1,82 @@
+{
+  "date": "2026-11-26",
+  "checks": [
+    {
+      "variant": "a",
+      "legalPgn": true,
+      "legalBranches": 6,
+      "replay": true,
+      "criticalJumps": 3,
+      "tabs": true,
+      "branchReplay": true,
+      "legalTrial": true,
+      "persistence": true,
+      "allTasksComplete": true,
+      "importValidation": true,
+      "widths": [
+        1440,
+        1024,
+        768,
+        390
+      ]
+    },
+    {
+      "variant": "b",
+      "legalPgn": true,
+      "legalBranches": 6,
+      "replay": true,
+      "criticalJumps": 3,
+      "tabs": true,
+      "branchReplay": true,
+      "legalTrial": true,
+      "persistence": true,
+      "allTasksComplete": true,
+      "importValidation": true,
+      "widths": [
+        1440,
+        1024,
+        768,
+        390
+      ]
+    },
+    {
+      "variant": "c",
+      "legalPgn": true,
+      "legalBranches": 6,
+      "replay": true,
+      "criticalJumps": 3,
+      "tabs": true,
+      "branchReplay": true,
+      "legalTrial": true,
+      "persistence": true,
+      "allTasksComplete": true,
+      "importValidation": true,
+      "widths": [
+        1440,
+        1024,
+        768,
+        390
+      ]
+    },
+    {
+      "variant": "d",
+      "legalPgn": true,
+      "legalBranches": 6,
+      "replay": true,
+      "criticalJumps": 3,
+      "tabs": true,
+      "branchReplay": true,
+      "legalTrial": true,
+      "persistence": true,
+      "allTasksComplete": true,
+      "importValidation": true,
+      "widths": [
+        1440,
+        1024,
+        768,
+        390
+      ]
+    }
+  ],
+  "errors": []
+}

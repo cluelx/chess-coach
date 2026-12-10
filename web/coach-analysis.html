@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教练式棋局分析 · 棋课</title><link rel="stylesheet" href="/static/styles.css?v=20261122-coach"></head>
+<body>
+<header class="topbar"><a class="brand" href="/#/review">♞ 棋课</a><a href="/#/review">返回复盘</a></header>
+<main class="app coach-workspace">
+  <aside class="coach-input card">
+    <p class="eyebrow">概念分析 · 教学原型</p><h1>先看局面，再理解走法</h1>
+    <p class="muted">输入同一局面的推荐着与实战着，查看状态、趋势和变化证据。</p>
+    <details id="coach-editor" open><summary>设置原始局面与比较走法</summary><form id="coach-form">
+      <label for="fen">原始局面 FEN</label>
+      <textarea id="fen" rows="3" required>rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</textarea>
+      <div class="coach-form-pair"><div><label for="recommended">推荐着（UCI / SAN）</label><input id="recommended" value="e2e4" required maxlength="16"></div>
+      <div><label for="played">实战 / 候选着（UCI / SAN）</label><input id="played" value="a2a3" required maxlength="16"></div></div>
+      <button type="button" id="engine-best" class="btn sm">获取引擎推荐着</button>
+      <div class="coach-form-pair"><div><label for="depth">引擎深度</label><select id="depth"></select></div>
+      <div><label for="replies">两层应对数量</label><select id="replies"><option value="1,1">1 × 1 · 快速检查</option><option value="2,1">2 × 1</option><option value="3,2" selected>3 × 2 · 默认</option><option value="4,3">4 × 3</option></select></div></div>
+      <button type="submit" class="btn primary" id="analyze">分析两手棋</button>
+    </form></details>
+    <div id="coach-board"></div><p id="evidence-caption" class="muted">行棋前局面</p>
+    <div class="board-tools"><button class="btn sm" id="evidence-prev">← 上一步</button><button class="btn sm" id="evidence-next">下一步 →</button><button class="btn sm" id="evidence-root">原始局面</button></div>
+    <details class="coach-experiment"><summary>跨参数稳定性实验</summary>
+      <p class="muted">固定两手棋，对照所选深度及深度 +2（最高19），分别运行 1×1 和 3×2。最多4组；需要比单次分析更长的时间。</p>
+      <button type="button" class="btn sm" id="stability">运行参数对照</button>
+    </details>
+    <p id="coach-status" role="status" aria-live="polite"></p>
+  </aside>
+  <div class="coach-output card"><div id="coach-result"><p class="eyebrow">五步教练分析</p><h2>用证据解释每一步</h2>
+    <ol><li>局面概览：双方当前的状态</li><li>双方计划：基于特征的候选目标</li><li>走法影响：直接改善、恶化或维持</li><li>变化证据：逐步回放具体局面</li><li>教练总结：比较优劣与学习要点</li></ol>
+    <p class="muted">后续变化中的机会单独展示。采样命中频次不代表真实概率。</p></div><div id="stability-result"></div></div>
+</main>
+<script src="/static/vendor/chess.min.js"></script><script src="/static/js/board.js"></script>
+<script src="/static/js/concept-timeline.js"></script>
+<script src="/static/js/coach-analysis.js?v=20261122"></script><script src="/static/js/coach-workspace.js?v=20261122"></script>
+</body></html>

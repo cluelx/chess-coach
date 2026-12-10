@@ -2,3 +2,12 @@ fastapi>=0.110
 uvicorn[standard]>=0.27
 python-chess>=1.999
 zstandard>=0.22
+
+codebuddy-agent-sdk==0.3.303
+
+yt-dlp>=2025.10.22
+av>=14,<17
+imageio-ffmpeg>=0.6
+faster-whisper>=1.2
+
+opencv-python>=4.8

@@ -13,6 +13,28 @@
 
 ## 跑起来
 
+### 个性化训练（阶段 4）
+
+从「训练计划」进入画像推荐、个人漏杀复习、错题与到期复习。原题库练习和复盘中的题目仍使用同一个棋盘，现在会逐步记录答案、提示、错误和耗时；错后做对与首次独立完成分别统计。新计划和计划调整都需确认，调整会保留符合新条件的当天完成进度。
+
+复盘完成后可直接打开本盘练习。个人自动出题目前限于棋规验证的漏一步杀，不把所有引擎替代着都当成唯一答案。已有完整复盘可在画像页「纳入已有复盘」后生成相关复习题。迁移会先备份数据库，旧 `/api/attempt` 仍兼容。
+
+详见 [阶段 4 实施、接口与验收](docs/coach_training_implementation.md)。训练工具已于 2026-12-10 完成后续真实 DeepSeek 验证，见 [真实模型验收记录](docs/coach_live_validation.md)。
+
+### 个性化教练（2026-12-09 增量集成）
+
+已增加默认双 PV、标准分析接口、常驻教练侧栏、画像与记忆页面、历史 PGN 去重导入和可取消的增量分析。保留原复盘接口与完整原始数据；已有完整复盘可在「画像与记忆 → 纳入已有复盘」确认后加入画像。
+
+本机已安装 CodeBuddy SDK 的环境是 `sdk-demo/.venv`，可在项目根目录运行：
+
+```powershell
+.\sdk-demo\.venv\Scripts\python.exe run.py
+```
+
+首次加载新增数据库表前会用 SQLite backup API 生成 `data/chess_coach.db.before-coach-v1.bak`。新教练只开放固定的只读工具和受控棋盘操作；批量历史分析和记忆编辑由用户在页面确认。模型固定 `deepseek-v4.1-flash`，需有效 CodeBuddy 登录。2026-12-10 已通过真实模型工具调用、推荐 PV 定位、多轮训练草案与执行中取消验收；此前的 401 阻塞已解除。见 [真实模型验收记录](docs/coach_live_validation.md)。
+
+接口、文件清单、测试结果及限制见 [三阶段实施与验收记录](docs/coach_integration_implementation.md)。旧数据被截断的 PV 无法凭迁移恢复；战略和决策习惯没有足够证据时显示未知，画像置信度是启发式。
+
 ```bash
 cd D:/py/chess-projects/chess-coach
 python -m pip install -r requirements.txt
@@ -68,6 +90,7 @@ src/app.py          FastAPI 接口
 web/                前端（原生 JS + 自制棋盘 + chess.js 走法校验）
 scripts/            建库、选题、生成来源文档
 docs/SOURCES.md     文案与棋谱的来源审查清单（由脚本生成）
+docs/agent-handoff.md  Codex ↔ CodeBuddy 的交接与通信日志（状态、风险、待办、日志）
 ```
 
 ## 复盘怎么判定
@@ -81,10 +104,11 @@ docs/SOURCES.md     文案与棋谱的来源审查清单（由脚本生成）
 
 复盘结果默认显示经棋规核验的战术解释，其他转折点显示评价变化与更优走法。
 
-选中有替代着法的转折点后，点击「为什么推荐这步」，可以按需比较推荐着和实战着的后续局面。
-Stockfish 为两手棋各取最多 4 条变化，BinProp 的 Claude Opus 5 函数库从中找出可区分的棋理。
-界面显示棋理在两组变化中的出现次数和双方变化示例。这些结果是对所采样局面的描述。
-功能在本地运行，依赖现有的 Stockfish 和 python-chess。
+选中有替代着法的转折点后，点击「Decode 这个转折点」，按“局面概览 → 双方计划 → 走法影响 → 变化证据 → 教练总结”比较推荐着与实战着。
+也可从顶部「教练分析」打开独立教学原型，输入FEN和两手棋、调整深度及分支数，并运行跨参数对照。
+Stockfish 默认按两层对方应对3×2采样；BinProp 的30个概念区分持续战略与瞬时战术，去重证据保留可回放局面。
+当前状态、直接变化与后续机会分别显示；采样频次不是概率，规则失败显示未知。功能在本地运行，依赖现有的 Stockfish 和 python-chess。
+实现步骤、接口、测试方法与验收边界见 [教练式棋局分析](docs/coach-analysis.md)。
 
 [BinProp](https://github.com/oripress/BinProp/tree/6c3e1a709dae51adef00b4abd17a1cc2ce90b7ed) 的国际象棋函数库及所用运行代码位于
 `vendor/binprop/`，使用 MIT 许可。
@@ -121,3 +145,14 @@ python run.py
 ### 使用 WorkBuddy / CodeBuddy 的 DeepSeek
 
 参照旧 demo，默认调用已登录的 CodeBuddy CLI，模型 ID 为 `deepseek-v4.1-flash`，推理档位默认 `high`（`codebuddy --help` 里 `--model` 与 `--effort` 会列出当前账号可用的模型与档位；`dpsk-flash` 这类简称本机不可用）。可用 `CHESS_COACH_CODEBUDDY_BIN` 指定 CLI，或用 `CHESS_COACH_WORKBUDDY_CLI` 指定 WorkBuddy 自带的 JS 入口。桌面端登录不一定等于 CLI 登录；如返回 Authentication required，启动 CodeBuddy CLI 后执行 `/login`。如模型 ID 不可用，设置 `CHESS_COACH_MODEL` 为 CLI 中可用的 DeepSeek ID。
+
+### 棋谱导入与同步
+
+复盘页和「画像与记忆」页均提供导入入口：
+- Lichess / Chess.com：填写公开用户名，选择最近 10、25、50 或 100 局，一键导入；逐盘识别用户执白或执黑。
+- 本地 PGN：上传单局或多局文件，每批最多 100 局、2 MB；同一文件需选择统一执子颜色，混合颜色请拆分。
+- 已有棋局自动去重；平台 PGN 自带的时钟和评估注释会保留，不代表已经完成本地引擎分析。
+- 复盘页可选一盘「载入复盘」后开始分析；「画像与记忆」可分析未分析棋局。
+- 目前为手动触发同步，仅支持公开的标准国际象棋对局，不设置后台定时同步。
+
+平台接口参考：[Lichess API](https://lichess.org/api)、[Chess.com PubAPI](https://www.chess.com/news/view/published-data-api)。平台失败、限流或网络超时会显示提示，可稍后重试或上传本地 PGN。已运行的旧服务需重启以加载新接口。

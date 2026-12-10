@@ -1,0 +1,23 @@
+{
+  "topic": "给已掌握走子规则的初学者选择一条中文伦敦体系入门讲解，优先白方基本布阵与计划",
+  "search": {
+    "date": "2026-12-03",
+    "provider": "web search tool, manually curated by Agent before freeze",
+    "queries": ["site:bilibili.com/video 伦敦体系 入门 国际象棋 教学", "site:bilibili.com/video 伦敦体系 London System 教学 初学者", "site:bilibili.com/video 最适合国际象棋初学者的布局--伦敦体系", "site:bilibili.com/video 一步步学会 London System", "site:bilibili.com/video 伦敦体系 入门 教学"],
+    "recall_frozen": true,
+    "excluded": [
+      {"url":"https://www.bilibili.com/video/BV1qTp6zJEHC/","reason":"当前视频是意大利开局，仅合集提及伦敦，不能替换分集"},
+      {"url":"https://www.bilibili.com/video/BV1nm4y1875V/","reason":"对抗伦敦的较难课程，非本轮初学白方基础主题"},
+      {"url":"https://www.bilibili.com/video/BV1cK4y1w7S8/","reason":"镜像偏变，优先级低于基础介绍"},
+      {"url":"https://www.bilibili.com/video/BV16bCEBtERB/","reason":"特定 Heinzel 变例课程，非基础入门"}
+    ]
+  },
+  "candidates": [
+    {"id":"global_intro","source":"https://www.bilibili.com/video/BV1qh4y1R7Bd?p=1","title":"最适合国际象棋初学者的布局--伦敦体系（介绍）","semantic_reason":"标题及简介明确面向初学者、从白方介绍伦敦，主题优先","discovery":"https://www.bilibili.com/video/BV1qh4y1R7Bd/"},
+    {"id":"london_series","source":"https://www.bilibili.com/video/BV1DL411J7cA?p=1","title":"国际象棋|开局系列之伦敦体系-London System","semantic_reason":"伦敦体系开局专题，是否中文讲解需进一步核验","discovery":"https://www.bilibili.com/video/BV1DL411J7cA/"},
+    {"id":"novice_friend","source":"https://www.bilibili.com/video/BV1Se411D7QD?p=1","title":"【国象】新手之友：伦敦系统","semantic_reason":"新手向主题，熟肉搬运；仍需识谱评估","discovery":"https://www.bilibili.com/video/BV1Se411D7QD/"},
+    {"id":"gotham_ten_minutes","source":"https://www.bilibili.com/video/BV1piyaYyEAJ?p=1","title":"伦敦体系——十分钟开局系列【Gothamchess】【熟肉】","semantic_reason":"基础开局系列，字幕版，不能假设中文语音","discovery":"https://www.bilibili.com/video/BV1piyaYyEAJ/"},
+    {"id":"short_london","source":"https://www.bilibili.com/video/BV1AH4y1s7zf?p=1","title":"超玥国际象棋-伦敦体系--世界上最流行的布局之一316","semantic_reason":"短时长基础主题，教学深度与访问状态未验证","discovery":"https://www.bilibili.com/video/BV1AH4y1s7zf/"},
+    {"id":"step_by_step","source":"https://www.bilibili.com/video/BV1AtQJB4E48?p=1","title":"一步步学会 London System！胜率高的白方开局伦敦体系【国际象棋开局】","semantic_reason":"中文白方开局讲解，作为基础介绍的较长备选","discovery":"https://www.bilibili.com/list/ml59355420"}
+  ]
+}

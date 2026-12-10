@@ -112,6 +112,24 @@ def _score_pov(info: dict, board: chess.Board) -> tuple[int, int | None]:
     return max(-1500, min(1500, white.score() or 0)), None
 
 
+def serialise_info(value):
+    """Lossless JSON representation of the UCI info exposed by python-chess."""
+    if isinstance(value, chess.engine.PovScore):
+        return {"perspective": "white", "cp": value.white().score(), "mate": value.white().mate()}
+    if isinstance(value, chess.Move):
+        return value.uci()
+    if isinstance(value, chess.engine.PovWdl):
+        wdl = value.white()
+        return {"perspective": "white", "wins": wdl.wins, "draws": wdl.draws, "losses": wdl.losses}
+    if isinstance(value, dict):
+        return {str(k): serialise_info(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [serialise_info(v) for v in value]
+    if value is None or isinstance(value, (str, bool, int, float)):
+        return value
+    return str(value)
+
+
 def analyse_positions(
     fens: list[str],
     per_move: float = 0.12,
@@ -162,7 +180,7 @@ def analyse_positions(
         pv = best.get("pv") or []
         pv_san: list[str] = []
         probe = board.copy(stack=False)
-        for mv in pv[:8]:
+        for mv in pv:
             try:
                 pv_san.append(probe.san(mv))
                 probe.push(mv)
@@ -170,7 +188,9 @@ def analyse_positions(
                 break
         best_uci = pv[0].uci() if pv else None
         best_san = pv_san[0] if pv_san else None
-        out.append({"cp": cp, "mate": mate, "best_uci": best_uci, "best_san": best_san, "pv_san": pv_san, "pv_uci": [m.uci() for m in pv[:8]]})
+        out.append({"cp": cp, "mate": mate, "best_uci": best_uci, "best_san": best_san, "pv_san": pv_san, "pv_uci": [m.uci() for m in pv],
+                    "candidates": serialise_info(info), "engine_id": dict(eng.id) if hasattr(eng, "id") else {},
+                    "requested_depth": depth, "score_perspective": "white"})
     return out
 
 
@@ -212,7 +232,7 @@ def _review_main_line(eng, board: chess.Board, depth: int = REVIEW_REPLY_DEPTH) 
 
 
 def _review_continuation(eng, start: chess.Board, first_info: dict,
-                         reply_count: int, depth: int = REVIEW_REPLY_DEPTH) -> list[chess.Move]:
+                         reply_count: int, depth: int = REVIEW_REPLY_DEPTH, trace=None) -> list[chess.Move]:
     """Re-search from each position, as the board's Engine Reply button does."""
     board = start.copy()
     moves, info = [], first_info
@@ -221,6 +241,8 @@ def _review_continuation(eng, start: chess.Board, first_info: dict,
             break
         if ply:
             info = _review_main_line(eng, board, depth)
+        if trace is not None:
+            trace.append({"fen":board.fen(),"info":serialise_info(info)})
         pv = info.get("pv") or []
         if not pv:
             break
@@ -241,15 +263,18 @@ def _replay_history(initial: str, history: list[str]) -> chess.Board:
 
 def _review_row(root, path):
     board = root.copy()
-    san, checkpoints = [], []
+    san, checkpoints, ply_fens = [], [], []
     for ply, move in enumerate(path, 1):
         san.append(board.san(move))
         board.push(move)
         if ply % 2 == 0:
             checkpoints.append(board.fen())
+        ply_fens.append(board.fen())
     return board, {
         "san": san,
+        "uci": [move.uci() for move in path],
         "checkpoints": checkpoints,
+        "ply_fens": ply_fens,
         "color": chess.COLOR_NAMES[root.turn],
         "checkmate": board.is_checkmate() and board.turn != root.turn,
         "mated": board.is_checkmate() and board.turn == root.turn,
@@ -259,8 +284,11 @@ def _review_row(root, path):
 
 def comparison_positions(fen: str, recommended: str, played: str, *,
                          initial: str | None = None, history: list[str] | None = None,
-                         depth: int = REVIEW_REPLY_DEPTH) -> dict | None:
-    """Branch on the opponent's top three replies and then their top two replies."""
+                         depth: int = REVIEW_REPLY_DEPTH,
+                         reply_counts: tuple[int, int] = (3, 2)) -> dict | None:
+    """Branch on configurable top replies; retain a separate best-response line."""
+    if not 10 <= depth <= 19 or len(reply_counts) != 2 or any(type(n) is not int or not 1 <= n <= 4 for n in reply_counts):
+        raise ValueError("深度须为10–19，两层候选数量须为1–4")
     position = chess.Board(fen)
     if not position.is_valid():
         raise ValueError("局面非法")
@@ -279,16 +307,23 @@ def comparison_positions(fen: str, recommended: str, played: str, *,
         for side, first in zip(("positive", "negative"), moves):
             start, main = _review_row(root, [first])
             rows = []
-            groups[side] = {"main": main, "branches": rows, "forced_mate": main["checkmate"]}
+            groups[side] = {"main": main, "branches": rows, "forced_mate": main["checkmate"],
+                            "engine_id":dict(eng.id) if hasattr(eng,"id") else {}}
             if start.is_game_over():
                 rows.append(main)
                 continue
             best = _review_main_line(eng, start, depth)
-            replies = _review_continuation(eng, start, best, 2 * CONCEPT_START_ROUNDS - 1, depth)
+            score = best.get("score")
+            groups[side]["evaluation_cp"] = score.pov(root.turn).score(mate_score=10000) if score else None
+            groups[side]["evaluation_bounded"] = bool(best.get("lowerbound") or best.get("upperbound"))
+            searches=[]
+            replies = _review_continuation(eng, start, best, 2 * CONCEPT_START_ROUNDS - 1, depth, trace=searches)
             _, main = _review_row(root, [first, *replies])
             score = best.get("score")
             mate = score.pov(root.turn).mate() if score else None
             groups[side]["main"] = main
+            groups[side]["root_search"] = serialise_info(best)
+            groups[side]["searches"] = searches
             groups[side]["forced_mate"] = (
                 mate is not None and mate > 0
                 and not best.get("lowerbound") and not best.get("upperbound")
@@ -305,17 +340,19 @@ def comparison_positions(fen: str, recommended: str, played: str, *,
                         board, chess.engine.Limit(depth=depth),
                         multipv=count, game=object(),
                     )
+                searches.append({"fen":board.fen(),"info":serialise_info(candidates)})
                 return list(dict.fromkeys(
                     info["pv"][0] for info in candidates if info.get("pv")
                 ))
 
-            for opponent_move in opponent_choices(start, 3):
+            for opponent_move in opponent_choices(start, reply_counts[0]):
                 prefix = [first, opponent_move]
                 response, row = _review_row(root, prefix)
                 if row["terminal"]:
                     rows.append(row)
                     continue
                 own_info = _review_main_line(eng, response, depth)
+                searches.append({"fen":response.fen(),"info":serialise_info(own_info)})
                 own_pv = own_info.get("pv") or []
                 if not own_pv:
                     rows.append(row)
@@ -325,20 +362,23 @@ def comparison_positions(fen: str, recommended: str, played: str, *,
                 if row["terminal"]:
                     rows.append(row)
                     continue
-                for second_opponent_move in opponent_choices(second_reply, 2):
+                for second_opponent_move in opponent_choices(second_reply, reply_counts[1]):
                     path = [*prefix, second_opponent_move]
                     probe, row = _review_row(root, path)
                     if not row["terminal"]:
                         info = _review_main_line(eng, probe, depth)
                         tail = _review_continuation(
                             eng, probe, info,
-                            2 * CONCEPT_START_ROUNDS - len(path), depth,
+                            2 * CONCEPT_START_ROUNDS - len(path), depth, trace=searches,
                         )
                         _, row = _review_row(root, [*path, *tail])
                     rows.append(row)
     except (chess.engine.EngineError, TimeoutError):
         _reset()
         return None
+    for group in groups.values():
+        group["raw_count"] = len(group["branches"])
+        group["branches"] = list({tuple(row["san"]): row for row in group["branches"]}.values())
     return groups
 
 
@@ -358,7 +398,7 @@ def extend_review_lines(fen, rows, *, initial=None, history=None, depth=REVIEW_R
             board = root.copy()
             path = [board.push_san(san) for san in row["san"]]
             info = _review_main_line(eng, board, depth)
-            tail = _review_continuation(eng, board, info, 2 * CONCEPT_MAX_ROUNDS - len(path), depth)
+            tail = _review_continuation(eng, board, info, 2 * CONCEPT_MAX_ROUNDS - len(path), depth, trace=row.setdefault("searches",[]))
             if tail:
                 row.update(_review_row(root, [*path, *tail])[1])
                 changed = True

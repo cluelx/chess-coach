@@ -1,0 +1,45 @@
+"""Tutorial page routes: deterministic subtitle/graph alignment rendered as HTML.
+
+These endpoints never ask a model for markup. The page template lives in
+web/tutorial/ and the dataset is built by src/tutorial_page.py.
+"""
+import re
+
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse
+
+router = APIRouter()
+
+INTAKE_RE = re.compile(r"[a-f0-9]{24}")
+SHA_RE = re.compile(r"[a-f0-9]{64}")
+
+
+@router.get("/tutorial/{intake_id}", response_class=HTMLResponse)
+def tutorial_page(intake_id: str):
+    if not INTAKE_RE.fullmatch(intake_id):
+        raise HTTPException(404)
+    from .tutorial_page import PAGES, ensure_page, render_page
+    if not (PAGES / intake_id / "meta.json").is_file():
+        # Building is deterministic and sub-second, so a direct visit composes the page too.
+        try:
+            ensure_page(intake_id)
+        except FileNotFoundError as exc:
+            raise HTTPException(404, detail=str(exc))
+        except ValueError as exc:
+            raise HTTPException(409, detail=str(exc))
+    html = render_page(intake_id)
+    if html is None:
+        raise HTTPException(404)
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+
+@router.get("/api/sdk/video-parses/{media_sha256}/review")
+def parse_review(media_sha256: str):
+    """Expose the parser's own review.html, which was previously a bare filesystem path."""
+    if not SHA_RE.fullmatch(media_sha256):
+        raise HTTPException(404)
+    from .tutorial_align import PARSE_DIR
+    path = PARSE_DIR / media_sha256 / "result" / "review.html"
+    if not path.is_file():
+        raise HTTPException(404)
+    return FileResponse(path, media_type="text/html")

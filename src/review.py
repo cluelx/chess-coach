@@ -459,6 +459,8 @@ def _attach_eval(timeline: list[dict], rows: list[dict], player: bool) -> None:
         m["mate_before"] = before.get("mate")
         m["mate_after"] = after.get("mate")
         m["pv_after"] = after.get("pv_uci") or []
+        m["engine_before"] = before
+        m["engine_after"] = after
         if before["cp"] is None or after["cp"] is None:
             continue
         loss = int((before["cp"] - after["cp"]) * sign)

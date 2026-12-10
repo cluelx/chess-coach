@@ -1,0 +1,18 @@
+{
+  "notes": "Frozen experimental pools. Titles/history are case-selection evidence, never usability truth. New search candidates have no quality label. Local sources are relative to chess-coach.",
+  "local": [
+    {"id":"london_intro", "source":"../chess-video-parser-stage1/data/BV1qh4y1R7Bd.mp4", "url":"https://www.bilibili.com/video/BV1qh4y1R7Bd?p=1", "role":"Existing engineering smoke case; final tutorial quality unlabeled"},
+    {"id":"london_variations", "source":"../chess-video-parser-stage1/data/BV1AtQJB4E48.mp4", "url":"https://www.bilibili.com/video/BV1AtQJB4E48?p=1", "role":"History restores and branches; 19 trees/162 nodes in existing full parse"},
+    {"id":"sicilian_fragmented", "source":"data/video-intake/6ba76aa37a25e25ab9676892/video.mkv", "url":"https://www.bilibili.com/video/BV1YpyxBzEz3?p=1", "role":"V1 compatible but existing full parse has 256 trees/282 nodes; must not equate clean frames with final usability"},
+    {"id":"spanish_fragmented", "source":"data/video-intake/de0861facf3544ddd8587689/video.mkv", "url":"https://www.bilibili.com/video/BV1XC4y1F7Z4?p=1", "role":"V1 compatible; existing full parse 43 trees/74 nodes"},
+    {"id":"sicilian_orientation", "source":"data/video-intake/ef6e3a779a212b6ef9133d1b/video.mkv", "url":"https://www.bilibili.com/video/BV1rK411m7Hb?p=1", "role":"Existing tutorial has heuristic flip warnings, not confirmed errors"}
+  ],
+  "remote": [
+    {"id":"london_intro", "source":"https://www.bilibili.com/video/BV1qh4y1R7Bd?p=1", "role":"Existing smoke case"},
+    {"id":"london_variations", "source":"https://www.bilibili.com/video/BV1AtQJB4E48?p=1", "role":"Existing branches/history case"},
+    {"id":"spanish_uncertain", "source":"https://www.bilibili.com/video/BV1384y1U7qC?p=1", "role":"Historical V1 uncertain, 5/12 good frames"},
+    {"id":"sicilian_fragmented", "source":"https://www.bilibili.com/video/BV1YpyxBzEz3?p=1", "role":"Historical visual false-confidence risk"},
+    {"id":"london_new", "source":"https://www.bilibili.com/video/BV1DL411J7cA?p=1", "role":"Fresh search 2026-12-03: 国际象棋|开局系列之伦敦体系; access/style/quality unverified", "discovery":"https://www.bilibili.com/video/BV1DL411J7cA/"},
+    {"id":"london_gotham_new", "source":"https://www.bilibili.com/video/BV1piyaYyEAJ?p=1", "role":"Fresh search 2026-12-03: 十分钟开局系列 Gothamchess; access/style/quality unverified", "discovery":"https://www.bilibili.com/video/BV1piyaYyEAJ/"}
+  ]
+}

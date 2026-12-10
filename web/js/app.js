@@ -118,10 +118,14 @@
     [/^#\/courses(?:\/(\d))?$/, viewCourses],
     [/^#\/lesson\/([\w-]+)$/, viewLesson],
     [/^#\/practice(?:\?.*)?$/, viewPractice],
-    [/^#\/review$/, viewReview],
+    [/^#\/review(?:\?.*)?$/, viewReview],
+    [/^#\/profile$/, () => window.CoachProfile.render(app)],
+    [/^#\/training(?:\?.*)?$/, () => window.TrainingPage.render(app,openPuzzleModal)],
   ];
 
   async function route() {
+    app.classList.remove('training-page','profile-page');
+    window.CoachBridge?.detach();
     const hash = location.hash || "#/home";
     document.body.classList.remove("learning-mode");
     if (rvCloser) { rvCloser(); rvCloser = null; }
@@ -555,6 +559,8 @@
   }
 
   async function viewLearning() {
+    window.mountSdkChat(app); return;
+
     const page = el("section");
     const review = state.learningReview;
     state.learningReview = null;
@@ -1527,7 +1533,9 @@
   // 题目弹层
   // ------------------------------------------------------------------
   function openPuzzleModal(puzzle, opts = {}) {
+    let tracker=null,trackedDone=false,disposed=false,trackedPending=Promise.resolve();
     const overlay = el("div");
+    overlay.className='training-puzzle-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-label','战术练习');
     overlay.style.cssText =
       "position:fixed;inset:0;z-index:60;background:rgba(29,31,28,.42);display:flex;align-items:center;justify-content:center;padding:24px";
     const card = el("div", "card");
@@ -1535,11 +1543,15 @@
     overlay.appendChild(card);
     document.body.appendChild(overlay);
 
-    const close = () => overlay.remove();
+    const close = () => {
+      disposed=true;
+      if(tracker&&!trackedDone)trackedPending.finally(()=>window.TrainingTracker.action(tracker.id,'abandon').catch(()=>{}));
+      overlay.remove();
+    };
     overlay.onclick = (e) => { if (e.target === overlay) close(); };
 
     const head = el("div", "puzzle-head");
-    head.innerHTML = `<h3 style="margin:0">难度 ${puzzle.rating}</h3>
+    head.innerHTML = `<h3 style="margin:0">${puzzle.rating===null?'个人复习题 · 难度未标定':'难度 '+puzzle.rating}</h3>
       <div class="puzzle-meta">
         <span class="pill">${puzzle.fen.split(" ")[1] === "w" ? "白方走" : "黑方走"}</span>
         ${puzzle.themes.slice(0, 3).map((t) => `<span class="pill">${themeCN(t)}</span>`).join("")}
@@ -1645,10 +1657,47 @@
       fb.textContent = "第一手是 " + uciToSan(startFen, puzzle.solution[0]) + "（点一下棋盘再走）。";
     };
     btnClose.onclick = close;
-    board.setInteractive(true);
+    if(window.TrainingTracker && !opts.trainingDisabled) {
+      board.setInteractive(false);btnHint.disabled=true;
+      const retry=label('button','btn sm','重试保存本步');retry.hidden=true;tools.append(retry);
+      const applyUci=uci=>{const move=board.chess.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]});if(!move)throw Error('返回的练习走法无法回放');board.render();board.setLastMove(move.from,move.to);};
+      const finished=result=>{
+        trackedDone=true;solved=result.solved;board.setInteractive(false);btnHint.disabled=true;
+        fb.className='feedback show '+(result.correct?'ok':'tip');
+        fb.textContent=result.correct?'独立完成，已记录耗时并更新复习与计划进度。':result.solved?'已完成；本次有错误或使用提示，将安排短间隔复习。':'本题未完成，错误和耗时已记录，可稍后复习。';
+        if(result.stats){state.boot.stats=result.stats;state.boot.progress=result.progress;renderWho();}
+        opts.onDone?.(result.solved);opts.onResult?.(result);
+      };
+      let busy=false;
+      const action=async(kind,uci=null,requestId=window.TrainingTracker.requestId())=>{
+        if(busy||trackedDone||disposed)return;busy=true;board.setInteractive(false);btnHint.disabled=true;retry.hidden=true;
+        try {
+          const result=await window.TrainingTracker.action(tracker.id,kind,uci,requestId);
+          if(disposed)return;
+          if(kind==='move') {
+            if(result.move_correct){applyUci(uci);if(result.opponent_uci)applyUci(result.opponent_uci);}
+            idx=result.cursor;
+          }
+          if(result.status!=='active'){finished(result);return;}
+          fb.className='feedback show '+(kind==='hint'?'tip':result.move_correct?'ok':'bad');
+          fb.textContent=kind==='hint'?'提示：'+uciToSan(board.fen,result.hint_uci)+'（提示已记录，本次不计为独立完成）':result.move_correct?'对，继续。':'不是这一步，再想想（本次累计错误 '+result.errors+'）';
+        }catch(e){
+          fb.className='feedback show bad';fb.textContent='保存未确认：'+e.message+'。请重试本步，避免重复计数。';retry.hidden=false;
+          retry.onclick=()=>sendAction(kind,uci,requestId);
+        }finally{busy=false;if(!trackedDone&&!disposed&&retry.hidden){board.setInteractive(true);btnHint.disabled=false;}}
+      };
+      const sendAction=(...args)=>{trackedPending=action(...args);return trackedPending;};
+      board.onMove=mv=>{if(busy||trackedDone)return;const uci=mv.from+mv.to+(mv.promotion||'');board.undo();board.render();sendAction('move',uci);};
+      btnHint.onclick=()=>sendAction('hint');
+      const initialize=async()=>{
+        try{tracker=await window.TrainingTracker.start(puzzle,opts.taskId);if(disposed){window.TrainingTracker.action(tracker.id,'abandon').catch(()=>{});return;}board.setInteractive(true);btnHint.disabled=false;fb.textContent='';retry.hidden=true;}
+        catch(e){fb.className='feedback show bad';fb.textContent='练习初始化失败：'+e.message;retry.textContent='重试初始化';retry.hidden=false;retry.onclick=initialize;}
+      };
+      fb.className='feedback show tip';fb.textContent='正在创建可追溯的练习记录…';initialize();
+    } else board.setInteractive(true);
     window.__cc = {
       id: puzzle.id,
-      fen: () => board.fen(),
+      fen: () => board.fen,
       expect: () => puzzle.solution[idx],
       idx: () => idx,
       solved: () => solved,
@@ -1826,10 +1875,17 @@
         if (i === 0) return;
         const marks = lines[lineIdx].conceptMarks?.[i] || [];
         const tok = el("button", "san" + (i === idx ? " on" : ""), s.token + (marks.length ? " ◆" : ""));
-        if (marks.length) { tok.title = marks.join("；"); tok.classList.add("concept-true"); }
         tok.type = "button";
-        tok.style.cssText = "font:inherit;border:0;background:transparent;padding:2px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;"
-          + (i === idx ? "background:#1d1f1c;color:#fff" : "color:#4a4d47");
+        tok.style.cssText = "font:inherit;border:0;padding:2px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;";
+        if (marks.length) {
+          // State colours come from ConceptTimeline; inline styles would override them.
+          ConceptTimeline.decorate(tok, marks);
+          if (i === idx) tok.style.outline = "2px solid #1d1f1c";
+        } else if (i === idx) {
+          tok.style.cssText += "background:#1d1f1c;color:#fff";
+        } else {
+          tok.style.cssText += "background:transparent;color:#4a4d47";
+        }
         tok.onclick = () => { stopPlay(); idx = i; render(); };
         sanRow.appendChild(tok);
       });
@@ -1876,7 +1932,7 @@
     const visualize = label("button", "btn sm", "可视化当前展示概念");
     visualize.onclick = () => renderConceptVisualization(visualization, board, stepsFor(lineIdx)[idx].fen, lines[lineIdx].concepts || []);
     foot.append(visualize);
-    foot.appendChild(label("span", "muted", "红色着法：当前概念连续验证通过的起点 n · 方向键翻步 · Esc 关闭"));
+    foot.appendChild(label("span", "muted", "红色着法：概念证据位置（战略为连续验证起点，战术为出现半步） · 方向键翻步 · Esc 关闭"));
 
     function onKey(e) {
       if (e.key === "Escape") { e.preventDefault(); close(); return; }
@@ -2021,6 +2077,7 @@
     const btnDemo = el("button", "btn sm ghost", "填入示例");
     row.append(sel, depth, btn, btnDemo);
     box.append(ta, row);
+    window.GameImport.mount(wrap, game => { ta.value = game.pgn; sel.value = game.player; box.scrollIntoView({behavior: "smooth"}); });
 
     btnDemo.onclick = () => { ta.value = DEMO_PGN; };
 
@@ -2053,7 +2110,18 @@
       box.hidden = true;
       const player = el("div");
       out.replaceChildren(player);
-      renderReviewResult(player, entry.res, { startPly: entry.ply || 0, depth: entry.depth });
+      const trainingBox=el('section','card review-training-feedback');
+      trainingBox.append(label('h3','','围绕本盘练习'),link('查看本盘练习与训练计划','#/training?review_id='+entry.res.id));
+      out.prepend(trainingBox);
+      api('/api/training/recommendations?review_id='+entry.res.id+'&limit=3').then(data=>{
+        if(!trainingBox.isConnected)return;
+        if(!data.profile_evidence.length&&!data.items.some(p=>p.origin.kind==='personal'))trainingBox.append(label('p','muted','本盘暂无已验证的战术主题证据，以下提供基础混合练习。'));
+        if(!data.items.length)trainingBox.append(label('p','muted',data.empty_reason));
+        for(const puzzle of data.items){const button=label('button','btn sm',puzzle.origin.kind==='personal'?'复习个人漏杀':('练习 '+puzzle.themes.slice(0,2).map(themeCN).join('、')));button.onclick=()=>openPuzzleModal(puzzle);trainingBox.append(button);}
+      }).catch(e=>{if(trainingBox.isConnected)trainingBox.append(label('p','muted',e.message));});
+      const requested = new URLSearchParams(location.hash.split("?")[1] || "");
+      const startPly = Number(requested.get("review_id")) === entry.res.id && requested.has("ply") ? Number(requested.get("ply")) : entry.ply || 0;
+      renderReviewResult(player, entry.res, { startPly, depth: entry.depth });
     }
 
     async function openGame(id) {
@@ -2169,7 +2237,8 @@
     try {
       const version = selection;
       const items = await refreshGames();
-      if (items.length && selection === version && wrap.isConnected) await openGame(items[0].id);
+      const requested = Number(new URLSearchParams(location.hash.split("?")[1] || "").get("review_id"));
+      if (items.length && selection === version && wrap.isConnected) await openGame(items.some(item => item.id === requested) ? requested : items[0].id);
     } catch (e) {
       toast(e.message);
     }
@@ -2183,16 +2252,14 @@
   }
 
   function confirmedConceptStartMarks(rows, names) {
-    const first = new Map();
-    for (const row of rows) for (const concept of row.concepts || []) {
-      if (!names.includes(concept.text)) continue;
-      for (const round of concept.rounds || []) {
-        if (Number.isInteger(round) && round > 0 && (!first.has(concept.text) || round < first.get(concept.text)))
-          first.set(concept.text, round);
+    // Ply -> deduped mark items ({text, state, label}); every replay surface shares these.
+    const marks = {};
+    for (const row of rows) {
+      for (const [ply, items] of Object.entries(ConceptTimeline.marks(row.concepts, names))) {
+        const merged = marks[ply] || (marks[ply] = []);
+        for (const item of items) if (!merged.some(m => m.label === item.label)) merged.push(item);
       }
     }
-    const marks = {};
-    for (const [text, round] of first) (marks[round * 2] ||= []).push(text);
     return marks;
   }
 
@@ -2223,24 +2290,23 @@
           node.lines.add(line);
           path.push(node);
         }
-        function annotate(ply, text) {
+        function annotate(ply, text, state) {
           const target = path[ply];
           if (!target) return;
           if (!target.notes.has(text)) target.notes.set(text, []);
+          if (state) (target.markStates ||= new Map()).set(text, state);
           target.notes.get(text).push({ line, ply });
         }
         for (const event of row.events || []) {
           const side = event.side === "white" ? "白方" : "黑方";
           const effect = {
             check: "将军", mate: "将死",
-            capture_gain: `吃${event.target}，净赚 ${event.gain} 子力（后续 3 回合已确认）`,
+            capture_gain: `吃${event.target}，本条变化净收益 ${event.gain}（4 回合无吃子启发式）`,
           }[event.kind];
           if (effect) annotate(event.ply, side + effect);
         }
-        for (const concept of row.concepts || []) {
-          for (const round of (concept.rounds || []).slice(0, 1)) {
-            annotate(round * 2, concept.text + "（连续验证通过的起点）");
-          }
+        for (const [ply, marks] of Object.entries(ConceptTimeline.marks(row.concepts))) {
+          for (const mark of marks) annotate(Number(ply), mark.label, mark.state);
         }
       });
     }
@@ -2267,7 +2333,8 @@
         const id = parentId + "/" + index;
         nodes[parentId].children.push(id);
         nodes[id]={san:node.token,ply:node.ply,parentId,children:[],isMainline:index===0,
-          conceptMarks:[...node.notes.keys()].filter(text=>selectedConcepts.has(text.replace(/（.*$/, "")))};
+          conceptMarks:[...node.notes.keys()].filter(text=>selectedConcepts.has(text.replace(/（.*$/, ""))),
+          markStates:node.markStates};
         sources.set(id,node);
         collect(node,id);index++;
       }
@@ -2315,6 +2382,8 @@
     leftCol.style.cssText = "display:grid;gap:14px;min-width:0;width:100%";
 
     const boardCard = el("div", "card rv-board-card");
+    const scoreBanner = label("div", "rv-score-banner", "局面评估 · 待分析");
+    boardCard.append(scoreBanner);
     const topLine = el("div", "rv-eval-top");
     const posLabel = el("div", "muted");
     const evalBadge = el("span", "badge", "0.0");
@@ -2399,8 +2468,12 @@
     branchBar.append(reply,undo,back,exportFen,choose);
     boardCard.insertBefore(branchBar,movelist);
     boardCard.insertBefore(branchInfo,movelist);
+    const visualButton = label("button", "btn sm", "可视化当前概念");
+    visualButton.hidden = true;
+    const visualOutput = el("div", "concept-visualization");
+    boardCard.append(visualButton, visualOutput);
     const roots=new Map();
-    let branch=null, revision=0;
+    let branch=null, revision=0, activeRole=null, activeDecisionPly=null;
     const board = new Board(boardHost, {
       fen: moves[0].fen,
       orientation,
@@ -2419,6 +2492,7 @@
     }
     function updateBranch() {
       revision++;
+      window.CoachBridge?.changed();
       reply.disabled=false;
       undo.disabled=!branch;
       back.disabled=!branch;
@@ -2429,7 +2503,7 @@
       choose.replaceChildren(new Option("查看已试走的变化",""));
       all.forEach((n,i)=>choose.add(new Option(chain(n).map(x=>x.san).join(" "),String(i))));
       choose.value=branch ? String(all.indexOf(branch)) : "";
-      choose.hidden=!all.length;
+      choose.hidden=false;
       choose.onchange=()=>{if(choose.value!=="") showBranch(all[Number(choose.value)]);else renderPly(cur);};
       branchInfo.textContent=branch ? "变化 · "+chain(branch).map(n=>n.san).join(" ") : "可直接在棋盘试走，主线保持不变。";
     }
@@ -2443,6 +2517,7 @@
       board.setArrows([]);
       posLabel.textContent="变化 · 从主线第 "+cur+" 半回合分叉";
       evalBadge.textContent="变化盘面";
+      scoreBanner.textContent="变化盘面 · 未单独评估";
       tagBadge.textContent="";
       updateBranch();
       renderTurn();
@@ -2506,8 +2581,10 @@
     let cur = 0;
 
     function renderPly(ply, opts2 = {}) {
+      activeRole=null; activeDecisionPly=null;
       cur = Math.max(0, Math.min(moves.length, ply));
       branch=null;
+      visualButton.hidden=true; visualOutput.replaceChildren();
       updateBranch();
       if (board._reviewEvidenceDispose) board._reviewEvidenceDispose();
       board.setMarks([]);
@@ -2530,6 +2607,8 @@
       const cp = node?.cp == null ? null : node.cp * (playerIsWhite ? 1 : -1);
       const mate = node && node.mate != null ? node.mate * (playerIsWhite ? 1 : -1) : null;
       evalBadge.textContent = cp === null ? "待分析" : fmtEval(cp, mate);
+      const selectedMove = cur > 0 ? moves[cur - 1] : null;
+      scoreBanner.replaceChildren(label("span", "", "局面评估 · " + (playerIsWhite ? "白方" : "黑方") + "视角"), label("strong", "", selectedMove?.eval_before != null ? selectedMove.eval_before + " → " + selectedMove.eval_after : evalBadge.textContent));
       evalBadge.className = "badge " + (cp >= 60 ? "good" : cp <= -60 ? "bad" : "");
 
       const tag = m ? m.tag : null;
@@ -2635,7 +2714,7 @@
         c.setAttribute("cx", x(t.ply));
         c.setAttribute("cy", y((curve[t.ply] || {}).cp || 0));
         c.setAttribute("r", t.tag === "blunder" ? 6 : 4.5);
-        c.setAttribute("fill", t.tag === "blunder" ? "#b3452f" : "#b8791d");
+        c.setAttribute("fill", "#b3452f");
         c.setAttribute("stroke", "#fff");
         c.setAttribute("stroke-width", "1.5");
         svg.appendChild(c);
@@ -2705,7 +2784,7 @@
     prevTurn.onclick = () => jumpTurn(activeTp - 1);
     nextTurn.onclick = () => jumpTurn(activeTp + 1);
     turnNav.append(prevTurn, nextTurn);
-    for (const [id, text] of [["explanation", "本步讲解"], ["features", "局面特征"], ["learning", "学习"]]) {
+    for (const [id, text] of [["learning", "关联知识点"], ["explanation", "引擎分析"]]) {
       const button = label("button", "", text);
       button.type = "button";
       button.setAttribute("role", "tab");
@@ -2718,6 +2797,7 @@
     if (!tps.length) turnCard.replaceChildren(label("p", "muted", "这盘棋没有找到明显的转折点。"));
 
     const moveExplanations = new Map();
+    const savedDecisions = new Map();
     const decodeDialog = el("dialog", "card");
     decodeDialog.style.cssText = "width:min(760px,calc(100% - 32px));max-height:85vh;overflow:auto;";
     decodeDialog.setAttribute("aria-label", "转折点解说");
@@ -2732,6 +2812,25 @@
     decodeDialog.append(decodeHead, decodeStatus, decodeResults);
 
     function renderMoveExplanation(panel, t, result) {
+      if (result.standard && window.CoachPV) {
+        const host = el("div"); panel.append(host);
+        window.CoachPV.render(host, result.standard, result, async (line, ply, node) => {
+          playLineOnBoard(t.ply - 1, line.san, ply);
+          activeRole=line.role; activeDecisionPly=t.ply;
+          if (node) {
+            apiPost("/api/coach-v1/learning-events",{kind:"concept_view",source_key:crypto.randomUUID(),payload:{review_id:res.id,decision_ply:t.ply,node_id:node.id,name:node.name,fen:node.fen}}).catch(()=>{});
+            const expected=board.fen;
+            try {
+              const data=await apiPost("/api/coach-v1/highlights",{fen:node.fen,name:node.name});
+              if(board.fen===expected && boardHost.isConnected) {
+                board.setMarks(data.squares);
+                branchInfo.textContent += " · " + node.text + (data.status === "deferred" ? "（该概念暂无空间见证）" : "（静态见证，不代表因果证明）");
+              }
+            } catch(e) { toast(e.message); }
+          }
+        });
+        return;
+      }
       const selectedConcepts = new Set((result.motifs || []).map(m => m.text));
       function decorated(lines) {
         return lines.map(line => {
@@ -2768,12 +2867,31 @@
           move.type = "button";
           move.onclick = () => openLines([line], i + 1);
           const marks = decorated([line])[0].conceptMarks[i + 1] || [];
-          if (marks.length) { move.classList.add("concept-true"); move.title = marks.join("；"); }
+          if (marks.length) ConceptTimeline.decorate(move, marks);
           row.append(move, " ");
         });
         parent.append(row);
       }
 
+      if (result.cache) panel.append(label("p", "muted", result.cache.hit ? "已读取本地推理分支缓存" : "推理分支已保存到本地缓存"));
+      if (result.coach && window.CoachAnalysis) {
+        const coachHost = el("div");
+        window.CoachAnalysis.renderCompact(coachHost, result.coach, {onEvidence:(evidence, ply) =>
+          playLineOnBoard(t.ply - 1, evidence.san, ply), onConcept: (concept, target) => {
+            const groups = Object.fromEntries(Object.entries(result.round_events || {}).map(([key, rows]) => [key, rows.filter(row => (row.concepts || []).some(c => c.text === concept.text)).map(row => ({...row, concepts:(row.concepts || []).filter(c => c.text === concept.text)}))]));
+            target.replaceChildren(renderDecodeTree(t, groups, (lines, step) => {
+              const line = lines[0]; if (!line) return;
+              playLineOnBoard(t.ply - 1, line.san, step || 0);
+              visualButton.hidden = false;
+              visualButton.onclick = () => { visualOutput.replaceChildren(); renderConceptVisualization(visualOutput, board, board.fen, [concept]); };
+            }, new Set([concept.text])));
+          }});
+        panel.append(coachHost);
+        if (result.quality?.errors?.length) panel.append(label("p", "coach-warning", `有 ${result.quality.errors.length} 项规则未成功评估，相应结论标为未知。`));
+        const legacy = el("details", "rv-advanced-explanation");
+        legacy.append(label("summary", "muted", "更多解释与完整变化"));
+        const legacyBody = el("div"); legacy.append(legacyBody); panel.append(legacy); panel = legacyBody;
+      }
       if (result.same_move) panel.append(label("p", "", "候选着就是引擎推荐着，展示这一步的变化与概念。"));
       if (result.status !== "ok") {
         panel.append(label("p", "", {
@@ -2784,8 +2902,8 @@
       }
       if (result.mate_outcome) {
         const text = {
-          both_win: "两步都能强制将死对方，这里视为等价。",
-          both_lose: "两步都会被对方强制将死，这里视为等价。",
+          both_win: "引擎判断两步都有将杀；将杀速度仍可能不同。",
+          both_lose: "引擎判断两步都会被将死；抵抗长度仍可能不同。",
           played_win: "实战着可以强制将死对方。",
           recommended_lose: "推荐着会被对方强制将死。",
         }[result.mate_outcome];
@@ -2838,18 +2956,20 @@
         const tier = motif.tier || "strict";
         if (tier === "mainline") summary.append(label("strong", "", "主变化说明"));
         else if (tier === "branch_gap") summary.append(label("strong", "", "部分分支中的意图"));
-        else if (motif.stable) summary.append(label("strong", "", "跨分支支持 · 推荐主变化"));
+        else if (motif.main_supported) summary.append(label("strong", "", "跨分支支持 · 推荐主变化"));
         else summary.append(label("strong", "", "跨分支支持的意图"));
         summary.append(" · ");
         if (motif.maintained) {
-          const maintain = label("strong", "", "维持");
+          const maintain = label("strong", "", "起始已触发");
           maintain.style.color = "#1d1f1c";
           summary.append(maintain, " ");
         }
         summary.append(motif.text);
         if (motif.description) summary.title = motif.description;
-        summary.append(`（采样分支：推荐着 ${motif.positive_hits}/${result.positive_count} 条，实战着 ${motif.negative_hits}/${result.negative_count} 条）`);
+        summary.append(`（去重证据：推荐着 ${motif.positive_hits}/${motif.positive_total ?? result.positive_count} 组，实战着 ${motif.negative_hits}/${motif.negative_total ?? result.negative_count} 组）`);
         details.append(summary);
+        details.append(label("p", "muted", `性质：${ConceptTimeline.nature[motif.nature] || "混合"}；逐半步记录，按区间验证。即时检测与本条变化支持均不代表完整战术证明。`));
+        if (motif.related_names?.length) details.append(label("p", "muted", "相同证据下归并的相近概念：" + motif.related_names.map(name=>result.concept_names?.[name] || name).join("、")));
         if (motif.description) {
           const help = el("details", "concept-rule-help");
           help.append(label("summary", "muted", "判定说明"), label("p", "", motif.description));
@@ -2912,6 +3032,7 @@
     function selectTp(i) {
       if (!tps[i]) return;
       activeTp = i;
+      host.querySelectorAll(".rv-moment").forEach(button => button.classList.toggle("on", Number(button.dataset.turnIndex) === i));
       renderTurn();
     }
 
@@ -2954,7 +3075,18 @@
         turnBody.append(tools);
         const result = moveExplanations.get(cacheKey);
         if (result) renderMoveExplanation(turnBody, t, result);
-        else turnBody.append(label("p", "muted rv-decode-hint", pendingExplanations.has(cacheKey) ? "正在分析这个转折点，可以切换查看其他转折点。" : "点击 Decode 这个转折点后显示解析。"));
+        else {
+          if(savedDecisions.has(t.ply)) renderMoveExplanation(turnBody,t,{standard:savedDecisions.get(t.ply),source:"saved_review"});
+          else if(res.id) {
+            const target=el("div");turnBody.append(target);
+            target.textContent="正在读取已保存的两条变化…";
+            api("/api/coach-v1/reviews/"+res.id+"/decisions/"+t.ply).then(standard=>{
+              savedDecisions.set(t.ply,standard);
+              if(target.isConnected)renderMoveExplanation(target,t,{standard,source:"saved_review"});
+            }).catch(e=>{if(target.isConnected)target.textContent=e.message;});
+          }
+          turnBody.append(label("p", "muted rv-decode-hint", pendingExplanations.has(cacheKey) ? "正在分析这个转折点，可以切换查看其他转折点。" : "Decode 可补充逐节点概念证据；未重新分析的旧PV可能被截断。"));
+        }
         decode.onclick = async () => {
           if (pendingExplanations.has(cacheKey)) return;
           pendingExplanations.add(cacheKey);
@@ -2964,6 +3096,7 @@
             const result = await apiPost("/api/analysis/explain-move", {
               fen:t.fen, recommended:t.best.uci, played:t.uci,
               initial:moves[0].fen, history:moves.slice(0,t.ply - 1).map(m=>m.uci), depth:selectedDepth,
+              review_id:res.id || null, ply:t.ply,
             });
             if (result.status === "unavailable") error = "棋理解说暂不可用，请重试。";
             else moveExplanations.set(cacheKey,result);
@@ -2985,10 +3118,10 @@
             const show = label("button", "btn sm", "可视化：" + concept.text);
             show.onclick = () => {
               const rows = Object.values(result.round_events || {}).flat();
-              const row = rows.find(row => (row.concepts || []).some(c => c.text === concept.text && (c.true_rounds || c.rounds).length));
+              const row = rows.find(row => (row.concepts || []).some(c => c.text === concept.text && (c.plies?.length)));
               const evidence = row?.concepts.find(c=>c.text===concept.text);
               if (!row || !evidence) { toast("没有该概念为 true 的局面证据。"); return; }
-              const step = (evidence.true_rounds || evidence.rounds)[0] * 2;
+              const step = evidence.plies?.[0] ?? 0;
               playLineOnBoard(t.ply - 1, row.san, step);
               const target = el("div", "concept-visualization");
               turnBody.append(target);
@@ -2998,6 +3131,7 @@
           }
         }
       } else {
+        turnBody.append(knowledgePanel);
         if (t.kp_name) turnBody.append(label("h3", "", t.kp_name));
         const matches = t.similar_puzzles || [];
         turnBody.append(label("p", "muted", matches.length ? `高度相似题：${matches.length} 道` : "暂未找到足够相似的题"));
@@ -3013,11 +3147,12 @@
     }
 
     // 学习动作（知识点 → 题目）
+    const knowledgePanel = el("div", "rv-knowledge-panel");
     const focus = res.focus || {};
     if (focus.review || focus.new) {
       const head = el("div");
       head.innerHTML = `<h2 style="margin:14px 0 10px">从这盘棋练什么</h2>`;
-      rightCol.appendChild(head);
+      knowledgePanel.appendChild(head);
       const actions = el("div");
       actions.style.cssText = "display:grid;grid-template-columns:1fr;gap:14px";
       const mk = (f, kind) => {
@@ -3044,7 +3179,7 @@
         return c;
       };
       actions.append(mk(focus.review, "review"), mk(focus.new, "new"));
-      rightCol.appendChild(actions);
+      knowledgePanel.appendChild(actions);
     }
 
     // 规则检测的完整列表（保留可查）
@@ -3069,9 +3204,19 @@
       rightCol.appendChild(det);
     }
 
-    host.append(leftCol, rightCol);
+    const navigation = el("aside", "rv-workbench-nav");
+    navigation.append(label("div", "eyebrow", "ANALYSIS / REVIEW"), label("h2", "", res.headers?.Event || "棋局复盘"), label("p", "muted", [res.headers?.White, res.headers?.Black].filter(Boolean).join(" · ")), label("h3", "", "关键学习局面"));
+    const summaryDetails = el("details", "rv-summary-details"); summaryDetails.append(label("summary", "muted", "本盘统计"), sum); navigation.append(summaryDetails);
+    tps.forEach((t, i) => { const button = label("button", "rv-moment", `${t.move_no}${t.side === "white" ? "." : "…"} ${t.san} · ${t.title || "转折点"}`); button.dataset.turnIndex = i; button.onclick = () => jumpTurn(i); navigation.append(button); });
+    if (!tps.length) navigation.append(label("p", "muted", "未发现明显转折点"));
+    const movePanel = el("section", "card rv-workbench-moves"); movePanel.append(label("h3", "", "实战棋谱"), movelist); rightCol.prepend(movePanel);
+    boardCard.append(decodeTools);
+    host.classList.add("rv-workbench");
+    const reviewPage = host.closest("main"); if (reviewPage) reviewPage.classList.add("review-workbench-page");
+    host.parentElement?.classList.add("rv-results-container");
+    host.append(navigation, leftCol, rightCol);
     host.style.display = "grid";
-    host.style.gridTemplateColumns = "minmax(0, 430px) minmax(0, 1fr)";
+    host.style.gridTemplateColumns = "180px minmax(0, 540px) minmax(0, 1fr)";
     host.style.gap = "24px";
     host.style.alignItems = "start";
     if (window.innerWidth < 940) host.style.gridTemplateColumns = "1fr";
@@ -3081,6 +3226,24 @@
       ? Math.max(0, Math.min(moves.length, Math.round(opts.startPly)))
       : 0;
     renderPly(startPly, startPly ? {} : { noArrows: true });
+    window.CoachBridge?.attach({
+      context: () => ({review_id:res.id || null, ply:cur, initial:moves[0].fen,
+        history:moves.slice(0,cur).map(m=>m.uci).concat(chain(branch).map(m=>m.uci)),
+        fen:board.fen, line_role:activeRole, decision_ply:activeDecisionPly}),
+      apply(command) {
+        if (!boardHost.isConnected) throw Error("复盘页面已关闭");
+        if (command.action === "jump_ply") {
+          if (!Number.isInteger(command.ply) || command.ply < 0 || command.ply > moves.length) throw Error("棋步超出范围");
+          renderPly(command.ply);
+        } else {
+          const line=command.line;
+          if (!line || !Number.isInteger(command.decision_ply) || command.decision_ply<1 || command.decision_ply>moves.length || !Number.isInteger(command.ply) || command.ply<0 || command.ply>line.san.length) throw Error("变化参数非法");
+          playLineOnBoard(command.decision_ply-1,line.san,command.ply);
+          activeRole=command.role;activeDecisionPly=command.decision_ply;
+          if(command.action === "highlight_concept") board.setMarks((command.squares || []).filter(s=>/^[a-h][1-8]$/.test(s)));
+        }
+      }
+    });
     if (tps.length && activeTp < 0) selectTp(0);
 
     // 键盘左右翻步（切到别的页面后自动解绑）

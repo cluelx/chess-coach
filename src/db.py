@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from typing import Any, Iterable
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.path.join(ROOT, "data", "chess_coach.db")
+DB_PATH = os.environ.get("CHESS_COACH_DB_PATH", os.path.join(ROOT, "data", "chess_coach.db"))
 
 SCHEMA = """
 PRAGMA journal_mode=WAL;
@@ -191,33 +191,40 @@ def set_level(learner_id: str, level: int) -> None:
 
 # ---------- 练习记录 ----------
 
-def record_attempt(learner_id: str, puzzle_id: str, correct: bool, ms: int, kp_ids: list[str]) -> dict:
-    now = time.time()
+def record_attempt(learner_id: str, puzzle_id: str, correct: bool, ms: int, kp_ids: list[str], *, return_id=False):
     with db() as conn:
-        conn.execute(
+        attempt_id=insert_attempt(conn,learner_id,puzzle_id,correct,ms,kp_ids)
+    progress=kp_progress(learner_id)
+    return (progress,attempt_id) if return_id else progress
+
+
+def insert_attempt(conn,learner_id,puzzle_id,correct,ms,kp_ids):
+    """Shared transaction primitive for legacy and verified training sessions."""
+    now = time.time()
+    cursor = conn.execute(
             "INSERT INTO attempt(learner_id, puzzle_id, correct, ms, created_at) VALUES(?,?,?,?,?)",
             (learner_id, puzzle_id, 1 if correct else 0, ms, now),
         )
-        for kp in kp_ids:
-            row = conn.execute(
-                "SELECT seen, correct, streak FROM kp_state WHERE learner_id=? AND kp_id=?",
-                (learner_id, kp),
-            ).fetchone()
-            if row is None:
-                conn.execute(
-                    "INSERT INTO kp_state(learner_id, kp_id, seen, correct, streak, last_seen, due_at)"
-                    " VALUES(?,?,?,?,?,?,?)",
-                    (learner_id, kp, 1, 1 if correct else 0, 1 if correct else 0, now, now + 86400),
-                )
-            else:
-                streak = (row["streak"] + 1) if correct else 0
-                gap = min(86400 * (2 ** min(streak, 6)), 86400 * 60)
-                conn.execute(
-                    "UPDATE kp_state SET seen=seen+1, correct=correct+?, streak=?, last_seen=?, due_at=?"
-                    " WHERE learner_id=? AND kp_id=?",
-                    (1 if correct else 0, streak, now, now + gap, learner_id, kp),
-                )
-    return kp_progress(learner_id)
+    for kp in kp_ids:
+        row = conn.execute(
+            "SELECT seen, correct, streak FROM kp_state WHERE learner_id=? AND kp_id=?",
+            (learner_id, kp),
+        ).fetchone()
+        if row is None:
+            conn.execute(
+                "INSERT INTO kp_state(learner_id, kp_id, seen, correct, streak, last_seen, due_at)"
+                " VALUES(?,?,?,?,?,?,?)",
+                (learner_id, kp, 1, 1 if correct else 0, 1 if correct else 0, now, now + 86400),
+            )
+        else:
+            streak = (row["streak"] + 1) if correct else 0
+            gap = min(86400 * (2 ** min(streak, 6)), 86400 * 60)
+            conn.execute(
+                "UPDATE kp_state SET seen=seen+1, correct=correct+?, streak=?, last_seen=?, due_at=?"
+                " WHERE learner_id=? AND kp_id=?",
+                (1 if correct else 0, streak, now, now + gap, learner_id, kp),
+            )
+    return cursor.lastrowid
 
 
 def kp_progress(learner_id: str) -> dict:

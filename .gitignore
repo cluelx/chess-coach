@@ -2,6 +2,7 @@ data/raw/
 data/*.db
 data/*.db-wal
 data/*.db-shm
+data/*.bak
 data/server.log
 data/logs/
 data/review-lab/
@@ -21,3 +22,12 @@ sdk-demo/.venv/
 sdk-demo/web-runs/
 sdk-demo/server.*.log
 *.log
+
+data/agent-runs/
+data/video-intake/
+data/video-intake-smoke.jsonl
+
+data/video-probes/
+data/video-parses/
+data/tutorial-pages/
+data/term-fixes/
