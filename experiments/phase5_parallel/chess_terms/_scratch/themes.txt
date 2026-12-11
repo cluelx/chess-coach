@@ -1,0 +1,77 @@
+advancedPawn	Advanced pawn
+advantage	Advantage
+anastasiaMate	Anastasia's mate
+arabianMate	Arabian mate
+attackingF2F7	Attacking f2 or f7
+attraction	Attraction
+backRankMate	Back rank mate
+balestraMate	Balestra mate
+bishopEndgame	Bishop endgame
+blindSwineMate	Blind Swine mate
+bodenMate	Boden's mate
+capturingDefender	Capture the defender
+castling	Castling
+clearance	Clearance
+collinearMove	Collinear move
+cornerMate	Corner mate
+crushing	Crushing
+defensiveMove	Defensive move
+deflection	Deflection
+discoveredAttack	Discovered attack
+discoveredCheck	Discovered check
+doubleBishopMate	Double bishop mate
+doubleCheck	Double check
+dovetailMate	Dovetail mate
+enPassant	En passant
+endgame	Endgame
+epauletteMate	Epaulette mate
+equality	Equality
+exposedKing	Exposed king
+fork	Fork
+hangingPiece	Hanging piece
+hookMate	Hook mate
+interference	Interference
+intermezzo	Intermezzo
+killBoxMate	Kill box mate
+kingsideAttack	Kingside attack
+knightEndgame	Knight endgame
+long	Long puzzle
+master	Master games
+masterVsMaster	Master vs Master games
+mate	Checkmate
+mateIn1	Mate in 1
+mateIn2	Mate in 2
+mateIn3	Mate in 3
+mateIn4	Mate in 4
+mateIn5	Mate in 5 or more
+middlegame	Middlegame
+mix	Healthy mix
+morphysMate	Morphy's mate
+oneMove	One-move puzzle
+opening	Opening
+operaMate	Opera mate
+pawnEndgame	Pawn endgame
+pillsburysMate	Pillsbury's mate
+pin	Pin
+playerGames	Player games
+promotePawnToQueenRookOrMinor	Promote one of your pawns to a queen, rook or minor piece.
+promotion	Promotion
+puzzleDownloadInformation	These puzzles are in the public domain, and can be downloaded from %s.
+queenEndgame	Queen endgame
+queenRookEndgame	Queen and Rook
+queensideAttack	Queenside attack
+quietMove	Quiet move
+rookEndgame	Rook endgame
+sacrifice	Sacrifice
+short	Short puzzle
+skewer	Skewer
+smotheredMate	Smothered mate
+superGM	Super GM games
+swallowstailMate	Swallow's tail mate
+trappedPiece	Trapped piece
+triangleMate	Triangle mate
+underPromotion	Underpromotion
+veryLong	Very long puzzle
+vukovicMate	Vuković mate
+xRayAttack	X-Ray attack
+zugzwang	Zugzwang

@@ -96,7 +96,8 @@ def main():
             assert review['engine']['used'] and review['turning_points']
             page.goto(BASE+f'/#/review?review_id={review["id"]}&ply=2')
             expect(page.locator('.rv-workbench')).to_be_visible(timeout=20000)
-            expect(page.locator('.coach-pv-line')).to_have_count(2,timeout=20000)
+            page.get_by_role('button',name='Decode 这个转折点',exact=True).click()
+            expect(page.locator('.coach-pv-line')).to_have_count(2,timeout=90000)
             assert page.get_by_label('按执子视角筛选转折点').input_value()=='player'
             page.get_by_label('选择转折点').select_option(index=0)
             expect(page.locator('.rv-score-banner')).to_contain_text('黑方')

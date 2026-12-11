@@ -1,0 +1,280 @@
+### Two Knights  hits=70  family_rows=0
+   A00 Van Geet Opening: Sicilian Two Knights
+   A22 English Opening: King's English Variation, Two Knights Variation
+   A22 English Opening: King's English Variation, Two Knights Variation, Reversed Dragon
+   A22 English Opening: King's English Variation, Two Knights Variation, Smyslov System
+### Najdorf  hits=33  family_rows=0
+   B84 Sicilian Defense: Najdorf Variation, Scheveningen Variation
+   B90 Sicilian Defense: Najdorf Variation
+   B90 Sicilian Defense: Najdorf Variation, Adams Attack
+   B90 Sicilian Defense: Najdorf Variation, Dekker Gambit
+### Dragon  hits=59  family_rows=0
+   A22 English Opening: King's English Variation, Two Knights Variation, Reversed Dragon
+   B09 Pirc Defense: Austrian Attack, Dragon Formation
+   B27 Sicilian Defense: Hyperaccelerated Dragon
+   B27 Sicilian Defense: Hyperaccelerated Dragon
+### Alapin  hits=34  family_rows=0
+   A80 Dutch Defense: Alapin Variation
+   B21 Sicilian Defense: Smith-Morra Gambit Declined, Alapin Formation
+   B22 Sicilian Defense: Alapin Variation
+   B22 Sicilian Defense: Alapin Variation, Anti-Alapin Gambit
+### Rossolimo  hits=11  family_rows=0
+   A41 Queen's Pawn Game: Rossolimo Variation
+   A41 Robatsch Defense: Rossolimo Variation
+   B30 Sicilian Defense: Nyezhmetdinov-Rossolimo Attack
+   B30 Sicilian Defense: Nyezhmetdinov-Rossolimo Attack, Brooklyn Retreat Defense
+### Fried Liver  hits=2  family_rows=0
+   C50 Italian Game: Anti-Fried Liver Defense
+   C57 Italian Game: Two Knights Defense, Fried Liver Attack
+### Berlin Defense  hits=39  family_rows=0
+   C24 Bishop's Opening: Berlin Defense
+   C24 Bishop's Opening: Berlin Defense, Greco Gambit
+   C39 King's Gambit Accepted: Kieseritzky Gambit, Berlin Defense
+   C39 King's Gambit Accepted: Kieseritzky Gambit, Berlin Defense, Rubinstein Variation
+### Morphy Defense  hits=42  family_rows=0
+   B21 Sicilian Defense: Smith-Morra Gambit Accepted, Morphy Defense
+   B21 Sicilian Defense: Smith-Morra Gambit Accepted, Morphy Defense Deferred
+   C31 King's Gambit Declined: Falkbeer Countergambit, Charousek Gambit, Morphy Defense
+   C70 Ruy Lopez: Morphy Defense
+### Evans Gambit  hits=51  family_rows=0
+   C51 Italian Game: Evans Gambit
+   C51 Italian Game: Evans Gambit
+   C51 Italian Game: Evans Gambit Accepted
+   C51 Italian Game: Evans Gambit Declined
+### Exchange Variation  hits=117  family_rows=0
+   A15 English Opening: Anglo-Indian Defense, Scandinavian Defense, Exchange Variation
+   B00 Nimzowitsch Defense: El Columpio Defense, Exchange Variation
+   B00 Nimzowitsch Defense: Scandinavian Variation, Exchange Variation
+   B00 Nimzowitsch Defense: Scandinavian Variation, Exchange Variation, Marshall Gambit
+### Winawer  hits=59  family_rows=0
+   C15 French Defense: Winawer Variation
+   C15 French Defense: Winawer Variation, Alekhine Gambit Accepted
+   C15 French Defense: Winawer Variation, Alekhine Gambit, Alatortsev Variation
+   C15 French Defense: Winawer Variation, Alekhine Gambit, Kan Variation
+### Panov  hits=27  family_rows=0
+   B01 Scandinavian Defense: Panov Transfer
+   B05 Alekhine Defense: Modern Variation, Panov Variation
+   B10 Caro-Kann Defense: Accelerated Panov Attack
+   B10 Caro-Kann Defense: Accelerated Panov Attack
+### Tarrasch  hits=90  family_rows=0
+   A13 English Opening: Agincourt Defense, Tarrasch Defense
+   A56 Grünfeld Defense: Three Knights Variation, Burille Variation, Reversed Tarrasch
+   C03 French Defense: Tarrasch Variation
+   C03 French Defense: Tarrasch Variation, Guimard Defense
+### Benko  hits=27  family_rows=0
+   A00 Hungarian Opening: Reversed Brooklyn Defense, Brooklyn Benko Gambit
+   A43 Indian Defense: Pseudo-Benko
+   A57 Benko Gambit
+   A57 Benko Gambit Accepted
+### Semi-Slav  hits=80  family_rows=0
+   A13 English Opening: Agincourt Defense, Catalan Defense, Semi-Slav Defense
+   D05 Rubinstein Opening: Semi-Slav Defense
+   D05 Rubinstein Opening: Semi-Slav Defense
+   D05 Rubinstein Opening: Semi-Slav Defense
+### Bogo-Indian  hits=21  family_rows=0
+   E11 Bogo-Indian Defense
+   E11 Bogo-Indian Defense: Exchange Variation
+   E11 Bogo-Indian Defense: Grünfeld Variation
+   E11 Bogo-Indian Defense: Haiti Variation
+### Pirc  hits=33  family_rows=0
+   A04 Zukertort Opening: Pirc Invitation
+   A40 Modern Defense: Lizard Defense, Pirc-Diemer Gambit
+   B00 Nimzowitsch Defense: Pirc Connection
+   B00 Pirc Defense
+### Modern Defense  hits=55  family_rows=39
+   FAMILY A04 Modern Defense: Semi-Averbakh Variation, Polish Variation
+   FAMILY A04 Modern Defense: Semi-Averbakh Variation, Pterodactyl Variation
+   A00 Hungarian Opening: Reversed Modern Defense
+   A04 Modern Defense: Semi-Averbakh Variation, Polish Variation
+   A04 Modern Defense: Semi-Averbakh Variation, Pterodactyl Variation
+   A04 Modern Defense: Semi-Averbakh Variation, Pterodactyl Variation Accepted
+### Trompowsky  hits=10  family_rows=0
+   A45 Trompowsky Attack
+   A45 Trompowsky Attack: Borg Variation
+   A45 Trompowsky Attack: Classical Defense
+   A45 Trompowsky Attack: Classical Defense, Big Center Variation
+### Philidor  hits=54  family_rows=0
+   B07 Lion Defense: Anti-Philidor
+   B07 Lion Defense: Anti-Philidor, Lion's Cave
+   B07 Lion Defense: Anti-Philidor, Lion's Cave, Lion Claw Gambit
+   C00 French Defense: Reversed Philidor Formation
+### Colle  hits=15  family_rows=0
+   A04 Colle System: Rhamphorhynchus Variation
+   A40 Colle System: Pterodactyl Variation
+   A40 Colle System: Siroccopteryx Variation
+   A48 Indian Defense: Colle System, King's Indian Variation
+### King's Indian Attack  hits=29  family_rows=20
+   FAMILY A05 King's Indian Attack
+   FAMILY A05 King's Indian Attack: Smyslov Variation
+   A05 King's Indian Attack
+   A05 King's Indian Attack: Smyslov Variation
+   A05 King's Indian Attack: Spassky Variation
+   A05 King's Indian Attack: Symmetrical Defense
+### Queen's Pawn Game  hits=82  family_rows=82
+   FAMILY A40 Queen's Pawn Game
+   FAMILY A40 Queen's Pawn Game: Anglo-Slav Opening
+   A40 Queen's Pawn Game
+   A40 Queen's Pawn Game: Anglo-Slav Opening
+   A40 Queen's Pawn Game: Modern Defense
+   A41 Queen's Pawn Game
+### Nimzowitsch Defense  hits=43  family_rows=43
+   FAMILY B00 Nimzowitsch Defense
+   FAMILY B00 Nimzowitsch Defense
+   B00 Nimzowitsch Defense
+   B00 Nimzowitsch Defense
+   B00 Nimzowitsch Defense: Breyer Variation
+   B00 Nimzowitsch Defense: Colorado Countergambit
+### Catalan  hits=51  family_rows=0
+   A00 Hungarian Opening: Catalan Formation
+   A13 English Opening: Agincourt Defense, Catalan Defense
+   A13 English Opening: Agincourt Defense, Catalan Defense
+   A13 English Opening: Agincourt Defense, Catalan Defense Accepted
+### Réti  hits=50  family_rows=0
+   A09 Réti Opening
+   A09 Réti Opening: Advance Variation
+   A09 Réti Opening: Advance Variation, Michel Gambit
+   A09 Réti Opening: Advance Variation, Navara Gambit
+### Grünfeld  hits=113  family_rows=0
+   A08 Zukertort Opening: Reversed Grünfeld
+   A08 Zukertort Opening: Reversed Grünfeld
+   A08 Zukertort Opening: Reversed Grünfeld
+   A08 Zukertort Opening: Reversed Grünfeld
+### London System  hits=22  family_rows=4
+   FAMILY A48 London System
+   FAMILY A48 London System
+   A45 Indian Defense: Accelerated London System
+   A46 Indian Defense: London System
+   A48 London System
+   A48 London System
+### Dutch Defense  hits=73  family_rows=69
+   FAMILY A80 Dutch Defense
+   FAMILY A80 Dutch Defense: Alapin Variation
+   A00 Hungarian Opening: Dutch Defense
+   A00 Polish Opening: Dutch Defense
+   A10 English Opening: Anglo-Dutch Defense
+   A10 English Opening: Anglo-Dutch Defense, Hickmann Gambit
+### Benoni  hits=84  family_rows=0
+   A31 English Opening: Symmetrical Variation, Anti-Benoni Variation
+   A31 English Opening: Symmetrical Variation, Anti-Benoni Variation, Kasparov-Vaganian Gambit
+   A32 English Opening: Symmetrical Variation, Anti-Benoni Variation, Spielmann Defense
+   A33 English Opening: Symmetrical Variation, Anti-Benoni Variation, Geller Variation
+### Alekhine  hits=101  family_rows=0
+   A00 Hungarian Opening: Reversed Alekhine
+   A40 Englund Gambit Declined: Reversed Alekhine
+   A52 Indian Defense: Budapest Gambit Accepted, Main Line, Alekhine Variation
+   A52 Indian Defense: Budapest Gambit Accepted, Main Line, Alekhine Variation, Abonyi Variation
+### Vienna Game  hits=41  family_rows=41
+   FAMILY C25 Vienna Game
+   FAMILY C25 Vienna Game: Anderssen Defense
+   C25 Vienna Game
+   C25 Vienna Game: Anderssen Defense
+   C25 Vienna Game: Fyfe Gambit
+   C25 Vienna Game: Giraffe Attack
+### King's Gambit  hits=192  family_rows=1
+   FAMILY C30 King's Gambit
+   C20 King's Pawn Game: Clam Variation, King's Gambit Reversed
+   C30 King's Gambit
+   C30 King's Gambit Declined: Classical Variation
+   C30 King's Gambit Declined: Classical Variation
+### Scotch Game  hits=53  family_rows=53
+   FAMILY C44 Scotch Game
+   FAMILY C44 Scotch Game
+   C44 Scotch Game
+   C44 Scotch Game
+   C44 Scotch Game: Benima Defense
+   C44 Scotch Game: Cochrane Variation
+### Four Knights  hits=80  family_rows=0
+   A28 English Opening: Four Knights System, Nimzowitsch Variation
+   A28 English Opening: King's English Variation, Four Knights Variation
+   A28 English Opening: King's English Variation, Four Knights Variation
+   A28 English Opening: King's English Variation, Four Knights Variation, Bradley Beach Variation
+### Petrov  hits=51  family_rows=0
+   C30 King's Gambit Declined: Petrov's Defense
+   C42 Petrov's Defense
+   C42 Petrov's Defense
+   C42 Petrov's Defense
+### Caro-Kann  hits=111  family_rows=0
+   A11 English Opening: Caro-Kann Defensive System
+   B10 Caro-Kann Defense
+   B10 Caro-Kann Defense
+   B10 Caro-Kann Defense
+### Scandinavian  hits=70  family_rows=0
+   A00 Van Geet Opening: Reversed Scandinavian
+   A10 English Opening: Anglo-Scandinavian Defense
+   A10 English Opening: Anglo-Scandinavian Defense, Löhn Gambit
+   A10 English Opening: Anglo-Scandinavian Defense, Malvinas Variation
+### Sicilian Defense  hits=401  family_rows=400
+   FAMILY B20 Sicilian Defense
+   FAMILY B20 Sicilian Defense: Amazon Attack
+   B20 Sicilian Defense
+   B20 Sicilian Defense: Amazon Attack
+   B20 Sicilian Defense: Big Clamp Formation
+   B20 Sicilian Defense: Bowdler Attack
+### French Defense  hits=212  family_rows=212
+   FAMILY C00 French Defense
+   FAMILY C00 French Defense
+   C00 French Defense
+   C00 French Defense
+   C00 French Defense: Alapin Gambit
+   C00 French Defense: Baeuerle Gambit
+### Ruy Lopez  hits=235  family_rows=235
+   FAMILY C60 Ruy Lopez
+   FAMILY C60 Ruy Lopez: Alapin Defense
+   C60 Ruy Lopez
+   C60 Ruy Lopez: Alapin Defense
+   C60 Ruy Lopez: Alapin Defense, Alapin Gambit
+   C60 Ruy Lopez: Brentano Gambit
+### Italian Game  hits=187  family_rows=187
+   FAMILY C50 Italian Game
+   FAMILY C50 Italian Game: Anti-Fried Liver Defense
+   C50 Italian Game
+   C50 Italian Game: Anti-Fried Liver Defense
+   C50 Italian Game: Blackburne-Kostić Gambit
+   C50 Italian Game: Classical Variation, Albin Gambit
+### English Opening  hits=176  family_rows=176
+   FAMILY A10 English Opening
+   FAMILY A10 English Opening: Achilles-Omega Gambit
+   A10 English Opening
+   A10 English Opening: Achilles-Omega Gambit
+   A10 English Opening: Adorjan Defense
+   A10 English Opening: Anglo-Dutch Defense
+### Queen's Gambit Accepted  hits=63  family_rows=63
+   FAMILY D20 Queen's Gambit Accepted
+   FAMILY D20 Queen's Gambit Accepted: Accelerated Mannheim Variation
+   D20 Queen's Gambit Accepted
+   D20 Queen's Gambit Accepted: Accelerated Mannheim Variation
+   D20 Queen's Gambit Accepted: Central Variation, Alekhine System
+   D20 Queen's Gambit Accepted: Central Variation, Greco Variation
+### Queen's Gambit Declined  hits=211  family_rows=211
+   FAMILY D02 Queen's Gambit Declined: Baltic Defense, Pseudo-Slav
+   FAMILY D06 Queen's Gambit Declined: Austrian Attack, Salvio Countergambit
+   D02 Queen's Gambit Declined: Baltic Defense, Pseudo-Slav
+   D06 Queen's Gambit Declined: Austrian Attack, Salvio Countergambit
+   D06 Queen's Gambit Declined: Austrian Defense
+   D06 Queen's Gambit Declined: Austrian Defense, Gusev Countergambit
+### Slav Defense  hits=129  family_rows=52
+   FAMILY D10 Slav Defense
+   FAMILY D10 Slav Defense
+   A13 English Opening: Agincourt Defense, Catalan Defense, Semi-Slav Defense
+   D05 Rubinstein Opening: Semi-Slav Defense
+   D05 Rubinstein Opening: Semi-Slav Defense
+   D05 Rubinstein Opening: Semi-Slav Defense
+### Nimzo-Indian  hits=105  family_rows=0
+   E10 Indian Defense: Anti-Nimzo-Indian
+   E20 Nimzo-Indian Defense
+   E20 Nimzo-Indian Defense: Dilworth Gambit
+   E20 Nimzo-Indian Defense: Kmoch Variation
+### King's Indian Defense  hits=119  family_rows=119
+   FAMILY E60 King's Indian Defense: Fianchetto Variation
+   FAMILY E60 King's Indian Defense: Fianchetto Variation, Immediate Fianchetto
+   E60 King's Indian Defense: Fianchetto Variation
+   E60 King's Indian Defense: Fianchetto Variation, Immediate Fianchetto
+   E60 King's Indian Defense: Normal Variation, King's Knight Variation
+   E60 King's Indian Defense: Santasiere Variation
+### Queen's Indian Defense  hits=75  family_rows=58
+   FAMILY E12 Queen's Indian Defense
+   FAMILY E12 Queen's Indian Defense: Kasparov Variation
+   A47 Pseudo Queen's Indian Defense
+   A47 Pseudo Queen's Indian Defense
+   E12 Queen's Indian Defense
+   E12 Queen's Indian Defense: Kasparov Variation

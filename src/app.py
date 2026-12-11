@@ -46,6 +46,10 @@ _configure_logging()
 
 @asynccontextmanager
 async def lifespan(application):
+    from .coach_extensions import extensions
+    previous_extensions=(extensions.openings,extensions.terms,extensions.tutorials)
+    from .learning_adapters import initialize
+    initialize()
     yield
     from . import coach_auth
     await coach_auth.shutdown()
@@ -62,6 +66,7 @@ async def lifespan(application):
         await asyncio.gather(*(asyncio.to_thread(session.thread.join,3) for session in sessions if session.thread))
     engine_service.REALTIME.sessions.clear()
     engine.shutdown()
+    extensions.openings,extensions.terms,extensions.tutorials=previous_extensions
 
 
 app = FastAPI(title="chess-coach",lifespan=lifespan)
@@ -87,6 +92,8 @@ app.include_router(training_router)
 from .game_import import router as game_import_router
 app.include_router(game_import_router)
 app.include_router(analysis_board.router)
+from .learning_api import router as learning_v5_router
+app.include_router(learning_v5_router)
 
 
 class AttemptIn(BaseModel):
@@ -295,11 +302,6 @@ def do_review(body: ReviewIn):
         "focus": [f.get("kp_id") for f in [result["focus"].get("review"), result["focus"].get("new")] if f],
     }, body.pgn, body.color, depth, result)
     result["id"] = review_id
-    for turning in result.get("turning_points", []):
-        if turning.get("decode"):
-            from .coach_api import save_comparison
-            turning["decode_record_id"] = save_comparison(review_id, turning["ply"],
-                {"source": "auto_review_decode"}, turning["decode"])
     if result.get("player_unknown"):
         result["personal_import"] = {
             "imported": False,

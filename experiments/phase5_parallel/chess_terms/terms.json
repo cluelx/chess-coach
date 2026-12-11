@@ -1,0 +1,5555 @@
+{
+  "schema": "chess-terms-v1",
+  "version": "2026-12-11.1",
+  "generated_by": "experiments/phase5_parallel/chess_terms/build_terms.py",
+  "languages": [
+    "zh",
+    "en"
+  ],
+  "sources": {
+    "openings": {
+      "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv",
+      "note": "Lichess chess-openings，CC0；只用于核对英文标准名与 ECO 号。"
+    },
+    "themes": {
+      "ref": "chess_kb_collection.zip!raw/themes/source.xml",
+      "note": "Lichess 题库主题字符串表；只用于核对主题 ID 与英文名。"
+    },
+    "project_vocab": {
+      "ref": "src/knowledge.py, src/openings.py",
+      "note": "项目已有的中文术语命名，优先复用。"
+    },
+    "human": {
+      "ref": "experiments/phase5_parallel/chess_terms/",
+      "note": "人工整理的中文译名与别名，逐条标记，不冒充原始数据。"
+    }
+  },
+  "categories": {
+    "rule": {
+      "zh": "规则与基础",
+      "en": "Rules and basics"
+    },
+    "phase": {
+      "zh": "局面阶段",
+      "en": "Game phase"
+    },
+    "tactic": {
+      "zh": "战术",
+      "en": "Tactics"
+    },
+    "strategy": {
+      "zh": "战略",
+      "en": "Strategy"
+    },
+    "mate": {
+      "zh": "杀法",
+      "en": "Checkmate pattern"
+    },
+    "endgame": {
+      "zh": "残局",
+      "en": "Endgame"
+    },
+    "opening": {
+      "zh": "开局",
+      "en": "Opening"
+    }
+  },
+  "stats": {
+    "terms": 122,
+    "by_category": {
+      "phase": 3,
+      "rule": 10,
+      "tactic": 22,
+      "strategy": 13,
+      "mate": 13,
+      "endgame": 12,
+      "opening": 49
+    },
+    "by_kind": {
+      "phase": 3,
+      "concept": 70,
+      "opening_family": 28,
+      "opening_variation": 21
+    },
+    "with_theme": 49,
+    "with_knowledge_point": 40,
+    "with_dataset": 49,
+    "human_maintained_zh": 54,
+    "human_maintained_en": 34
+  },
+  "alias_conflicts": [],
+  "unresolved_sources": {
+    "dataset": [],
+    "theme": [
+      "rule.castling_short: shortCastling",
+      "rule.castling_long: longCastling",
+      "tactic.overloading: overloading",
+      "mate.support: supportMate",
+      "endgame.perpetual_check: perpetualCheck"
+    ]
+  },
+  "terms": [
+    {
+      "id": "phase.opening",
+      "zh": "开局",
+      "en": "Opening",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "openings"
+        ]
+      },
+      "category": "phase",
+      "kind": "phase",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "opening",
+        "theme_in_package": true,
+        "knowledge_point": "k09",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['opening']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> opening"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "指对局的前 10-15 回合；与具体开局名称不同，后者见 opening.* 条目。"
+    },
+    {
+      "id": "phase.middlegame",
+      "zh": "中局",
+      "en": "Middlegame",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "phase",
+      "kind": "phase",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "middlegame",
+        "theme_in_package": true,
+        "knowledge_point": "k15",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['middlegame']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> middlegame"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "phase.endgame",
+      "zh": "残局",
+      "en": "Endgame",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "phase",
+      "kind": "phase",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "endgame.bishop_endgame",
+          "endgame.knight_endgame",
+          "endgame.pawn_endgame",
+          "endgame.queen_endgame",
+          "endgame.rook_endgame"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": "endgame",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['endgame']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> endgame"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "rule.check",
+      "zh": "将军",
+      "en": "Check",
+      "aliases": {
+        "zh": [
+          "将军了"
+        ],
+        "en": [
+          "check"
+        ]
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "Lichess 主题表没有独立的 check 主题，此条不绑定主题。"
+    },
+    {
+      "id": "rule.checkmate",
+      "zh": "将杀",
+      "en": "Checkmate",
+      "aliases": {
+        "zh": [
+          "将死",
+          "杀棋"
+        ],
+        "en": [
+          "checkmate"
+        ]
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "mate",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['mate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> mate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "rule.castling",
+      "zh": "易位",
+      "en": "Castling",
+      "aliases": {
+        "zh": [
+          "王车易位"
+        ],
+        "en": [
+          "castle"
+        ]
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "rule.castling_long",
+          "rule.castling_short"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": "castling",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['castling']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> castling"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "rule.castling_short",
+      "zh": "短易位",
+      "en": "Short castling",
+      "aliases": {
+        "zh": [
+          "王翼易位"
+        ],
+        "en": [
+          "kingside castling"
+        ]
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": "rule.castling",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "shortCastling",
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['shortCastling']"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "rule.castling_long",
+      "zh": "长易位",
+      "en": "Long castling",
+      "aliases": {
+        "zh": [
+          "后翼易位"
+        ],
+        "en": [
+          "queenside castling"
+        ]
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": "rule.castling",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "longCastling",
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['longCastling']"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "rule.en_passant",
+      "zh": "吃过路兵",
+      "en": "En passant",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "en-passant"
+        ]
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "enPassant",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['enPassant']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> enPassant"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "rule.promotion",
+      "zh": "升变",
+      "en": "Promotion",
+      "aliases": {
+        "zh": [
+          "兵升变"
+        ],
+        "en": [
+          "queening"
+        ]
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "rule.underpromotion"
+        ]
+      },
+      "links": {
+        "theme": "promotion",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['promotion']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> promotion"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "rule.underpromotion",
+      "zh": "低升变",
+      "en": "Underpromotion",
+      "aliases": {
+        "zh": [
+          "弱升变"
+        ],
+        "en": [
+          "under-promotion"
+        ]
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "rule.promotion"
+        ]
+      },
+      "links": {
+        "theme": "underPromotion",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['underPromotion']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> underPromotion"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "升变为马/象/车而非后。与升变是并列概念，不是同义词。"
+    },
+    {
+      "id": "rule.stalemate",
+      "zh": "逼和",
+      "en": "Stalemate",
+      "aliases": {
+        "zh": [
+          "僵局"
+        ],
+        "en": []
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "rule.draw"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "无子可动且未被将军判和；与「和棋」是下位关系。"
+    },
+    {
+      "id": "rule.draw",
+      "zh": "和棋",
+      "en": "Draw",
+      "aliases": {
+        "zh": [
+          "和局"
+        ],
+        "en": [
+          "draw"
+        ]
+      },
+      "category": "rule",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "endgame.fortress",
+          "rule.stalemate"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.double_attack",
+      "zh": "双重攻击",
+      "en": "Double attack",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "double attacks"
+        ]
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "tactic.fork"
+        ],
+        "related": [
+          "tactic.fork"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "上位概念：同时攻击两个目标，包含击双、闪击、牵制等手段。"
+    },
+    {
+      "id": "tactic.fork",
+      "zh": "击双",
+      "en": "Fork",
+      "aliases": {
+        "zh": [
+          "叉子",
+          "双叉",
+          "捉双"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": "tactic.double_attack",
+        "narrower": [],
+        "related": [
+          "tactic.double_attack"
+        ]
+      },
+      "links": {
+        "theme": "fork",
+        "theme_in_package": true,
+        "knowledge_point": "k06",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['fork']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> fork"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.pin",
+      "zh": "牵制",
+      "en": "Pin",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "tactic.pin_absolute",
+          "tactic.pin_relative"
+        ],
+        "related": [
+          "tactic.skewer"
+        ]
+      },
+      "links": {
+        "theme": "pin",
+        "theme_in_package": true,
+        "knowledge_point": "k07",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['pin']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> pin"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.pin_absolute",
+      "zh": "绝对牵制",
+      "en": "Absolute pin",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "absolute pins"
+        ]
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": "tactic.pin",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.pin_relative",
+      "zh": "相对牵制",
+      "en": "Relative pin",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "relative pins"
+        ]
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": "tactic.pin",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.skewer",
+      "zh": "串击",
+      "en": "Skewer",
+      "aliases": {
+        "zh": [
+          "穿击"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "tactic.pin"
+        ]
+      },
+      "links": {
+        "theme": "skewer",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['skewer']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> skewer"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "与牵制方向相反：大子在前、被保护的小目标在后。中文另有「穿透攻击」的说法，未收录。"
+    },
+    {
+      "id": "tactic.discovered_attack",
+      "zh": "闪击",
+      "en": "Discovered attack",
+      "aliases": {
+        "zh": [
+          "闪露攻击"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "tactic.discovered_check"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": "discoveredAttack",
+        "theme_in_package": true,
+        "knowledge_point": "k11",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['discoveredAttack']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> discoveredAttack"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.discovered_check",
+      "zh": "闪将",
+      "en": "Discovered check",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": "tactic.discovered_attack",
+        "narrower": [],
+        "related": [
+          "tactic.double_check"
+        ]
+      },
+      "links": {
+        "theme": "discoveredCheck",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['discoveredCheck']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> discoveredCheck"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.double_check",
+      "zh": "双将",
+      "en": "Double check",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "tactic.discovered_check"
+        ]
+      },
+      "links": {
+        "theme": "doubleCheck",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['doubleCheck']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> doubleCheck"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.hanging_piece",
+      "zh": "白吃子",
+      "en": "Hanging piece",
+      "aliases": {
+        "zh": [
+          "悬子",
+          "无保护子"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "hangingPiece",
+        "theme_in_package": true,
+        "knowledge_point": "k08",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['hangingPiece']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> hangingPiece"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.capturing_defender",
+      "zh": "消除保护",
+      "en": "Capture the defender",
+      "aliases": {
+        "zh": [
+          "清除保护子"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "capturingDefender",
+        "theme_in_package": true,
+        "knowledge_point": "k12",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['capturingDefender']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> capturingDefender"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.deflection",
+      "zh": "引离",
+      "en": "Deflection",
+      "aliases": {
+        "zh": [
+          "调离"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "deflection",
+        "theme_in_package": true,
+        "knowledge_point": "k13",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['deflection']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> deflection"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.attraction",
+      "zh": "引入",
+      "en": "Attraction",
+      "aliases": {
+        "zh": [
+          "诱入"
+        ],
+        "en": [
+          "decoy"
+        ]
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "attraction",
+        "theme_in_package": true,
+        "knowledge_point": "k13",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['attraction']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> attraction"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.intermezzo",
+      "zh": "过渡着",
+      "en": "Intermezzo",
+      "aliases": {
+        "zh": [
+          "中间着",
+          "中间棋"
+        ],
+        "en": [
+          "zwischenzug",
+          "in-between move"
+        ]
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "intermezzo",
+        "theme_in_package": true,
+        "knowledge_point": "k14",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['intermezzo']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> intermezzo"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.clearance",
+      "zh": "腾挪",
+      "en": "Clearance",
+      "aliases": {
+        "zh": [
+          "清道"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "clearance",
+        "theme_in_package": true,
+        "knowledge_point": "k14",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['clearance']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> clearance"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.interference",
+      "zh": "拦截",
+      "en": "Interference",
+      "aliases": {
+        "zh": [
+          "挡隔"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "interference",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['interference']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> interference"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.overloading",
+      "zh": "过载",
+      "en": "Overloading",
+      "aliases": {
+        "zh": [
+          "过载子"
+        ],
+        "en": [
+          "overloaded piece"
+        ]
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "overloading",
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['overloading']"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.xray",
+      "zh": "X 光",
+      "en": "X-Ray attack",
+      "aliases": {
+        "zh": [
+          "X光",
+          "X光攻击",
+          "透视"
+        ],
+        "en": [
+          "xray attack",
+          "x-ray"
+        ]
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "xRayAttack",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['xRayAttack']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> xRayAttack"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.sacrifice",
+      "zh": "弃子",
+      "en": "Sacrifice",
+      "aliases": {
+        "zh": [
+          "牺牲"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "sacrifice",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['sacrifice']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> sacrifice"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.trapped_piece",
+      "zh": "困子",
+      "en": "Trapped piece",
+      "aliases": {
+        "zh": [
+          "被困的子"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "trappedPiece",
+        "theme_in_package": true,
+        "knowledge_point": "k17",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['trappedPiece']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> trappedPiece"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.quiet_move",
+      "zh": "静着",
+      "en": "Quiet move",
+      "aliases": {
+        "zh": [
+          "安静着法"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "quietMove",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['quietMove']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> quietMove"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "tactic.defensive_move",
+      "zh": "防守着",
+      "en": "Defensive move",
+      "aliases": {
+        "zh": [
+          "防守着法"
+        ],
+        "en": []
+      },
+      "category": "tactic",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "defensiveMove",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['defensiveMove']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> defensiveMove"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.pawn_structure",
+      "zh": "兵形",
+      "en": "Pawn structure",
+      "aliases": {
+        "zh": [
+          "兵型",
+          "兵结构"
+        ],
+        "en": [
+          "pawn skeleton"
+        ]
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "strategy.backward_pawn",
+          "strategy.doubled_pawns",
+          "strategy.isolated_pawn"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.isolated_pawn",
+      "zh": "孤兵",
+      "en": "Isolated pawn",
+      "aliases": {
+        "zh": [
+          "孤立的兵"
+        ],
+        "en": [
+          "isolani"
+        ]
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": "strategy.pawn_structure",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k20",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py KPS['k20'].name"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.doubled_pawns",
+      "zh": "叠兵",
+      "en": "Doubled pawns",
+      "aliases": {
+        "zh": [
+          "重叠兵"
+        ],
+        "en": [
+          "doubled pawn"
+        ]
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": "strategy.pawn_structure",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k20",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py KPS['k20'].name"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.backward_pawn",
+      "zh": "落后兵",
+      "en": "Backward pawn",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": "strategy.pawn_structure",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k20",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py KPS['k20'].name"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.passed_pawn",
+      "zh": "通路兵",
+      "en": "Passed pawn",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "项目 THEME_CN 把 Lichess 的 advancedPawn 译作「通路兵」，但 advancedPawn 指深入对方阵地的兵，与 passed pawn 不是同一概念，故本条不绑定该主题。"
+    },
+    {
+      "id": "strategy.outpost",
+      "zh": "前哨",
+      "en": "Outpost",
+      "aliases": {
+        "zh": [
+          "前哨站",
+          "前哨格"
+        ],
+        "en": []
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k16",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py KPS['k16'].name"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.weak_square",
+      "zh": "弱格",
+      "en": "Weak square",
+      "aliases": {
+        "zh": [
+          "弱点格"
+        ],
+        "en": []
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k16",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py KPS['k16'].name"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.open_file",
+      "zh": "开放线",
+      "en": "Open file",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "strategy.half_open_file"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k15",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py KPS['k15'].name"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.half_open_file",
+      "zh": "半开放线",
+      "en": "Half-open file",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "semi-open file"
+        ]
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "strategy.open_file"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.two_bishops",
+      "zh": "双象",
+      "en": "Bishop pair",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "two bishops"
+        ]
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "mate.double_bishop"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k21",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py KPS['k21'].name"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "指双象对马象/双马的优势，与杀法「双象杀」不同，勿混。"
+    },
+    {
+      "id": "strategy.initiative",
+      "zh": "主动权",
+      "en": "Initiative",
+      "aliases": {
+        "zh": [
+          "主动"
+        ],
+        "en": []
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "strategy.tempo",
+      "zh": "先手",
+      "en": "Tempo",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": true
+      },
+      "note": "中文「先手」既可指先行之利，也可指一着棋的节奏（tempo）；英文 tempo 也可能指走子单位。"
+    },
+    {
+      "id": "strategy.space",
+      "zh": "空间",
+      "en": "Space",
+      "aliases": {
+        "zh": [
+          "空间优势"
+        ],
+        "en": []
+      },
+      "category": "strategy",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.mate_in_1",
+      "zh": "一步杀",
+      "en": "Mate in 1",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "mate in one"
+        ]
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "mateIn1",
+        "theme_in_package": true,
+        "knowledge_point": "k03",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['mateIn1']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> mateIn1"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.mate_in_2",
+      "zh": "两步杀",
+      "en": "Mate in 2",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "mate in two"
+        ]
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "mateIn2",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['mateIn2']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> mateIn2"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.mate_in_3",
+      "zh": "三步杀",
+      "en": "Mate in 3",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "mate in three"
+        ]
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "mateIn3",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['mateIn3']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> mateIn3"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.back_rank",
+      "zh": "底线杀",
+      "en": "Back rank mate",
+      "aliases": {
+        "zh": [
+          "底线将杀",
+          "后门杀"
+        ],
+        "en": [
+          "back-rank mate"
+        ]
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "backRankMate",
+        "theme_in_package": true,
+        "knowledge_point": "k10",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['backRankMate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> backRankMate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.smothered",
+      "zh": "闷杀",
+      "en": "Smothered mate",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "smotheredMate",
+        "theme_in_package": true,
+        "knowledge_point": "k19",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['smotheredMate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> smotheredMate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.arabian",
+      "zh": "阿拉伯杀",
+      "en": "Arabian mate",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "arabianMate",
+        "theme_in_package": true,
+        "knowledge_point": "k19",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['arabianMate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> arabianMate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.anastasia",
+      "zh": "阿纳斯塔西娅杀",
+      "en": "Anastasia's mate",
+      "aliases": {
+        "zh": [
+          "阿纳斯塔西娅将杀"
+        ],
+        "en": []
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "anastasiaMate",
+        "theme_in_package": true,
+        "knowledge_point": "k19",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['anastasiaMate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> anastasiaMate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.boden",
+      "zh": "博登杀",
+      "en": "Boden's mate",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "bodenMate",
+        "theme_in_package": true,
+        "knowledge_point": "k19",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['bodenMate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> bodenMate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.dovetail",
+      "zh": "燕尾杀",
+      "en": "Dovetail mate",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "dovetailMate",
+        "theme_in_package": true,
+        "knowledge_point": "k19",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['dovetailMate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> dovetailMate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.hook",
+      "zh": "钩子杀",
+      "en": "Hook mate",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "hookMate",
+        "theme_in_package": true,
+        "knowledge_point": "k19",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['hookMate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> hookMate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.kill_box",
+      "zh": "杀箱",
+      "en": "Kill box mate",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "killBoxMate",
+        "theme_in_package": true,
+        "knowledge_point": "k19",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['killBoxMate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> killBoxMate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.support",
+      "zh": "支撑杀",
+      "en": "Support mate",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "supportMate",
+        "theme_in_package": false,
+        "knowledge_point": "k19",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['supportMate']"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "mate.double_bishop",
+      "zh": "双象杀",
+      "en": "Double bishop mate",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "mate",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "strategy.two_bishops"
+        ]
+      },
+      "links": {
+        "theme": "doubleBishopMate",
+        "theme_in_package": true,
+        "knowledge_point": "k19",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['doubleBishopMate']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> doubleBishopMate"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "杀法名称；与战略概念「双象」（bishop pair）不同。"
+    },
+    {
+      "id": "endgame.opposition",
+      "zh": "对王",
+      "en": "Opposition",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "endgame.zugzwang"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k22",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py KPS['k22'].name"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.key_square",
+      "zh": "关键格",
+      "en": "Key square",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "critical square"
+        ]
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k22",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py KPS['k22'].name"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.lucena",
+      "zh": "卢塞纳局面",
+      "en": "Lucena position",
+      "aliases": {
+        "zh": [
+          "卢塞纳",
+          "架桥"
+        ],
+        "en": [
+          "lucena"
+        ]
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k23",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.philidor",
+      "zh": "菲利多尔局面",
+      "en": "Philidor position",
+      "aliases": {
+        "zh": [
+          "菲利多尔"
+        ],
+        "en": [
+          "philidor"
+        ]
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": "k23",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "与开局「菲利多尔防御」同名的两个不同概念，查询时需按上下文区分。"
+    },
+    {
+      "id": "endgame.fortress",
+      "zh": "堡垒",
+      "en": "Fortress",
+      "aliases": {
+        "zh": [
+          "堡垒局面"
+        ],
+        "en": []
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "rule.draw"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.perpetual_check",
+      "zh": "长将",
+      "en": "Perpetual check",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "perpetualCheck",
+        "theme_in_package": false,
+        "knowledge_point": "k24",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['perpetualCheck']"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.zugzwang",
+      "zh": "楚茨旺格",
+      "en": "Zugzwang",
+      "aliases": {
+        "zh": [
+          "楚格茨旺格",
+          "逼走"
+        ],
+        "en": []
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "endgame.opposition"
+        ]
+      },
+      "links": {
+        "theme": "zugzwang",
+        "theme_in_package": true,
+        "knowledge_point": "k24",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['zugzwang']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> zugzwang"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.pawn_endgame",
+      "zh": "兵残局",
+      "en": "Pawn endgame",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "king and pawn endgame"
+        ]
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": "phase.endgame",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "pawnEndgame",
+        "theme_in_package": true,
+        "knowledge_point": "k22",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['pawnEndgame']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> pawnEndgame"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.rook_endgame",
+      "zh": "车残局",
+      "en": "Rook endgame",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": "phase.endgame",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "rookEndgame",
+        "theme_in_package": true,
+        "knowledge_point": "k23",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['rookEndgame']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> rookEndgame"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.queen_endgame",
+      "zh": "后残局",
+      "en": "Queen endgame",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": "phase.endgame",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "queenEndgame",
+        "theme_in_package": true,
+        "knowledge_point": "k24",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['queenEndgame']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> queenEndgame"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.bishop_endgame",
+      "zh": "象残局",
+      "en": "Bishop endgame",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": "phase.endgame",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "bishopEndgame",
+        "theme_in_package": true,
+        "knowledge_point": "k21",
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['bishopEndgame']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> bishopEndgame"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "endgame.knight_endgame",
+      "zh": "马残局",
+      "en": "Knight endgame",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "endgame",
+      "kind": "concept",
+      "relations": {
+        "broader": "phase.endgame",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": "knightEndgame",
+        "theme_in_package": true,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": null,
+        "dataset_name": null
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/knowledge.py THEME_CN['knightEndgame']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/themes/source.xml -> knightEndgame"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.italian",
+      "zh": "意大利开局",
+      "en": "Italian Game",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "opening.evans_gambit",
+          "opening.two_knights"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "italian",
+        "dataset_eco": "C50",
+        "dataset_name": "Italian Game"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['italian']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C50 Italian Game"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.spanish",
+      "zh": "西班牙开局",
+      "en": "Ruy Lopez",
+      "aliases": {
+        "zh": [
+          "路易·洛佩斯开局"
+        ],
+        "en": [
+          "Spanish Game",
+          "Spanish Opening"
+        ]
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "opening.berlin",
+          "opening.morphy_defense"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "spanish",
+        "dataset_eco": "C60",
+        "dataset_name": "Ruy Lopez"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['spanish']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C60 Ruy Lopez"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "英文资料里 Ruy Lopez 与 Spanish Game 同为该开局的名称。"
+    },
+    {
+      "id": "opening.two_knights",
+      "zh": "双马防御",
+      "en": "Two Knights Defense",
+      "aliases": {
+        "zh": [
+          "双马防御开局"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.italian",
+        "narrower": [
+          "opening.fried_liver"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C55",
+        "dataset_name": "Italian Game: Two Knights Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "在 Lichess 数据中是意大利开局下的分支，故记为变例而非独立体系。"
+    },
+    {
+      "id": "opening.fried_liver",
+      "zh": "炸肝进攻",
+      "en": "Fried Liver Attack",
+      "aliases": {
+        "zh": [
+          "油炸肝脏进攻"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.two_knights",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C57",
+        "dataset_name": "Italian Game: Two Knights Defense, Fried Liver Attack"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.evans_gambit",
+      "zh": "埃文斯弃兵",
+      "en": "Evans Gambit",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.italian",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C51",
+        "dataset_name": "Italian Game: Evans Gambit"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.berlin",
+      "zh": "柏林防御",
+      "en": "Berlin Defense",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.spanish",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C65",
+        "dataset_name": "Ruy Lopez: Berlin Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.morphy_defense",
+      "zh": "莫菲防御",
+      "en": "Morphy Defense",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.spanish",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C70",
+        "dataset_name": "Ruy Lopez: Morphy Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工整理的英文名)"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.scotch",
+      "zh": "苏格兰开局",
+      "en": "Scotch Game",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C44",
+        "dataset_name": "Scotch Game"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C44 Scotch Game"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.four_knights",
+      "zh": "四马开局",
+      "en": "Four Knights Game",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "four",
+        "dataset_eco": "C47",
+        "dataset_name": "Four Knights Game"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C47 Four Knights Game"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.petrov",
+      "zh": "俄罗斯防御",
+      "en": "Petrov's Defense",
+      "aliases": {
+        "zh": [
+          "彼得罗夫防御",
+          "彼得罗夫"
+        ],
+        "en": [
+          "Russian Game",
+          "Petroff Defense"
+        ]
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "petrov",
+        "dataset_eco": "C42",
+        "dataset_name": "Petrov's Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['petrov']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C42 Petrov's Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.sicilian",
+      "zh": "西西里防御",
+      "en": "Sicilian Defense",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "opening.alapin",
+          "opening.dragon",
+          "opening.najdorf",
+          "opening.rossolimo"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "sicilian",
+        "dataset_eco": "B20",
+        "dataset_name": "Sicilian Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['sicilian']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B20 Sicilian Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.najdorf",
+      "zh": "纳道尔夫变例",
+      "en": "Sicilian Defense: Najdorf Variation",
+      "aliases": {
+        "zh": [
+          "纳道尔夫",
+          "纳依道夫变例"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.sicilian",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "B90",
+        "dataset_name": "Sicilian Defense: Najdorf Variation"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B90 Sicilian Defense: Najdorf Variation"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "是西西里防御的一个变例，不能当作西西里防御的同义词。"
+    },
+    {
+      "id": "opening.dragon",
+      "zh": "龙式变例",
+      "en": "Sicilian Defense: Dragon Variation",
+      "aliases": {
+        "zh": [
+          "龙式",
+          "龙变"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.sicilian",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "B70",
+        "dataset_name": "Sicilian Defense: Dragon Variation"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B70 Sicilian Defense: Dragon Variation"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "西西里防御的变例；与「加速龙式」等其他分支并列。"
+    },
+    {
+      "id": "opening.alapin",
+      "zh": "阿拉平变例",
+      "en": "Sicilian Defense: Alapin Variation",
+      "aliases": {
+        "zh": [
+          "阿拉平"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.sicilian",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "B22",
+        "dataset_name": "Sicilian Defense: Alapin Variation"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B22 Sicilian Defense: Alapin Variation"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.rossolimo",
+      "zh": "罗索利莫变例",
+      "en": "Sicilian Defense: Nyezhmetdinov-Rossolimo Attack",
+      "aliases": {
+        "zh": [
+          "罗斯索利莫",
+          "罗索利莫"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.sicilian",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "B30",
+        "dataset_name": "Sicilian Defense: Nyezhmetdinov-Rossolimo Attack"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B30 Sicilian Defense: Nyezhmetdinov-Rossolimo Attack"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "项目 openings.py 写作「罗斯索利莫」，通行译名「罗索利莫」，两者都收录为别名。"
+    },
+    {
+      "id": "opening.french",
+      "zh": "法兰西防御",
+      "en": "French Defense",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "opening.winawer"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "french",
+        "dataset_eco": "C00",
+        "dataset_name": "French Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['french']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C00 French Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.winawer",
+      "zh": "温纳维尔变例",
+      "en": "French Defense: Winawer Variation",
+      "aliases": {
+        "zh": [
+          "温纳维尔"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.french",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C15",
+        "dataset_name": "French Defense: Winawer Variation"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C15 French Defense: Winawer Variation"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.caro_kann",
+      "zh": "卡罗康防御",
+      "en": "Caro-Kann Defense",
+      "aliases": {
+        "zh": [
+          "卡罗-康防御",
+          "卡罗康"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "opening.panov"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "caro",
+        "dataset_eco": "B10",
+        "dataset_name": "Caro-Kann Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['caro']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B10 Caro-Kann Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.panov",
+      "zh": "潘诺夫进攻",
+      "en": "Caro-Kann Defense: Panov Attack",
+      "aliases": {
+        "zh": [
+          "潘诺夫攻法",
+          "潘诺夫变例"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.caro_kann",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "B13",
+        "dataset_name": "Caro-Kann Defense: Panov Attack"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B13 Caro-Kann Defense: Panov Attack"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.scandinavian",
+      "zh": "斯堪的纳维亚防御",
+      "en": "Scandinavian Defense",
+      "aliases": {
+        "zh": [
+          "斯堪地那维亚防御",
+          "斯堪的纳维亚开局"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "scandi",
+        "dataset_eco": "B01",
+        "dataset_name": "Scandinavian Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['scandi']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B01 Scandinavian Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.queens_gambit",
+      "zh": "后翼弃兵",
+      "en": "Queen's Gambit",
+      "aliases": {
+        "zh": [],
+        "en": [
+          "Queens Gambit"
+        ]
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "opening.qga",
+          "opening.qgd",
+          "opening.semi_slav",
+          "opening.slav",
+          "opening.tarrasch"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "qg",
+        "dataset_eco": "D06",
+        "dataset_name": "Queen's Gambit"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['qg']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> D06 Queen's Gambit"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.qgd",
+      "zh": "拒绝后翼弃兵",
+      "en": "Queen's Gambit Declined",
+      "aliases": {
+        "zh": [
+          "后翼弃兵拒绝",
+          "QGD"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.queens_gambit",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "D30",
+        "dataset_name": "Queen's Gambit Declined"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> D30 Queen's Gambit Declined"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.qga",
+      "zh": "接受后翼弃兵",
+      "en": "Queen's Gambit Accepted",
+      "aliases": {
+        "zh": [
+          "后翼弃兵接受",
+          "QGA"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.queens_gambit",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "D20",
+        "dataset_name": "Queen's Gambit Accepted"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> D20 Queen's Gambit Accepted"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.slav",
+      "zh": "斯拉夫防御",
+      "en": "Slav Defense",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.queens_gambit",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "D10",
+        "dataset_name": "Slav Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> D10 Slav Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "常与拒绝后翼弃兵并列讲授；本表按 1.d4 d5 2.c4 c6 归入后翼弃兵家族。"
+    },
+    {
+      "id": "opening.semi_slav",
+      "zh": "半斯拉夫防御",
+      "en": "Semi-Slav Defense",
+      "aliases": {
+        "zh": [
+          "半斯拉夫"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.queens_gambit",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "D43",
+        "dataset_name": "Semi-Slav Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> D43 Semi-Slav Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.tarrasch",
+      "zh": "塔拉什防御",
+      "en": "Tarrasch Defense",
+      "aliases": {
+        "zh": [
+          "塔拉什"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.queens_gambit",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "D32",
+        "dataset_name": "Tarrasch Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> D32 Tarrasch Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.london",
+      "zh": "伦敦体系",
+      "en": "London System",
+      "aliases": {
+        "zh": [
+          "伦敦系统"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "london",
+        "dataset_eco": "A48",
+        "dataset_name": "London System"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['london']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A48 London System"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.indian",
+      "zh": "印度防御",
+      "en": "Indian Defense",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "opening.bogo_indian",
+          "opening.kings_indian",
+          "opening.nimzo_indian",
+          "opening.queens_indian"
+        ],
+        "related": [
+          "opening.grunfeld"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "indian",
+        "dataset_eco": "A45",
+        "dataset_name": "Indian Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "project_code_verbatim",
+          "ref": "src/openings.py DATA['indian']"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A45 Indian Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.nimzo_indian",
+      "zh": "尼姆佐印度防御",
+      "en": "Nimzo-Indian Defense",
+      "aliases": {
+        "zh": [
+          "尼姆佐-印度防御",
+          "尼姆佐印度"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.indian",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "E20",
+        "dataset_name": "Nimzo-Indian Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> E20 Nimzo-Indian Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.kings_indian",
+      "zh": "王翼印度防御",
+      "en": "King's Indian Defense",
+      "aliases": {
+        "zh": [
+          "王翼印度",
+          "KID"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.indian",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "E61",
+        "dataset_name": "King's Indian Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> E61 King's Indian Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.queens_indian",
+      "zh": "后翼印度防御",
+      "en": "Queen's Indian Defense",
+      "aliases": {
+        "zh": [
+          "后翼印度",
+          "QID"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.indian",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "E12",
+        "dataset_name": "Queen's Indian Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> E12 Queen's Indian Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.bogo_indian",
+      "zh": "波戈印度防御",
+      "en": "Bogo-Indian Defense",
+      "aliases": {
+        "zh": [
+          "波戈-印度防御",
+          "博戈印度防御"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.indian",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "E11",
+        "dataset_name": "Bogo-Indian Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> E11 Bogo-Indian Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.grunfeld",
+      "zh": "格林菲尔德防御",
+      "en": "Grünfeld Defense",
+      "aliases": {
+        "zh": [
+          "格林费尔德防御",
+          "格林菲尔德"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": [
+          "opening.indian"
+        ]
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "D80",
+        "dataset_name": "Grünfeld Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> D80 Grünfeld Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "多数中文教材把格林菲尔德归入印度防御大类，Lichess 数据中它是独立体系，故记为并列而非下位。"
+    },
+    {
+      "id": "opening.catalan",
+      "zh": "卡塔兰开局",
+      "en": "Catalan Opening",
+      "aliases": {
+        "zh": [
+          "卡塔龙开局",
+          "卡塔兰"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "E00",
+        "dataset_name": "Catalan Opening"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> E00 Catalan Opening"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.reti",
+      "zh": "列蒂开局",
+      "en": "Réti Opening",
+      "aliases": {
+        "zh": [
+          "雷蒂开局",
+          "列蒂"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "A09",
+        "dataset_name": "Réti Opening"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A09 Réti Opening"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.english",
+      "zh": "英国式开局",
+      "en": "English Opening",
+      "aliases": {
+        "zh": [
+          "英国式",
+          "英式开局"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": "english",
+        "dataset_eco": "A10",
+        "dataset_name": "English Opening"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A10 English Opening"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.dutch",
+      "zh": "荷兰防御",
+      "en": "Dutch Defense",
+      "aliases": {
+        "zh": [
+          "荷兰防御开局"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "A80",
+        "dataset_name": "Dutch Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A80 Dutch Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.benoni",
+      "zh": "别诺尼防御",
+      "en": "Benoni Defense",
+      "aliases": {
+        "zh": [
+          "贝诺尼防御",
+          "别诺尼"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [
+          "opening.benko"
+        ],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "A56",
+        "dataset_name": "Benoni Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A56 Benoni Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.benko",
+      "zh": "本柯弃兵",
+      "en": "Benko Gambit",
+      "aliases": {
+        "zh": [
+          "本柯"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_variation",
+      "relations": {
+        "broader": "opening.benoni",
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "A57",
+        "dataset_name": "Benko Gambit"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A57 Benko Gambit"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.alekhine",
+      "zh": "阿廖欣防御",
+      "en": "Alekhine Defense",
+      "aliases": {
+        "zh": [
+          "阿列亨防御",
+          "阿廖欣"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "B02",
+        "dataset_name": "Alekhine Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B02 Alekhine Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.vienna",
+      "zh": "维也纳开局",
+      "en": "Vienna Game",
+      "aliases": {
+        "zh": [
+          "维也纳"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C25",
+        "dataset_name": "Vienna Game"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C25 Vienna Game"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.kings_gambit",
+      "zh": "王翼弃兵",
+      "en": "King's Gambit",
+      "aliases": {
+        "zh": [
+          "王翼弃兵开局"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C30",
+        "dataset_name": "King's Gambit"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C30 King's Gambit"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.philidor_defense",
+      "zh": "菲利多尔防御",
+      "en": "Philidor Defense",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "C41",
+        "dataset_name": "Philidor Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> C41 Philidor Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "与残局「菲利多尔局面」同名，含义不同。"
+    },
+    {
+      "id": "opening.pirc",
+      "zh": "皮尔茨防御",
+      "en": "Pirc Defense",
+      "aliases": {
+        "zh": [
+          "皮尔茨"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "B00",
+        "dataset_name": "Pirc Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B00 Pirc Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.modern",
+      "zh": "现代防御",
+      "en": "Modern Defense",
+      "aliases": {
+        "zh": [],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "A41",
+        "dataset_name": "Modern Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A41 Modern Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.trompowsky",
+      "zh": "特罗姆波夫斯基攻击",
+      "en": "Trompowsky Attack",
+      "aliases": {
+        "zh": [
+          "特罗姆波夫斯基"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "A45",
+        "dataset_name": "Trompowsky Attack"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A45 Trompowsky Attack"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.queen_pawn_game",
+      "zh": "后兵开局",
+      "en": "Queen's Pawn Game",
+      "aliases": {
+        "zh": [
+          "后兵"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "A40",
+        "dataset_name": "Queen's Pawn Game"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A40 Queen's Pawn Game"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    },
+    {
+      "id": "opening.kings_indian_attack",
+      "zh": "王翼印度进攻",
+      "en": "King's Indian Attack",
+      "aliases": {
+        "zh": [
+          "王翼印度进攻体系"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "A05",
+        "dataset_name": "King's Indian Attack"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> A05 King's Indian Attack"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": "白方的布阵体系，与黑方的「王翼印度防御」不是同一概念。"
+    },
+    {
+      "id": "opening.nimzowitsch_defense",
+      "zh": "尼姆佐维奇防御",
+      "en": "Nimzowitsch Defense",
+      "aliases": {
+        "zh": [
+          "尼姆佐维奇"
+        ],
+        "en": []
+      },
+      "category": "opening",
+      "kind": "opening_family",
+      "relations": {
+        "broader": null,
+        "narrower": [],
+        "related": []
+      },
+      "links": {
+        "theme": null,
+        "theme_in_package": false,
+        "knowledge_point": null,
+        "project_opening": null,
+        "dataset_eco": "B00",
+        "dataset_name": "Nimzowitsch Defense"
+      },
+      "provenance": {
+        "zh": {
+          "origin": "human_maintained",
+          "ref": "src/knowledge.py, src/openings.py (人工维护的中文译名)"
+        },
+        "en": {
+          "origin": "dataset_verbatim",
+          "ref": "chess_kb_collection.zip!raw/openings/{a,b,c,d,e}.tsv -> B00 Nimzowitsch Defense"
+        },
+        "aliases": {
+          "origin": "human_maintained",
+          "ref": "experiments/phase5_parallel/chess_terms/ (人工整理)"
+        }
+      },
+      "flags": {
+        "ambiguous": false
+      },
+      "note": null
+    }
+  ]
+}

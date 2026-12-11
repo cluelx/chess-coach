@@ -435,9 +435,6 @@ def analyze_pgn(
         },
         "analyzed_at": time.time(),
     }
-    from .decode_saved import decode_analysis
-    for turn in turning:
-        turn["decode"] = decode_analysis(result, turn["ply"])
     return result
 
 

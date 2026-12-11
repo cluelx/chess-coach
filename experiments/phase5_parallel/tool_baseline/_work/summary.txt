@@ -1,0 +1,144 @@
+﻿generated_at: 2026-12-11T00:28:01+0800
+preflight: {"agent_summary": "OperationalError: no such table: learning_preferences", "category_stats": "ok", "evidence": "ok", "opening_summary": "OperationalError: no such table: game_opening", "training_plan": "ok", "recommendations": "ok"}
+patch: {"applied_modules": ["learning_system", "personal", "training"], "created_objects": ["coach_conversation_meta", "coach_run_event", "coach_tool_result", "game_opening", "kb_document", "kb_fts", "kb_fts_config", "kb_fts_content", "kb_fts_data", "kb_fts_docsize", "kb_fts_idx", "kb_import", "learning_preference_revision", "learning_preferences", "learning_resource", "learning_schema", "learning_task"], "errors": [], "note": "只在本次任务的快照副本上执行；正式 data/chess_coach.db 未被修改，也未运行任何正式迁移。"}
+scale: {"personal_game": 34, "personal_position": 2363, "sample_fen_for_search": "r1bk3r/1p4pp/p1n2pn1/b2p4/3P1BQ1/2P1P3/PP3PPP/R3KBNR w KQ - 3 13"}
+row_counts: {"personal_game": 34, "personal_position": 2363, "attempt": 21, "personal_memory": 0, "training_plan": 1, "training_session": 22, "training_task": 14, "puzzle": 34887, "puzzle_theme": 122668}
+integrity: ok
+source: {"personal.py": {"sha256": "7624759e1a538a14", "bytes": 25564, "mtime": "2026-12-11T00:25:55"}, "training.py": {"sha256": "36ff54339880e405", "bytes": 32082, "mtime": "2026-12-10T00:06:43"}, "db.py": {"sha256": "9a0f214f06d9510f", "bytes": 13948, "mtime": "2026-12-10T22:24:23"}, "coach_agent.py": {"sha256": "fad58b432cd63778", "bytes": 36302, "mtime": "2026-12-11T00:27:03"}, "learning_system.py": {"sha256": "119b1420eceefe48", "bytes": 15283, "mtime": "2026-12-11T00:27:02"}, "puzzles.py": {"sha256": "e1f36338bffed654", "bytes": 5142, "mtime": "2026-11-12T14:12:45"}, "git_HEAD": "ref: refs/heads/main"}
+env: {"python": "3.13.5", "implementation": "CPython", "platform": "Windows-11-10.0.26300-SP0", "machine": "AMD64", "cpu_count": 24, "sqlite": "3.45.3", "cwd": "D:\\py\\chess-projects\\chess-coach"}
+
+== data_function get_user_profile ok 431 bytes
+  timing: 73.586 cold / 68.357 warm / 63.443 - 71.898
+  ascii_escaped: 563
+  records: {"games": 2, "practice": 2, "preferences": 4, "memories": 0, "limitations": 2, "_bytes": 431}
+  top fields: [('schema_version', 18), ('games', 29), ('games.total', 2), ('games.analysed', 2), ('practice', 28), ('practice.total', 2), ('practice.correct', 2), ('preferences', 93)]
+  long strings: []
+  dupes: {}
+
+== tool_envelope_reproduced get_user_profile ok 514 bytes
+  timing: 64.155 cold / 83.059 warm / 75.317 - 98.348
+  ascii_escaped: 646
+  records: {"games": 2, "practice": 2, "preferences": 4, "memories": 0, "limitations": 2, "_bytes": 431}
+  top fields: [('schema_version', 18), ('games', 29), ('games.total', 2), ('games.analysed', 2), ('practice', 28), ('practice.total', 2), ('practice.correct', 2), ('preferences', 93)]
+  long strings: []
+  dupes: {}
+
+== data_function profile_full ok 156356 bytes
+  timing: 231.105 cold / 233.733 warm / 223.899 - 245.236
+  ascii_escaped: 161735
+  records: {"metrics": 6, "practice": 3, "training": 12, "games": 34, "memories": 0, "limitations": 3, "_bytes": 156356}
+  top fields: [('schema_version', 20), ('metrics', 133242), ('metrics[0].name', 9), ('metrics[0].samples', 3), ('metrics[0].games', 2), ('metrics[0].evidence', 8500), ('metrics[0].updated_at', 18), ('metrics[0].affected_games', 2)]
+  long strings: []
+  dupes: {"metrics": {"duplicate_items": 0, "groups": {}}, "games": {"duplicate_items": 0, "groups": {}}}
+
+== tool_envelope_reproduced profile_full ok 177489 bytes
+  timing: 230.501 cold / 226.503 warm / 218.101 - 230.198
+  ascii_escaped: 182868
+  records: {"metrics": 6, "practice": 3, "training": 12, "games": 34, "memories": 0, "limitations": 3, "_bytes": 156356}
+  top fields: [('schema_version', 20), ('metrics', 133242), ('metrics[0].name', 9), ('metrics[0].samples', 3), ('metrics[0].games', 2), ('metrics[0].evidence', 8500), ('metrics[0].updated_at', 18), ('metrics[0].affected_games', 2)]
+  long strings: []
+  dupes: {"metrics": {"duplicate_items": 0, "groups": {}}, "games": {"duplicate_items": 0, "groups": {}}}
+
+== data_function get_user_category_stats ok 458 bytes
+  timing: 27.305 cold / 25.09 warm / 23.225 - 29.759
+  ascii_escaped: 521
+  records: {"items": 3, "limitations": 1, "_bytes": 458}
+  top fields: [('items', 320), ('items[0].phase', 9), ('items[0].samples', 3), ('items[0].games', 2), ('items[0].mean_loss_cp', 17), ('items[0].error_moves', 2), ('scope', 32), ('limitations', 67)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}}
+
+== tool_envelope_reproduced get_user_category_stats ok 547 bytes
+  timing: 24.18 cold / 25.098 warm / 23.993 - 28.75
+  ascii_escaped: 610
+  records: {"items": 3, "limitations": 1, "_bytes": 458}
+  top fields: [('items', 320), ('items[0].phase', 9), ('items[0].samples', 3), ('items[0].games', 2), ('items[0].mean_loss_cp', 17), ('items[0].error_moves', 2), ('scope', 32), ('limitations', 67)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}}
+
+== data_function get_user_evidence ok 20630 bytes
+  timing: 41.781 cold / 40.634 warm / 40.319 - 41.447
+  ascii_escaped: 21029
+  records: {"items": 10, "_bytes": 20630}
+  top fields: [('status', 4), ('items', 20528), ('items[0].id', 37), ('items[0].game_id', 34), ('items[0].ply', 2), ('items[0].fen', 62), ('items[0].phase', 12), ('items[0].opening', 14)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}}
+
+== tool_envelope_reproduced get_user_evidence ok 23729 bytes
+  timing: 39.762 cold / 42.847 warm / 41.673 - 45.699
+  ascii_escaped: 24128
+  records: {"items": 10, "_bytes": 20630}
+  top fields: [('status', 4), ('items', 20528), ('items[0].id', 37), ('items[0].game_id', 34), ('items[0].ply', 2), ('items[0].fen', 62), ('items[0].phase', 12), ('items[0].opening', 14)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}}
+
+== data_function get_user_opening_summary ok 6334 bytes
+  timing: 130.544 cold / 126.273 warm / 123.023 - 128.716
+  ascii_escaped: 6724
+  records: {"items": 5, "limitations": 2, "_bytes": 6334}
+  top fields: [('status', 4), ('items', 5836), ('items[0].opening', 14), ('items[0].eco', 4), ('items[0].color', 7), ('items[0].games', 2), ('items[0].wins', 1), ('items[0].draws', 1)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}}
+
+== tool_envelope_reproduced get_user_opening_summary ok 6973 bytes
+  timing: 127.133 cold / 125.799 warm / 123.235 - 127.368
+  ascii_escaped: 7363
+  records: {"items": 5, "limitations": 2, "_bytes": 6334}
+  top fields: [('status', 4), ('items', 5836), ('items[0].opening', 14), ('items[0].eco', 4), ('items[0].color', 7), ('items[0].games', 2), ('items[0].wins', 1), ('items[0].draws', 1)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}}
+
+== data_function search_user_positions ok 3659 bytes
+  timing: 209.155 cold / 217.118 warm / 205.018 - 261.142
+  ascii_escaped: 3719
+  records: {"items": 5, "_bytes": 3659}
+  top fields: [('items', 3572), ('items[0].id', 37), ('items[0].game_id', 34), ('items[0].ply', 2), ('items[0].fen', 66), ('items[0].phase', 12), ('items[0].opening', 14), ('items[0].evidence', 337)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}}
+
+== tool_envelope_reproduced search_user_positions ok 4256 bytes
+  timing: 240.111 cold / 218.134 warm / 202.95 - 221.135
+  ascii_escaped: 4316
+  records: {"items": 5, "_bytes": 3659}
+  top fields: [('items', 3572), ('items[0].id', 37), ('items[0].game_id', 34), ('items[0].ply', 2), ('items[0].fen', 66), ('items[0].phase', 12), ('items[0].opening', 14), ('items[0].evidence', 337)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}}
+
+== data_function get_training_plan ok 4504 bytes
+  timing: 12.314 cold / 11.547 warm / 10.732 - 11.905
+  ascii_escaped: 5074
+  records: {"plan": 8, "tasks": 14, "progress": 3, "summary": 12, "_bytes": 4504}
+  top fields: [('plan', 772), ('plan.id', 34), ('plan.learner_id', 7), ('plan.revision', 1), ('plan.status', 8), ('plan.goal', 225), ('plan.config', 361), ('plan.created_at', 17)]
+  long strings: []
+  dupes: {"tasks": {"duplicate_items": 0, "groups": {}}}
+
+== tool_envelope_reproduced get_training_plan ok 5063 bytes
+  timing: 12.075 cold / 11.785 warm / 11.232 - 12.621
+  ascii_escaped: 5633
+  records: {"plan": 8, "tasks": 14, "progress": 3, "summary": 12, "_bytes": 4504}
+  top fields: [('plan', 772), ('plan.id', 34), ('plan.learner_id', 7), ('plan.revision', 1), ('plan.status', 8), ('plan.goal', 225), ('plan.config', 361), ('plan.created_at', 17)]
+  long strings: []
+  dupes: {"tasks": {"duplicate_items": 0, "groups": {}}}
+
+== data_function recommend_puzzles ok 11311 bytes
+  timing: 451.713 cold / 453.358 warm / 444.693 - 480.887
+  ascii_escaped: 11449
+  records: {"items": 8, "themes": 6, "rating_band": 2, "profile_evidence": 8, "_bytes": 11311}
+  top fields: [('items', 10075), ('items[0].id', 7), ('items[0].fen', 56), ('items[0].pre', 6), ('items[0].solution', 8), ('items[0].rating', 4), ('items[0].themes', 44), ('items[0].nb_plays', 4)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}, "profile_evidence": {"duplicate_items": 0, "groups": {}}}
+
+== tool_envelope_reproduced recommend_puzzles ok 12756 bytes
+  timing: 464.471 cold / 444.706 warm / 432.127 - 467.549
+  ascii_escaped: 12894
+  records: {"items": 8, "themes": 6, "rating_band": 2, "profile_evidence": 8, "_bytes": 11311}
+  top fields: [('items', 10075), ('items[0].id', 7), ('items[0].fen', 56), ('items[0].pre', 6), ('items[0].solution', 8), ('items[0].rating', 4), ('items[0].themes', 44), ('items[0].nb_plays', 4)]
+  long strings: []
+  dupes: {"items": {"duplicate_items": 0, "groups": {}}, "profile_evidence": {"duplicate_items": 0, "groups": {}}}
+
+== slim variants ==
+profile_summary 431 -> 164 bytes (38.1%)
+category_stats 458 -> 334 bytes (72.9%)
+profile_full_without_evidence 156356 -> 1160 bytes (0.7%)
+evidence_page 20630 -> 2218 bytes (10.8%)
+position_search 3659 -> 1101 bytes (30.1%)
+capabilities: {"registered_tools": ["get_current_position", "analyze_position", "get_review_comparison", "open_analysis_board", "locate_analysis_node", "read_engine_result", "decode_existing_variation", "get_user_profile", "search_user_positions", "get_user_opening_summary", "get_user_category_stats", "get_user_evidence", "get_user_game", "get_conversation_message", "get_tool_result", "search_local_knowledge", "search_local_tutorials", "get_resource_learning_tasks", "propose_resource_task", "propose_video_tutorial", "search_memories", "get_training_plan", "recommend_puzzles", "propose_plan_update", "request_ui_operation"], "registered_tool_count": 25, "capabilities": [{"capability": "按开局聚合统计", "tool": "get_user_opening_summary", "status": "present", "gap_when_absent": "逐局面过滤，无聚合", "closest_existing": "s

@@ -1,0 +1,5891 @@
+{
+  "schema": "tool-baseline-v1",
+  "generated_at": "2026-12-11T00:30:13+0800",
+  "scope": {
+    "measures": [
+      "deterministic data functions",
+      "JSON payload bytes",
+      "tool envelope bytes (reproduced)",
+      "wall-clock milliseconds"
+    ],
+    "does_not_measure": [
+      "end-to-end agent turns",
+      "model latency or model cost",
+      "prompt tokens (bytes are not tokens)",
+      "engine analysis",
+      "tool-call overhead inside the Agent SDK loop"
+    ],
+    "envelope_source": "src/coach_agent.py:103 (reproduced verbatim)",
+    "note": "每层单独计数；不要把 data_function 的字节数当成工具返回体，也不要把两者当成端到端 Agent 测量。"
+  },
+  "environment": {
+    "python": "3.13.5",
+    "implementation": "CPython",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "cpu_count": 24,
+    "sqlite": "3.45.3",
+    "cwd": "D:\\py\\chess-projects\\chess-coach"
+  },
+  "dataset": {
+    "learner_id": "local",
+    "snapshot": {
+      "source": "D:\\py\\chess-projects\\chess-coach\\data\\chess_coach.db",
+      "target": "D:\\py\\chess-projects\\chess-coach\\experiments\\phase5_parallel\\tool_baseline\\_work\\snapshot.db",
+      "source_bytes": 130629632,
+      "source_sha256": "d79f3d13be33edd844d1efc272aac06fc84caa8c34a62db7cfcadadce411a217",
+      "method": "sqlite_backup_api_readonly_source",
+      "target_bytes": 130629632,
+      "integrity_check": "ok",
+      "row_counts": {
+        "personal_game": 34,
+        "personal_position": 2363,
+        "attempt": 21,
+        "personal_memory": 0,
+        "training_plan": 1,
+        "training_session": 22,
+        "training_task": 14,
+        "puzzle": 34887,
+        "puzzle_theme": 122668
+      }
+    },
+    "scale": {
+      "personal_game": 34,
+      "personal_position": 2363,
+      "sample_fen_for_search": "r1bk3r/1p4pp/p1n2pn1/b2p4/3P1BQ1/2P1P3/PP3PPP/R3KBNR w KQ - 3 13"
+    },
+    "notes": "personal_game/personal_position 为该 learner 的行数；其余表行数见 snapshot.row_counts。"
+  },
+  "source_state": {
+    "personal.py": {
+      "sha256": "7624759e1a538a14",
+      "bytes": 25564,
+      "mtime": "2026-12-11T00:25:55"
+    },
+    "training.py": {
+      "sha256": "36ff54339880e405",
+      "bytes": 32082,
+      "mtime": "2026-12-10T00:06:43"
+    },
+    "db.py": {
+      "sha256": "9a0f214f06d9510f",
+      "bytes": 13948,
+      "mtime": "2026-12-10T22:24:23"
+    },
+    "coach_agent.py": {
+      "sha256": "42e2397f47846c2e",
+      "bytes": 42741,
+      "mtime": "2026-12-11T00:28:32"
+    },
+    "learning_system.py": {
+      "sha256": "119b1420eceefe48",
+      "bytes": 15283,
+      "mtime": "2026-12-11T00:27:02"
+    },
+    "puzzles.py": {
+      "sha256": "e1f36338bffed654",
+      "bytes": 5142,
+      "mtime": "2026-11-12T14:12:45"
+    },
+    "git_HEAD": "ref: refs/heads/main"
+  },
+  "preflight_before_patch": {
+    "agent_summary": "OperationalError: no such table: learning_preferences",
+    "category_stats": "ok",
+    "evidence": "ok",
+    "opening_summary": "OperationalError: no such table: game_opening",
+    "training_plan": "ok",
+    "recommendations": "ok"
+  },
+  "snapshot_patch": {
+    "applied_modules": [
+      "learning_system",
+      "personal",
+      "training"
+    ],
+    "created_objects": [
+      "coach_conversation_meta",
+      "coach_run_event",
+      "coach_tool_result",
+      "game_opening",
+      "kb_document",
+      "kb_fts",
+      "kb_fts_config",
+      "kb_fts_content",
+      "kb_fts_data",
+      "kb_fts_docsize",
+      "kb_fts_idx",
+      "kb_import",
+      "learning_preference_revision",
+      "learning_preferences",
+      "learning_resource",
+      "learning_schema",
+      "learning_task"
+    ],
+    "errors": [],
+    "note": "只在本次任务的快照副本上执行；正式 data/chess_coach.db 未被修改，也未运行任何正式迁移。"
+  },
+  "timing_conditions": {
+    "cold_definition": "进程内第一次调用（含首次建连与 sqlite 页缓存未命中）",
+    "warm_definition": "紧随其后的同一调用，取中位数",
+    "cannot_flush": "未清 OS 文件缓存，也没有管理员权限做 drop_caches；因此 cold 只代表‘本进程首次’，不代表冷盘 I/O。",
+    "repeat": 7,
+    "clock_source": "time.perf_counter"
+  },
+  "results": [
+    {
+      "status": "ok",
+      "name": "get_user_profile",
+      "layer": "data_function",
+      "kind": "profile_summary",
+      "utf8_bytes": 431,
+      "ascii_escaped_bytes_for_reference": 563,
+      "json_chars": 343,
+      "timing": {
+        "cold_ms": 81.606,
+        "warm_median_ms": 73.114,
+        "warm_min_ms": 67.752,
+        "warm_max_ms": 74.838,
+        "samples_ms": [
+          81.606,
+          72.281,
+          67.752,
+          69.176,
+          73.948,
+          74.838,
+          74.503
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "schema_version",
+          "bytes": 18,
+          "type": "str",
+          "len": 16
+        },
+        {
+          "path": "games",
+          "bytes": 29,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "games.total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "games.analysed",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice",
+          "bytes": 28,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "practice.total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "preferences",
+          "bytes": 93,
+          "type": "dict",
+          "len": 4
+        },
+        {
+          "path": "preferences.answers",
+          "bytes": 2,
+          "type": "dict",
+          "len": 0
+        },
+        {
+          "path": "preferences.revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "preferences.status",
+          "bytes": 5,
+          "type": "str",
+          "len": 3
+        },
+        {
+          "path": "preferences.facts_origin",
+          "bytes": 28,
+          "type": "str",
+          "len": 26
+        },
+        {
+          "path": "memories",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "has_more_memories",
+          "bytes": 5,
+          "type": "bool"
+        },
+        {
+          "path": "limitations",
+          "bytes": 140,
+          "type": "list",
+          "len": 2
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "schema_version",
+          "bytes": 18,
+          "type": "str",
+          "len": 16
+        },
+        {
+          "path": "games",
+          "bytes": 29,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "games.total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "games.analysed",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice",
+          "bytes": 28,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "practice.total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "preferences",
+          "bytes": 93,
+          "type": "dict",
+          "len": 4
+        },
+        {
+          "path": "preferences.answers",
+          "bytes": 2,
+          "type": "dict",
+          "len": 0
+        },
+        {
+          "path": "preferences.revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "preferences.status",
+          "bytes": 5,
+          "type": "str",
+          "len": 3
+        },
+        {
+          "path": "preferences.facts_origin",
+          "bytes": 28,
+          "type": "str",
+          "len": 26
+        },
+        {
+          "path": "memories",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "has_more_memories",
+          "bytes": 5,
+          "type": "bool"
+        },
+        {
+          "path": "limitations",
+          "bytes": 140,
+          "type": "list",
+          "len": 2
+        }
+      ],
+      "records": {
+        "games": 2,
+        "practice": 2,
+        "preferences": 4,
+        "memories": 0,
+        "limitations": 2,
+        "_games_total": 34,
+        "_bytes": 431
+      },
+      "long_strings": [],
+      "duplicates": {}
+    },
+    {
+      "status": "ok",
+      "name": "get_user_profile",
+      "layer": "tool_envelope_reproduced",
+      "kind": "profile_summary",
+      "utf8_bytes": 514,
+      "ascii_escaped_bytes_for_reference": 646,
+      "json_chars": 426,
+      "timing": {
+        "cold_ms": 68.03,
+        "warm_median_ms": 69.876,
+        "warm_min_ms": 64.862,
+        "warm_max_ms": 71.655,
+        "samples_ms": [
+          68.03,
+          64.862,
+          70.658,
+          70.501,
+          69.25,
+          66.477,
+          71.655
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "schema_version",
+          "bytes": 18,
+          "type": "str",
+          "len": 16
+        },
+        {
+          "path": "games",
+          "bytes": 29,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "games.total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "games.analysed",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice",
+          "bytes": 28,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "practice.total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "preferences",
+          "bytes": 93,
+          "type": "dict",
+          "len": 4
+        },
+        {
+          "path": "preferences.answers",
+          "bytes": 2,
+          "type": "dict",
+          "len": 0
+        },
+        {
+          "path": "preferences.revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "preferences.status",
+          "bytes": 5,
+          "type": "str",
+          "len": 3
+        },
+        {
+          "path": "preferences.facts_origin",
+          "bytes": 28,
+          "type": "str",
+          "len": 26
+        },
+        {
+          "path": "memories",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "has_more_memories",
+          "bytes": 5,
+          "type": "bool"
+        },
+        {
+          "path": "limitations",
+          "bytes": 140,
+          "type": "list",
+          "len": 2
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "schema_version",
+          "bytes": 18,
+          "type": "str",
+          "len": 16
+        },
+        {
+          "path": "games",
+          "bytes": 29,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "games.total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "games.analysed",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice",
+          "bytes": 28,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "practice.total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "preferences",
+          "bytes": 93,
+          "type": "dict",
+          "len": 4
+        },
+        {
+          "path": "preferences.answers",
+          "bytes": 2,
+          "type": "dict",
+          "len": 0
+        },
+        {
+          "path": "preferences.revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "preferences.status",
+          "bytes": 5,
+          "type": "str",
+          "len": 3
+        },
+        {
+          "path": "preferences.facts_origin",
+          "bytes": 28,
+          "type": "str",
+          "len": 26
+        },
+        {
+          "path": "memories",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "has_more_memories",
+          "bytes": 5,
+          "type": "bool"
+        },
+        {
+          "path": "limitations",
+          "bytes": 140,
+          "type": "list",
+          "len": 2
+        }
+      ],
+      "records": {
+        "games": 2,
+        "practice": 2,
+        "preferences": 4,
+        "memories": 0,
+        "limitations": 2,
+        "_games_total": 34,
+        "_bytes": 431
+      },
+      "long_strings": [],
+      "duplicates": {}
+    },
+    {
+      "status": "ok",
+      "name": "profile_full",
+      "layer": "data_function",
+      "kind": "profile_detail",
+      "utf8_bytes": 156356,
+      "ascii_escaped_bytes_for_reference": 161735,
+      "json_chars": 152770,
+      "timing": {
+        "cold_ms": 228.439,
+        "warm_median_ms": 226.714,
+        "warm_min_ms": 214.301,
+        "warm_max_ms": 286.989,
+        "samples_ms": [
+          228.439,
+          286.989,
+          237.733,
+          229.035,
+          218.802,
+          214.301,
+          224.393
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "schema_version",
+          "bytes": 20,
+          "type": "str",
+          "len": 18
+        },
+        {
+          "path": "metrics",
+          "bytes": 133242,
+          "type": "list",
+          "len": 6
+        },
+        {
+          "path": "metrics[0].name",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "metrics[0].samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence",
+          "bytes": 8500,
+          "type": "list",
+          "len": 29
+        },
+        {
+          "path": "metrics[0].updated_at",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "metrics[0].affected_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].error_count",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].error_rate",
+          "bytes": 5,
+          "type": "float"
+        },
+        {
+          "path": "metrics[0].status",
+          "bytes": 20,
+          "type": "str",
+          "len": 18
+        },
+        {
+          "path": "metrics[0].confidence",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].confidence_kind",
+          "bytes": 26,
+          "type": "str",
+          "len": 24
+        },
+        {
+          "path": "metrics[0].window",
+          "bytes": 28,
+          "type": "str",
+          "len": 26
+        },
+        {
+          "path": "metrics[0].interpretation",
+          "bytes": 41,
+          "type": "str",
+          "len": 13
+        },
+        {
+          "path": "practice",
+          "bytes": 55,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "practice.n",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.mean_ms",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "training",
+          "bytes": 1068,
+          "type": "dict",
+          "len": 12
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "schema_version",
+          "bytes": 20,
+          "type": "str",
+          "len": 18
+        },
+        {
+          "path": "metrics",
+          "bytes": 133242,
+          "type": "list",
+          "len": 6
+        },
+        {
+          "path": "metrics[0].name",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "metrics[0].samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence",
+          "bytes": 8500,
+          "type": "list",
+          "len": 29
+        },
+        {
+          "path": "metrics[0].evidence[0].position_id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "metrics[0].evidence[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "metrics[0].evidence[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence[0].position_ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence[0].fen",
+          "bytes": 68,
+          "type": "str",
+          "len": 66
+        },
+        {
+          "path": "metrics[0].evidence[0].loss_cp",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence[0].findings",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "metrics[0].evidence[0].concept_evidence",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "metrics[0].evidence[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "metrics[0].updated_at",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "metrics[0].affected_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].error_count",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].error_rate",
+          "bytes": 5,
+          "type": "float"
+        },
+        {
+          "path": "metrics[0].status",
+          "bytes": 20,
+          "type": "str",
+          "len": 18
+        },
+        {
+          "path": "metrics[0].confidence",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].confidence_kind",
+          "bytes": 26,
+          "type": "str",
+          "len": 24
+        },
+        {
+          "path": "metrics[0].window",
+          "bytes": 28,
+          "type": "str",
+          "len": 26
+        },
+        {
+          "path": "metrics[0].interpretation",
+          "bytes": 41,
+          "type": "str",
+          "len": 13
+        },
+        {
+          "path": "practice",
+          "bytes": 55,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "practice.n",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.mean_ms",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "training",
+          "bytes": 1068,
+          "type": "dict",
+          "len": 12
+        },
+        {
+          "path": "training.attempts",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.unique_puzzles",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.unassisted_correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.verified_attempts",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.legacy_attempts",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "training.recent_samples",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.recent_unique_puzzles",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.recent_accuracy",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "training.error_types",
+          "bytes": 18,
+          "type": "dict",
+          "len": 1
+        },
+        {
+          "path": "training.error_types.missed_mate",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "training.by_theme",
+          "bytes": 633,
+          "type": "dict",
+          "len": 11
+        },
+        {
+          "path": "training.by_theme.mate",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.mateIn1",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.middlegame",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.oneMove",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.dovetailMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.pin",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.smotheredMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.endgame",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.hangingPiece",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.backRankMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.skewer",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.updated_at",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "training.limitations",
+          "bytes": 134,
+          "type": "list",
+          "len": 2
+        },
+        {
+          "path": "games",
+          "bytes": 21646,
+          "type": "list",
+          "len": 34
+        },
+        {
+          "path": "games[0].id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "games[0].headers",
+          "bytes": 344,
+          "type": "dict",
+          "len": 15
+        },
+        {
+          "path": "games[0].headers.Event",
+          "bytes": 23,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "games[0].headers.Site",
+          "bytes": 22,
+          "type": "str",
+          "len": 20
+        },
+        {
+          "path": "games[0].headers.Date",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "games[0].headers.Round",
+          "bytes": 3,
+          "type": "str",
+          "len": 1
+        }
+      ],
+      "records": {
+        "metrics": 6,
+        "practice": 3,
+        "training": 12,
+        "games": 34,
+        "memories": 0,
+        "limitations": 3,
+        "_bytes": 156356
+      },
+      "long_strings": [],
+      "duplicates": {
+        "metrics": {
+          "duplicate_items": 0,
+          "groups": {}
+        },
+        "games": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "profile_full",
+      "layer": "tool_envelope_reproduced",
+      "kind": "profile_detail",
+      "utf8_bytes": 177489,
+      "ascii_escaped_bytes_for_reference": 182868,
+      "json_chars": 173903,
+      "timing": {
+        "cold_ms": 226.031,
+        "warm_median_ms": 226.066,
+        "warm_min_ms": 218.926,
+        "warm_max_ms": 271.648,
+        "samples_ms": [
+          226.031,
+          218.926,
+          224.661,
+          271.648,
+          226.515,
+          226.053,
+          226.08
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "schema_version",
+          "bytes": 20,
+          "type": "str",
+          "len": 18
+        },
+        {
+          "path": "metrics",
+          "bytes": 133242,
+          "type": "list",
+          "len": 6
+        },
+        {
+          "path": "metrics[0].name",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "metrics[0].samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence",
+          "bytes": 8500,
+          "type": "list",
+          "len": 29
+        },
+        {
+          "path": "metrics[0].updated_at",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "metrics[0].affected_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].error_count",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].error_rate",
+          "bytes": 5,
+          "type": "float"
+        },
+        {
+          "path": "metrics[0].status",
+          "bytes": 20,
+          "type": "str",
+          "len": 18
+        },
+        {
+          "path": "metrics[0].confidence",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].confidence_kind",
+          "bytes": 26,
+          "type": "str",
+          "len": 24
+        },
+        {
+          "path": "metrics[0].window",
+          "bytes": 28,
+          "type": "str",
+          "len": 26
+        },
+        {
+          "path": "metrics[0].interpretation",
+          "bytes": 41,
+          "type": "str",
+          "len": 13
+        },
+        {
+          "path": "practice",
+          "bytes": 55,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "practice.n",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.mean_ms",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "training",
+          "bytes": 1068,
+          "type": "dict",
+          "len": 12
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "schema_version",
+          "bytes": 20,
+          "type": "str",
+          "len": 18
+        },
+        {
+          "path": "metrics",
+          "bytes": 133242,
+          "type": "list",
+          "len": 6
+        },
+        {
+          "path": "metrics[0].name",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "metrics[0].samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence",
+          "bytes": 8500,
+          "type": "list",
+          "len": 29
+        },
+        {
+          "path": "metrics[0].evidence[0].position_id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "metrics[0].evidence[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "metrics[0].evidence[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence[0].position_ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence[0].fen",
+          "bytes": 68,
+          "type": "str",
+          "len": 66
+        },
+        {
+          "path": "metrics[0].evidence[0].loss_cp",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].evidence[0].findings",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "metrics[0].evidence[0].concept_evidence",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "metrics[0].evidence[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "metrics[0].updated_at",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "metrics[0].affected_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].error_count",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].error_rate",
+          "bytes": 5,
+          "type": "float"
+        },
+        {
+          "path": "metrics[0].status",
+          "bytes": 20,
+          "type": "str",
+          "len": 18
+        },
+        {
+          "path": "metrics[0].confidence",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "metrics[0].confidence_kind",
+          "bytes": 26,
+          "type": "str",
+          "len": 24
+        },
+        {
+          "path": "metrics[0].window",
+          "bytes": 28,
+          "type": "str",
+          "len": 26
+        },
+        {
+          "path": "metrics[0].interpretation",
+          "bytes": 41,
+          "type": "str",
+          "len": 13
+        },
+        {
+          "path": "practice",
+          "bytes": 55,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "practice.n",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "practice.mean_ms",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "training",
+          "bytes": 1068,
+          "type": "dict",
+          "len": 12
+        },
+        {
+          "path": "training.attempts",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.unique_puzzles",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.unassisted_correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.verified_attempts",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.legacy_attempts",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "training.recent_samples",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.recent_unique_puzzles",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "training.recent_accuracy",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "training.error_types",
+          "bytes": 18,
+          "type": "dict",
+          "len": 1
+        },
+        {
+          "path": "training.error_types.missed_mate",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "training.by_theme",
+          "bytes": 633,
+          "type": "dict",
+          "len": 11
+        },
+        {
+          "path": "training.by_theme.mate",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.mateIn1",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.middlegame",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.oneMove",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.dovetailMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.pin",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.smotheredMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.endgame",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.hangingPiece",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.backRankMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.by_theme.skewer",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "training.updated_at",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "training.limitations",
+          "bytes": 134,
+          "type": "list",
+          "len": 2
+        },
+        {
+          "path": "games",
+          "bytes": 21646,
+          "type": "list",
+          "len": 34
+        },
+        {
+          "path": "games[0].id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "games[0].headers",
+          "bytes": 344,
+          "type": "dict",
+          "len": 15
+        },
+        {
+          "path": "games[0].headers.Event",
+          "bytes": 23,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "games[0].headers.Site",
+          "bytes": 22,
+          "type": "str",
+          "len": 20
+        },
+        {
+          "path": "games[0].headers.Date",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "games[0].headers.Round",
+          "bytes": 3,
+          "type": "str",
+          "len": 1
+        }
+      ],
+      "records": {
+        "metrics": 6,
+        "practice": 3,
+        "training": 12,
+        "games": 34,
+        "memories": 0,
+        "limitations": 3,
+        "_bytes": 156356
+      },
+      "long_strings": [],
+      "duplicates": {
+        "metrics": {
+          "duplicate_items": 0,
+          "groups": {}
+        },
+        "games": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "get_user_category_stats",
+      "layer": "data_function",
+      "kind": "category_stats",
+      "utf8_bytes": 458,
+      "ascii_escaped_bytes_for_reference": 521,
+      "json_chars": 416,
+      "timing": {
+        "cold_ms": 24.854,
+        "warm_median_ms": 25.124,
+        "warm_min_ms": 23.952,
+        "warm_max_ms": 27.446,
+        "samples_ms": [
+          24.854,
+          25.415,
+          26.167,
+          24.707,
+          27.446,
+          23.952,
+          24.833
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "items",
+          "bytes": 320,
+          "type": "list",
+          "len": 3
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].mean_loss_cp",
+          "bytes": 17,
+          "type": "float"
+        },
+        {
+          "path": "items[0].error_moves",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "scope",
+          "bytes": 32,
+          "type": "str",
+          "len": 30
+        },
+        {
+          "path": "limitations",
+          "bytes": 67,
+          "type": "list",
+          "len": 1
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "items",
+          "bytes": 320,
+          "type": "list",
+          "len": 3
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].mean_loss_cp",
+          "bytes": 17,
+          "type": "float"
+        },
+        {
+          "path": "items[0].error_moves",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "scope",
+          "bytes": 32,
+          "type": "str",
+          "len": 30
+        },
+        {
+          "path": "limitations",
+          "bytes": 67,
+          "type": "list",
+          "len": 1
+        }
+      ],
+      "records": {
+        "items": 3,
+        "limitations": 1,
+        "_distinct_game_ids": 0,
+        "_findings_total": 0,
+        "_bytes": 458
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "get_user_category_stats",
+      "layer": "tool_envelope_reproduced",
+      "kind": "category_stats",
+      "utf8_bytes": 547,
+      "ascii_escaped_bytes_for_reference": 610,
+      "json_chars": 505,
+      "timing": {
+        "cold_ms": 24.332,
+        "warm_median_ms": 25.968,
+        "warm_min_ms": 24.7,
+        "warm_max_ms": 26.675,
+        "samples_ms": [
+          24.332,
+          26.675,
+          25.803,
+          26.282,
+          26.127,
+          25.809,
+          24.7
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "items",
+          "bytes": 320,
+          "type": "list",
+          "len": 3
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].mean_loss_cp",
+          "bytes": 17,
+          "type": "float"
+        },
+        {
+          "path": "items[0].error_moves",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "scope",
+          "bytes": 32,
+          "type": "str",
+          "len": 30
+        },
+        {
+          "path": "limitations",
+          "bytes": 67,
+          "type": "list",
+          "len": 1
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "items",
+          "bytes": 320,
+          "type": "list",
+          "len": 3
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].mean_loss_cp",
+          "bytes": 17,
+          "type": "float"
+        },
+        {
+          "path": "items[0].error_moves",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "scope",
+          "bytes": 32,
+          "type": "str",
+          "len": 30
+        },
+        {
+          "path": "limitations",
+          "bytes": 67,
+          "type": "list",
+          "len": 1
+        }
+      ],
+      "records": {
+        "items": 3,
+        "limitations": 1,
+        "_distinct_game_ids": 0,
+        "_findings_total": 0,
+        "_bytes": 458
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "get_user_evidence",
+      "layer": "data_function",
+      "kind": "evidence_page",
+      "utf8_bytes": 20630,
+      "ascii_escaped_bytes_for_reference": 21029,
+      "json_chars": 20364,
+      "timing": {
+        "cold_ms": 43.166,
+        "warm_median_ms": 40.615,
+        "warm_min_ms": 38.61,
+        "warm_max_ms": 41.762,
+        "samples_ms": [
+          43.166,
+          38.61,
+          39.997,
+          41.762,
+          40.66,
+          40.706,
+          40.571
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "status",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items",
+          "bytes": 20528,
+          "type": "list",
+          "len": 10
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 62,
+          "type": "str",
+          "len": 60
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].loss_cp",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].classification",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].findings",
+          "bytes": 2234,
+          "type": "list",
+          "len": 1
+        },
+        {
+          "path": "total",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "returned",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "limit",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "offset",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "has_more",
+          "bytes": 4,
+          "type": "bool"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "status",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items",
+          "bytes": 20528,
+          "type": "list",
+          "len": 10
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 62,
+          "type": "str",
+          "len": 60
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].loss_cp",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].classification",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].findings",
+          "bytes": 2234,
+          "type": "list",
+          "len": 1
+        },
+        {
+          "path": "items[0].findings[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].move_no",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].side",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].findings[0].san",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].findings[0].uci",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].findings[0].from",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items[0].findings[0].to",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items[0].findings[0].fen",
+          "bytes": 62,
+          "type": "str",
+          "len": 60
+        },
+        {
+          "path": "items[0].findings[0].is_player",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].findings[0].cp_before",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].cp_after",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].eval_before",
+          "bytes": 5,
+          "type": "str",
+          "len": 3
+        },
+        {
+          "path": "items[0].findings[0].eval_after",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].findings[0].best",
+          "bytes": 92,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "items[0].findings[0].best_is_played",
+          "bytes": 5,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].findings[0].mate_before",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].mate_after",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].findings[0].pv_after",
+          "bytes": 72,
+          "type": "list",
+          "len": 9
+        },
+        {
+          "path": "items[0].findings[0].engine_before",
+          "bytes": 548,
+          "type": "dict",
+          "len": 10
+        },
+        {
+          "path": "items[0].findings[0].engine_after",
+          "bytes": 743,
+          "type": "dict",
+          "len": 10
+        },
+        {
+          "path": "items[0].findings[0].loss",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].tag",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].findings[0].kp_id",
+          "bytes": 5,
+          "type": "str",
+          "len": 3
+        },
+        {
+          "path": "items[0].findings[0].motif",
+          "bytes": 13,
+          "type": "str",
+          "len": 11
+        },
+        {
+          "path": "items[0].findings[0].title",
+          "bytes": 17,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].findings[0].detail",
+          "bytes": 25,
+          "type": "str",
+          "len": 11
+        },
+        {
+          "path": "items[0].findings[0].similar_query",
+          "bytes": 86,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "items[0].findings[0].severity",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].level",
+          "bytes": 8,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items[0].findings[0].better",
+          "bytes": 92,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "total",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "returned",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "limit",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "offset",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "has_more",
+          "bytes": 4,
+          "type": "bool"
+        }
+      ],
+      "records": {
+        "items": 10,
+        "_distinct_game_ids": 8,
+        "_findings_total": 5,
+        "_bytes": 20630
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "get_user_evidence",
+      "layer": "tool_envelope_reproduced",
+      "kind": "evidence_page",
+      "utf8_bytes": 23729,
+      "ascii_escaped_bytes_for_reference": 24128,
+      "json_chars": 23463,
+      "timing": {
+        "cold_ms": 39.055,
+        "warm_median_ms": 41.87,
+        "warm_min_ms": 38.237,
+        "warm_max_ms": 44.486,
+        "samples_ms": [
+          39.055,
+          38.237,
+          41.821,
+          42.734,
+          40.467,
+          44.486,
+          41.918
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "status",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items",
+          "bytes": 20528,
+          "type": "list",
+          "len": 10
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 62,
+          "type": "str",
+          "len": 60
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].loss_cp",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].classification",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].findings",
+          "bytes": 2234,
+          "type": "list",
+          "len": 1
+        },
+        {
+          "path": "total",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "returned",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "limit",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "offset",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "has_more",
+          "bytes": 4,
+          "type": "bool"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "status",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items",
+          "bytes": 20528,
+          "type": "list",
+          "len": 10
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 62,
+          "type": "str",
+          "len": 60
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].loss_cp",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].classification",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].findings",
+          "bytes": 2234,
+          "type": "list",
+          "len": 1
+        },
+        {
+          "path": "items[0].findings[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].move_no",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].side",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].findings[0].san",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].findings[0].uci",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].findings[0].from",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items[0].findings[0].to",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items[0].findings[0].fen",
+          "bytes": 62,
+          "type": "str",
+          "len": 60
+        },
+        {
+          "path": "items[0].findings[0].is_player",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].findings[0].cp_before",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].cp_after",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].eval_before",
+          "bytes": 5,
+          "type": "str",
+          "len": 3
+        },
+        {
+          "path": "items[0].findings[0].eval_after",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].findings[0].best",
+          "bytes": 92,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "items[0].findings[0].best_is_played",
+          "bytes": 5,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].findings[0].mate_before",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].mate_after",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].findings[0].pv_after",
+          "bytes": 72,
+          "type": "list",
+          "len": 9
+        },
+        {
+          "path": "items[0].findings[0].engine_before",
+          "bytes": 548,
+          "type": "dict",
+          "len": 10
+        },
+        {
+          "path": "items[0].findings[0].engine_after",
+          "bytes": 743,
+          "type": "dict",
+          "len": 10
+        },
+        {
+          "path": "items[0].findings[0].loss",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].tag",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].findings[0].kp_id",
+          "bytes": 5,
+          "type": "str",
+          "len": 3
+        },
+        {
+          "path": "items[0].findings[0].motif",
+          "bytes": 13,
+          "type": "str",
+          "len": 11
+        },
+        {
+          "path": "items[0].findings[0].title",
+          "bytes": 17,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].findings[0].detail",
+          "bytes": 25,
+          "type": "str",
+          "len": 11
+        },
+        {
+          "path": "items[0].findings[0].similar_query",
+          "bytes": 86,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "items[0].findings[0].severity",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].findings[0].level",
+          "bytes": 8,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items[0].findings[0].better",
+          "bytes": 92,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "total",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "returned",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "limit",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "offset",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "has_more",
+          "bytes": 4,
+          "type": "bool"
+        }
+      ],
+      "records": {
+        "items": 10,
+        "_distinct_game_ids": 8,
+        "_findings_total": 5,
+        "_bytes": 20630
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "get_user_opening_summary",
+      "layer": "data_function",
+      "kind": "opening_summary",
+      "utf8_bytes": 6334,
+      "ascii_escaped_bytes_for_reference": 6724,
+      "json_chars": 6074,
+      "timing": {
+        "cold_ms": 128.88,
+        "warm_median_ms": 128.902,
+        "warm_min_ms": 125.231,
+        "warm_max_ms": 134.954,
+        "samples_ms": [
+          128.88,
+          134.954,
+          128.415,
+          129.996,
+          129.306,
+          125.231,
+          128.498
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "status",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items",
+          "bytes": 5836,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].eco",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].color",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].wins",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].draws",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].losses",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].unknown_results",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].loss_samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].error_moves",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence",
+          "bytes": 840,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].last_played",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].recognition",
+          "bytes": 24,
+          "type": "str",
+          "len": 22
+        },
+        {
+          "path": "items[0].game_ids",
+          "bytes": 180,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].analysed_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].result_samples",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_rate",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].win_rate",
+          "bytes": 3,
+          "type": "float"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "status",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items",
+          "bytes": 5836,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].eco",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].color",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].wins",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].draws",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].losses",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].unknown_results",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].loss_samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].error_moves",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence",
+          "bytes": 840,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].evidence[0].position_id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].evidence[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].evidence[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence[0].loss_cp",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence[0].analysis_version",
+          "bytes": 19,
+          "type": "str",
+          "len": 17
+        },
+        {
+          "path": "items[0].last_played",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].recognition",
+          "bytes": 24,
+          "type": "str",
+          "len": 22
+        },
+        {
+          "path": "items[0].game_ids",
+          "bytes": 180,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].analysed_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].result_samples",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_rate",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].win_rate",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].frequency",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "items[0].mean_loss_cp",
+          "bytes": 16,
+          "type": "float"
+        },
+        {
+          "path": "items[0].analysis_coverage",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "items[0].weakness_status",
+          "bytes": 11,
+          "type": "str",
+          "len": 9
+        },
+        {
+          "path": "items[0].evidence_total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].game_ids_total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "total",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "returned",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "limit",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "offset",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "has_more",
+          "bytes": 5,
+          "type": "bool"
+        },
+        {
+          "path": "total_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metric_scope",
+          "bytes": 166,
+          "type": "str",
+          "len": 68
+        },
+        {
+          "path": "limitations",
+          "bytes": 179,
+          "type": "list",
+          "len": 2
+        }
+      ],
+      "records": {
+        "items": 5,
+        "limitations": 2,
+        "_distinct_game_ids": 0,
+        "_findings_total": 0,
+        "_games_total": 34,
+        "_bytes": 6334
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "get_user_opening_summary",
+      "layer": "tool_envelope_reproduced",
+      "kind": "opening_summary",
+      "utf8_bytes": 6973,
+      "ascii_escaped_bytes_for_reference": 7363,
+      "json_chars": 6713,
+      "timing": {
+        "cold_ms": 131.786,
+        "warm_median_ms": 127.45,
+        "warm_min_ms": 123.448,
+        "warm_max_ms": 134.931,
+        "samples_ms": [
+          131.786,
+          124.441,
+          127.083,
+          123.448,
+          127.817,
+          130.18,
+          134.931
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "status",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items",
+          "bytes": 5836,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].eco",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].color",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].wins",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].draws",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].losses",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].unknown_results",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].loss_samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].error_moves",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence",
+          "bytes": 840,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].last_played",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].recognition",
+          "bytes": 24,
+          "type": "str",
+          "len": 22
+        },
+        {
+          "path": "items[0].game_ids",
+          "bytes": 180,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].analysed_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].result_samples",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_rate",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].win_rate",
+          "bytes": 3,
+          "type": "float"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "status",
+          "bytes": 4,
+          "type": "str",
+          "len": 2
+        },
+        {
+          "path": "items",
+          "bytes": 5836,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].eco",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].color",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].wins",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].draws",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].losses",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].unknown_results",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].loss_samples",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].error_moves",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence",
+          "bytes": 840,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].evidence[0].position_id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].evidence[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].evidence[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence[0].loss_cp",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence[0].analysis_version",
+          "bytes": 19,
+          "type": "str",
+          "len": 17
+        },
+        {
+          "path": "items[0].last_played",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].recognition",
+          "bytes": 24,
+          "type": "str",
+          "len": 22
+        },
+        {
+          "path": "items[0].game_ids",
+          "bytes": 180,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].analysed_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].result_samples",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_rate",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].win_rate",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].frequency",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "items[0].mean_loss_cp",
+          "bytes": 16,
+          "type": "float"
+        },
+        {
+          "path": "items[0].analysis_coverage",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "items[0].weakness_status",
+          "bytes": 11,
+          "type": "str",
+          "len": 9
+        },
+        {
+          "path": "items[0].evidence_total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].game_ids_total",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "total",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "returned",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "limit",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "offset",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "has_more",
+          "bytes": 5,
+          "type": "bool"
+        },
+        {
+          "path": "total_games",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "metric_scope",
+          "bytes": 166,
+          "type": "str",
+          "len": 68
+        },
+        {
+          "path": "limitations",
+          "bytes": 179,
+          "type": "list",
+          "len": 2
+        }
+      ],
+      "records": {
+        "items": 5,
+        "limitations": 2,
+        "_distinct_game_ids": 0,
+        "_findings_total": 0,
+        "_games_total": 34,
+        "_bytes": 6334
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "search_user_positions",
+      "layer": "data_function",
+      "kind": "evidence_search",
+      "utf8_bytes": 3659,
+      "ascii_escaped_bytes_for_reference": 3719,
+      "json_chars": 3619,
+      "timing": {
+        "cold_ms": 213.219,
+        "warm_median_ms": 209.614,
+        "warm_min_ms": 194.549,
+        "warm_max_ms": 213.119,
+        "samples_ms": [
+          213.219,
+          205.68,
+          194.549,
+          209.451,
+          213.119,
+          210.506,
+          209.777
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "items",
+          "bytes": 3572,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 66,
+          "type": "str",
+          "len": 64
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].evidence",
+          "bytes": 337,
+          "type": "dict",
+          "len": 8
+        },
+        {
+          "path": "items[0].score",
+          "bytes": 6,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components",
+          "bytes": 119,
+          "type": "dict",
+          "len": 7
+        },
+        {
+          "path": "method",
+          "bytes": 38,
+          "type": "str",
+          "len": 36
+        },
+        {
+          "path": "total_candidates",
+          "bytes": 4,
+          "type": "int"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "items",
+          "bytes": 3572,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 66,
+          "type": "str",
+          "len": 64
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].evidence",
+          "bytes": 337,
+          "type": "dict",
+          "len": 8
+        },
+        {
+          "path": "items[0].evidence.findings",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "items[0].evidence.loss_cp",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence.tag",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].evidence.is_player",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].evidence.best",
+          "bytes": 212,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "items[0].evidence.played",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].evidence.cp_before",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence.cp_after",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score",
+          "bytes": 6,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components",
+          "bytes": 119,
+          "type": "dict",
+          "len": 7
+        },
+        {
+          "path": "items[0].score_components.exact",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_components.pawn_structure",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components.material",
+          "bytes": 4,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components.phase",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_components.query",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_components.structural_tags",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components.layout",
+          "bytes": 5,
+          "type": "float"
+        },
+        {
+          "path": "method",
+          "bytes": 38,
+          "type": "str",
+          "len": 36
+        },
+        {
+          "path": "total_candidates",
+          "bytes": 4,
+          "type": "int"
+        }
+      ],
+      "records": {
+        "items": 5,
+        "_distinct_game_ids": 1,
+        "_findings_total": 0,
+        "_bytes": 3659
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "search_user_positions",
+      "layer": "tool_envelope_reproduced",
+      "kind": "evidence_search",
+      "utf8_bytes": 4256,
+      "ascii_escaped_bytes_for_reference": 4316,
+      "json_chars": 4216,
+      "timing": {
+        "cold_ms": 219.129,
+        "warm_median_ms": 211.782,
+        "warm_min_ms": 204.387,
+        "warm_max_ms": 266.889,
+        "samples_ms": [
+          219.129,
+          207.074,
+          211.813,
+          211.751,
+          216.329,
+          266.889,
+          204.387
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "items",
+          "bytes": 3572,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 66,
+          "type": "str",
+          "len": 64
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].evidence",
+          "bytes": 337,
+          "type": "dict",
+          "len": 8
+        },
+        {
+          "path": "items[0].score",
+          "bytes": 6,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components",
+          "bytes": 119,
+          "type": "dict",
+          "len": 7
+        },
+        {
+          "path": "method",
+          "bytes": 38,
+          "type": "str",
+          "len": 36
+        },
+        {
+          "path": "total_candidates",
+          "bytes": 4,
+          "type": "int"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "items",
+          "bytes": 3572,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "items[0].game_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "items[0].ply",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 66,
+          "type": "str",
+          "len": 64
+        },
+        {
+          "path": "items[0].phase",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "items[0].opening",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].evidence",
+          "bytes": 337,
+          "type": "dict",
+          "len": 8
+        },
+        {
+          "path": "items[0].evidence.findings",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "items[0].evidence.loss_cp",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence.tag",
+          "bytes": 4,
+          "type": "NoneType"
+        },
+        {
+          "path": "items[0].evidence.is_player",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].evidence.best",
+          "bytes": 212,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "items[0].evidence.played",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].evidence.cp_before",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].evidence.cp_after",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score",
+          "bytes": 6,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components",
+          "bytes": 119,
+          "type": "dict",
+          "len": 7
+        },
+        {
+          "path": "items[0].score_components.exact",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_components.pawn_structure",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components.material",
+          "bytes": 4,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components.phase",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_components.query",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "items[0].score_components.structural_tags",
+          "bytes": 3,
+          "type": "float"
+        },
+        {
+          "path": "items[0].score_components.layout",
+          "bytes": 5,
+          "type": "float"
+        },
+        {
+          "path": "method",
+          "bytes": 38,
+          "type": "str",
+          "len": 36
+        },
+        {
+          "path": "total_candidates",
+          "bytes": 4,
+          "type": "int"
+        }
+      ],
+      "records": {
+        "items": 5,
+        "_distinct_game_ids": 1,
+        "_findings_total": 0,
+        "_bytes": 3659
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "get_training_plan",
+      "layer": "data_function",
+      "kind": "training_plan",
+      "utf8_bytes": 4504,
+      "ascii_escaped_bytes_for_reference": 5074,
+      "json_chars": 4124,
+      "timing": {
+        "cold_ms": 11.966,
+        "warm_median_ms": 11.874,
+        "warm_min_ms": 10.415,
+        "warm_max_ms": 13.765,
+        "samples_ms": [
+          11.966,
+          12.007,
+          10.415,
+          11.74,
+          12.702,
+          13.765,
+          11.479
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "plan",
+          "bytes": 772,
+          "type": "dict",
+          "len": 8
+        },
+        {
+          "path": "plan.id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "plan.learner_id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "plan.revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "plan.status",
+          "bytes": 8,
+          "type": "str",
+          "len": 6
+        },
+        {
+          "path": "plan.goal",
+          "bytes": 225,
+          "type": "str",
+          "len": 75
+        },
+        {
+          "path": "plan.config",
+          "bytes": 361,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "plan.created_at",
+          "bytes": 17,
+          "type": "float"
+        },
+        {
+          "path": "plan.updated_at",
+          "bytes": 15,
+          "type": "float"
+        },
+        {
+          "path": "tasks",
+          "bytes": 2547,
+          "type": "list",
+          "len": 14
+        },
+        {
+          "path": "tasks[0].id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "tasks[0].plan_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "tasks[0].day",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "tasks[0].theme",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "tasks[0].target",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "tasks[0].completed",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "tasks[0].status",
+          "bytes": 11,
+          "type": "str",
+          "len": 9
+        },
+        {
+          "path": "revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "progress",
+          "bytes": 54,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "progress.completed",
+          "bytes": 1,
+          "type": "int"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "plan",
+          "bytes": 772,
+          "type": "dict",
+          "len": 8
+        },
+        {
+          "path": "plan.id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "plan.learner_id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "plan.revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "plan.status",
+          "bytes": 8,
+          "type": "str",
+          "len": 6
+        },
+        {
+          "path": "plan.goal",
+          "bytes": 225,
+          "type": "str",
+          "len": 75
+        },
+        {
+          "path": "plan.config",
+          "bytes": 361,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "plan.config.daily_count",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "plan.config.days",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "plan.config.goal",
+          "bytes": 225,
+          "type": "str",
+          "len": 75
+        },
+        {
+          "path": "plan.config.rating_max",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "plan.config.rating_min",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "plan.config.themes",
+          "bytes": 44,
+          "type": "list",
+          "len": 4
+        },
+        {
+          "path": "plan.created_at",
+          "bytes": 17,
+          "type": "float"
+        },
+        {
+          "path": "plan.updated_at",
+          "bytes": 15,
+          "type": "float"
+        },
+        {
+          "path": "tasks",
+          "bytes": 2547,
+          "type": "list",
+          "len": 14
+        },
+        {
+          "path": "tasks[0].id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "tasks[0].plan_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "tasks[0].day",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "tasks[0].theme",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "tasks[0].target",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "tasks[0].completed",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "tasks[0].status",
+          "bytes": 11,
+          "type": "str",
+          "len": 9
+        },
+        {
+          "path": "revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "progress",
+          "bytes": 54,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "progress.completed",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "progress.target",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "progress.carried_completed",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "summary",
+          "bytes": 1068,
+          "type": "dict",
+          "len": 12
+        },
+        {
+          "path": "summary.attempts",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.unique_puzzles",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.unassisted_correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.verified_attempts",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.legacy_attempts",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "summary.recent_samples",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.recent_unique_puzzles",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.recent_accuracy",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "summary.error_types",
+          "bytes": 18,
+          "type": "dict",
+          "len": 1
+        },
+        {
+          "path": "summary.error_types.missed_mate",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "summary.by_theme",
+          "bytes": 633,
+          "type": "dict",
+          "len": 11
+        },
+        {
+          "path": "summary.by_theme.mate",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.mateIn1",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.middlegame",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.oneMove",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.dovetailMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.pin",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.smotheredMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.endgame",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.hangingPiece",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.backRankMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.skewer",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.updated_at",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "summary.limitations",
+          "bytes": 134,
+          "type": "list",
+          "len": 2
+        }
+      ],
+      "records": {
+        "plan": 8,
+        "tasks": 14,
+        "progress": 3,
+        "summary": 12,
+        "_bytes": 4504
+      },
+      "long_strings": [],
+      "duplicates": {
+        "tasks": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "get_training_plan",
+      "layer": "tool_envelope_reproduced",
+      "kind": "training_plan",
+      "utf8_bytes": 5063,
+      "ascii_escaped_bytes_for_reference": 5633,
+      "json_chars": 4683,
+      "timing": {
+        "cold_ms": 12.872,
+        "warm_median_ms": 12.857,
+        "warm_min_ms": 11.446,
+        "warm_max_ms": 13.939,
+        "samples_ms": [
+          12.872,
+          13.274,
+          11.446,
+          13.939,
+          12.61,
+          12.265,
+          13.105
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "plan",
+          "bytes": 772,
+          "type": "dict",
+          "len": 8
+        },
+        {
+          "path": "plan.id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "plan.learner_id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "plan.revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "plan.status",
+          "bytes": 8,
+          "type": "str",
+          "len": 6
+        },
+        {
+          "path": "plan.goal",
+          "bytes": 225,
+          "type": "str",
+          "len": 75
+        },
+        {
+          "path": "plan.config",
+          "bytes": 361,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "plan.created_at",
+          "bytes": 17,
+          "type": "float"
+        },
+        {
+          "path": "plan.updated_at",
+          "bytes": 15,
+          "type": "float"
+        },
+        {
+          "path": "tasks",
+          "bytes": 2547,
+          "type": "list",
+          "len": 14
+        },
+        {
+          "path": "tasks[0].id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "tasks[0].plan_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "tasks[0].day",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "tasks[0].theme",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "tasks[0].target",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "tasks[0].completed",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "tasks[0].status",
+          "bytes": 11,
+          "type": "str",
+          "len": 9
+        },
+        {
+          "path": "revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "progress",
+          "bytes": 54,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "progress.completed",
+          "bytes": 1,
+          "type": "int"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "plan",
+          "bytes": 772,
+          "type": "dict",
+          "len": 8
+        },
+        {
+          "path": "plan.id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "plan.learner_id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "plan.revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "plan.status",
+          "bytes": 8,
+          "type": "str",
+          "len": 6
+        },
+        {
+          "path": "plan.goal",
+          "bytes": 225,
+          "type": "str",
+          "len": 75
+        },
+        {
+          "path": "plan.config",
+          "bytes": 361,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "plan.config.daily_count",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "plan.config.days",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "plan.config.goal",
+          "bytes": 225,
+          "type": "str",
+          "len": 75
+        },
+        {
+          "path": "plan.config.rating_max",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "plan.config.rating_min",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "plan.config.themes",
+          "bytes": 44,
+          "type": "list",
+          "len": 4
+        },
+        {
+          "path": "plan.created_at",
+          "bytes": 17,
+          "type": "float"
+        },
+        {
+          "path": "plan.updated_at",
+          "bytes": 15,
+          "type": "float"
+        },
+        {
+          "path": "tasks",
+          "bytes": 2547,
+          "type": "list",
+          "len": 14
+        },
+        {
+          "path": "tasks[0].id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "tasks[0].plan_id",
+          "bytes": 34,
+          "type": "str",
+          "len": 32
+        },
+        {
+          "path": "tasks[0].day",
+          "bytes": 12,
+          "type": "str",
+          "len": 10
+        },
+        {
+          "path": "tasks[0].theme",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "tasks[0].target",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "tasks[0].completed",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "tasks[0].status",
+          "bytes": 11,
+          "type": "str",
+          "len": 9
+        },
+        {
+          "path": "revision",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "progress",
+          "bytes": 54,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "progress.completed",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "progress.target",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "progress.carried_completed",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "summary",
+          "bytes": 1068,
+          "type": "dict",
+          "len": 12
+        },
+        {
+          "path": "summary.attempts",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.unique_puzzles",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.unassisted_correct",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.verified_attempts",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.legacy_attempts",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "summary.recent_samples",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.recent_unique_puzzles",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "summary.recent_accuracy",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "summary.error_types",
+          "bytes": 18,
+          "type": "dict",
+          "len": 1
+        },
+        {
+          "path": "summary.error_types.missed_mate",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "summary.by_theme",
+          "bytes": 633,
+          "type": "dict",
+          "len": 11
+        },
+        {
+          "path": "summary.by_theme.mate",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.mateIn1",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.middlegame",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.oneMove",
+          "bytes": 45,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.dovetailMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.pin",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.smotheredMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.endgame",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.hangingPiece",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.backRankMate",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.by_theme.skewer",
+          "bytes": 42,
+          "type": "dict",
+          "len": 3
+        },
+        {
+          "path": "summary.updated_at",
+          "bytes": 18,
+          "type": "float"
+        },
+        {
+          "path": "summary.limitations",
+          "bytes": 134,
+          "type": "list",
+          "len": 2
+        }
+      ],
+      "records": {
+        "plan": 8,
+        "tasks": 14,
+        "progress": 3,
+        "summary": 12,
+        "_bytes": 4504
+      },
+      "long_strings": [],
+      "duplicates": {
+        "tasks": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "recommend_puzzles",
+      "layer": "data_function",
+      "kind": "practice_recommendation",
+      "utf8_bytes": 11311,
+      "ascii_escaped_bytes_for_reference": 11449,
+      "json_chars": 11219,
+      "timing": {
+        "cold_ms": 442.834,
+        "warm_median_ms": 432.751,
+        "warm_min_ms": 424.62,
+        "warm_max_ms": 466.108,
+        "samples_ms": [
+          442.834,
+          433.292,
+          424.62,
+          432.21,
+          466.108,
+          431.537,
+          446.006
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "items",
+          "bytes": 10075,
+          "type": "list",
+          "len": 8
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 56,
+          "type": "str",
+          "len": 54
+        },
+        {
+          "path": "items[0].pre",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].solution",
+          "bytes": 8,
+          "type": "list",
+          "len": 1
+        },
+        {
+          "path": "items[0].rating",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].themes",
+          "bytes": 44,
+          "type": "list",
+          "len": 4
+        },
+        {
+          "path": "items[0].nb_plays",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].popularity",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].training_key",
+          "bytes": 15,
+          "type": "str",
+          "len": 13
+        },
+        {
+          "path": "items[0].origin",
+          "bytes": 34,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "items[0].verified",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].accept_any_mate_in_one",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation",
+          "bytes": 904,
+          "type": "dict",
+          "len": 9
+        },
+        {
+          "path": "themes",
+          "bytes": 85,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "themes.oneMove",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mateIn3",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.veryLong",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mateIn1",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mate",
+          "bytes": 1,
+          "type": "int"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "items",
+          "bytes": 10075,
+          "type": "list",
+          "len": 8
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 56,
+          "type": "str",
+          "len": 54
+        },
+        {
+          "path": "items[0].pre",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].solution",
+          "bytes": 8,
+          "type": "list",
+          "len": 1
+        },
+        {
+          "path": "items[0].rating",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].themes",
+          "bytes": 44,
+          "type": "list",
+          "len": 4
+        },
+        {
+          "path": "items[0].nb_plays",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].popularity",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].training_key",
+          "bytes": 15,
+          "type": "str",
+          "len": 13
+        },
+        {
+          "path": "items[0].origin",
+          "bytes": 34,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "items[0].origin.kind",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].origin.id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].verified",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].accept_any_mate_in_one",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation",
+          "bytes": 904,
+          "type": "dict",
+          "len": 9
+        },
+        {
+          "path": "items[0].recommendation.score",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].recommendation.due",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation.wrong",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation.topic_evidence_weight",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].recommendation.source",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].recommendation.evidence_refs",
+          "bytes": 674,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].recommendation.difficulty_policy",
+          "bytes": 30,
+          "type": "str",
+          "len": 28
+        },
+        {
+          "path": "items[0].recommendation.specific_tactical_evidence",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation.explanation",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "themes",
+          "bytes": 85,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "themes.oneMove",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mateIn3",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.veryLong",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mateIn1",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mate",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.middlegame",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "rating_band",
+          "bytes": 12,
+          "type": "list",
+          "len": 2
+        },
+        {
+          "path": "practice_adjustment",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "profile_evidence",
+          "bytes": 1010,
+          "type": "list",
+          "len": 8
+        },
+        {
+          "path": "profile_evidence[0].position_id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "profile_evidence[0].metric",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "profile_evidence[0].confidence",
+          "bytes": 5,
+          "type": "float"
+        },
+        {
+          "path": "profile_evidence[0].themes",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "mode",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "empty_reason",
+          "bytes": 4,
+          "type": "NoneType"
+        }
+      ],
+      "records": {
+        "items": 8,
+        "themes": 6,
+        "rating_band": 2,
+        "profile_evidence": 8,
+        "_distinct_game_ids": 0,
+        "_findings_total": 0,
+        "_bytes": 11311
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        },
+        "profile_evidence": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    },
+    {
+      "status": "ok",
+      "name": "recommend_puzzles",
+      "layer": "tool_envelope_reproduced",
+      "kind": "practice_recommendation",
+      "utf8_bytes": 12756,
+      "ascii_escaped_bytes_for_reference": 12894,
+      "json_chars": 12664,
+      "timing": {
+        "cold_ms": 441.355,
+        "warm_median_ms": 439.215,
+        "warm_min_ms": 425.438,
+        "warm_max_ms": 463.854,
+        "samples_ms": [
+          441.355,
+          463.854,
+          441.535,
+          445.861,
+          426.782,
+          436.896,
+          425.438
+        ],
+        "repeat": 7
+      },
+      "top_level_fields": [
+        {
+          "path": "items",
+          "bytes": 10075,
+          "type": "list",
+          "len": 8
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 56,
+          "type": "str",
+          "len": 54
+        },
+        {
+          "path": "items[0].pre",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].solution",
+          "bytes": 8,
+          "type": "list",
+          "len": 1
+        },
+        {
+          "path": "items[0].rating",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].themes",
+          "bytes": 44,
+          "type": "list",
+          "len": 4
+        },
+        {
+          "path": "items[0].nb_plays",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].popularity",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].training_key",
+          "bytes": 15,
+          "type": "str",
+          "len": 13
+        },
+        {
+          "path": "items[0].origin",
+          "bytes": 34,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "items[0].verified",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].accept_any_mate_in_one",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation",
+          "bytes": 904,
+          "type": "dict",
+          "len": 9
+        },
+        {
+          "path": "themes",
+          "bytes": 85,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "themes.oneMove",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mateIn3",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.veryLong",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mateIn1",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mate",
+          "bytes": 1,
+          "type": "int"
+        }
+      ],
+      "field_tree": [
+        {
+          "path": "items",
+          "bytes": 10075,
+          "type": "list",
+          "len": 8
+        },
+        {
+          "path": "items[0].id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].fen",
+          "bytes": 56,
+          "type": "str",
+          "len": 54
+        },
+        {
+          "path": "items[0].pre",
+          "bytes": 6,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "items[0].solution",
+          "bytes": 8,
+          "type": "list",
+          "len": 1
+        },
+        {
+          "path": "items[0].rating",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].themes",
+          "bytes": 44,
+          "type": "list",
+          "len": 4
+        },
+        {
+          "path": "items[0].nb_plays",
+          "bytes": 4,
+          "type": "int"
+        },
+        {
+          "path": "items[0].popularity",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].training_key",
+          "bytes": 15,
+          "type": "str",
+          "len": 13
+        },
+        {
+          "path": "items[0].origin",
+          "bytes": 34,
+          "type": "dict",
+          "len": 2
+        },
+        {
+          "path": "items[0].origin.kind",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].origin.id",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "items[0].verified",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].accept_any_mate_in_one",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation",
+          "bytes": 904,
+          "type": "dict",
+          "len": 9
+        },
+        {
+          "path": "items[0].recommendation.score",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].recommendation.due",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation.wrong",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation.topic_evidence_weight",
+          "bytes": 2,
+          "type": "int"
+        },
+        {
+          "path": "items[0].recommendation.source",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "items[0].recommendation.evidence_refs",
+          "bytes": 674,
+          "type": "list",
+          "len": 5
+        },
+        {
+          "path": "items[0].recommendation.difficulty_policy",
+          "bytes": 30,
+          "type": "str",
+          "len": 28
+        },
+        {
+          "path": "items[0].recommendation.specific_tactical_evidence",
+          "bytes": 4,
+          "type": "bool"
+        },
+        {
+          "path": "items[0].recommendation.explanation",
+          "bytes": 14,
+          "type": "str",
+          "len": 4
+        },
+        {
+          "path": "themes",
+          "bytes": 85,
+          "type": "dict",
+          "len": 6
+        },
+        {
+          "path": "themes.oneMove",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mateIn3",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.veryLong",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mateIn1",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.mate",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "themes.middlegame",
+          "bytes": 1,
+          "type": "int"
+        },
+        {
+          "path": "rating_band",
+          "bytes": 12,
+          "type": "list",
+          "len": 2
+        },
+        {
+          "path": "practice_adjustment",
+          "bytes": 3,
+          "type": "int"
+        },
+        {
+          "path": "profile_evidence",
+          "bytes": 1010,
+          "type": "list",
+          "len": 8
+        },
+        {
+          "path": "profile_evidence[0].position_id",
+          "bytes": 37,
+          "type": "str",
+          "len": 35
+        },
+        {
+          "path": "profile_evidence[0].metric",
+          "bytes": 9,
+          "type": "str",
+          "len": 7
+        },
+        {
+          "path": "profile_evidence[0].confidence",
+          "bytes": 5,
+          "type": "float"
+        },
+        {
+          "path": "profile_evidence[0].themes",
+          "bytes": 2,
+          "type": "list",
+          "len": 0
+        },
+        {
+          "path": "mode",
+          "bytes": 7,
+          "type": "str",
+          "len": 5
+        },
+        {
+          "path": "empty_reason",
+          "bytes": 4,
+          "type": "NoneType"
+        }
+      ],
+      "records": {
+        "items": 8,
+        "themes": 6,
+        "rating_band": 2,
+        "profile_evidence": 8,
+        "_distinct_game_ids": 0,
+        "_findings_total": 0,
+        "_bytes": 11311
+      },
+      "long_strings": [],
+      "duplicates": {
+        "items": {
+          "duplicate_items": 0,
+          "groups": {}
+        },
+        "profile_evidence": {
+          "duplicate_items": 0,
+          "groups": {}
+        }
+      }
+    }
+  ],
+  "slim_variants": {
+    "profile_summary": {
+      "full_bytes": 431,
+      "slim_bytes": 164,
+      "slim": {
+        "schema_version": "agent-summary-v1",
+        "games": {
+          "total": 34,
+          "analysed": 33
+        },
+        "practice": {
+          "total": 15,
+          "correct": 14
+        },
+        "memories": [],
+        "has_more_memories": false
+      }
+    },
+    "category_stats": {
+      "full_bytes": 458,
+      "slim_bytes": 334,
+      "slim": {
+        "items": [
+          {
+            "phase": "endgame",
+            "samples": 140,
+            "games": 10,
+            "mean_loss_cp": 40.6,
+            "error_moves": 12
+          },
+          {
+            "phase": "middlegame",
+            "samples": 580,
+            "games": 31,
+            "mean_loss_cp": 81.1,
+            "error_moves": 117
+          },
+          {
+            "phase": "opening",
+            "samples": 381,
+            "games": 33,
+            "mean_loss_cp": 41.2,
+            "error_moves": 33
+          }
+        ],
+        "scope": "all_saved_analyses_player_only"
+      }
+    },
+    "profile_full_without_evidence": {
+      "full_bytes": 156356,
+      "slim_bytes": 1160,
+      "slim": {
+        "schema_version": "learner-profile-v1",
+        "metrics": [
+          {
+            "name": "opening",
+            "samples": 381,
+            "affected_games": 19,
+            "error_count": 29,
+            "error_rate": 0.076,
+            "status": "no_repeated_signal",
+            "confidence": 0
+          },
+          {
+            "name": "middlegame",
+            "samples": 580,
+            "affected_games": 27,
+            "error_count": 88,
+            "error_rate": 0.152,
+            "status": "no_repeated_signal",
+            "confidence": 0
+          },
+          {
+            "name": "endgame",
+            "samples": 140,
+            "affected_games": 2,
+            "error_count": 3,
+            "error_rate": 0.021,
+            "status": "insufficient_evidence",
+            "confidence": 0
+          },
+          {
+            "name": "tactics",
+            "samples": 8,
+            "affected_games": 8,
+            "error_count": 8,
+            "error_rate": 1.0,
+            "status": "candidate",
+            "confidence": 0.274
+          },
+          {
+            "name": "strategy",
+            "samples": 0,
+            "affected_games": 0,
+            "error_count": 0,
+            "error_rate": null,
+            "status": "insufficient_evidence",
+            "confidence": 0
+          },
+          {
+            "name": "decision_habits",
+            "samples": 1101,
+            "affected_games": 8,
+            "error_count": 8,
+            "error_rate": 0.007,
+            "status": "no_repeated_signal",
+            "confidence": 0
+          }
+        ],
+        "practice": {
+          "n": 15,
+          "correct": 14,
+          "mean_ms": 20550.733333333334
+        },
+        "training": {
+          "attempts": 15,
+          "unique_puzzles": 15,
+          "unassisted_correct": 13,
+          "recent_accuracy": 0.9285714285714286
+        },
+        "updated_at": 1796917293.6222405
+      }
+    },
+    "evidence_page": {
+      "full_bytes": 20630,
+      "slim_bytes": 2218,
+      "slim": {
+        "status": "ok",
+        "total": 1101,
+        "returned": 10,
+        "limit": 10,
+        "offset": 0,
+        "has_more": true,
+        "items": [
+          {
+            "id": "02b8cdc4b3624be48224483e1992d1f7:42",
+            "game_id": "02b8cdc4b3624be48224483e1992d1f7",
+            "ply": 42,
+            "phase": "middlegame",
+            "loss_cp": 1200,
+            "classification": null,
+            "findings": [
+              {
+                "motif": "missed_mate",
+                "kp_id": "k03"
+              }
+            ]
+          },
+          {
+            "id": "02b8cdc4b3624be48224483e1992d1f7:48",
+            "game_id": "02b8cdc4b3624be48224483e1992d1f7",
+            "ply": 48,
+            "phase": "middlegame",
+            "loss_cp": 1200,
+            "classification": null,
+            "findings": []
+          },
+          {
+            "id": "1f7b4f5531b04ebb92396e8f5b064311:40",
+            "game_id": "1f7b4f5531b04ebb92396e8f5b064311",
+            "ply": 40,
+            "phase": "middlegame",
+            "loss_cp": 1200,
+            "classification": null,
+            "findings": [
+              {
+                "motif": "missed_short_mate",
+                "kp_id": "k25"
+              }
+            ]
+          },
+          {
+            "id": "3740129118b04ba1a93e416bb1789cb7:42",
+            "game_id": "3740129118b04ba1a93e416bb1789cb7",
+            "ply": 42,
+            "phase": "middlegame",
+            "loss_cp": 1200.0,
+            "classification": "inaccuracy",
+            "findings": []
+          },
+          {
+            "id": "5126207a4ff04330a2bac744b14a9af1:99",
+            "game_id": "5126207a4ff04330a2bac744b14a9af1",
+            "ply": 99,
+            "phase": "endgame",
+            "loss_cp": 1200.0,
+            "classification": "inaccuracy",
+            "findings": []
+          },
+          {
+            "id": "6896234070de47a6a59201b019c3f4ad:59",
+            "game_id": "6896234070de47a6a59201b019c3f4ad",
+            "ply": 59,
+            "phase": "middlegame",
+            "loss_cp": 1200,
+            "classification": null,
+            "findings": [
+              {
+                "motif": "allowed_short_mate",
+                "kp_id": "k02"
+              }
+            ]
+          },
+          {
+            "id": "6ae32b4f4a5d489b95215295cd8477c8:24",
+            "game_id": "6ae32b4f4a5d489b95215295cd8477c8",
+            "ply": 24,
+            "phase": "middlegame",
+            "loss_cp": 1200.0,
+            "classification": "best",
+            "findings": []
+          },
+          {
+            "id": "6ae32b4f4a5d489b95215295cd8477c8:64",
+            "game_id": "6ae32b4f4a5d489b95215295cd8477c8",
+            "ply": 64,
+            "phase": "middlegame",
+            "loss_cp": 1200.0,
+            "classification": "normal",
+            "findings": []
+          },
+          {
+            "id": "7b7d0a7adc914b569df0f4f062441b05:46",
+            "game_id": "7b7d0a7adc914b569df0f4f062441b05",
+            "ply": 46,
+            "phase": "middlegame",
+            "loss_cp": 1200.0,
+            "classification": "mistake",
+            "findings": [
+              {
+                "motif": "missed_short_mate",
+                "kp_id": "k25"
+              }
+            ]
+          },
+          {
+            "id": "8186f19ad8b44717808edb6fa4d74961:40",
+            "game_id": "8186f19ad8b44717808edb6fa4d74961",
+            "ply": 40,
+            "phase": "middlegame",
+            "loss_cp": 1200.0,
+            "classification": "blunder",
+            "findings": [
+              {
+                "motif": "missed_short_mate",
+                "kp_id": "k25"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "position_search": {
+      "full_bytes": 3659,
+      "slim_bytes": 1101,
+      "slim": {
+        "items": [
+          {
+            "id": "02b8cdc4b3624be48224483e1992d1f7:24",
+            "game_id": "02b8cdc4b3624be48224483e1992d1f7",
+            "ply": 24,
+            "phase": "middlegame",
+            "opening": "未知开局",
+            "score": 16.625,
+            "loss_cp": 0,
+            "findings": []
+          },
+          {
+            "id": "02b8cdc4b3624be48224483e1992d1f7:25",
+            "game_id": "02b8cdc4b3624be48224483e1992d1f7",
+            "ply": 25,
+            "phase": "middlegame",
+            "opening": "未知开局",
+            "score": 6.5938,
+            "loss_cp": -7,
+            "findings": []
+          },
+          {
+            "id": "02b8cdc4b3624be48224483e1992d1f7:26",
+            "game_id": "02b8cdc4b3624be48224483e1992d1f7",
+            "ply": 26,
+            "phase": "middlegame",
+            "opening": "未知开局",
+            "score": 6.5625,
+            "loss_cp": 130,
+            "findings": []
+          },
+          {
+            "id": "02b8cdc4b3624be48224483e1992d1f7:27",
+            "game_id": "02b8cdc4b3624be48224483e1992d1f7",
+            "ply": 27,
+            "phase": "middlegame",
+            "opening": "未知开局",
+            "score": 6.5,
+            "loss_cp": 176,
+            "findings": []
+          },
+          {
+            "id": "02b8cdc4b3624be48224483e1992d1f7:28",
+            "game_id": "02b8cdc4b3624be48224483e1992d1f7",
+            "ply": 28,
+            "phase": "middlegame",
+            "opening": "未知开局",
+            "score": 6.4688,
+            "loss_cp": 197,
+            "findings": []
+          }
+        ],
+        "method": "deterministic_structure_and_evidence",
+        "total_candidates": 2363
+      }
+    }
+  },
+  "capabilities": {
+    "registered_tools": [
+      "get_current_position",
+      "analyze_position",
+      "get_review_comparison",
+      "open_analysis_board",
+      "locate_analysis_node",
+      "read_engine_result",
+      "decode_existing_variation",
+      "get_user_profile",
+      "search_user_positions",
+      "get_user_opening_summary",
+      "get_user_category_stats",
+      "get_user_evidence",
+      "get_user_game",
+      "get_conversation_message",
+      "get_tool_result",
+      "search_local_knowledge",
+      "search_local_tutorials",
+      "get_resource_learning_tasks",
+      "propose_resource_task",
+      "propose_video_tutorial",
+      "search_memories",
+      "get_training_plan",
+      "recommend_puzzles",
+      "propose_plan_update",
+      "request_ui_operation"
+    ],
+    "registered_tool_count": 25,
+    "capabilities": [
+      {
+        "capability": "按开局聚合统计",
+        "tool": "get_user_opening_summary",
+        "status": "present",
+        "gap_when_absent": "逐局面过滤，无聚合",
+        "closest_existing": "search_user_positions(opening=...)"
+      },
+      {
+        "capability": "开局/中局/残局分类统计",
+        "tool": "get_user_category_stats",
+        "status": "present",
+        "gap_when_absent": "只能读完整 personal.profile（含全部证据）",
+        "closest_existing": "personal.profile"
+      },
+      {
+        "capability": "分页读取单条证据",
+        "tool": "get_user_evidence",
+        "status": "present",
+        "gap_when_absent": "固定 limit<=20、无 offset",
+        "closest_existing": "search_user_positions"
+      },
+      {
+        "capability": "读取原始棋谱",
+        "tool": "get_user_game",
+        "status": "present",
+        "gap_when_absent": "无",
+        "closest_existing": "无"
+      },
+      {
+        "capability": "跨棋局失误主题（motif）聚合",
+        "tool": null,
+        "status": "absent",
+        "gap_when_absent": "category_stats 只按 phase 聚合，没有 motif 维度计数",
+        "closest_existing": "profile_full.metrics[].error_count"
+      },
+      {
+        "capability": "时间序列/趋势",
+        "tool": null,
+        "status": "absent",
+        "gap_when_absent": "没有按周/月的表现序列",
+        "closest_existing": "training.summary.recent_accuracy"
+      },
+      {
+        "capability": "术语/跨语言查询扩展",
+        "tool": null,
+        "status": "absent",
+        "gap_when_absent": "search_local_knowledge 返回 cross_language_expander=false 时不含术语扩展",
+        "closest_existing": "experiments/phase5_parallel/chess_terms（本阶段并行任务）"
+      }
+    ],
+    "discovery_method": "regex on src/coach_agent.py add('tool_name', ...) -- 重新运行本脚本即可反映其他并行任务新增的工具"
+  },
+  "puzzle_cache_note": "puzzles.RATING_FALLBACK=260"
+}

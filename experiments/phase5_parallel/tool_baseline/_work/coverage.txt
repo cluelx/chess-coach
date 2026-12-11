@@ -1,0 +1,8 @@
+﻿data_function | get_user_profile | {"games": 2, "practice": 2, "preferences": 4, "memories": 0, "limitations": 2, "_games_total": 34, "_bytes": 431}
+data_function | profile_full | {"metrics": 6, "practice": 3, "training": 12, "games": 34, "memories": 0, "limitations": 3, "_bytes": 156356}
+data_function | get_user_category_stats | {"items": 3, "limitations": 1, "_distinct_game_ids": 0, "_findings_total": 0, "_bytes": 458}
+data_function | get_user_evidence | {"items": 10, "_distinct_game_ids": 8, "_findings_total": 5, "_bytes": 20630}
+data_function | get_user_opening_summary | {"items": 5, "limitations": 2, "_distinct_game_ids": 0, "_findings_total": 0, "_games_total": 34, "_bytes": 6334}
+data_function | search_user_positions | {"items": 5, "_distinct_game_ids": 1, "_findings_total": 0, "_bytes": 3659}
+data_function | get_training_plan | {"plan": 8, "tasks": 14, "progress": 3, "summary": 12, "_bytes": 4504}
+data_function | recommend_puzzles | {"items": 8, "themes": 6, "rating_band": 2, "profile_evidence": 8, "_distinct_game_ids": 0, "_findings_total": 0, "_bytes": 11311}

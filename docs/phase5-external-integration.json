@@ -1,0 +1,158 @@
+{
+  "capabilities": {
+    "openings": {
+      "available": true,
+      "status": "ready"
+    },
+    "terms": {
+      "available": true,
+      "status": "ready"
+    },
+    "tutorials": {
+      "available": true,
+      "status": "ready"
+    }
+  },
+  "wiki_metadata": {
+    "metadata_only": 168
+  },
+  "original_articles": 0,
+  "opening_backfill": [
+    {
+      "status": "ok",
+      "updated": 34,
+      "errors": [],
+      "next_cursor": "fc014d8e028d446dad7019a712057fbb",
+      "has_more": false,
+      "engine_analysis_started": false
+    }
+  ],
+  "recognition_coverage": [
+    {
+      "status": "matched",
+      "games": 34
+    }
+  ],
+  "recognition_specificity": [
+    {
+      "specificity": "broad_opening_only",
+      "games": 21
+    },
+    {
+      "specificity": "recorded_line",
+      "games": 13
+    }
+  ],
+  "tutorial_index": {
+    "version": "tutorial-index-v1",
+    "root": "D:\\py\\chess-projects\\chess-coach",
+    "database": "D:\\py\\chess-projects\\chess-coach\\data\\tutorial-index-v1.sqlite3",
+    "counts": {
+      "tutorials": 10,
+      "segments": 4263,
+      "nodes": 575,
+      "segment_nodes": 356,
+      "source_files": 35,
+      "failures": 2
+    },
+    "source_changes": {
+      "changed_or_new": [],
+      "removed_since_previous_build": [],
+      "unchanged": [
+        "data/tutorial-pages/7a5d6ac1eb6e1a585f7ae43e/alignment.json",
+        "data/tutorial-pages/7a5d6ac1eb6e1a585f7ae43e/meta.json",
+        "data/tutorial-pages/7a5d6ac1eb6e1a585f7ae43e/tutorial-data.json",
+        "data/tutorial-pages/de0861facf3544ddd8587689/alignment.json",
+        "data/tutorial-pages/de0861facf3544ddd8587689/meta.json",
+        "data/tutorial-pages/de0861facf3544ddd8587689/tutorial-data.json",
+        "data/tutorial-pages/ef6e3a779a212b6ef9133d1b/alignment.json",
+        "data/tutorial-pages/ef6e3a779a212b6ef9133d1b/meta.json",
+        "data/tutorial-pages/ef6e3a779a212b6ef9133d1b/tutorial-data.json",
+        "data/video-intake/08f257dce1a807488e2741a9/media.json",
+        "data/video-intake/08f257dce1a807488e2741a9/transcript.json",
+        "data/video-intake/6ba76aa37a25e25ab9676892/media.json",
+        "data/video-intake/6ba76aa37a25e25ab9676892/transcript.json",
+        "data/video-intake/7a5d6ac1eb6e1a585f7ae43e/media.json",
+        "data/video-intake/7a5d6ac1eb6e1a585f7ae43e/transcript.json",
+        "data/video-intake/cc613b3a6019985c16dda1f7/media.json",
+        "data/video-intake/cc613b3a6019985c16dda1f7/transcript.json",
+        "data/video-intake/ce7d552f3cdccb21588e0d2e/media.json",
+        "data/video-intake/ce7d552f3cdccb21588e0d2e/transcript.json",
+        "data/video-intake/de0861facf3544ddd8587689/media.json",
+        "data/video-intake/de0861facf3544ddd8587689/transcript.json",
+        "data/video-intake/ef6e3a779a212b6ef9133d1b/media.json",
+        "data/video-intake/ef6e3a779a212b6ef9133d1b/transcript.json",
+        "data/video-intake/f5748816624a415a226a26f6/media.json",
+        "data/video-intake/f5748816624a415a226a26f6/transcript.json",
+        "data/video-intake/fe1fea17c4581d6ec59eedd3/media.json",
+        "data/video-intake/fe1fea17c4581d6ec59eedd3/transcript.json",
+        "data/video-parses/306c3ec4ae715eb8f7c963f713724478ede49c56e092bbc7b6cf34f813e8f38c/manifest.json",
+        "data/video-parses/306c3ec4ae715eb8f7c963f713724478ede49c56e092bbc7b6cf34f813e8f38c/result/graph.json",
+        "data/video-parses/83b7a1219157f01b2a608f320e66860a296767868c82ff0d6c4e1523da5bf212/manifest.json",
+        "data/video-parses/83b7a1219157f01b2a608f320e66860a296767868c82ff0d6c4e1523da5bf212/result/graph.json",
+        "data/video-parses/83db991e5e863a0eeaa2965363df4c08f49c24ffd322ac36badc85e469e55813/manifest.json",
+        "data/video-parses/83db991e5e863a0eeaa2965363df4c08f49c24ffd322ac36badc85e469e55813/result/graph.json",
+        "data/video-parses/a5b5bb605bc478a79daad13235b741a568afbc1be3e06211c9fd671b3a56419d/manifest.json",
+        "data/video-parses/a5b5bb605bc478a79daad13235b741a568afbc1be3e06211c9fd671b3a56419d/result/graph.json"
+      ],
+      "stale_tutorial_ids_removed": []
+    },
+    "quality": {
+      "invalid_fen_nodes": 0,
+      "author_missing_tutorials": 10,
+      "tutorials_needing_review": 10,
+      "linked_subtitle_node_pairs": 356,
+      "tutorials_with_local_url": 4,
+      "readable_media_metadata": 9,
+      "readable_transcripts": 9,
+      "generated_tutorial_pages": 3,
+      "alignment_rule": "Only explicit tutorial-data segment.positions are linked; no inferred subtitle-node matches are created."
+    },
+    "orphan_parse_graphs": [],
+    "elapsed_ms": 961.723
+  },
+  "audit": {
+    "version": "knowledge-zip-audit-v1",
+    "mode": "full",
+    "recommendations": [
+      {
+        "dataset": "ECO openings",
+        "decision": "directly processable with source metadata retained",
+        "basis": "TSV rows and legal PGN examples are checked; the source README declares CC0. This is not a legal opinion."
+      },
+      {
+        "dataset": "Praxis",
+        "decision": "process only with ID-based deduplication and attribution",
+        "basis": "R0-R3 represent shared source IDs; upstream metadata declares CC BY 4.0. Preserve the upstream README and manifest."
+      },
+      {
+        "dataset": "Wikipedia/Wikibooks",
+        "decision": "needs attribution and revision metadata",
+        "basis": "Page/revision author, time, source link or license fields are missing; topic relevance is not audited."
+      },
+      {
+        "dataset": "Stack Exchange",
+        "decision": "needs per-post metadata completion",
+        "basis": "Deduplicate by question_id/answer_id and preserve author, permalink, creation time and content_license; missing fields are listed."
+      },
+      {
+        "dataset": "Books",
+        "decision": "needs edition, license and diagram review",
+        "basis": "Body, images and attachments vary by package; text-only editions can omit diagrams. No reuse permission is inferred."
+      },
+      {
+        "dataset": "Annotated games",
+        "decision": "needs provenance and content-license review",
+        "basis": "PGN repository can be inspected; code repository contents are not treated as the paper's commentary dataset."
+      },
+      {
+        "dataset": "Tactical puzzles",
+        "decision": "not processable from this ZIP",
+        "basis": "The report mentions millions of records, but the puzzle payload is absent from the actual archive."
+      }
+    ],
+    "source_sha256": "7e80f19d3bd0949dd97aacf701023207dc0b3747937e8b37d887a29d8660c7ad"
+  },
+  "analysis_unchanged": true,
+  "engine_analysis_started": false
+}

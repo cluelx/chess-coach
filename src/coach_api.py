@@ -34,12 +34,26 @@ def save_comparison(review_id,ply,request,result):
 
 
 @router.get("/reviews/{review_id}/decisions/{ply}")
-def decision(review_id:int,ply:int):
+def decision(review_id:int,ply:int,cached_only:bool=False):
     saved=owned_review(review_id)
     if not 1<=ply<=len(saved["res"]["moves"]):raise HTTPException(400,"棋步超出范围")
-    # Always project the persisted actual continuation and persisted PV.
-    # Historical search-based comparison records remain available at /raw,
-    # but cannot masquerade as the current replay-only Decode.
+    # Opening a review only reads saved Decode; explicit tool/button calls may compute.
+    row=db.one("SELECT payload FROM coach_analysis_record WHERE learner_id=? AND review_id=? AND ply=? ORDER BY created_at DESC LIMIT 1",
+        (db.local_learner_id(),review_id,ply))
+    if row:
+        raw=json.loads(row["payload"])
+        standard=raw.get("standard",raw)
+        move=saved["res"]["moves"][ply-1]
+        current_pv=(move.get("best") or {}).get("pv_uci")
+        cached_pv=next((line.get("uci") for line in standard.get("lines",[]) if line.get("role")=="recommended_best_response"),None)
+        current_played=move.get("played_pv_uci") or [move["uci"],*(move.get("pv_after") or [])]
+        cached_played=next((line.get("uci") for line in standard.get("lines",[]) if line.get("role")=="played_best_response"),None)
+        compatible=not current_pv or (cached_pv==current_pv and cached_played==current_played)
+        if compatible and standard.get("generation")=="stored_pv_no_search" and standard.get("lines"):
+            return {**standard,"review_id":review_id,"ply":ply}
+    stored=next((t.get("decode") for t in saved["res"].get("turning_points",[]) if t.get("ply")==ply and t.get("decode")),None)
+    if stored:return {**stored,"review_id":review_id,"ply":ply}
+    if cached_only:return {"status":"not_decoded","review_id":review_id,"ply":ply}
     try:
         from .decode_saved import decode_review
         return {**decode_review(review_id, ply),

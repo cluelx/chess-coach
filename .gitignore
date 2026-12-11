@@ -34,3 +34,11 @@ data/term-fixes/
 
 # Runtime cross-process engine budget files
 data/.engine-budget/
+
+# 数据集与生成索引（体积大/可重建，不入库）
+chess_kb_collection.zip
+*.sqlite3
+
+# 实验过程产物（数据库快照、临时工作目录）
+experiments/**/_work/
+experiments/**/*.db

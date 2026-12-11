@@ -64,91 +64,100 @@
   };
   window.CoachMarkdown=markdown;
   const renderAnswer=(host,text)=>{markdown(host,text);host.scrollIntoView({block:"nearest"});};
-  const root=make("aside",null,"coach-sidebar");root.setAttribute("aria-label","AI 教练");root.hidden=localStorage.getItem("coach-sidebar-open")!=="true";
-  const header=make("header"),title=make("h3","AI 教练"),close=make("button","收起","btn sm");header.append(title,close);
-  const select=make("select",null,"coach-sessions"),fresh=make("button","新建对话","btn sm");select.setAttribute("aria-label","历史教练对话");
-  const log=make("div",null,"coach-messages");log.setAttribute("aria-live","polite");
-  const context=make("p","当前页面上下文会随提问发送。","muted"),status=make("p","DeepSeek Flash · 本地工具","coach-status");status.setAttribute("role","status");
-  const diagnostics=make("details",null,"coach-diagnostics"),trace=make("pre");diagnostics.append(make("summary","开发者诊断"),trace);
-  const auth=make("div",null,"coach-auth"),authText=make("p"),reauth=make("button","重新授权","btn sm"),authLink=make("a","打开授权页面","btn sm"),authCancel=make("button","取消授权","btn sm"),retry=make("button","恢复上次问题","btn sm");
-  auth.hidden=true;authLink.target="_blank";authLink.rel="noopener noreferrer";authLink.referrerPolicy="no-referrer";authLink.hidden=true;authCancel.hidden=true;retry.hidden=true;
-  auth.append(authText,reauth,authLink,authCancel,retry);
-  const form=make("form"),input=make("textarea"),send=make("button","发送","btn primary"),stop=make("button","停止","btn sm");input.placeholder="询问当前局面、比较两条变化或回顾学习问题…";input.setAttribute("aria-label","教练问题");input.maxLength=6000;stop.type="button";stop.disabled=true;form.append(input,send,stop);
-  root.append(header,select,fresh,context,log,status,auth,diagnostics,form);document.body.append(root);
-  const toggle=make("button","AI 教练","btn primary coach-toggle");toggle.setAttribute("aria-expanded",String(!root.hidden));document.body.append(toggle);
-  const visible=()=>{document.body.classList.toggle("coach-sidebar-open",!root.hidden);toggle.setAttribute("aria-expanded",String(!root.hidden));localStorage.setItem("coach-sidebar-open",String(!root.hidden));};visible();
-  toggle.onclick=()=>{root.hidden=!root.hidden;visible();if(!root.hidden)refreshAuth();};close.onclick=()=>{root.hidden=true;visible();};
-  let conversationId=sessionStorage.getItem("personal-coach-conversation"),runId=null,controller=null;
-  let authTimer=null,lastFailedQuestion=null;
-  const bubble=(text,role)=>{const n=make("div",null,"coach-msg "+role);if(role==="assistant")markdown(n,text);else n.textContent=text;log.append(n);n.scrollIntoView({block:"nearest"});return n;};
-  async function fetchJSON(url,opts){const r=await fetch(url,opts);const data=await r.json();if(!r.ok)throw Error(typeof data.detail==="string"?data.detail:JSON.stringify(data.detail||data));return data;}
-  function renderAuth(data){
-    clearTimeout(authTimer);const busy=["starting","waiting"].includes(data.status);
-    auth.hidden=["unknown","verified"].includes(data.status);authText.textContent=data.message;
-    reauth.disabled=busy||!!controller;reauth.hidden=busy;authCancel.hidden=!busy;
-    authLink.hidden=!(data.status==="waiting"&&data.auth_url);authLink.removeAttribute("href");
-    if(!authLink.hidden){try{const url=new URL(data.auth_url);if(url.protocol==="https:")authLink.href=url.href;else authLink.hidden=true;}catch{authLink.hidden=true;}}
-    retry.hidden=!(lastFailedQuestion&&data.status==="authorized");
-    if(busy)authTimer=setTimeout(refreshAuth,1000);
+  const {api,resourceCard}=window.LearningSystem;
+  const root=make('aside',null,'coach-sidebar');root.setAttribute('aria-label','AI 教练');root.hidden=localStorage.getItem('coach-sidebar-open')!=='true';
+  const header=make('header'),title=make('h3','AI 教练'),expand=make('button','展开页面','btn sm'),close=make('button','收起','btn sm');header.append(title,expand,close);
+  const select=make('select',null,'coach-sessions'),fresh=make('button','新建对话','btn sm'),rename=make('button','重命名','btn sm'),remove=make('button','删除对话','btn sm');select.setAttribute('aria-label','历史教练对话');
+  const sessionActions=make('div',null,'learning-actions');sessionActions.append(fresh,rename,remove);
+  const scope=make('select');scope.setAttribute('aria-label','资源范围');for(const [v,t] of [['mixed','本地优先，按需联网'],['local','只使用本地资源'],['online','只搜索在线资源']])scope.add(new Option(t,v));
+  const log=make('div',null,'coach-messages');log.setAttribute('aria-live','polite');
+  const jobsHost=make('div',null,'coach-job-list'),status=make('p','DeepSeek Flash · 本地工具','coach-status'),context=make('p','提问时读取页面上下文。','muted');status.setAttribute('role','status');
+  const diagnostics=make('details',null,'coach-diagnostics'),trace=make('pre'),dataTrace=make('pre');diagnostics.append(make('summary','开发者诊断'),dataTrace,trace);
+  diagnostics.addEventListener('toggle',()=>{if(diagnostics.open)api('/api/learning-v5/diagnostics').then(d=>dataTrace.textContent=JSON.stringify(d,null,2)).catch(e=>dataTrace.textContent=e.message);});
+  const auth=make('div',null,'coach-auth'),authText=make('p'),reauth=make('button','重新授权','btn sm'),authLink=make('a','打开授权页面','btn sm'),authCancel=make('button','取消授权','btn sm'),retry=make('button','恢复上次问题','btn sm');
+  auth.hidden=true;authLink.target='_blank';authLink.rel='noopener noreferrer';authLink.hidden=true;authCancel.hidden=true;retry.hidden=true;auth.append(authText,reauth,authLink,authCancel,retry);
+  const form=make('form'),input=make('textarea'),send=make('button','发送','btn primary'),stop=make('button','停止','btn sm');input.placeholder='询问棋局、开局表现或学习资料…';input.setAttribute('aria-label','教练问题');input.maxLength=6000;stop.type='button';stop.disabled=true;form.append(input,send,stop);
+  root.append(header,select,sessionActions,scope,context,log,jobsHost,status,auth,diagnostics,form);document.body.append(root);
+  const toggle=make('button','AI 教练','btn primary coach-toggle');document.body.append(toggle);
+  let conversationId=sessionStorage.getItem('personal-coach-conversation'),runId=null,controller=null,authTimer=null,lastFailedQuestion=null,full=false,returnRoute='#/home',restoreVersion=0;
+  let retainedSnapshot=null;try{retainedSnapshot=JSON.parse(sessionStorage.getItem('coach-page-context')||'null');returnRoute=sessionStorage.getItem('coach-return-route')||returnRoute;}catch{}
+  function captureContext(routeHint){const snapshot=window.CoachBridge.snapshot();if(snapshot.fen||snapshot.source_pgn){if(routeHint)snapshot.route=routeHint;retainedSnapshot=snapshot;try{sessionStorage.setItem('coach-page-context',JSON.stringify(snapshot));}catch{}}
+    const from=routeHint||location.hash;if(!from.startsWith('#/agent')&&!from.startsWith('#/learning')){returnRoute=from||'#/home';sessionStorage.setItem('coach-return-route',returnRoute);}}
+  const inflight=new Map(),cursors=new Map();let pollBusy=false;
+  function visible(){document.body.classList.toggle('coach-sidebar-open',!root.hidden&&!full);toggle.setAttribute('aria-expanded',String(!root.hidden));toggle.hidden=full;localStorage.setItem('coach-sidebar-open',String(!root.hidden));}
+  function mount(host){full=!!host;root.classList.toggle('coach-full',full);if(host){host.append(root);root.hidden=false;}else if(root.parentElement!==document.body)document.body.append(root);expand.textContent=full?'返回原页面':'展开页面';visible();}
+  expand.onclick=()=>{if(full)location.hash=returnRoute;else{captureContext();location.hash='#/agent';}};
+  toggle.onclick=()=>{root.hidden=!root.hidden;visible();if(!root.hidden)refreshAuth();};close.onclick=()=>{if(full)location.hash=returnRoute;else{root.hidden=true;visible();}};visible();
+  function busy(){const active=inflight.get(conversationId);controller=active?.controller||null;runId=active?.runId||null;send.disabled=!!active;stop.disabled=!active;}
+  const bubble=(text,role)=>{const n=make('div',null,'coach-msg '+role);if(role==='assistant')markdown(n,text);else n.textContent=text;log.append(n);return n;};
+  function card(r){if(!log.querySelector(`[data-resource-id="${CSS.escape(r.id)}"]`))log.append(resourceCard(r,{conversationId:()=>conversationId}));}
+  function renderAuth(data){clearTimeout(authTimer);const waiting=['starting','waiting'].includes(data.status);auth.hidden=['unknown','verified'].includes(data.status);authText.textContent=data.message||'';reauth.hidden=waiting;authCancel.hidden=!waiting;authLink.hidden=true;
+    if(data.status==='waiting'&&data.auth_url){try{const u=new URL(data.auth_url);if(u.protocol==='https:'){authLink.href=u.href;authLink.hidden=false;}}catch{}}
+    retry.hidden=!(lastFailedQuestion&&data.status==='authorized');if(waiting)authTimer=setTimeout(refreshAuth,1000);
   }
-  async function refreshAuth(){try{renderAuth(await fetchJSON("/api/coach-v1/auth"));}catch(e){clearTimeout(authTimer);auth.hidden=false;authText.textContent="无法读取授权状态："+e.message;reauth.disabled=false;reauth.hidden=false;}}
-  reauth.onclick=async()=>{
-    if(controller)return;
-    if(!confirm("重新授权会更新本机 CodeBuddy SDK/CLI 登录。完成后需手动重新发送问题，不会自动调用模型。继续？"))return;
-    reauth.disabled=true;
-    try{renderAuth(await fetchJSON("/api/coach-v1/auth/start",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({confirmed:true})}));}catch(e){authText.textContent=e.message;reauth.disabled=false;}
-  };
-  authCancel.onclick=async()=>{try{renderAuth(await fetchJSON("/api/coach-v1/auth/cancel",{method:"POST"}));}catch(e){authText.textContent=e.message;}};
-  retry.onclick=()=>{if(lastFailedQuestion){input.value=lastFailedQuestion;input.focus();status.textContent="问题已恢复。将使用当前页面局面，请确认后点击发送。";}};
-  async function sessions(){const data=await fetchJSON("/api/coach-v1/conversations");select.replaceChildren(new Option("选择历史对话",""));for(const c of data.items)select.add(new Option(c.title||"新对话",c.id));select.value=conversationId||"";}
-  async function restore(){if(!conversationId)return;try{const c=await fetchJSON("/api/coach-v1/conversations/"+conversationId);log.replaceChildren();for(const m of c.messages)bubble(m.content,m.role);}catch(e){conversationId=null;sessionStorage.removeItem("personal-coach-conversation");status.textContent=e.message;}}
-  fresh.onclick=()=>{if(controller){status.textContent="请先停止当前回答。";return;}conversationId=null;sessionStorage.removeItem("personal-coach-conversation");log.replaceChildren();select.value="";};
-  select.onchange=()=>{if(controller){select.value=conversationId||"";return;}conversationId=select.value||null;if(conversationId){sessionStorage.setItem("personal-coach-conversation",conversationId);restore();}};
-  stop.onclick=async()=>{try{if(runId)await fetchJSON("/api/coach-v1/agent/"+runId+"/cancel",{method:"POST"});}catch(e){status.textContent=e.message;}finally{controller?.abort();}};
+  async function refreshAuth(){try{renderAuth(await api('/api/coach-v1/auth'));}catch(e){auth.hidden=false;authText.textContent=e.message;}}
+  reauth.onclick=async()=>{if(!confirm('重新授权会更新本机 CodeBuddy 登录。继续？'))return;try{renderAuth(await api('/api/coach-v1/auth/start',{confirmed:true}));}catch(e){status.textContent=e.message;}};
+  authCancel.onclick=async()=>{try{renderAuth(await api('/api/coach-v1/auth/cancel',{}));}catch(e){status.textContent=e.message;}};retry.onclick=()=>{input.value=lastFailedQuestion||'';input.focus();};
+  async function sessions(){const d=await api('/api/coach-v1/conversations?limit=100');select.replaceChildren(new Option('选择历史对话',''));for(const c of d.items)select.add(new Option(c.title||'新对话',c.id));select.value=conversationId||'';}
+  async function renderJobs(jobs){jobsHost.replaceChildren();for(const j of jobs.filter(x=>x.kind==='video_tutorial'||['running','queued','interrupted'].includes(x.status))){
+    const row=make('div',null,'learning-job');row.append(make('p',`${j.kind==='video_tutorial'?'视频教程':'教练回答'} · ${j.status} · ${j.progress?.stage||''}`));
+    if(j.progress?.message)row.append(make('p',j.progress.message,'muted'));
+    if(['queued','running','cancel_requested'].includes(j.status)){const cancel=make('button','取消任务','btn sm');cancel.onclick=async()=>{try{await api(j.kind==='coach_agent'?'/api/coach-v1/agent/'+j.id+'/cancel':'/api/coach-v1/jobs/'+j.id+'/cancel',{});await poll();}catch(e){status.textContent=e.message;}};row.append(cancel);}
+    if(j.kind==='video_tutorial'&&['failed','cancelled','interrupted'].includes(j.status)){const retryJob=make('button','重试','btn sm');retryJob.onclick=async()=>{try{if(!confirm('确认重新检测并继续生成教程？'))return;const x=typeof j.input==='string'?JSON.parse(j.input):j.input;await api('/api/learning-v5/video-jobs',{conversation_id:conversationId,resource_id:x.resource_id,confirmed:true});await poll();}catch(e){status.textContent=e.message;}};row.append(retryJob);}
+    if(j.result?.resource)row.append(resourceCard(j.result.resource,{conversationId:()=>conversationId}));jobsHost.append(row);
+  }}
+  async function restore(){const cid=conversationId,version=++restoreVersion;if(!cid){log.replaceChildren();jobsHost.replaceChildren();busy();return;}
+    try{let offset=0,all=[],c;do{c=await api('/api/coach-v1/conversations/'+cid+'?limit=100&offset='+offset);all.push(...c.messages);offset+=c.messages.length;}while(c.has_more);
+      if(cid!==conversationId||version!==restoreVersion)return;log.replaceChildren();for(const m of all){bubble(m.content,m.role);const ctx=typeof m.context==='string'?JSON.parse(m.context):m.context;for(const r of ctx?.resources||[])card(r);for(const cmd of ctx?.ui_proposals||[])if(['propose_plan_update','propose_resource_task','propose_video_task'].includes(cmd.action))applyUI(cmd,null);}
+      await renderJobs(c.jobs);const latest=c.jobs.find(j=>j.kind==='coach_agent');if(latest)trace.textContent=JSON.stringify(latest.progress,null,2).slice(-60000);busy();
+    }catch(e){status.textContent=e.message;}
+  }
+  fresh.onclick=async()=>{try{const d=await api('/api/coach-v1/conversations',{});conversationId=d.id;sessionStorage.setItem('personal-coach-conversation',conversationId);await sessions();await restore();}catch(e){status.textContent=e.message;}};
+  rename.onclick=async()=>{if(!conversationId)return;const title=prompt('会话名称');if(!title?.trim())return;try{await api('/api/coach-v1/conversations/'+conversationId,{title:title.trim()},'PATCH');await sessions();}catch(e){status.textContent=e.message;}};
+  remove.onclick=async()=>{if(!conversationId||!confirm('删除当前会话及其历史？用户画像和长期记忆会保留。'))return;try{await api('/api/coach-v1/conversations/'+conversationId+'?confirmed=true',{},'DELETE');conversationId=null;sessionStorage.removeItem('personal-coach-conversation');await sessions();await restore();}catch(e){status.textContent=e.message;}};
+  select.onchange=()=>{conversationId=select.value||null;if(conversationId)sessionStorage.setItem('personal-coach-conversation',conversationId);else sessionStorage.removeItem('personal-coach-conversation');restore();};
+  stop.onclick=async()=>{const active=inflight.get(conversationId);try{if(active?.runId)await api('/api/coach-v1/agent/'+active.runId+'/cancel',{});else{const c=await api('/api/coach-v1/conversations/'+conversationId);for(const j of c.jobs.filter(x=>x.kind==='coach_agent'&&['queued','running'].includes(x.status)))await api('/api/coach-v1/agent/'+j.id+'/cancel',{});}}catch(e){status.textContent=e.message;}};
+  function applyUI(cmd,expected){
+    if(cmd.action==='propose_plan_update'){log.append(window.TrainingPage.proposalCard(cmd.proposal,()=>status.textContent='已确认训练计划。'));return expected;}
+    if(cmd.action==='propose_resource_task'){log.append(resourceCard(cmd.proposal.resource,{conversationId:()=>conversationId,proposal:cmd.proposal}));return expected;}
+    if(cmd.action==='propose_video_task'){card(cmd.resource);return expected;}
+    if(cmd.action==='open_analysis_board'){
+      if(window.CoachBridge.snapshot().revision!==expected&&!(full&&retainedSnapshot?.revision===expected))throw Error('局面已变化，拒绝旧的打开棋盘操作');
+      window.AnalysisBoard.captureReturn();sessionStorage.setItem('cc-analysis-source',JSON.stringify({source:cmd.source,session:cmd.session,orientation:cmd.orientation,return_context:cmd.return_context}));
+      if(location.hash==='#/analysis')window.AnalysisBoard.render(document.querySelector('#app'));else location.hash='#/analysis';return expected;
+    }
+    return window.CoachBridge.apply(cmd,expected);
+  }
   form.onsubmit=async event=>{
-    event.preventDefault();const question=input.value.trim();if(!question||controller)return;
-    const snapshot=window.CoachBridge.snapshot();let expectedRevision=snapshot.revision;
-    context.textContent=snapshot.fen?(snapshot.route.startsWith("#/analysis")?`分析棋盘 · ${snapshot.history?.length||0} 半步 · ${snapshot.orientation==="black"?"黑方在下":"白方在下"}`:`复盘 ${snapshot.review_id||"未保存"} · 第 ${snapshot.ply} 半步 · ${snapshot.line_role||"实战主线"}`):"当前页面没有选中棋局。";
-    bubble(question,"user");const answer=bubble("正在读取局面…","assistant");input.value="";trace.textContent="";status.textContent="正在调用 DeepSeek Flash…";
-    controller=new AbortController();send.disabled=true;stop.disabled=false;select.disabled=true;runId=null;
-    let partial="";
-    try{
-      const response=await fetch("/api/coach-v1/agent",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({message:question,conversation_id:conversationId,context:snapshot}),signal:controller.signal});
-      if(!response.ok){const data=await response.json();throw Error(data.detail||"教练请求失败");}
-      const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="";
-      const handle=item=>{
-        if(item.type==="run"){runId=item.run_id;conversationId=item.conversation_id;sessionStorage.setItem("personal-coach-conversation",conversationId);}
-        if(item.type==="delta"){partial+=item.text;renderAnswer(answer,partial);}
-        if(item.type==="answer"){renderAnswer(answer,item.text);partial="";}
-        if(item.type==="diagnostic"){trace.textContent+=JSON.stringify(item.event,null,2)+"\n";if(item.event.tool)status.textContent="工具："+item.event.tool;}
-        if(item.type==="ui"){
-          if(item.command.action==='propose_plan_update'){
-            log.append(window.TrainingPage.proposalCard(item.command.proposal,()=>status.textContent='用户已确认训练计划。'));
-            return;
-          }
-          if(item.command.action==='open_analysis_board'){
-            try{
-              if(window.CoachBridge.snapshot().revision!==expectedRevision)throw Error('局面已变化，拒绝旧的打开棋盘操作');
-              window.AnalysisBoard.captureReturn();
-              sessionStorage.setItem('cc-analysis-source',JSON.stringify({source:item.command.source,session:item.command.session,orientation:item.command.orientation,return_context:item.command.return_context}));
-              if(location.hash==='#/analysis'&&window.AnalysisBoard)window.AnalysisBoard.render(document.querySelector('#app'));
-              else location.hash='#/analysis';
-              status.textContent='已在共享分析棋盘打开（源棋谱只读）。';
-            }catch(e){status.textContent=e.message;}
-            return;
-          }
-          try{expectedRevision=window.CoachBridge.apply(item.command,expectedRevision);trace.textContent+="UI 已应用："+item.command.action+"\n";}
-          catch(e){trace.textContent+="UI 拒绝："+e.message+"\n";status.textContent=e.message;}
-        }
-        if(item.type==="error"){if(item.error.code==="auth_required"){lastFailedQuestion=question;renderAuth({status:"auth_required",message:item.error.message});}throw Error(item.error.message);}
-        if(item.type==="done"){status.textContent="回答完成 · "+item.model;lastFailedQuestion=null;renderAuth({status:"verified",message:"最近一次请求授权有效。"});}
-        if(item.type==="cancelled")status.textContent="已取消";
-      };
-      while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let cut;while((cut=buffer.indexOf("\n"))>=0){const line=buffer.slice(0,cut);buffer=buffer.slice(cut+1);if(line.trim())handle(JSON.parse(line));}}
-      buffer+=decoder.decode();if(buffer.trim())handle(JSON.parse(buffer));
-    }catch(e){status.textContent=e.name==="AbortError"?"已停止":e.message;if(answer.textContent==="正在读取局面…")renderAnswer(answer,status.textContent);}
-    finally{controller=null;send.disabled=false;stop.disabled=true;select.disabled=false;runId=null;reauth.disabled=false;sessions().catch(()=>{});}
+    event.preventDefault();const question=input.value.trim();if(!question||inflight.has(conversationId))return;
+    if(!conversationId){const d=await api('/api/coach-v1/conversations',{});conversationId=d.id;sessionStorage.setItem('personal-coach-conversation',conversationId);}
+    const cid=conversationId,snapshot=(full&&retainedSnapshot)||window.CoachBridge.snapshot(),active={controller:new AbortController(),runId:null};let expected=snapshot.revision,partial='';inflight.set(cid,active);busy();
+    context.textContent=snapshot.fen?`当前局面 · ${snapshot.history?.length||snapshot.ply||0} 半步`:'当前页面未选中棋局';bubble(question,'user');const answer=bubble('正在处理…','assistant');input.value='';status.textContent='正在调用 DeepSeek Flash…';trace.textContent='';
+    function handle(item){if(item.type==='run'){active.runId=item.run_id;cursors.set(item.run_id,item.seq||0);busy();}if(item.seq&&active.runId)cursors.set(active.runId,item.seq);
+      if(item.type==='delta'){partial+=item.text;markdown(answer,partial);}if(item.type==='answer'){markdown(answer,item.text);partial='';}
+      if(cid!==conversationId)return;
+      if(item.type==='diagnostic'){trace.textContent=(trace.textContent+JSON.stringify(item.event,null,2)+'\n').slice(-60000);if(item.event.tool)status.textContent='工具：'+item.event.tool;}
+      if(item.type==='resource')card(item.resource);
+      if(item.type==='ui'){try{expected=applyUI(item.command,expected);}catch(e){status.textContent=e.message;}}
+      if(item.type==='error'){status.textContent=item.error.message;if(item.error.code==='auth_required'){lastFailedQuestion=question;renderAuth({status:'auth_required',message:item.error.message});}}
+      if(item.type==='done')status.textContent='回答完成 · '+item.model;
+      if(item.type==='cancelled')status.textContent='已取消';
+    }
+    try{const response=await fetch('/api/coach-v1/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:question,conversation_id:cid,context:snapshot,resource_scope:scope.value}),signal:active.controller.signal});
+      if(!response.ok){const d=await response.json();throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));}
+      const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let cut;while((cut=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,cut);buffer=buffer.slice(cut+1);if(line.trim())handle(JSON.parse(line));}}buffer+=decoder.decode();if(buffer.trim())handle(JSON.parse(buffer));
+    }catch(e){if(cid===conversationId)status.textContent='连接中断或请求失败：'+e.message+'；服务端状态将自动恢复。';}
+    finally{inflight.delete(cid);busy();sessions().catch(()=>{});if(cid===conversationId)await restore();}
   };
-  sessions().then(restore).catch(e=>status.textContent=e.message);
-  refreshAuth();
+  async function poll(){if(pollBusy||!conversationId)return;pollBusy=true;const cid=conversationId;try{
+    const c=await api('/api/coach-v1/conversations/'+cid+'?limit=1');if(cid!==conversationId)return;await renderJobs(c.jobs);
+    const active=c.jobs.find(x=>x.kind==='coach_agent'&&['running','queued'].includes(x.status));
+    if(!inflight.has(cid)){
+      if(active){send.disabled=true;stop.disabled=false;runId=active.id;
+        const d=await api('/api/coach-v1/agent/'+active.id+'/events?after='+(cursors.get(active.id)||0));for(const e of d.events){cursors.set(active.id,e.seq);if(e.type==='resource')card(e.resource);if(e.type==='diagnostic')trace.textContent=JSON.stringify(e.event,null,2);}
+      }else{const count=log.querySelectorAll('.coach-msg').length;if(count!==c.total)await restore();busy();}
+    }
+  }catch(e){status.textContent=e.message;}finally{pollBusy=false;}}
+  window.CoachChat={mount,restore,captureContext};window.addEventListener('learning-jobs-changed',poll);setInterval(()=>{if(!root.hidden)poll();},2000);
+  sessions().then(restore).catch(e=>status.textContent=e.message);refreshAuth();
 })();

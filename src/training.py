@@ -384,7 +384,13 @@ def _finish(c,row,puzzle,status):
         kp_ids=sorted({k for t in puzzle['themes'] for k in knowledge.THEME_TO_KPS.get(t,[])})
         attempt_id=db.insert_attempt(c,row['learner_id'],puzzle['id'],clean,ms,kp_ids)
         _schedule(c,row['learner_id'],row['puzzle_key'],clean,row['id'],now)
-        if clean:credit=_credit(c,row,puzzle,now)
+        if clean:
+            credit=_credit(c,row,puzzle,now)
+            # Multi-resource tasks reuse the verified training result, without new attempts.
+            if c.execute("SELECT 1 FROM sqlite_master WHERE name='learning_resource'").fetchone():
+                for resource in c.execute("SELECT id,payload FROM learning_resource WHERE learner_id=? AND kind='puzzle'",(row['learner_id'],)).fetchall():
+                    if json.loads(resource['payload']).get('training_key')==row['puzzle_key']:
+                        c.execute("UPDATE learning_task SET status='completed',updated_at=? WHERE learner_id=? AND resource_id=? AND status='pending'",(now,row['learner_id'],resource['id']))
     else:types.append('abandoned')
     result={'status':status,'solved':status=='completed','correct':clean,'errors':row['errors'],'hints':row['hints'],
             'error_types':sorted(set(types)),'ms':ms,'attempt_id':attempt_id,'credited_task_id':credit,'cursor':row['cursor']}

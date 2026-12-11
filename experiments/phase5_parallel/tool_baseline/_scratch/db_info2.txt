@@ -1,0 +1,57 @@
+﻿>> SELECT learner_id, COUNT(*) n FROM personal_game GROUP BY learner_id ORDER BY n DESC
+    {'learner_id': 'local', 'n': 34}
+>> SELECT g.learner_id, COUNT(*) n FROM personal_position p JOIN personal_game g ON g.id=p.game_id GROUP BY g.learner_id ORDER BY n DESC
+    {'learner_id': 'local', 'n': 2363}
+>> SELECT learner_id, COUNT(*) n FROM attempt GROUP BY learner_id ORDER BY n DESC
+    {'learner_id': 'local', 'n': 15}
+    {'learner_id': 'd51e3fb6a286', 'n': 4}
+    {'learner_id': '1c18405924d9', 'n': 1}
+    {'learner_id': 'u211193b7ad1e', 'n': 1}
+>> SELECT learner_id, status, COUNT(*) n FROM training_plan GROUP BY learner_id, status
+    {'learner_id': 'local', 'status': 'active', 'n': 1}
+>> SELECT learner_id, status, COUNT(*) n FROM training_session GROUP BY learner_id, status
+    {'learner_id': '1c18405924d9', 'status': 'legacy', 'n': 1}
+    {'learner_id': 'd51e3fb6a286', 'status': 'legacy', 'n': 4}
+    {'learner_id': 'local', 'status': 'abandoned', 'n': 1}
+    {'learner_id': 'local', 'status': 'completed', 'n': 14}
+    {'learner_id': 'local', 'status': 'legacy', 'n': 1}
+    {'learner_id': 'u211193b7ad1e', 'status': 'legacy', 'n': 1}
+>> SELECT learner_id, COUNT(*) n FROM kp_state GROUP BY learner_id ORDER BY n DESC
+    {'learner_id': 'd51e3fb6a286', 'n': 11}
+    {'learner_id': 'local', 'n': 7}
+    {'learner_id': '1c18405924d9', 'n': 3}
+    {'learner_id': 'u211193b7ad1e', 'n': 1}
+>> SELECT id, name, level FROM learner LIMIT 8
+    {'id': 'eea062cb2d2e', 'name': '学员', 'level': 1}
+    {'id': '7f4d1e1d5766', 'name': '学员', 'level': 1}
+    {'id': 'demo1', 'name': '学员', 'level': 1}
+    {'id': 'd60675852184', 'name': '学员', 'level': 1}
+    {'id': '8a8d987db443', 'name': '学员', 'level': 1}
+    {'id': '30eb3e73bf3c', 'name': '学员', 'level': 1}
+    {'id': '7f5f2d221e71', 'name': '学员', 'level': 1}
+    {'id': '83c79ae8e3ed', 'name': '学员', 'level': 1}
+>> SELECT COUNT(*) n, SUM(analysis IS NOT NULL) analysed FROM personal_game
+    {'n': 34, 'analysed': 33}
+>> SELECT game_id, COUNT(*) n FROM personal_position GROUP BY game_id ORDER BY n DESC LIMIT 5
+    {'game_id': 'b30b1e29d1474ff28c619918a3971656', 'n': 129}
+    {'game_id': '4409d13147434848bbc368a8b9ab7336', 'n': 126}
+    {'game_id': '0768e0c604ee4866a6d4707a9828a699', 'n': 118}
+    {'game_id': '33f3bd9c819e41318bd9463df55d5fdb', 'n': 109}
+    {'game_id': '5126207a4ff04330a2bac744b14a9af1', 'n': 104}
+>> SELECT id, learner_id, opening, phase FROM personal_position LIMIT 3
+python : Traceback (most recent call last):
+所在位置 C:\Users\cluel\AppData\Local\Temp\genie-ps-1796919934932-55d705.ps1:954 字符: 69
++ ... NG='utf-8'; python experiments/phase5_parallel/tool_baseline/_scratch ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\py\chess-projects\chess-coach\experiments\phase5_parallel\tool_baseline\_scratch\inspect_db2.py", line 30, i
+n <module>
+    show("SELECT id, learner_id, opening, phase FROM personal_position LIMIT 3")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\py\chess-projects\chess-coach\experiments\phase5_parallel\tool_baseline\_scratch\inspect_db2.py", line 15, i
+n show
+    for row in conn.execute(sql, params).fetchall():
+               ~~~~~~~~~~~~^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: learner_id

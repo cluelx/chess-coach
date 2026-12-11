@@ -1,0 +1,23 @@
+﻿profile_full total: 156356
+  schema_version       20  str
+  metrics          133242  list
+  practice             55  dict
+  training           1068  dict
+  games             21646  list
+  memories              2  list
+  updated_at           18  float
+  limitations         186  list
+
+evidence: 20630 items 10 total 1101 returned 10
+  per item avg: 2052
+  findings bytes: 2234
+
+opening_summary: 6334 items 5 total 5
+
+category_stats: 458 rows 3 ['endgame', 'middlegame', 'opening']
+
+agent_summary: 431 {'schema_version': 18, 'games': 29, 'practice': 28, 'preferences': 93, 'memories': 2, 'has_more_memories': 5, 'limitations': 140}
+
+plan: 4504 tasks 14
+
+recs: 11311 items 8 recommendation bytes/item 904 evidence_refs 674

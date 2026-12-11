@@ -80,6 +80,7 @@ class TutorialPageBuildTests(unittest.TestCase):
         tp.ensure_page(SAMPLE)
         html = tp.render_page(SAMPLE)
         self.assertIn("window.TUTORIAL_DATA", html)
+        self.assertIn('"intake_id": "' + SAMPLE + '"', html)
         self.assertNotIn("__TUTORIAL_DATA__", html)
         self.assertNotIn("__TUTORIAL_META__", html)
         self.assertIn("/static/tutorial/page.js", html)

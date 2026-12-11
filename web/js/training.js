@@ -25,6 +25,8 @@
     const status=make('p','读取训练证据中…');status.setAttribute('role','status');host.append(status);
     const goalSection=make('section',null,'card'),progress=make('section',null,'card'),suggestion=make('div'),practice=make('section',null,'card'),wrongs=make('section',null,'card'),history=make('section',null,'card'),diagnostics=make('details',null,'training-diagnostics');diagnostics.append(make('summary','开发者诊断：依据、历史计划、复习日程与逐步答案'));
     host.append(goalSection,progress,suggestion,practice,wrongs,history,diagnostics);
+    const resourceTasks=make('section',null,'card');host.append(resourceTasks);window.LearningSystem?.renderTasks(resourceTasks);
+    const resourceId=params.get('resource_id');if(resourceId&&window.LearningSystem){try{const selected=await window.LearningSystem.api('/api/learning-v5/resources/'+encodeURIComponent(resourceId)+'/exercise');if(host.isConnected)openPuzzle(selected,{onResult:()=>window.LearningSystem.renderTasks(resourceTasks)});}catch(e){status.textContent=e.message;}}
     const goal=make('input'),daily=make('input'),days=make('input'),themes=make('input'),lo=make('input'),hi=make('input'),preview=make('button','预览计划','btn sm');
     goal.setAttribute('aria-label','训练目标');goal.maxLength=500;daily.type=days.type=lo.type=hi.type='number';daily.min=days.min='1';daily.max='30';days.max='28';lo.min=hi.min='0';lo.max=hi.max='4000';themes.placeholder='多个主题用英文逗号分隔，可留空';
     const fields=make('div',null,'training-form');for(const [label,input]of [['训练目标',goal],['每天独立完成题数',daily],['计划天数',days],['主题标签',themes],['难度下限',lo],['难度上限',hi]]){const l=make('label',label);l.append(input);fields.append(l);}goalSection.append(make('h2','训练目标与计划'),fields,preview);

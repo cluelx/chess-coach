@@ -1,0 +1,150 @@
+# total rows: 3865  families: 149
+400	B20	Sicilian Defense
+235	C60	Ruy Lopez
+212	C00	French Defense
+211	D02	Queen's Gambit Declined
+187	C50	Italian Game
+176	A10	English Opening
+137	C33	King's Gambit Accepted
+119	E60	King's Indian Defense
+110	B10	Caro-Kann Defense
+104	E20	Nimzo-Indian Defense
+82	A40	Queen's Pawn Game
+72	D30	Semi-Slav Defense
+69	A80	Dutch Defense
+66	A40	Benoni Defense
+63	D20	Queen's Gambit Accepted
+59	A56	Grünfeld Defense
+58	E12	Queen's Indian Defense
+56	B02	Alekhine Defense
+53	A43	Indian Defense
+53	C30	King's Gambit Declined
+53	C44	Scotch Game
+52	D10	Slav Defense
+50	C42	Petrov's Defense
+49	C47	Four Knights Game
+47	A04	Zukertort Opening
+45	B01	Scandinavian Defense
+44	C41	Philidor Defense
+43	A09	Réti Opening
+43	B00	Nimzowitsch Defense
+41	C23	Bishop's Opening
+41	C25	Vienna Game
+39	A04	Modern Defense
+38	B00	King's Pawn Game
+33	A00	Van Geet Opening
+33	A40	Pterodactyl Defense
+32	E00	Catalan Opening
+28	A02	Bird Opening
+28	B00	Pirc Defense
+27	D32	Tarrasch Defense
+25	A00	Polish Opening
+25	D70	Neo-Grünfeld Defense
+22	D00	Blackmar-Diemer Gambit Accepted
+21	E11	Bogo-Indian Defense
+20	A00	Grob Opening
+20	A00	Hungarian Opening
+20	A05	King's Indian Attack
+18	A01	Nimzo-Larsen Attack
+18	C20	Center Game
+18	D00	Blackmar-Diemer Gambit
+17	C40	Latvian Gambit
+16	C44	Ponziani Opening
+15	C25	Vienna Gambit, with Max Lange Defense
+14	A41	Old Indian Defense
+14	E14	Queen's Indian Defense, with e3
+11	A41	Rat Defense
+10	A45	Trompowsky Attack
+10	A57	Benko Gambit Accepted
+9	A00	Kádas Opening
+9	A40	Englund Gambit
+9	C40	Latvian Gambit Accepted
+9	D00	Blackmar-Diemer Gambit Declined
+8	A57	Benko Gambit
+8	B00	Owen Defense
+8	D01	Richter-Veresov Attack
+7	A00	Ware Opening
+7	A40	English Defense
+7	A40	Englund Gambit Declined
+6	A00	Barnes Opening
+6	A46	Torre Attack
+6	A57	Benko Gambit Declined
+6	B00	Lion Defense
+6	C21	Danish Gambit Accepted
+6	C46	Three Knights Opening
+6	D05	Rubinstein Opening
+5	A00	Van't Kruijs Opening
+5	A07	King's Indian Attack, with Bf5
+5	A40	Borg Defense
+4	A00	Mieses Opening
+4	A00	Sodium Attack
+4	A40	Mikenas Defense
+4	A48	London System
+4	B00	St. George Defense
+4	C40	Elephant Gambit
+3	A00	Amar Opening
+3	A04	Colle System
+3	A48	London System, with Be2
+3	C20	King's Pawn Opening
+3	C20	Portuguese Opening
+3	C40	King's Knight Opening
+3	D01	Rapport-Jobava System
+3	E10	Blumenfeld Countergambit
+2	A00	Anderssen's Opening
+2	A00	Clemenz Opening
+2	A00	Formation
+2	A00	Polish Opening, with d5
+2	A04	Zukertort Defense
+2	A07	King's Indian Attack, with e6
+2	A15	English Orangutan
+2	A40	Horwitz Defense
+2	A40	Kangaroo Defense
+2	A40	Polish Defense
+2	A40	Slav Indian
+2	A45	Amazon Attack
+2	A47	Marienbad System
+2	A47	Pseudo Queen's Indian Defense
+2	A50	Mexican Defense
+2	B00	Carr Defense
+2	B00	Goldsmith Defense
+2	B00	Hippopotamus Defense
+2	B00	Ware Defense
+1	A00	Amsterdam Attack
+1	A00	Creepy Crawly Formation
+1	A00	Global Opening
+1	A00	Lasker Simul Special
+1	A00	Saragossa Opening
+1	A00	Valencia Opening
+1	A40	Australian Defense
+1	A40	Montevideo Defense
+1	A40	Zaire Defense
+1	A41	Robatsch Defense
+1	A41	Wade Defense
+1	A45	Basque Opening
+1	A45	Canard Opening
+1	A45	Paleface Attack
+1	A46	Döry Defense
+1	A46	Yusupov-Rubinstein System
+1	A48	East Indian Defense
+1	A48	London System, with Bd3
+1	A50	Queen's Indian Accelerated
+1	A56	Vulture Defense
+1	B00	Barnes Defense
+1	B00	Duras Gambit
+1	B00	Fried Fox Defense
+1	B00	Lemming Defense
+1	B07	Czech Defense
+1	C20	Bongcloud Attack
+1	C21	Center Game Accepted
+1	C21	Danish Gambit
+1	C21	Danish Gambit Declined
+1	C30	King's Gambit
+1	C40	Gunderam Defense
+1	C44	Dresden Opening
+1	C44	Irish Gambit
+1	D01	Rapport-Jobava System, with e6
+1	D06	Queen's Gambit
+1	D44	Semi-Slav Defense Accepted
+1	E10	Blumenfeld Countergambit Accepted
+1	E14	Queen's Indian Defense, with e3, Bb4+ Line
+1	E60	Queen's Pawn, Mengarini Attack

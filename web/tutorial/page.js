@@ -749,4 +749,28 @@
   }
   try{const restore=JSON.parse(sessionStorage.getItem('cc-tutorial-return')||'null');if(restore&&DATA.trees[restore.tree]?.nodes[restore.node]){activeTree=restore.tree;activeNode=restore.node;showNode(activeNode,null);board.setOrientation(restore.orientation);}}catch{}
   refreshAll();
+  const deepLink=new URLSearchParams(location.search),requestedTime=Number(deepLink.get('t'));
+  const requestedTree=deepLink.get('tree'),requestedNode=deepLink.get('node');
+  if(requestedTree&&requestedNode&&DATA.trees[requestedTree]?.nodes[requestedNode]){
+    activeTree=requestedTree;activeNode=requestedNode;showNode(activeNode,null);renderTree();updateNav();
+  }else if(deepLink.has('t')&&Number.isFinite(requestedTime)&&requestedTime>=0){
+    let target=-1,distance=Infinity;
+    allPositions.forEach((p,i)=>{const d=Math.abs(p.time_s-requestedTime);if(positionVisible(p)&&d<distance){target=i;distance=d;}});
+    if(target>=0)selectPosition(target);
+  }
+  const intakeId=window.TUTORIAL_META?.intake_id;
+  if(/^[a-f0-9]{24}$/.test(intakeId||'')){
+    const media=document.createElement('video');media.controls=true;media.preload='none';media.style.cssText='width:100%;max-height:380px;margin:12px 0;background:#162019';
+    media.src='/api/sdk/video-artifacts/'+intakeId+'/media';
+    const hint=document.createElement('p');hint.textContent='本地视频播放与字幕、棋盘按已有时间锚点联动；待复核状态仍然保留。';
+    let mediaFailed=false;media.onerror=()=>{mediaFailed=true;hint.textContent='浏览器无法播放此媒体格式，请使用上方原视频链接。';};
+    $('subtitle').parentElement.append(media,hint);
+    if(deepLink.has('t')&&Number.isFinite(requestedTime)&&requestedTime>=0)media.addEventListener('loadedmetadata',()=>{media.currentTime=Math.min(requestedTime,Number.isFinite(media.duration)?media.duration:requestedTime);},{once:true});
+    let previous=-1;
+    media.addEventListener('timeupdate',()=>{
+      const i=allPositions.findIndex(p=>p.time_s>=media.currentTime-1&&p.time_s<=media.currentTime+1&&positionVisible(p));
+      if(i>=0&&i!==previous&&!editor.isOpen){previous=i;selectPosition(i);}
+    });
+    document.addEventListener('click',event=>{const link=event.target.closest('a');if(mediaFailed||!link?.href||!DATA.video.source_url||!link.href.startsWith(DATA.video.source_url))return;const params=new URL(link.href).searchParams;if(!params.has('t'))return;const t=Number(params.get('t'));if(Number.isFinite(t)&&t>=0){event.preventDefault();if(media.readyState)media.currentTime=t;else{media.addEventListener('loadedmetadata',()=>{media.currentTime=t;},{once:true});media.load();}media.scrollIntoView({block:'nearest'});}});
+  }
 })();

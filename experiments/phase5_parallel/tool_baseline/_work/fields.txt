@@ -1,0 +1,186 @@
+﻿
+### get_user_profile  431 bytes  records={"games": 2, "practice": 2, "preferences": 4, "memories": 0, "limitations": 2, "_bytes": 431}
+   schema_version                                18  str
+   games                                         29  dict
+   games.total                                    2  int
+   games.analysed                                 2  int
+   practice                                      28  dict
+   practice.total                                 2  int
+   practice.correct                               2  int
+   preferences                                   93  dict
+   preferences.answers                            2  dict
+   preferences.revision                           1  int
+   preferences.status                             5  str
+   preferences.facts_origin                      28  str
+   memories                                       2  list
+   has_more_memories                              5  bool
+   limitations                                  140  list
+   -- second level --
+   long strings: []
+   duplicates: {}
+
+### profile_full  156356 bytes  records={"metrics": 6, "practice": 3, "training": 12, "games": 34, "memories": 0, "limitations": 3, "_bytes": 156356}
+   schema_version                                20  str
+   metrics                                   133242  list
+   metrics[0].name                                9  str
+   metrics[0].samples                             3  int
+   metrics[0].games                               2  int
+   metrics[0].evidence                         8500  list
+   metrics[0].updated_at                         18  float
+   metrics[0].affected_games                      2  int
+   metrics[0].error_count                         2  int
+   metrics[0].error_rate                          5  float
+   metrics[0].status                             20  str
+   metrics[0].confidence                          1  int
+   metrics[0].confidence_kind                    26  str
+   metrics[0].window                             28  str
+   metrics[0].interpretation                     41  str
+   practice                                      55  dict
+   practice.n                                     2  int
+   practice.correct                               2  int
+   practice.mean_ms                              18  float
+   training                                    1068  dict
+   -- second level --
+   metrics[0].evidence                         8500
+   training.by_theme                            633
+   games[0].headers                             344
+   long strings: []
+   duplicates: {"metrics": {"duplicate_items": 0, "groups": {}}, "games": {"duplicate_items": 0, "groups": {}}}
+
+### get_user_category_stats  458 bytes  records={"items": 3, "limitations": 1, "_bytes": 458}
+   items                                        320  list
+   items[0].phase                                 9  str
+   items[0].samples                               3  int
+   items[0].games                                 2  int
+   items[0].mean_loss_cp                         17  float
+   items[0].error_moves                           2  int
+   scope                                         32  str
+   limitations                                   67  list
+   -- second level --
+   long strings: []
+   duplicates: {"items": {"duplicate_items": 0, "groups": {}}}
+
+### get_user_evidence  20630 bytes  records={"items": 10, "_bytes": 20630}
+   status                                         4  str
+   items                                      20528  list
+   items[0].id                                   37  str
+   items[0].game_id                              34  str
+   items[0].ply                                   2  int
+   items[0].fen                                  62  str
+   items[0].phase                                12  str
+   items[0].opening                              14  str
+   items[0].loss_cp                               4  int
+   items[0].classification                        4  NoneType
+   items[0].findings                           2234  list
+   total                                          4  int
+   returned                                       2  int
+   limit                                          2  int
+   offset                                         1  int
+   has_more                                       4  bool
+   -- second level --
+   items[0].findings                           2234
+   items[0].findings[0].engine_before           548
+   items[0].findings[0].engine_after            743
+   long strings: []
+   duplicates: {"items": {"duplicate_items": 0, "groups": {}}}
+
+### get_user_opening_summary  6334 bytes  records={"items": 5, "limitations": 2, "_bytes": 6334}
+   status                                         4  str
+   items                                       5836  list
+   items[0].opening                              14  str
+   items[0].eco                                   4  NoneType
+   items[0].color                                 7  str
+   items[0].games                                 2  int
+   items[0].wins                                  1  int
+   items[0].draws                                 1  int
+   items[0].losses                                1  int
+   items[0].unknown_results                       1  int
+   items[0].loss_samples                          3  int
+   items[0].error_moves                           2  int
+   items[0].evidence                            840  list
+   items[0].last_played                          12  str
+   items[0].recognition                          24  str
+   items[0].game_ids                            180  list
+   items[0].analysed_games                        2  int
+   items[0].result_samples                        2  int
+   items[0].score_rate                            3  float
+   items[0].win_rate                              3  float
+   -- second level --
+   items[0].evidence                            840
+   long strings: []
+   duplicates: {"items": {"duplicate_items": 0, "groups": {}}}
+
+### search_user_positions  3659 bytes  records={"items": 5, "_bytes": 3659}
+   items                                       3572  list
+   items[0].id                                   37  str
+   items[0].game_id                              34  str
+   items[0].ply                                   2  int
+   items[0].fen                                  66  str
+   items[0].phase                                12  str
+   items[0].opening                              14  str
+   items[0].evidence                            337  dict
+   items[0].score                                 6  float
+   items[0].score_components                    119  dict
+   method                                        38  str
+   total_candidates                               4  int
+   -- second level --
+   items[0].evidence                            337
+   items[0].evidence.best                       212
+   long strings: []
+   duplicates: {"items": {"duplicate_items": 0, "groups": {}}}
+
+### get_training_plan  4504 bytes  records={"plan": 8, "tasks": 14, "progress": 3, "summary": 12, "_bytes": 4504}
+   plan                                         772  dict
+   plan.id                                       34  str
+   plan.learner_id                                7  str
+   plan.revision                                  1  int
+   plan.status                                    8  str
+   plan.goal                                    225  str
+   plan.config                                  361  dict
+   plan.created_at                               17  float
+   plan.updated_at                               15  float
+   tasks                                       2547  list
+   tasks[0].id                                   34  str
+   tasks[0].plan_id                              34  str
+   tasks[0].day                                  12  str
+   tasks[0].theme                                 6  str
+   tasks[0].target                                1  int
+   tasks[0].completed                             1  int
+   tasks[0].status                               11  str
+   revision                                       1  int
+   progress                                      54  dict
+   progress.completed                             1  int
+   -- second level --
+   plan.goal                                    225
+   plan.config                                  361
+   plan.config.goal                             225
+   summary.by_theme                             633
+   long strings: []
+   duplicates: {"tasks": {"duplicate_items": 0, "groups": {}}}
+
+### recommend_puzzles  11311 bytes  records={"items": 8, "themes": 6, "rating_band": 2, "profile_evidence": 8, "_bytes": 11311}
+   items                                      10075  list
+   items[0].id                                    7  str
+   items[0].fen                                  56  str
+   items[0].pre                                   6  str
+   items[0].solution                              8  list
+   items[0].rating                                4  int
+   items[0].themes                               44  list
+   items[0].nb_plays                              4  int
+   items[0].popularity                            2  int
+   items[0].training_key                         15  str
+   items[0].origin                               34  dict
+   items[0].verified                              4  bool
+   items[0].accept_any_mate_in_one                4  bool
+   items[0].recommendation                      904  dict
+   themes                                        85  dict
+   themes.oneMove                                 1  int
+   themes.mateIn3                                 1  int
+   themes.veryLong                                1  int
+   themes.mateIn1                                 1  int
+   themes.mate                                    1  int
+   -- second level --
+   items[0].recommendation                      904
+   items[0].recommendation.evidence_refs        674
+   long strings: []
+   duplicates: {"items": {"duplicate_items": 0, "groups": {}}, "profile_evidence": {"duplicate_items": 0, "groups": {}}}

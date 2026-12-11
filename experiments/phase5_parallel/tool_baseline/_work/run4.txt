@@ -1,0 +1,17 @@
+﻿wrote D:\py\chess-projects\chess-coach\experiments\phase5_parallel\tool_baseline\baseline.json
+  data_function              get_user_profile            431 bytes  cold    81.61ms  warm    73.11ms
+  tool_envelope_reproduced   get_user_profile            514 bytes  cold    68.03ms  warm    69.88ms
+  data_function              profile_full             156356 bytes  cold   228.44ms  warm   226.71ms
+  tool_envelope_reproduced   profile_full             177489 bytes  cold   226.03ms  warm   226.07ms
+  data_function              get_user_category_stats      458 bytes  cold    24.85ms  warm    25.12ms
+  tool_envelope_reproduced   get_user_category_stats      547 bytes  cold    24.33ms  warm    25.97ms
+  data_function              get_user_evidence         20630 bytes  cold    43.17ms  warm    40.62ms
+  tool_envelope_reproduced   get_user_evidence         23729 bytes  cold    39.05ms  warm    41.87ms
+  data_function              get_user_opening_summary     6334 bytes  cold   128.88ms  warm   128.90ms
+  tool_envelope_reproduced   get_user_opening_summary     6973 bytes  cold   131.79ms  warm   127.45ms
+  data_function              search_user_positions      3659 bytes  cold   213.22ms  warm   209.61ms
+  tool_envelope_reproduced   search_user_positions      4256 bytes  cold   219.13ms  warm   211.78ms
+  data_function              get_training_plan          4504 bytes  cold    11.97ms  warm    11.87ms
+  tool_envelope_reproduced   get_training_plan          5063 bytes  cold    12.87ms  warm    12.86ms
+  data_function              recommend_puzzles         11311 bytes  cold   442.83ms  warm   432.75ms
+  tool_envelope_reproduced   recommend_puzzles         12756 bytes  cold   441.36ms  warm   439.21ms

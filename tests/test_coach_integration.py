@@ -32,6 +32,24 @@ def save_game(lid="local"):
     return rid,a
 
 
+def test_initial_review_never_runs_decode(monkeypatch):
+    from src import decode_saved
+    monkeypatch.setattr(review,'_rule_points',lambda *a:[{'ply':1}])
+    monkeypatch.setattr(decode_saved,'decode_analysis',lambda *a,**k:pytest.fail('automatic Decode'))
+    result=analyse()
+    assert result['turning_points']==[{'ply':1}]
+
+
+def test_opening_review_only_reads_cached_decode(store,monkeypatch):
+    from src import decode_saved
+    rid,_=save_game()
+    monkeypatch.setattr(decode_saved,'decode_review',lambda *a,**k:pytest.fail('opening review ran Decode'))
+    assert coach_api.decision(rid,1,cached_only=True)['status']=='not_decoded'
+    standard={'generation':'stored_pv_no_search','status':'ok','lines':[{'san':['e4']}]}
+    coach_api.save_comparison(rid,1,{}, {'standard':standard})
+    assert coach_api.decision(rid,1,cached_only=True)['lines']==standard['lines']
+
+
 def test_migration_backup_and_idempotence(store):
     path=db.DB_PATH+".before-coach-v1.bak"
     with sqlite3.connect(path) as c:
@@ -186,7 +204,7 @@ def test_agent_uses_real_sdk_tools_and_only_validated_ui(store):
     rid,a=save_game();events=[];commands=[]
     ctx=coach_agent.validate_context(coach_agent.Context(route="#/review",revision="5",review_id=rid,initial=chess.STARTING_FEN,fen=chess.STARTING_FEN))
     server,names=coach_agent.register_tools(ctx,lambda kind,**data:events.append({"kind":kind,**data}),commands.append,"local")
-    assert len(names)==14 and not any("Bash" in n or "download" in n for n in names)
+    assert len(names)==28 and not any("Bash" in n or "download" in n for n in names)
     handlers=server["server"].tools
     async def run():
         result=await handlers["get_current_position"].handler({});assert not result.get("isError")
@@ -228,8 +246,8 @@ def test_agent_stream_session_delta_and_fixed_model(client,monkeypatch):
     import codebuddy_agent_sdk as sdk
     async def query(**kwargs):
         opts=kwargs["options"]
-        assert opts.model==coach_agent.MODEL and opts.tools==[] and not opts.persist_session
-        assert all(t.startswith("mcp__personal-coach__") for t in opts.allowed_tools)
+        assert opts.model==coach_agent.MODEL and opts.tools==['WebSearch','WebFetch'] and not opts.persist_session
+        assert all(t.startswith("mcp__personal-coach__") or t in ('WebSearch','WebFetch') for t in opts.allowed_tools)
         yield sdk.StreamEvent(uuid="x",session_id="s",event={"delta":{"type":"text_delta","text":"真实"}})
         yield sdk.AssistantMessage(content=[sdk.TextBlock(text="真实工具证据回答")],model=coach_agent.MODEL)
     monkeypatch.setattr(sdk,"query",query)
@@ -319,7 +337,8 @@ def test_agent_timeout(client,monkeypatch):
         await asyncio.Event().wait();yield
     monkeypatch.setattr(sdk,"query",query)
     events=[json.loads(x) for x in client.post("/api/coach-v1/agent",json={"message":"question"}).text.splitlines()]
-    assert events[-1]["error"]["code"]=="timeout"
+    assert events[-1]['type']=='done'
+    assert any(e['type']=='answer' and 'time_limit' in e['text'] for e in events)
 
 
 def test_process_cancellation_kills_tree(monkeypatch):

@@ -1,0 +1,82 @@
+﻿python : test_ambiguity_entries_carry_candidates (test_query_expand.TestAmbiguity.test_ambiguity_entries_carry_candidat
+es) ... ok
+所在位置 C:\Users\cluel\AppData\Local\Temp\genie-ps-1796919849886-whlzqr.ps1:954 字符: 69
++ ... NG='utf-8'; python -m unittest discover -s experiments/phase5_paralle ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_ambiguity_...didates) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_bishop_pair_vs_double_bishop_mate (test_query_expand.TestAmbiguity.test_bishop_pair_vs_double_bishop_mate) ... ok
+test_disambiguated_philidor (test_query_expand.TestAmbiguity.test_disambiguated_philidor) ... ok
+test_flagged_term_reports_ambiguity (test_query_expand.TestAmbiguity.test_flagged_term_reports_ambiguity) ... ok
+test_indian_prefix_points_at_family_and_lists_others (test_query_expand.TestAmbiguity.test_indian_prefix_points_at_fami
+ly_and_lists_others) ... ok
+test_shared_prefix_between_endgame_and_opening (test_query_expand.TestAmbiguity.test_shared_prefix_between_endgame_and_
+opening) ... ok
+test_wing_is_not_guessed (test_query_expand.TestAmbiguity.test_wing_is_not_guessed) ... ok
+test_constraint_words_are_not_expanded (test_query_expand.TestConstraints.test_constraint_words_are_not_expanded) ... o
+k
+test_local_only_is_kept (test_query_expand.TestConstraints.test_local_only_is_kept) ... ok
+test_no_constraint_means_unspecified_scope (test_query_expand.TestConstraints.test_no_constraint_means_unspecified_scop
+e) ... ok
+test_offline_constraint (test_query_expand.TestConstraints.test_offline_constraint) ... ok
+test_own_games_constraint (test_query_expand.TestConstraints.test_own_games_constraint) ... ok
+test_default_cap_respected (test_query_expand.TestEdgeCases.test_default_cap_respected) ... ok
+test_deterministic (test_query_expand.TestEdgeCases.test_deterministic) ... ok
+test_empty_query (test_query_expand.TestEdgeCases.test_empty_query) ... ok
+test_expansion_is_capped (test_query_expand.TestEdgeCases.test_expansion_is_capped) ... ok
+test_no_model_calls (test_query_expand.TestEdgeCases.test_no_model_calls) ... ok
+test_punctuation_only (test_query_expand.TestEdgeCases.test_punctuation_only) ... ok
+test_result_is_json_serialisable (test_query_expand.TestEdgeCases.test_result_is_json_serialisable) ... ok
+test_traditional_chinese_is_not_translated (test_query_expand.TestEdgeCases.test_traditional_chinese_is_not_translated)
+ ... ok
+test_unrecognised_text_is_kept_verbatim (test_query_expand.TestEdgeCases.test_unrecognised_text_is_kept_verbatim) ... o
+k
+test_alias_match (test_query_expand.TestExpandNormal.test_alias_match) ... ok
+test_broader_is_exposed_for_review (test_query_expand.TestExpandNormal.test_broader_is_exposed_for_review) ... ok
+test_chinese_mate_english_hint (test_query_expand.TestExpandNormal.test_chinese_mate_english_hint) ... ok
+test_chinese_opening (test_query_expand.TestExpandNormal.test_chinese_opening) ... ok
+test_english_alias_with_apostrophe_variants (test_query_expand.TestExpandNormal.test_english_alias_with_apostrophe_vari
+ants) ... ok
+test_english_is_case_insensitive (test_query_expand.TestExpandNormal.test_english_is_case_insensitive) ... ok
+test_english_name (test_query_expand.TestExpandNormal.test_english_name) ... ok
+test_english_theme_name (test_query_expand.TestExpandNormal.test_english_theme_name) ... ok
+test_fullwidth_input_is_normalised (test_query_expand.TestExpandNormal.test_fullwidth_input_is_normalised) ... ok
+test_prefix_match_for_unique_opening (test_query_expand.TestExpandNormal.test_prefix_match_for_unique_opening) ... ok
+test_tactics_pair (test_query_expand.TestExpandNormal.test_tactics_pair) ... ok
+test_two_terms_in_one_sentence (test_query_expand.TestExpandNormal.test_two_terms_in_one_sentence) ... ok
+test_xray_separator_variants (test_query_expand.TestExpandNormal.test_xray_separator_variants) ... ok
+test_zugzwang_transliteration (test_query_expand.TestExpandNormal.test_zugzwang_transliteration) ... ok
+test_checkmate_does_not_hit_check (test_query_expand.TestFalsePositives.test_checkmate_does_not_hit_check) ... ok
+test_chinese_non_chess_sentence (test_query_expand.TestFalsePositives.test_chinese_non_chess_sentence) ... ok
+test_draw_word_boundary (test_query_expand.TestFalsePositives.test_draw_word_boundary) ... ok
+test_english_stem_does_not_match (test_query_expand.TestFalsePositives.test_english_stem_does_not_match) ... ok
+test_kings_gambit_is_not_queens_gambit (test_query_expand.TestFalsePositives.test_kings_gambit_is_not_queens_gambit) ..
+. ok
+test_rook_endgame_beats_endgame (test_query_expand.TestFalsePositives.test_rook_endgame_beats_endgame) ... ok
+test_shorter_notion_is_not_absorbed_by_longer_term (test_query_expand.TestFalsePositives.test_shorter_notion_is_not_abs
+orbed_by_longer_term) ... ok
+test_single_chinese_character_is_ignored (test_query_expand.TestFalsePositives.test_single_chinese_character_is_ignored
+) ... ok
+test_word_inside_longer_word_does_not_match (test_query_expand.TestFalsePositives.test_word_inside_longer_word_does_not
+_match) ... ok
+test_aliases_are_long_enough (test_query_expand.TestTermTable.test_aliases_are_long_enough) ... ok
+test_broader_narrower_are_consistent (test_query_expand.TestTermTable.test_broader_narrower_are_consistent) ... ok
+test_categories_known (test_query_expand.TestTermTable.test_categories_known) ... ok
+test_coverage_minimums (test_query_expand.TestTermTable.test_coverage_minimums) ... ok
+test_dataset_names_are_verified (test_query_expand.TestTermTable.test_dataset_names_are_verified) ... ok
+test_every_term_has_provenance (test_query_expand.TestTermTable.test_every_term_has_provenance) ... ok
+test_human_translations_are_marked (test_query_expand.TestTermTable.test_human_translations_are_marked) ... ok
+test_ids_are_unique_and_shaped (test_query_expand.TestTermTable.test_ids_are_unique_and_shaped) ... ok
+test_no_alias_collisions (test_query_expand.TestTermTable.test_no_alias_collisions) ... ok
+test_related_is_symmetric (test_query_expand.TestTermTable.test_related_is_symmetric) ... ok
+test_relations_are_acyclic (test_query_expand.TestTermTable.test_relations_are_acyclic) ... ok
+test_schema (test_query_expand.TestTermTable.test_schema) ... ok
+test_theme_ids_flag_package_presence (test_query_expand.TestTermTable.test_theme_ids_flag_package_presence) ... ok
+test_variation_is_never_an_alias_of_its_family (test_query_expand.TestTermTable.test_variation_is_never_an_alias_of_its
+_family) ... ok
+
+----------------------------------------------------------------------
+Ran 58 tests in 0.140s
+
+OK

@@ -18,6 +18,9 @@ SHA_RE = re.compile(r"[a-f0-9]{64}")
 def tutorial_page(intake_id: str):
     if not INTAKE_RE.fullmatch(intake_id):
         raise HTTPException(404)
+    from . import db
+    if db.one('SELECT source_id FROM learning_deleted_tutorial WHERE source_id=?',(intake_id,)):
+        raise HTTPException(404,'教程已删除；原始下载与识谱产物保留，可确认后重新生成。')
     from .tutorial_page import PAGES, ensure_page, render_page
     if not (PAGES / intake_id / "meta.json").is_file():
         # Building is deterministic and sub-second, so a direct visit composes the page too.

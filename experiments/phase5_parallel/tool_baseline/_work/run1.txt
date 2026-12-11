@@ -1,0 +1,27 @@
+﻿python : Traceback (most recent call last):
+所在位置 C:\Users\cluel\AppData\Local\Temp\genie-ps-1796919964285-vrdxp5.ps1:954 字符: 171
++ ... NG='utf-8'; python experiments/phase5_parallel/tool_baseline/benchmar ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\py\chess-projects\chess-coach\experiments\phase5_parallel\tool_baseline\benchmark.py", line 435, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "D:\py\chess-projects\chess-coach\experiments\phase5_parallel\tool_baseline\benchmark.py", line 376, in main
+    records = [measure(t, repeats) for t in build_targets(personal, training, lid, sample_fen)]
+               ~~~~~~~^^^^^^^^^^^^
+  File "D:\py\chess-projects\chess-coach\experiments\phase5_parallel\tool_baseline\benchmark.py", line 224, in measure
+    result = target["call"]()
+  File "D:\py\chess-projects\chess-coach\experiments\phase5_parallel\tool_baseline\benchmark.py", line 202, in <lambda>
+    "call": lambda: personal.agent_summary(lid)},
+                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "D:\py\chess-projects\chess-coach\src\personal.py", line 238, in agent_summary
+    "preferences": learning_system.preferences(learner_id),
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "D:\py\chess-projects\chess-coach\src\learning_system.py", line 90, in preferences
+    row=db.one('SELECT * FROM learning_preferences WHERE learner_id=?',(lid,))
+  File "D:\py\chess-projects\chess-coach\src\db.py", line 176, in one
+    return conn.execute(sql, tuple(params)).fetchone()
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such table: learning_preferences

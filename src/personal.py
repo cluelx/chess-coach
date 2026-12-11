@@ -68,6 +68,8 @@ def migrate():
         conn.execute("UPDATE coach_job SET status='interrupted',error='服务重启，请显式重试',updated_at=? WHERE status IN ('running','queued','cancel_requested')", (time.time(),))
     from . import training
     training.migrate()
+    from . import learning_system
+    learning_system.migrate()
     return str(backup) if backup else None
 
 
@@ -192,6 +194,8 @@ def import_games(learner_id, text, player, *, review_id=None, analysis=None):
             ids.append(game_id)
             if not old:
                 index_positions(conn,game_id,game)
+                from .learning_system import update_game_opening
+                update_game_opening(conn,game_id,game['pgn'])
             if analysis is not None:
                 version = analysis.get("analysis_version") or "legacy"
                 conn.execute("UPDATE personal_game SET analysis=?,analysis_depth=?,analysis_version=?,updated_at=?,review_id=COALESCE(?,review_id) WHERE id=?",
@@ -224,6 +228,24 @@ def store_analysis(learner_id,game_id,analysis,depth):
 def games(learner_id):
     return [{**dict(r),"headers":json.loads(r["headers"])} for r in db.query(
         "SELECT id,headers,player,created_at,updated_at,review_id,analysis_depth,analysis_version,analysis IS NOT NULL AS analysed FROM personal_game WHERE learner_id=? ORDER BY created_at DESC",(learner_id,))]
+
+
+def agent_summary(learner_id):
+    """Small fact-only overview; never materialize all positions or game PGNs."""
+    games = dict(db.one("SELECT COUNT(*) total, COALESCE(SUM(analysis IS NOT NULL),0) analysed FROM personal_game WHERE learner_id=?", (learner_id,)))
+    practice = dict(db.one("SELECT COUNT(*) total, COALESCE(SUM(correct),0) correct FROM attempt WHERE learner_id=?", (learner_id,)))
+    memory_rows = db.query("SELECT id,kind,text FROM personal_memory WHERE learner_id=? ORDER BY updated_at DESC LIMIT 11", (learner_id,))
+    from . import learning_system
+    active=db.one("SELECT id,goal,revision FROM training_plan WHERE learner_id=? AND status='active'",(learner_id,))
+    progress=dict(db.one('SELECT COALESCE(SUM(completed),0) completed,COALESCE(SUM(target),0) target FROM training_task WHERE plan_id=?',(active['id'] if active else '',)))
+    return {"schema_version": "agent-summary-v1", "games": games, "practice": practice,
+            "preferences": learning_system.preferences(learner_id),
+            "categories":learning_system.category_stats(learner_id),
+            "active_plan":dict(active) if active else None,"plan_progress":progress,
+            "memories": [{"id": r["id"], "kind": r["kind"], "text": r["text"][:500],
+                          "text_shortened": len(r["text"]) > 500} for r in memory_rows[:10]],
+            "has_more_memories": len(memory_rows) > 10,
+            "limitations": ["摘要不包含能力诊断；弱点需查询具体历史证据。", "练习正确数包含重复作答，不代表独立掌握题数。"]}
 
 
 def profile(learner_id):
@@ -303,6 +325,11 @@ def remove_review(learner_id,review_id):
     with db.db() as c:
         rows=c.execute("SELECT id FROM personal_game WHERE learner_id=? AND review_id=?",(learner_id,review_id)).fetchall()
         for r in rows:
+            c.execute('DELETE FROM game_opening WHERE game_id=?',(r['id'],))
+            for resource in c.execute("SELECT id,payload FROM learning_resource WHERE learner_id=? AND kind='game'",(learner_id,)).fetchall():
+                if json.loads(resource['payload']).get('source_id')==r['id']:
+                    c.execute("UPDATE learning_task SET status='archived',updated_at=? WHERE resource_id=? AND learner_id=?",(time.time(),resource['id'],learner_id))
+                    c.execute('DELETE FROM learning_resource WHERE id=?',(resource['id'],))
             c.execute("DELETE FROM personal_position WHERE game_id=?",(r["id"],))
             c.execute("DELETE FROM personal_game WHERE id=?",(r["id"],))
         c.execute("DELETE FROM coach_analysis_record WHERE learner_id=? AND review_id=?",(learner_id,review_id))
@@ -332,7 +359,7 @@ def delete_memory(learner_id,memory_id):
     return {"deleted":True}
 
 
-def search_positions(learner_id,fen=None,query="",phase=None,opening=None,mistake=None,limit=5):
+def search_positions(learner_id,fen=None,query="",phase=None,opening=None,mistake=None,limit=5,per_game_limit=None):
     if phase not in (None,"opening","middlegame","endgame"):
         raise ValueError("阶段不合法")
     target=features(chess.Board(fen)) if fen else None
@@ -358,10 +385,12 @@ def search_positions(learner_id,fen=None,query="",phase=None,opening=None,mistak
         found.append({"id":row["id"],"game_id":row["game_id"],"ply":row["ply"],"fen":row["fen"],"phase":row["phase"],"opening":row["opening"],"evidence":e,"score":round(sum(scores.values()),4),"score_components":scores})
     found.sort(key=lambda r:(-r["score"],r["id"]))
     # Avoid five identical opening positions from one game monopolising Top-5.
-    selected=[];seen=set()
+    selected=[];seen=set();game_counts={}
     for r in found:
         key=(r["game_id"]," ".join(r["fen"].split()[:4]))
         if key in seen:continue
+        if per_game_limit is not None and game_counts.get(r['game_id'],0)>=per_game_limit:continue
+        game_counts[r['game_id']]=game_counts.get(r['game_id'],0)+1
         seen.add(key);selected.append(r)
         if len(selected)>=min(20,max(1,limit)):break
     return {"items":selected,"method":"deterministic_structure_and_evidence","total_candidates":len(found)}

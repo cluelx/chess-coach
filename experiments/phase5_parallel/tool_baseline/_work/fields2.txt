@@ -1,0 +1,21 @@
+﻿
+### get_user_category_stats 458 [('items', 320), ('items[0].phase', 9), ('items[0].samples', 3), ('items[0].games', 2), ('items[0].mean_loss_cp', 17), ('items[0].error_moves', 2), ('scope', 32), ('limitations', 67)]
+    items 320
+
+### get_user_evidence 20630 [('status', 4), ('items', 20528), ('items[0].id', 37), ('items[0].game_id', 34), ('items[0].ply', 2), ('items[0].fen', 62), ('items[0].phase', 12), ('items[0].opening', 14), ('items[0].loss_cp', 4), ('items[0].classification', 4), ('items[0].findings', 2234), ('total', 4), ('returned', 2), ('limit', 2), ('offset', 1), ('has_more', 4)]
+    items 20528
+    items[0].findings 2234
+    items[0].findings[0].engine_before 548
+    items[0].findings[0].engine_after 743
+
+### get_user_opening_summary 6334 [('status', 4), ('items', 5836), ('items[0].opening', 14), ('items[0].eco', 4), ('items[0].color', 7), ('items[0].games', 2), ('items[0].wins', 1), ('items[0].draws', 1), ('items[0].losses', 1), ('items[0].unknown_results', 1), ('items[0].loss_samples', 3), ('items[0].error_moves', 2), ('items[0].evidence', 840), ('items[0].last_played', 12), ('items[0].recognition', 24), ('items[0].game_ids', 180), ('items[0].analysed_games', 2), ('items[0].result_samples', 2), ('items[0].score_rate', 3), ('items[0].win_rate', 3)]
+    items 5836
+    items[0].evidence 840
+    items[0].game_ids 180
+    metric_scope 166
+    limitations 179
+
+### search_user_positions 3659 [('items', 3572), ('items[0].id', 37), ('items[0].game_id', 34), ('items[0].ply', 2), ('items[0].fen', 66), ('items[0].phase', 12), ('items[0].opening', 14), ('items[0].evidence', 337), ('items[0].score', 6), ('items[0].score_components', 119), ('method', 38), ('total_candidates', 4)]
+    items 3572
+    items[0].evidence 337
+    items[0].evidence.best 212

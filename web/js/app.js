@@ -108,7 +108,9 @@
 
   const routes = [
     [/^#\/home$/, viewHome],
-    [/^#\/learning$/, viewLearning],
+    [/^#\/learning$/, () => {location.hash='#/agent';}],
+    [/^#\/agent$/, () => window.CoachChat.mount(app)],
+    [/^#\/learning-plan$/, () => window.LearningSystem.renderTasks(app)],
     [/^#\/settings$/, viewLearningSettings],
     [/^#\/favorites$/, viewFavorites],
     [/^#\/material\/([\w-]+)$/, viewMaterial],
@@ -124,7 +126,11 @@
     [/^#\/training(?:\?.*)?$/, () => window.TrainingPage.render(app,openPuzzleModal)],
   ];
 
+  let previousRoute='#/home';
   async function route() {
+    if(location.hash==='#/agent'||location.hash==='#/learning')window.CoachChat?.captureContext(previousRoute);
+    previousRoute=location.hash||'#/home';
+    window.CoachChat?.mount(null);
     app.classList.remove('training-page','profile-page');
     window.CoachBridge?.detach();
     const hash = location.hash || "#/home";
@@ -1227,10 +1233,10 @@
     const wrap = el("div");
     const entry = el("section", "learning-entry");
     const title = el("div");
-    title.append(label("div", "eyebrow", "棋课 · 学习助手"),
+    title.append(label("div", "eyebrow", "棋课 · AI 教练"),
                  label("h1", "", "今天想学什么？"),
                  label("p", "", "找知识点、整理棋盘，或围绕复盘里的失误继续学习。"));
-    const start = link("打开学习助手 →", "#/learning");
+    const start = link("打开 AI 教练 →", "#/agent");
     start.className = "btn";
     entry.append(title, start);
     app.append(entry);
@@ -1281,6 +1287,7 @@
 
     wrap.append(hero, grid, head, actions);
     app.appendChild(wrap);
+    window.LearningSystem.home(app);
   }
 
   // ------------------------------------------------------------------
@@ -3252,7 +3259,7 @@
       if (activeTab === "explanation") {
         const tools = el("div", "board-tools");
         const decode = label("button", "btn sm primary", pendingExplanations.has(cacheKey) ? "Decode 分析中…" : "Decode 这个转折点");
-        decode.disabled = pendingExplanations.has(cacheKey) || !t.best?.uci || t.best.uci === t.uci;
+        decode.disabled = pendingExplanations.has(cacheKey) || !t.best?.uci;
         tools.append(decode);
         if (t.best?.san) {
           const view = label("button", "btn sm", "查看完整变化");
@@ -3272,7 +3279,8 @@
           else if(res.id) {
             const target=el("div");turnBody.append(target);
             target.textContent="正在读取已保存的两条变化…";
-            api("/api/coach-v1/reviews/"+res.id+"/decisions/"+t.ply).then(standard=>{
+            api("/api/coach-v1/reviews/"+res.id+"/decisions/"+t.ply+"?cached_only=true").then(standard=>{
+              if(standard.status==="not_decoded"){if(target.isConnected)target.textContent="尚未执行概念分析，点击 Decode 后计算。";return;}
               savedDecisions.set(t.ply,standard);
               if(target.isConnected)renderMoveExplanation(target,t,{standard,source:"saved_review"});
             }).catch(e=>{if(target.isConnected)target.textContent=e.message;});

@@ -1,0 +1,52 @@
+OK    C50  Italian Game
+OK    C55  Italian Game: Two Knights Defense
+OK    C51  Italian Game: Evans Gambit
+OK    C57  Italian Game: Two Knights Defense, Fried Liver Attack
+OK    C60  Ruy Lopez
+OK    C65  Ruy Lopez: Berlin Defense
+OK    C70  Ruy Lopez: Morphy Defense
+OK    D06  Queen's Gambit
+OK    D30  Queen's Gambit Declined
+OK    D20  Queen's Gambit Accepted
+OK    D10  Slav Defense
+OK    D43  Semi-Slav Defense
+OK    D32  Tarrasch Defense
+OK    A45  Indian Defense
+OK    E20  Nimzo-Indian Defense
+OK    E61  King's Indian Defense
+OK    E12  Queen's Indian Defense
+OK    E11  Bogo-Indian Defense
+OK    D80  Grünfeld Defense
+OK    A56  Benoni Defense
+OK    A57  Benko Gambit
+MISS  Budapest Gambit   -> []
+OK    B20  Sicilian Defense
+OK    B90  Sicilian Defense: Najdorf Variation
+OK    B70  Sicilian Defense: Dragon Variation
+OK    B22  Sicilian Defense: Alapin Variation
+OK    B30  Sicilian Defense: Nyezhmetdinov-Rossolimo Attack
+OK    C00  French Defense
+OK    C15  French Defense: Winawer Variation
+OK    B10  Caro-Kann Defense
+MISS  Caro-Kann Defense: Panov-Botvinnik Attack   -> []
+OK    B13  Caro-Kann Defense: Panov Attack
+OK    B01  Scandinavian Defense
+OK    C42  Petrov's Defense
+OK    C47  Four Knights Game
+OK    C44  Scotch Game
+OK    C25  Vienna Game
+OK    C30  King's Gambit
+OK    C41  Philidor Defense
+OK    B00  Pirc Defense
+OK    A41  Modern Defense
+OK    A45  Trompowsky Attack
+OK    A40  Queen's Pawn Game
+OK    A05  King's Indian Attack
+MISS  Colle System   -> ['Colle System: Rhamphorhynchus Variation', 'Colle System: Pterodactyl Variation', 'Colle System: Siroccopteryx Variation']
+OK    A48  London System
+OK    E00  Catalan Opening
+OK    A09  Réti Opening
+OK    A10  English Opening
+OK    A80  Dutch Defense
+OK    B02  Alekhine Defense
+OK    B00  Nimzowitsch Defense

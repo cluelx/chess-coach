@@ -288,6 +288,6 @@ def render_page(intake_id):
     payload = data_path.read_text(encoding="utf-8").replace("</", "<\\/")
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     html = template.replace(DATA_TOKEN, payload).replace(
-        "__TUTORIAL_META__", json.dumps({k: meta.get(k) for k in ("built_at", "cache_key")},
+        "__TUTORIAL_META__", json.dumps({"intake_id":str(intake_id),**{k: meta.get(k) for k in ("built_at", "cache_key")}},
                                         ensure_ascii=False))
     return html
