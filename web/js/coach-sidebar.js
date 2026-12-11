@@ -58,9 +58,13 @@
         const qp=make("p");inline(qp,buf.join(" "));quote.appendChild(qp);host.appendChild(quote);continue;
       }
       if(/^[-*+]\s+/.test(line)){
-        const list=make("ul");
-        while(i<lines.length&&/^[-*+]\s+/.test(lines[i])){const li=make("li");inline(li,lines[i++].replace(/^[-*+]\s+/,""));list.appendChild(li);}
-        host.appendChild(list);continue;
+        const items=[];while(i<lines.length&&/^[-*+]\s+/.test(lines[i]))items.push(lines[i++].replace(/^[-*+]\s+/,""));
+        const list=make("ul");items.forEach(t=>{const li=make("li");inline(li,t);list.appendChild(li);});
+        // 检索/工具日志（getUserEvidence: ok …）折叠起来，正文只留结论。
+        const isTrace=items.length>=3&&items.every(t=>/^[a-zA-Z][a-zA-Z0-9_]{2,}[:：]\s?/.test(t));
+        if(isTrace){const box=make("details",null,"coach-trace");box.append(make("summary","本轮检索过程 · "+items.length+" 步"),list);host.appendChild(box);}
+        else host.appendChild(list);
+        continue;
       }
       // 连续走法（1. e4 d5 2. exd5 …）单独成块，否则会被当成有序列表吃掉编号。
       if(/^\d+\.\s/.test(line)&&(line.match(/\d+\.\s/g)||[]).length>=3&&!/[\u4e00-\u9fa5]/.test(line)){
@@ -178,10 +182,34 @@
     body.append(md,foot);msg.appendChild(body);log.appendChild(msg);lastBody=body;stickOn=true;stick();
     return md;
   };
-  // 资源卡与提案卡归到最后一条回答里，而不是散落在对话流中间。
+  // 资源卡收进一条可折叠摘要：默认只占一行，展开才是条目列表，
+  // 完整信息（摘要、质量标记、全部动作）留在各自的功能页面里。
+  const RES_KIND={article:'本地知识',web:'在线网页',video:'在线视频',tutorial:'交互教程',puzzle:'战术练习',game:'历史棋局',opening:'开局参考线路'};
+  function resGroup(host){
+    let g=host.querySelector(':scope > .coach-res-group');if(g)return g;
+    g=make('details',null,'coach-res-group');
+    const sum=make('summary',null,'coach-res-sum');
+    sum.append(make('span','相关资源','coach-res-label'),make('span','','coach-res-count'));
+    g.append(sum,make('div',null,'coach-res-list'));
+    const foot=host.querySelector('.coach-msg-foot');
+    if(foot)host.insertBefore(g,foot);else host.appendChild(g);
+    return g;
+  }
+  function resRefresh(g){
+    const rows=[...g.querySelectorAll('.coach-res-item')];
+    const kinds=new Map();rows.forEach(n=>kinds.set(n.dataset.kind,(kinds.get(n.dataset.kind)||0)+1));
+    const parts=[...kinds].map(([k,v])=>k+' '+v);
+    g.querySelector('.coach-res-count').textContent=rows.length+' 项'+(parts.length?' · '+parts.join('、'):'');
+  }
   function card(r){if(log.querySelector(`[data-resource-id="${CSS.escape(r.id)}"]`))return;
-    const node=resourceCard(r,{conversationId:()=>conversationId});
-    (lastBody&&lastBody.isConnected?lastBody:log).appendChild(node);stick();}
+    const host=lastBody&&lastBody.isConnected?lastBody:log;
+    const group=resGroup(host),list=group.querySelector('.coach-res-list');
+    const kind=RES_KIND[r.kind]||(r.content_type==='praxis'?'引擎证据':'资源');
+    const item=make('details',null,'coach-res-item');item.dataset.kind=kind;
+    const row=make('summary',null,'coach-res-row');
+    row.append(make('span',kind,'coach-res-kind'),make('span',r.title||'资源','coach-res-name'));
+    item.append(row,resourceCard(r,{conversationId:()=>conversationId}));
+    list.appendChild(item);resRefresh(group);stick();}
   // 流式节流：每个 token 重建整段 DOM 会持续抖动，长回答尤其明显。
   let streamTimer=null,streamText='',streamHost=null;
   function streamInto(host,text){streamHost=host;streamText=text;if(streamTimer)return;

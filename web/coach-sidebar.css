@@ -229,3 +229,49 @@ body:has(.coach-full) .foot{display:none}
 /* 回答的第一段当作「结论先行」：字重与字号略提，长回答有明确入口。 */
 .coach-markdown>p:first-child{font-size:15px;line-height:1.7;color:var(--ink)}
 @media(max-width:520px){.coach-markdown>p:first-child{font-size:14.5px}}
+
+/* ===== 资源折叠组 =====
+   回答里常常跟三五个「历史棋局 / 教程」卡，逐张铺开会把对话挤走：
+   这里只留一行摘要，展开是一行一条，完整内容留在对应功能页面。 */
+.coach-res-group{margin:12px 0 2px;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.coach-res-sum{display:flex;align-items:center;gap:8px;padding:9px 12px;list-style:none;cursor:pointer;font-size:12.5px;line-height:1.5;color:var(--ink-2);transition:background .15s}
+.coach-res-sum::-webkit-details-marker{display:none}
+.coach-res-sum::marker{content:""}
+.coach-res-sum::before{content:"";flex:0 0 auto;width:0;height:0;border-left:5px solid var(--ink-3);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s}
+.coach-res-group[open] .coach-res-sum::before{transform:rotate(90deg)}
+.coach-res-sum:hover{background:rgba(241,237,228,.75);color:var(--ink)}
+.coach-res-sum:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.coach-res-label{flex:0 0 auto;font-weight:600;color:var(--ink)}
+.coach-res-count{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;color:var(--ink-3)}
+.coach-res-list{border-top:1px solid var(--line)}
+.coach-res-item+.coach-res-item{border-top:1px solid var(--line)}
+.coach-res-row{display:flex;align-items:center;gap:9px;padding:8px 12px;list-style:none;cursor:pointer;font-size:12.5px;line-height:1.5;transition:background .15s}
+.coach-res-row::-webkit-details-marker{display:none}
+.coach-res-row::marker{content:""}
+.coach-res-row::after{content:"";flex:0 0 auto;width:0;height:0;border-left:4px solid var(--line-2);border-top:3px solid transparent;border-bottom:3px solid transparent;transition:transform .15s}
+.coach-res-item[open]> .coach-res-row::after{transform:rotate(90deg)}
+.coach-res-row:hover{background:rgba(241,237,228,.75)}
+.coach-res-row:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.coach-res-kind{flex:0 0 auto;padding:1px 7px;border-radius:999px;background:var(--green-soft);color:var(--green);font-size:11px;line-height:1.65;white-space:nowrap}
+.coach-res-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:500}
+.coach-res-item[open]> .coach-res-row{border-bottom:1px solid var(--line);background:rgba(241,237,228,.5)}
+/* 组内展开的完整卡去掉外层卡片感，避免「卡里套卡」 */
+.coach-res-list .learning-resource{margin:0;padding:12px 14px!important;border:0;border-radius:0;background:var(--card);box-shadow:none}
+.coach-res-list .learning-resource h4{font-size:13.5px;margin:4px 0}
+.coach-res-list .learning-resource>p{font-size:12.5px;margin:6px 0}
+.coach-res-list .learning-actions{margin:8px 0 0;gap:6px}
+.coach-res-list .learning-actions .btn{font-size:12px;padding:5px 10px}
+/* 展开后仍限高，几百条资源时不让整页被撑开。 */
+.coach-res-list{max-height:300px;overflow-y:auto;overscroll-behavior:contain}
+
+/* 检索/工具日志折叠：这些行是过程，不是回答 */
+.coach-trace{margin:.85em 0;border:1px solid var(--line);border-radius:10px;background:var(--paper);overflow:hidden}
+.coach-trace>summary{display:flex;align-items:center;gap:8px;padding:7px 11px;font-size:12px;line-height:1.5;color:var(--ink-3);list-style:none;cursor:pointer}
+.coach-trace>summary::-webkit-details-marker{display:none}
+.coach-trace>summary::marker{content:""}
+.coach-trace>summary::before{content:"";flex:0 0 auto;width:0;height:0;border-left:5px solid var(--line-2);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .15s}
+.coach-trace[open]>summary::before{transform:rotate(90deg)}
+.coach-trace>summary:hover{color:var(--ink-2)}
+.coach-trace ul{margin:0;padding:4px 11px 9px;border-top:1px solid var(--line)}
+.coach-trace li{font-size:11.5px;line-height:1.7;color:var(--ink-3);padding-left:13px;margin:.12em 0}
+.coach-trace li::before{left:3px;top:.8em;width:4px;height:4px;background:var(--line-2)}
