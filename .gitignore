@@ -42,3 +42,6 @@ chess_kb_collection.zip
 # 实验过程产物（数据库快照、临时工作目录）
 experiments/**/_work/
 experiments/**/*.db
+
+# 本地助手工作目录（对话记忆、临时产物，不入库）
+.workbuddy/

@@ -16,17 +16,37 @@
 .coach-markdown th,.coach-markdown td{border:1px solid #d7ded7;padding:4px 6px;text-align:left;vertical-align:top}
 .coach-markdown th{background:#eef3ea}
 .coach-markdown a{color:#2f6f4e;text-decoration:underline}.coach-sidebar textarea{width:100%;box-sizing:border-box;min-height:80px;padding:10px;font:inherit}.coach-sidebar .coach-status{font-size:12px;color:#58634f;min-height:22px}.coach-sidebar .coach-diagnostics{max-height:160px;overflow:auto;font-size:11px}.coach-sidebar pre,.coach-developer pre,.profile-diagnostics{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;font-size:12px}.coach-toggle{position:fixed;right:20px;bottom:20px;z-index:90}.coach-sidebar .coach-sessions{width:100%;margin-top:8px}.coach-pv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.coach-pv-line{padding:12px;background:#f4f6f1;border:1px solid #dce3d8;border-radius:8px}.coach-pv-line h4{margin:0 0 12px}.coach-pv-moves,.coach-pv-key-nodes{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.coach-pv-moves .on{outline:2px solid #53754c}.coach-key-node{white-space:normal;text-align:left}.coach-developer{margin-top:18px}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.profile-page textarea{width:100%;min-height:100px;box-sizing:border-box}.profile-memory{padding:10px 0;border-bottom:1px solid #ddd}.profile-page .evidence{display:block;margin:6px 0;font-size:13px}
-@media(min-width:1200px){body.coach-sidebar-open{padding-right:350px}.coach-sidebar-open .topbar{flex-wrap:wrap}.coach-sidebar-open .nav{flex-wrap:wrap;gap:10px}.coach-sidebar-open .coach-toggle{right:366px}}
+@media(min-width:1100px){
+  body.coach-sidebar-open{padding-right:350px}
+  /* 抽屉占掉 350px 后顶栏改两行，避免「今日题量」被挤到正文上方。 */
+  .coach-sidebar-open .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;height:auto;min-height:60px;gap:8px;padding:8px 16px}
+  .coach-sidebar-open .topbar .brand{grid-row:1;min-width:0}
+  .coach-sidebar-open .topbar .who{grid-row:1;grid-column:2}
+  .coach-sidebar-open .nav{grid-row:2;grid-column:1 / -1;flex-wrap:wrap;gap:8px;overflow:visible}
+}
 @media(max-width:700px){.coach-sidebar{width:min(100%,380px)}.coach-pv-grid,.profile-grid{grid-template-columns:1fr}}
 .topbar .brand,.topbar .who,.topbar .nav a{white-space:nowrap}
 .training-page>section,.training-page>.training-proposal,.training-page>div{margin-bottom:18px}.training-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}.training-form label{display:grid;gap:5px}.training-form input,.training-page .board-tools input{font:inherit;width:100%;min-width:0;padding:8px;border:1px solid var(--line-2);border-radius:6px}.training-form label:first-child{grid-column:1/-1}.training-task{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}.training-page pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto;font-size:12px}.training-page details{margin:8px 0}.training-page .board-tools input{max-width:180px}.review-training-feedback .btn{margin:6px}.training-proposal{margin:12px 0}.training-proposal .btn{white-space:normal}
 .training-page .quiz-item{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content}.training-page .quiz-item .idx{width:auto;height:auto;min-height:24px;padding:2px 8px;border-radius:6px}.training-page .quiz-item .meta{white-space:pre-line;overflow-wrap:anywhere;min-width:0}
 @media(max-width:600px){.training-form{grid-template-columns:minmax(0,1fr)}.training-page .quiz-item{grid-template-columns:minmax(0,1fr);gap:8px}.training-page .quiz-item .idx,.training-page .quiz-item .btn{justify-self:start}.training-page select{max-width:100%}}
-@media(min-width:1200px){.coach-sidebar-open .topbar{height:auto;min-height:60px;padding-block:8px}}
 @media(max-width:1100px){
   .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto;height:auto;gap:8px;padding:10px 16px}
   .topbar .brand{grid-row:1;min-width:0}.topbar .brand-sub{display:none}
   .topbar .who{grid-row:1;grid-column:2;font-size:12px;gap:8px}
   .topbar .nav{grid-row:2;grid-column:1 / -1;min-width:0;max-width:100%;margin:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
   .topbar .nav a{flex:0 0 auto;padding:5px 12px}
+}
+
+/* 抽屉模式：宽屏挤压内容，窄屏改为浮层 + 遮罩，避免遮挡正文。 */
+.coach-backdrop{display:none}
+body.coach-sidebar-open .coach-toggle{display:none}
+@media(max-width:1099px){
+  body.coach-sidebar-open .coach-backdrop{display:block;position:fixed;inset:0;background:#172b1866;z-index:75}
+  .coach-sidebar{box-shadow:-12px 0 40px #172b1826;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+@media(max-width:760px){
+  .coach-sidebar{width:min(100%,360px);padding:14px}
+  .coach-toggle{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 14px;font-size:13px}
+  /* 首页与教练页已有主入口，浮动按钮不再重复出现。 */
+  body[data-route="home"] .coach-toggle,body[data-route="agent"] .coach-toggle{display:none!important}
 }

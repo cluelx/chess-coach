@@ -3,12 +3,12 @@
   --card: #fffdf9;
   --ink: #1d1f1c;
   --ink-2: #4a4f49;
-  --ink-3: #868b84;
+  --ink-3: #6b7069;
   --line: #e2ded4;
   --line-2: #d2ccbf;
   --green: #2f6f4e;
   --green-soft: #e7f0ea;
-  --amber: #b8791d;
+  --amber: #8a5a12;
   --amber-soft: #fbf1de;
   --red: #b3452f;
   --red-soft: #fbebe7;
@@ -103,7 +103,6 @@
 .learning-settings .btn { margin: 0 8px 8px 0; }
 @media (max-width: 680px) {
   .learning-material { grid-template-columns: 1fr; }
-  .topbar .nav { overflow-x: auto; white-space: nowrap; }
 }
 
 * { box-sizing: border-box; }
@@ -141,6 +140,37 @@ button { font-family: inherit; }
 }
 .nav a:hover { background: #ebe7dd; color: var(--ink); }
 .nav a.active { background: var(--ink); color: #fbfaf7; }
+
+/* 移动端「更多」：低优先级入口收进抽屉，避免横向滚动的隐形菜单。 */
+.nav-more { display: none; position: relative; }
+.nav-more summary {
+  list-style: none; cursor: pointer; padding: 6px 14px; border-radius: 999px;
+  font-size: 14px; color: var(--ink-2); transition: background .15s, color .15s;
+}
+.nav-more summary::-webkit-details-marker { display: none; }
+.nav-more summary::marker { content: ""; }
+.nav-more summary:hover { background: #ebe7dd; color: var(--ink); }
+.nav-more[open] summary { background: var(--ink); color: #fbfaf7; }
+.nav-more summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.nav-more-menu {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 70;
+  min-width: 190px; padding: 6px; display: grid; gap: 2px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
+}
+.nav-more-menu a { padding: 10px 12px; border-radius: 8px; font-size: 14px; color: var(--ink-2); }
+.nav-more-menu a:hover, .nav-more-menu a.active { background: var(--green-soft); color: var(--green); }
+
+@media (max-width: 760px) {
+  /* 用 id 选择器压过 coach-sidebar.css 里 ≤1100 的横向滚动规则，否则「更多」菜单会被裁掉。 */
+  #nav { overflow: visible; flex-wrap: wrap; gap: 4px; }
+  #nav > a[data-more="1"] { display: none; }
+  #nav .nav-more { display: block; }
+  #nav > a, #nav .nav-more > summary {
+    display: inline-flex; align-items: center; flex: 0 0 auto;
+    min-height: 40px; padding: 0 10px; font-size: 13px; white-space: nowrap;
+  }
+  .btn.sm { min-height: 40px; padding: 6px 12px; }
+}
 .who { margin-left: auto; font-size: 13px; color: var(--ink-3); display: flex; gap: 12px; align-items: center; }
 .who b { color: var(--ink); font-weight: 600; }
 

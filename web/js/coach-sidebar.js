@@ -65,7 +65,7 @@
   window.CoachMarkdown=markdown;
   const renderAnswer=(host,text)=>{markdown(host,text);host.scrollIntoView({block:"nearest"});};
   const {api,resourceCard}=window.LearningSystem;
-  const root=make('aside',null,'coach-sidebar');root.setAttribute('aria-label','AI 教练');root.hidden=localStorage.getItem('coach-sidebar-open')!=='true';
+  const root=make('aside',null,'coach-sidebar');root.setAttribute('aria-label','AI 教练');root.hidden=true;
   const header=make('header'),title=make('h3','AI 教练'),expand=make('button','展开页面','btn sm'),close=make('button','收起','btn sm');header.append(title,expand,close);
   const select=make('select',null,'coach-sessions'),fresh=make('button','新建对话','btn sm'),rename=make('button','重命名','btn sm'),remove=make('button','删除对话','btn sm');select.setAttribute('aria-label','历史教练对话');
   const sessionActions=make('div',null,'learning-actions');sessionActions.append(fresh,rename,remove);
@@ -79,15 +79,19 @@
   const form=make('form'),input=make('textarea'),send=make('button','发送','btn primary'),stop=make('button','停止','btn sm');input.placeholder='询问棋局、开局表现或学习资料…';input.setAttribute('aria-label','教练问题');input.maxLength=6000;stop.type='button';stop.disabled=true;form.append(input,send,stop);
   root.append(header,select,sessionActions,scope,context,log,jobsHost,status,auth,diagnostics,form);document.body.append(root);
   const toggle=make('button','AI 教练','btn primary coach-toggle');document.body.append(toggle);
+  // 窄屏下侧边栏是浮层，遮罩负责点击关闭并把视觉焦点留在抽屉上。
+  const backdrop=make('div',null,'coach-backdrop');backdrop.setAttribute('aria-hidden','true');document.body.append(backdrop);
   let conversationId=sessionStorage.getItem('personal-coach-conversation'),runId=null,controller=null,authTimer=null,lastFailedQuestion=null,full=false,returnRoute='#/home',restoreVersion=0;
   let retainedSnapshot=null;try{retainedSnapshot=JSON.parse(sessionStorage.getItem('coach-page-context')||'null');returnRoute=sessionStorage.getItem('coach-return-route')||returnRoute;}catch{}
   function captureContext(routeHint){const snapshot=window.CoachBridge.snapshot();if(snapshot.fen||snapshot.source_pgn){if(routeHint)snapshot.route=routeHint;retainedSnapshot=snapshot;try{sessionStorage.setItem('coach-page-context',JSON.stringify(snapshot));}catch{}}
     const from=routeHint||location.hash;if(!from.startsWith('#/agent')&&!from.startsWith('#/learning')){returnRoute=from||'#/home';sessionStorage.setItem('coach-return-route',returnRoute);}}
   const inflight=new Map(),cursors=new Map();let pollBusy=false;
-  function visible(){document.body.classList.toggle('coach-sidebar-open',!root.hidden&&!full);toggle.setAttribute('aria-expanded',String(!root.hidden));toggle.hidden=full;localStorage.setItem('coach-sidebar-open',String(!root.hidden));}
-  function mount(host){full=!!host;root.classList.toggle('coach-full',full);if(host){host.append(root);root.hidden=false;}else if(root.parentElement!==document.body)document.body.append(root);expand.textContent=full?'返回原页面':'展开页面';visible();}
+  function visible(){document.body.classList.toggle('coach-sidebar-open',!root.hidden&&!full);toggle.setAttribute('aria-expanded',String(!root.hidden));toggle.hidden=full;}
+  function mount(host){full=!!host;root.classList.toggle('coach-full',full);if(host){host.append(root);root.hidden=false;}else{root.hidden=true;if(root.parentElement!==document.body)document.body.append(root);}expand.textContent=full?'返回原页面':'展开页面';visible();}
   expand.onclick=()=>{if(full)location.hash=returnRoute;else{captureContext();location.hash='#/agent';}};
   toggle.onclick=()=>{root.hidden=!root.hidden;visible();if(!root.hidden)refreshAuth();};close.onclick=()=>{if(full)location.hash=returnRoute;else{root.hidden=true;visible();}};visible();
+  backdrop.onclick=()=>{if(full)return;root.hidden=true;visible();};
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!root.hidden&&!full){root.hidden=true;visible();}});
   function busy(){const active=inflight.get(conversationId);controller=active?.controller||null;runId=active?.runId||null;send.disabled=!!active;stop.disabled=!active;}
   const bubble=(text,role)=>{const n=make('div',null,'coach-msg '+role);if(role==='assistant')markdown(n,text);else n.textContent=text;log.append(n);return n;};
   function card(r){if(!log.querySelector(`[data-resource-id="${CSS.escape(r.id)}"]`))log.append(resourceCard(r,{conversationId:()=>conversationId}));}

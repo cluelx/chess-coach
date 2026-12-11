@@ -87,6 +87,25 @@
   const SEV_CLASS = (s) => (s >= 90 ? "s90" : s >= 60 ? "s60" : s >= 40 ? "s40" : "s0");
   const PIECE_CN = { p: "兵", n: "马", b: "象", r: "车", q: "后", k: "王" };
 
+  // 静态特征可视化只在复盘证据面板里用到，首次打开时再加载，首屏不必等这 14KB。
+  let featureBundle = null;
+  function ensureFeatureBundle() {
+    if (window.createReviewEvidence) return Promise.resolve();
+    if (!featureBundle) {
+      featureBundle = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "/static/review-lab/features.js?v=20261122-concept-help";
+        script.onload = () => resolve();
+        script.onerror = () => {
+          featureBundle = null;
+          reject(requestError("可视化模块加载失败，请检查网络后重试", { retryable: true }));
+        };
+        document.head.append(script);
+      });
+    }
+    return featureBundle;
+  }
+
   // ------------------------------------------------------------------
   // 启动
   // ------------------------------------------------------------------
@@ -134,9 +153,12 @@
     app.classList.remove('training-page','profile-page');
     window.CoachBridge?.detach();
     const hash = location.hash || "#/home";
+    document.body.dataset.route = (hash.split("/")[1] || "home").split("?")[0];
     document.body.classList.remove("learning-mode");
     if (rvCloser) { rvCloser(); rvCloser = null; }
     document.querySelectorAll(".nav a").forEach((a) => a.classList.remove("active"));
+    const navMore = document.getElementById("nav-more");
+    if (navMore) navMore.open = false;
     if (!state.boot.tutorials_published && /^#\/(?:lesson|coach)(?:[/?]|$)/.test(hash)) {
       app.replaceChildren(label("p", "empty", "教程正在校对，暂时下架。"), link("去题库", "#/library"));
       return;
@@ -145,8 +167,7 @@
       const m = hash.match(re);
       if (m) {
         const key = hash.split("/")[1].split("?")[0];
-        const nav = document.querySelector(`.nav a[data-nav="${key}"]`);
-        if (nav) nav.classList.add("active");
+        document.querySelectorAll(`.nav a[data-nav="${key}"]`).forEach((nav) => nav.classList.add("active"));
         app.innerHTML = "";
         try {
           await fn(...m.slice(1));
@@ -566,7 +587,7 @@
   }
 
   async function viewLearning() {
-    window.mountSdkChat(app); return;
+    location.hash = "#/agent"; return;
 
     const page = el("section");
     const review = state.learningReview;
@@ -1815,6 +1836,7 @@
     const requestToken = {};
     host._evidenceRequest = requestToken;
     try {
+      await ensureFeatureBundle();
       const payload = await apiPost("/api/static-features", {fen});
       if (!host.isConnected || board.fen !== fen || host._evidenceRequest !== requestToken) return;
       host.innerHTML = "<div data-evidence=\"evidence-panel\"><div class=\"section-head\"><h2>静态特征可视化</h2><button data-evidence=\"feature-show\">显示</button></div>\n<p class=\"muted\">21项静态概念已接入；8、14、17、18、23、24、25、28、30尚未可视化。蓝圈表示白方项目，橙框表示黑方项目；项目所属视角不等于格上棋子的颜色。总判定未成立时仍可检查静态诊断。</p>\n<div class=\"evidence-controls\"><label>概念<select data-evidence=\"feature-rule\"></select></label><label>标记双方<select data-evidence=\"feature-side\"><option value=\"both\">双方</option><option value=\"white\">只看白方项目</option><option value=\"black\">只看黑方项目</option></select></label><label>标记类别<select data-evidence=\"feature-type\"><option value=\"all\">全部类别</option></select></label><label class=\"feature-checkbox\"><input type=\"checkbox\" data-evidence=\"feature-aux\">包含背景/正常项目</label></div>\n<p data-evidence=\"feature-status\" role=\"status\"></p><p data-evidence=\"feature-scores\"></p>\n<div class=\"evidence-tabs\"><button data-evidence=\"feature-show-all\" class=\"secondary\">标记全部目标</button><button data-evidence=\"feature-show-relations\" class=\"secondary\">同时显示攻防关系</button></div>\n<p class=\"muted\">实线为攻击/控制，虚线为同方保护。点击下方项目可单独显示坐标、关系和计分依据；点击棋盘格可检查该格关联项目。特征分采用各规则自己的单位。</p>\n<p data-evidence=\"feature-square-info\" aria-live=\"polite\"></p><div data-evidence=\"feature-items\"></div><div data-evidence=\"feature-detail\"></div>\n<details><summary>固定格式返回信息（测试打印）</summary><pre data-evidence=\"feature-text\"></pre></details>\n<details><summary>原始返回JSON（测试打印）</summary><label class=\"feature-checkbox\"><input type=\"checkbox\" data-evidence=\"feature-print-all\">打印全部返回概念数据</label><pre data-evidence=\"feature-raw\"></pre></details>\n<p data-evidence=\"feature-board-status\" aria-live=\"polite\"></p></div>";
@@ -3482,6 +3504,18 @@
   // ------------------------------------------------------------------
   window.addEventListener("hashchange", route);
   $("#brand").onclick = () => (location.hash = "#/home");
+
+  // 「更多」抽屉：选中即收起，点外部或按 Esc 也收起。
+  const navMore = document.getElementById("nav-more");
+  if (navMore) {
+    navMore.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => { navMore.open = false; }));
+    document.addEventListener("click", (event) => {
+      if (navMore.open && !navMore.contains(event.target)) navMore.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && navMore.open) { navMore.open = false; navMore.querySelector("summary")?.focus(); }
+    });
+  }
 
   (async function start() {
     app.innerHTML = `<div class="empty"><span class="spin" style="display:inline-block;vertical-align:-2px"></span> 正在加载题库…</div>`;
