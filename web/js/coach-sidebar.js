@@ -66,12 +66,29 @@
   const renderAnswer=(host,text)=>{markdown(host,text);host.scrollIntoView({block:"nearest"});};
   const {api,resourceCard}=window.LearningSystem;
   const root=make('aside',null,'coach-sidebar');root.setAttribute('aria-label','AI 教练');root.hidden=true;
-  const header=make('header'),title=make('h3','AI 教练'),expand=make('button','展开页面','btn sm'),close=make('button','收起','btn sm');header.append(title,expand,close);
-  const select=make('select',null,'coach-sessions'),fresh=make('button','新建对话','btn sm'),rename=make('button','重命名','btn sm'),remove=make('button','删除对话','btn sm');select.setAttribute('aria-label','历史教练对话');
-  const sessionActions=make('div',null,'learning-actions');sessionActions.append(fresh,rename,remove);
-  const scope=make('select');scope.setAttribute('aria-label','资源范围');for(const [v,t] of [['mixed','本地优先，按需联网'],['local','只使用本地资源'],['online','只搜索在线资源']])scope.add(new Option(t,v));
+  const header=make('header',null,'coach-head');
+  const headText=make('div',null,'coach-head-text');
+  headText.append(make('h3','AI 教练'),make('p','读你当前的棋盘、复盘与题库进度','coach-sub'));
+  const expand=make('button','展开页面','btn sm coach-expand'),close=make('button','收起','btn sm coach-close');
+  const select=make('select',null,'coach-sessions');select.setAttribute('aria-label','历史教练对话');
+  const fresh=make('button','新建对话','btn sm'),rename=make('button','重命名','btn sm'),remove=make('button','删除对话','btn sm');
+  const menu=make('details',null,'coach-menu'),menuList=make('div',null,'coach-menu-list');
+  menu.append(make('summary','更多','btn sm'),menuList);menuList.append(rename,remove);
+  menuList.addEventListener('click',e=>{if(e.target.closest('button'))menu.open=false;});
+  document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
+  const headActions=make('div',null,'coach-head-actions');headActions.append(expand,close,menu);header.append(headText,headActions);
+  const bar=make('div',null,'coach-bar');bar.append(select,fresh);
+  const scope=make('select',null,'coach-scope');scope.setAttribute('aria-label','资源范围');for(const [v,t] of [['mixed','本地优先，按需联网'],['local','只使用本地资源'],['online','只搜索在线资源']])scope.add(new Option(t,v));
+  // 空对话时给起点，而不是一整片空白。
+  const welcome=make('div',null,'coach-welcome');
+  welcome.append(make('p','从一句话开始','coach-welcome-eyebrow'),make('h4','今天想练什么？'),make('p','可以问这盘棋的问题、让我安排一次练习，或把最近的失误归个类。','muted'));
+  const chips=make('div',null,'coach-chips');
+  for(const text of ['这盘棋我在哪一步开始落后？','今天 20 分钟练什么？','残局总输，先补哪一块？','把我最近的失误归个类'])chips.append(make('button',text,'coach-chip'));
+  welcome.append(chips);
   const log=make('div',null,'coach-messages');log.setAttribute('aria-live','polite');
-  const jobsHost=make('div',null,'coach-job-list'),status=make('p','DeepSeek Flash · 本地工具','coach-status'),context=make('p','提问时读取页面上下文。','muted');status.setAttribute('role','status');
+  const thread=make('div',null,'coach-thread');thread.append(welcome,log);
+  new MutationObserver(()=>{welcome.hidden=log.children.length>0;}).observe(log,{childList:true});
+  const jobsHost=make('div',null,'coach-job-list'),status=make('p','DeepSeek Flash · 本地工具','coach-status'),context=make('p','提问时读取页面上下文。','coach-context');status.setAttribute('role','status');
   // 旧「AI 推荐」入口合并提示，只在从 #/coach 跳过来时出现一次。
   const notice=make('p',null,'coach-notice');notice.hidden=true;notice.setAttribute('role','status');let noticeTimer=null;
   function showNotice(text){notice.textContent=text;notice.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice.hidden=true;},20000);}
@@ -79,8 +96,14 @@
   diagnostics.addEventListener('toggle',()=>{if(diagnostics.open)api('/api/learning-v5/diagnostics').then(d=>dataTrace.textContent=JSON.stringify(d,null,2)).catch(e=>dataTrace.textContent=e.message);});
   const auth=make('div',null,'coach-auth'),authText=make('p'),reauth=make('button','重新授权','btn sm'),authLink=make('a','打开授权页面','btn sm'),authCancel=make('button','取消授权','btn sm'),retry=make('button','恢复上次问题','btn sm');
   auth.hidden=true;authLink.target='_blank';authLink.rel='noopener noreferrer';authLink.hidden=true;authCancel.hidden=true;retry.hidden=true;auth.append(authText,reauth,authLink,authCancel,retry);
-  const form=make('form'),input=make('textarea'),send=make('button','发送','btn primary'),stop=make('button','停止','btn sm');input.placeholder='询问棋局、开局表现或学习资料…';input.setAttribute('aria-label','教练问题');input.maxLength=6000;stop.type='button';stop.disabled=true;form.append(input,send,stop);
-  root.append(header,select,sessionActions,scope,context,notice,log,jobsHost,status,auth,diagnostics,form);document.body.append(root);
+  const meta=make('div',null,'coach-meta');meta.append(status,context);
+  const form=make('form',null,'coach-composer'),input=make('textarea'),send=make('button','发送','btn primary'),stop=make('button','停止','btn sm');
+  input.placeholder='问棋局、练什么，或让我整理这盘复盘…';input.setAttribute('aria-label','教练问题');input.maxLength=6000;stop.type='button';stop.disabled=true;
+  const foot=make('div',null,'coach-composer-foot');foot.append(scope,make('span','Enter 发送 · Shift+Enter 换行','coach-hint'),stop,send);
+  form.append(input,foot);
+  chips.querySelectorAll('button').forEach(b=>{b.type='button';b.onclick=()=>{if(inflight.has(conversationId))return;input.value=b.textContent;input.focus();form.requestSubmit();};});
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();form.requestSubmit();}});
+  root.append(header,bar,notice,thread,jobsHost,auth,meta,form,diagnostics);document.body.append(root);
   const toggle=make('button','AI 教练','btn primary coach-toggle');document.body.append(toggle);
   // 窄屏下侧边栏是浮层，遮罩负责点击关闭并把视觉焦点留在抽屉上。
   const backdrop=make('div',null,'coach-backdrop');backdrop.setAttribute('aria-hidden','true');document.body.append(backdrop);
@@ -96,7 +119,7 @@
   toggle.onclick=()=>{root.hidden=!root.hidden;visible();if(!root.hidden)refreshAuth();};close.onclick=()=>{if(full)location.hash=returnRoute;else{root.hidden=true;visible();}};visible();
   backdrop.onclick=()=>{if(full)return;root.hidden=true;visible();};
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!root.hidden&&!full){root.hidden=true;visible();}});
-  function busy(){const active=inflight.get(conversationId);controller=active?.controller||null;runId=active?.runId||null;send.disabled=!!active;stop.disabled=!active;}
+  function busy(){const active=inflight.get(conversationId);controller=active?.controller||null;runId=active?.runId||null;send.disabled=!!active;stop.disabled=!active;stop.hidden=!active;}
   const bubble=(text,role)=>{const n=make('div',null,'coach-msg '+role);if(role==='assistant')markdown(n,text);else n.textContent=text;log.append(n);return n;};
   function card(r){if(!log.querySelector(`[data-resource-id="${CSS.escape(r.id)}"]`))log.append(resourceCard(r,{conversationId:()=>conversationId}));}
   function renderAuth(data){clearTimeout(authTimer);const waiting=['starting','waiting'].includes(data.status);auth.hidden=['unknown','verified'].includes(data.status);authText.textContent=data.message||'';reauth.hidden=waiting;authCancel.hidden=!waiting;authLink.hidden=true;
