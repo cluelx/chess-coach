@@ -3,8 +3,22 @@
   const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
   // Sanitized Markdown: every value is inserted through textContent.  Raw HTML
   // is never parsed, and links are restricted to http(s).
+  // 走法文本识别：模型常把 1. e4 d5 2. exd5 … 写成整段或代码块，统一样式。
+  const MOVE_TOKEN=/^(?:[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?|O-O(?:-O)?|0-0(?:-0)?|e\.p\.)$/;
+  const isMoveText=t=>{if(!t||t.length>900)return false;
+    const nums=(t.match(/\d+\.{1,3}/g)||[]).length;if(nums<3)return false;
+    const rest=t.replace(/\d+\.{1,3}/g," ").trim().split(/\s+/);if(rest.length<6)return false;
+    return rest.every(x=>MOVE_TOKEN.test(x));};
+  const moveBlock=text=>{const box=make("div",null,"coach-moves");
+    String(text).replace(/\s+/g," ").split(/(?=\d+\.{1,3})/).forEach(part=>{const t=part.trim();if(!t)return;
+      const m=t.match(/^(\d+\.{1,3})\s*([\s\S]*)$/);const span=make("span",null,"mv");
+      if(m){span.append(make("b",m[1]),document.createTextNode(m[2].trim()));}else span.textContent=t;
+      box.appendChild(span);});
+    return box;};
+
   const markdown=(host,text)=>{
     host.replaceChildren();host.classList.add("coach-markdown");
+    host.dataset.raw=text==null?"":String(text);
     const lines=String(text==null?"":text).replace(/\r\n?/g,"\n").split("\n");
     const inline=(parent,value)=>{
       const pattern=/(\*\*[^*\n]+\*\*|__[^_\n]+__|`[^`\n]+`|\*[^*\n]+\*|_[^_\n]+_|\[[^\]\n]+\]\(https?:\/\/[^)\s]+\))/g;
@@ -26,10 +40,15 @@
     while(i<lines.length){
       const line=lines[i];
       if(!line.trim()){i++;continue;}
+      // 分隔线：回答里常用 --- 分节
+      if(/^([-*_])\1{2,}$/.test(line.trim())){host.appendChild(make("hr"));i++;continue;}
       if(/^```/.test(line)){
-        const code=make("code");const buf=[];i++;
+        const buf=[];i++;
         while(i<lines.length&&!/^```/.test(lines[i]))buf.push(lines[i++]);
-        if(i<lines.length)i++;code.textContent=buf.join("\n");const pre=make("pre");pre.appendChild(code);host.appendChild(pre);continue;
+        if(i<lines.length)i++;
+        const body=buf.join("\n").trim();
+        if(isMoveText(body)){host.appendChild(moveBlock(body));continue;}
+        const code=make("code");code.textContent=body;const pre=make("pre");pre.appendChild(code);host.appendChild(pre);continue;
       }
       const heading=line.match(/^(#{1,6})\s+(.*)$/);
       if(heading){const h=make("h"+Math.min(6,heading[1].length));inline(h,heading[2]);host.appendChild(h);i++;continue;}
@@ -43,6 +62,12 @@
         while(i<lines.length&&/^[-*+]\s+/.test(lines[i])){const li=make("li");inline(li,lines[i++].replace(/^[-*+]\s+/,""));list.appendChild(li);}
         host.appendChild(list);continue;
       }
+      // 连续走法（1. e4 d5 2. exd5 …）单独成块，否则会被当成有序列表吃掉编号。
+      if(/^\d+\.\s/.test(line)&&(line.match(/\d+\.\s/g)||[]).length>=3&&!/[\u4e00-\u9fa5]/.test(line)){
+        const buf=[];
+        while(i<lines.length&&/^\d+\.\s/.test(lines[i])&&(lines[i].match(/\d+\.\s/g)||[]).length>=2&&!/[\u4e00-\u9fa5]/.test(lines[i]))buf.push(lines[i++]);
+        host.appendChild(moveBlock(buf.join(" ")));continue;
+      }
       if(/^\d+\.\s+/.test(line)){
         const list=make("ol");
         while(i<lines.length&&/^\d+\.\s+/.test(lines[i])){const li=make("li");inline(li,lines[i++].replace(/^\d+\.\s+/,""));list.appendChild(li);}
@@ -54,7 +79,8 @@
         const hrow=make("tr");split(line).forEach(cell=>{const th=make("th");inline(th,cell);hrow.appendChild(th);});head.appendChild(hrow);
         i+=2;
         while(i<lines.length&&/^\|.*\|$/.test(lines[i])){const tr=make("tr");split(lines[i]).forEach(cell=>{const td=make("td");inline(td,cell);tr.appendChild(td);});body.appendChild(tr);i++;}
-        table.append(head,body);host.appendChild(table);continue;
+        table.append(head,body);
+        const wrap=make("div",null,"coach-table-wrap");wrap.appendChild(table);host.appendChild(wrap);continue;
       }
       const para=make("p"),buf=[];
       while(i<lines.length&&lines[i].trim()&&!blockStart(lines[i]))buf.push(lines[i++]);
@@ -63,7 +89,6 @@
     }
   };
   window.CoachMarkdown=markdown;
-  const renderAnswer=(host,text)=>{markdown(host,text);host.scrollIntoView({block:"nearest"});};
   const {api,resourceCard}=window.LearningSystem;
   const root=make('aside',null,'coach-sidebar');root.setAttribute('aria-label','AI 教练');root.hidden=true;
   const header=make('header',null,'coach-head');
@@ -81,29 +106,33 @@
   const scope=make('select',null,'coach-scope');scope.setAttribute('aria-label','资源范围');for(const [v,t] of [['mixed','本地优先，按需联网'],['local','只使用本地资源'],['online','只搜索在线资源']])scope.add(new Option(t,v));
   // 空对话时给起点，而不是一整片空白。
   const welcome=make('div',null,'coach-welcome');
-  welcome.append(make('p','从一句话开始','coach-welcome-eyebrow'),make('h4','今天想练什么？'),make('p','可以问这盘棋的问题、让我安排一次练习，或把最近的失误归个类。','muted'));
+  welcome.append(make('p','从一句话开始','coach-welcome-eyebrow'),make('h4','今天想练什么？'),make('p','我会先看你当前的棋盘、最近的复盘和题库进度，再回答。','muted'));
   const chips=make('div',null,'coach-chips');
-  for(const text of ['这盘棋我在哪一步开始落后？','今天 20 分钟练什么？','残局总输，先补哪一块？','把我最近的失误归个类'])chips.append(make('button',text,'coach-chip'));
+  for(const [text,meta] of [['这盘棋我在哪一步开始落后？','复盘 · 找关键转折'],['今天 20 分钟练什么？','训练 · 按时间排'],['残局总输，先补哪一块？','训练 · 补短板'],['把我最近的失误归个类','画像 · 失误分类']]){
+    const b=make('button',null,'coach-chip');b.append(make('span',text,'coach-chip-text'),make('span',meta,'coach-chip-meta'));chips.append(b);}
   welcome.append(chips);
-  const log=make('div',null,'coach-messages');log.setAttribute('aria-live','polite');
+  const log=make('div',null,'coach-messages');
   const thread=make('div',null,'coach-thread');thread.append(welcome,log);
   new MutationObserver(()=>{welcome.hidden=log.children.length>0;}).observe(log,{childList:true});
-  const jobsHost=make('div',null,'coach-job-list'),status=make('p','DeepSeek Flash · 本地工具','coach-status'),context=make('p','提问时读取页面上下文。','coach-context');status.setAttribute('role','status');
+  const jobsHost=make('div',null,'coach-job-list'),status=make('p','','coach-status'),context=make('p','正在读：当前页面','coach-context-chip');status.setAttribute('role','status');
+  headText.append(context);
   // 旧「AI 推荐」入口合并提示，只在从 #/coach 跳过来时出现一次。
   const notice=make('p',null,'coach-notice');notice.hidden=true;notice.setAttribute('role','status');let noticeTimer=null;
   function showNotice(text){notice.textContent=text;notice.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice.hidden=true;},20000);}
   const diagnostics=make('details',null,'coach-diagnostics'),trace=make('pre'),dataTrace=make('pre');diagnostics.append(make('summary','开发者诊断'),dataTrace,trace);
+  menuList.append(diagnostics);
   diagnostics.addEventListener('toggle',()=>{if(diagnostics.open)api('/api/learning-v5/diagnostics').then(d=>dataTrace.textContent=JSON.stringify(d,null,2)).catch(e=>dataTrace.textContent=e.message);});
   const auth=make('div',null,'coach-auth'),authText=make('p'),reauth=make('button','重新授权','btn sm'),authLink=make('a','打开授权页面','btn sm'),authCancel=make('button','取消授权','btn sm'),retry=make('button','恢复上次问题','btn sm');
   auth.hidden=true;authLink.target='_blank';authLink.rel='noopener noreferrer';authLink.hidden=true;authCancel.hidden=true;retry.hidden=true;auth.append(authText,reauth,authLink,authCancel,retry);
-  const meta=make('div',null,'coach-meta');meta.append(status,context);
+  const meta=make('div',null,'coach-meta');meta.append(status);
   const form=make('form',null,'coach-composer'),input=make('textarea'),send=make('button','发送','btn primary'),stop=make('button','停止','btn sm');
   input.placeholder='问棋局、练什么，或让我整理这盘复盘…';input.setAttribute('aria-label','教练问题');input.maxLength=6000;stop.type='button';stop.disabled=true;
   const foot=make('div',null,'coach-composer-foot');foot.append(scope,make('span','Enter 发送 · Shift+Enter 换行','coach-hint'),stop,send);
   form.append(input,foot);
-  chips.querySelectorAll('button').forEach(b=>{b.type='button';b.onclick=()=>{if(inflight.has(conversationId))return;input.value=b.textContent;input.focus();form.requestSubmit();};});
+  chips.querySelectorAll('button').forEach(b=>{b.type='button';b.onclick=()=>{if(inflight.has(conversationId))return;input.value=b.querySelector('.coach-chip-text').textContent;input.focus();autosize();form.requestSubmit();};});
   input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();form.requestSubmit();}});
-  root.append(header,bar,notice,thread,jobsHost,auth,meta,form,diagnostics);document.body.append(root);
+  input.addEventListener('input',autosize);
+  root.append(header,bar,notice,thread,jobsHost,auth,meta,form);document.body.append(root);
   const toggle=make('button','AI 教练','btn primary coach-toggle');document.body.append(toggle);
   // 窄屏下侧边栏是浮层，遮罩负责点击关闭并把视觉焦点留在抽屉上。
   const backdrop=make('div',null,'coach-backdrop');backdrop.setAttribute('aria-hidden','true');document.body.append(backdrop);
@@ -113,15 +142,54 @@
     const from=routeHint||location.hash;if(!from.startsWith('#/agent')&&!from.startsWith('#/learning')){returnRoute=from||'#/home';sessionStorage.setItem('coach-return-route',returnRoute);}}
   const inflight=new Map(),cursors=new Map();let pollBusy=false;
   function visible(){document.body.classList.toggle('coach-sidebar-open',!root.hidden&&!full);toggle.setAttribute('aria-expanded',String(!root.hidden));toggle.hidden=full;}
-  function mount(host){full=!!host;root.classList.toggle('coach-full',full);if(host){host.append(root);root.hidden=false;}else{root.hidden=true;if(root.parentElement!==document.body)document.body.append(root);}expand.textContent=full?'返回原页面':'展开页面';visible();
+  // 全屏态撑满视口剩余高度：靠 JS 量，比写死 calc 更稳（顶栏在窄屏会换行）。
+  function fit(){if(!full)return;const top=root.getBoundingClientRect().top+window.scrollY;root.style.height=Math.max(420,Math.round(window.innerHeight-top-16))+'px';}
+  window.addEventListener('resize',()=>{if(full)fit();});
+  function refreshContext(){const s=(full&&retainedSnapshot)||window.CoachBridge.snapshot();
+    context.textContent=s&&s.fen?`正在读：当前局面 · ${s.history?.length||s.ply||0} 半步`:'正在读：当前页面';}
+  function mount(host){full=!!host;root.classList.toggle('coach-full',full);if(host){host.append(root);root.hidden=false;fit();}else{root.hidden=true;root.style.height='';if(root.parentElement!==document.body)document.body.append(root);}expand.textContent=full?'返回':'全屏';expand.title=full?'回到进入前的页面':'在整页打开教练';visible();refreshContext();
     if(host&&sessionStorage.getItem('coach-merged-notice')==='1'){sessionStorage.removeItem('coach-merged-notice');showNotice('「AI 推荐」已经并入这里：以前的推荐、计划和对话记忆都还在，直接问我下一步练什么就行。');}}
   expand.onclick=()=>{if(full)location.hash=returnRoute;else{captureContext();location.hash='#/agent';}};
   toggle.onclick=()=>{root.hidden=!root.hidden;visible();if(!root.hidden)refreshAuth();};close.onclick=()=>{if(full)location.hash=returnRoute;else{root.hidden=true;visible();}};visible();
   backdrop.onclick=()=>{if(full)return;root.hidden=true;visible();};
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!root.hidden&&!full){root.hidden=true;visible();}});
   function busy(){const active=inflight.get(conversationId);controller=active?.controller||null;runId=active?.runId||null;send.disabled=!!active;stop.disabled=!active;stop.hidden=!active;}
-  const bubble=(text,role)=>{const n=make('div',null,'coach-msg '+role);if(role==='assistant')markdown(n,text);else n.textContent=text;log.append(n);return n;};
-  function card(r){if(!log.querySelector(`[data-resource-id="${CSS.escape(r.id)}"]`))log.append(resourceCard(r,{conversationId:()=>conversationId}));}
+  // 贴底才跟随：用户向上翻历史时，新内容不该把他拽回底部。
+  let stickOn=true;
+  thread.addEventListener('scroll',()=>{stickOn=thread.scrollHeight-thread.scrollTop-thread.clientHeight<140;},{passive:true});
+  function stick(){if(!stickOn)return;requestAnimationFrame(()=>{thread.scrollTop=thread.scrollHeight;});}
+  let lastBody=null;
+  // 回答不带气泡（读起来像正文），提问带气泡（看得出是谁在说）。
+  const bubble=(text,role)=>{
+    const msg=make('div',null,'coach-msg '+role);
+    if(role!=='assistant'){
+      const body=make('div',null,'coach-body');body.textContent=text;
+      msg.appendChild(body);log.appendChild(msg);lastBody=body;stickOn=true;stick();return body;
+    }
+    msg.appendChild(make('span','♞','coach-avatar'));
+    const body=make('div',null,'coach-body');
+    const md=make('div');markdown(md,text||'');
+    const foot=make('div',null,'coach-msg-foot');
+    const copy=make('button','复制','coach-copy');copy.type='button';
+    copy.onclick=()=>{const raw=md.dataset.raw||'';
+      const done=ok=>{copy.textContent=ok?'已复制':'复制失败';copy.classList.toggle('done',ok);setTimeout(()=>{copy.textContent='复制';copy.classList.remove('done');},1600);};
+      if(navigator.clipboard?.writeText)navigator.clipboard.writeText(raw).then(()=>done(true),()=>done(false));else done(false);};
+    foot.append(copy,make('span','','coach-msg-model'));
+    body.append(md,foot);msg.appendChild(body);log.appendChild(msg);lastBody=body;stickOn=true;stick();
+    return md;
+  };
+  // 资源卡与提案卡归到最后一条回答里，而不是散落在对话流中间。
+  function card(r){if(log.querySelector(`[data-resource-id="${CSS.escape(r.id)}"]`))return;
+    const node=resourceCard(r,{conversationId:()=>conversationId});
+    (lastBody&&lastBody.isConnected?lastBody:log).appendChild(node);stick();}
+  // 流式节流：每个 token 重建整段 DOM 会持续抖动，长回答尤其明显。
+  let streamTimer=null,streamText='',streamHost=null;
+  function streamInto(host,text){streamHost=host;streamText=text;if(streamTimer)return;
+    streamTimer=setTimeout(()=>{streamTimer=null;if(streamHost)markdown(streamHost,streamText);stick();},90);}
+  function streamFlush(host,text){clearTimeout(streamTimer);streamTimer=null;streamHost=null;markdown(host,text);stick();}
+  function autosize(){input.style.height='auto';input.style.height=Math.min(200,Math.max(52,input.scrollHeight))+'px';}
+  let doneTimer=null;
+  function announce(text){status.textContent=text;clearTimeout(doneTimer);doneTimer=setTimeout(()=>{status.textContent='';},2400);}
   function renderAuth(data){clearTimeout(authTimer);const waiting=['starting','waiting'].includes(data.status);auth.hidden=['unknown','verified'].includes(data.status);authText.textContent=data.message||'';reauth.hidden=waiting;authCancel.hidden=!waiting;authLink.hidden=true;
     if(data.status==='waiting'&&data.auth_url){try{const u=new URL(data.auth_url);if(u.protocol==='https:'){authLink.href=u.href;authLink.hidden=false;}}catch{}}
     retry.hidden=!(lastFailedQuestion&&data.status==='authorized');if(waiting)authTimer=setTimeout(refreshAuth,1000);
@@ -139,8 +207,8 @@
   }}
   async function restore(){const cid=conversationId,version=++restoreVersion;if(!cid){log.replaceChildren();jobsHost.replaceChildren();busy();return;}
     try{let offset=0,all=[],c;do{c=await api('/api/coach-v1/conversations/'+cid+'?limit=100&offset='+offset);all.push(...c.messages);offset+=c.messages.length;}while(c.has_more);
-      if(cid!==conversationId||version!==restoreVersion)return;log.replaceChildren();for(const m of all){bubble(m.content,m.role);const ctx=typeof m.context==='string'?JSON.parse(m.context):m.context;for(const r of ctx?.resources||[])card(r);for(const cmd of ctx?.ui_proposals||[])if(['propose_plan_update','propose_resource_task','propose_video_task'].includes(cmd.action))applyUI(cmd,null);}
-      await renderJobs(c.jobs);const latest=c.jobs.find(j=>j.kind==='coach_agent');if(latest)trace.textContent=JSON.stringify(latest.progress,null,2).slice(-60000);busy();
+      if(cid!==conversationId||version!==restoreVersion)return;log.replaceChildren();lastBody=null;for(const m of all){bubble(m.content,m.role);const ctx=typeof m.context==='string'?JSON.parse(m.context):m.context;for(const r of ctx?.resources||[])card(r);for(const cmd of ctx?.ui_proposals||[])if(['propose_plan_update','propose_resource_task','propose_video_task'].includes(cmd.action))applyUI(cmd,null);}
+      await renderJobs(c.jobs);const latest=c.jobs.find(j=>j.kind==='coach_agent');if(latest)trace.textContent=JSON.stringify(latest.progress,null,2).slice(-60000);busy();stickOn=true;stick();
     }catch(e){status.textContent=e.message;}
   }
   fresh.onclick=async()=>{try{const d=await api('/api/coach-v1/conversations',{});conversationId=d.id;sessionStorage.setItem('personal-coach-conversation',conversationId);await sessions();await restore();}catch(e){status.textContent=e.message;}};
@@ -163,16 +231,19 @@
     event.preventDefault();const question=input.value.trim();if(!question||inflight.has(conversationId))return;
     if(!conversationId){const d=await api('/api/coach-v1/conversations',{});conversationId=d.id;sessionStorage.setItem('personal-coach-conversation',conversationId);}
     const cid=conversationId,snapshot=(full&&retainedSnapshot)||window.CoachBridge.snapshot(),active={controller:new AbortController(),runId:null};let expected=snapshot.revision,partial='';inflight.set(cid,active);busy();
-    context.textContent=snapshot.fen?`当前局面 · ${snapshot.history?.length||snapshot.ply||0} 半步`:'当前页面未选中棋局';bubble(question,'user');const answer=bubble('正在处理…','assistant');input.value='';status.textContent='正在调用 DeepSeek Flash…';trace.textContent='';
+    context.textContent=snapshot.fen?`正在读：当前局面 · ${snapshot.history?.length||snapshot.ply||0} 半步`:'正在读：当前页面（未选棋局）';
+    bubble(question,'user');const answer=bubble('','assistant'),answerMsg=answer.closest('.coach-msg');answerMsg.classList.add('streaming');
+    input.value='';autosize();status.textContent='正在思考…';trace.textContent='';stickOn=true;stick();
     function handle(item){if(item.type==='run'){active.runId=item.run_id;cursors.set(item.run_id,item.seq||0);busy();}if(item.seq&&active.runId)cursors.set(active.runId,item.seq);
-      if(item.type==='delta'){partial+=item.text;markdown(answer,partial);}if(item.type==='answer'){markdown(answer,item.text);partial='';}
+      if(item.type==='delta'){partial+=item.text;streamInto(answer,partial);}
+      if(item.type==='answer'){streamFlush(answer,item.text);partial='';answerMsg.classList.remove('streaming');}
       if(cid!==conversationId)return;
       if(item.type==='diagnostic'){trace.textContent=(trace.textContent+JSON.stringify(item.event,null,2)+'\n').slice(-60000);if(item.event.tool)status.textContent='工具：'+item.event.tool;}
       if(item.type==='resource')card(item.resource);
       if(item.type==='ui'){try{expected=applyUI(item.command,expected);}catch(e){status.textContent=e.message;}}
-      if(item.type==='error'){status.textContent=item.error.message;if(item.error.code==='auth_required'){lastFailedQuestion=question;renderAuth({status:'auth_required',message:item.error.message});}}
-      if(item.type==='done')status.textContent='回答完成 · '+item.model;
-      if(item.type==='cancelled')status.textContent='已取消';
+      if(item.type==='error'){answerMsg.classList.remove('streaming');status.textContent=item.error.message;if(item.error.code==='auth_required'){lastFailedQuestion=question;renderAuth({status:'auth_required',message:item.error.message});}}
+      if(item.type==='done'){answerMsg.classList.remove('streaming');const model=answerMsg.querySelector('.coach-msg-model');if(item.model&&model)model.textContent=item.model;announce('回答完成');}
+      if(item.type==='cancelled'){answerMsg.classList.remove('streaming');status.textContent='已取消';}
     }
     try{const response=await fetch('/api/coach-v1/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:question,conversation_id:cid,context:snapshot,resource_scope:scope.value}),signal:active.controller.signal});
       if(!response.ok){const d=await response.json();throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));}
