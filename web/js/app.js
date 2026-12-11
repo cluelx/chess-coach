@@ -1251,26 +1251,32 @@
   function viewHome() {
     const bd = state.boot;
     const lv = bd.learner.level;
-    const wrap = el("div");
-    const entry = el("section", "learning-entry");
-    const title = el("div");
-    title.append(label("div", "eyebrow", "棋课 · AI 教练"),
-                 label("h1", "", "今天想学什么？"),
-                 label("p", "", "找知识点、整理棋盘，或围绕复盘里的失误继续学习。"));
-    const start = link("打开 AI 教练 →", "#/agent");
-    start.className = "btn";
-    entry.append(title, start);
-    app.append(entry);
+    const wrap = el("div", "home");
 
+    // 首屏只保留一个主角：一句价值 + 一个主行动，其余入口退为次按钮。
     const hero = el("section", "hero");
     hero.innerHTML = `
-      <div class="eyebrow">三个档位 · 各自的题</div>
+      <div class="eyebrow">棋课 · 国际象棋练习与复盘</div>
       <h1>按档练题，导入棋谱复盘。</h1>
       <p class="lead">用 Lichess 题库练习，或导入自己的棋谱查看本地 Stockfish 分析。</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#/agent">打开 AI 教练</a>
+        <a class="btn" href="#/review">导入棋谱复盘</a>
+        <a class="btn hero-cta-extra" href="#/library">去题库练题</a>
+      </div>
       <div class="hero-stats">
         <div class="stat"><b>${bd.puzzle_total.toLocaleString()}</b><span>题库总题数</span></div>
         <div class="stat"><b>${Object.keys(bd.progress).length}</b><span>练过的主题</span></div>
+        <div class="stat"><b>${bd.levels.length}</b><span>练习档位</span></div>
       </div>`;
+
+    // 学习方向由 LearningSystem 填充，默认折叠成一行摘要。
+    const directionSlot = el("div");
+    directionSlot.dataset.homeDirection = "1";
+
+    const gridHead = el("div", "section-head");
+    const currentName = (bd.levels.find((l) => l.id === lv) || {}).name || "未选";
+    gridHead.innerHTML = `<h2>选择练习档位</h2><span class="muted">当前：${currentName}</span>`;
 
     const grid = el("div", "level-grid");
     bd.levels.forEach((level) => {
@@ -1281,7 +1287,7 @@
         <div class="lvl-name">${level.name}</div>
         <div class="lvl-sub">${level.sub}</div>
         <div class="lvl-desc">${level.desc}</div>
-        <div style="margin-top:14px" class="muted">题目难度 ${level.rating[0]}–${level.rating[1]}</div>`;
+        <div class="lvl-rating muted">题目难度 ${level.rating[0]}–${level.rating[1]}</div>`;
       card.onclick = async () => {
         await apiPost("/api/level", {  level: level.id });
         await boot();
@@ -1293,20 +1299,18 @@
 
     const head = el("div", "section-head");
     head.innerHTML = `<h2>今天从哪儿开始</h2>`;
-    const actions = el("div");
-    actions.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px";
+    const actions = el("div", "home-actions");
     [
-      ["#/courses", "教程", "查看知识点和原始练习", "primary"],
-      ["#/practice", "按题练", "按知识点抽题，做错的会进复习队列", ""],
-      ["#/review", "导入棋谱复盘", "逐步回放，标出关键转折和更优走法", ""],
-    ].forEach(([href, t, d, cls]) => {
+      ["#/courses", "教程", "查看知识点和原始练习"],
+      ["#/practice", "按题练", "按知识点抽题，做错的会进复习队列"],
+      ["#/review", "导入棋谱复盘", "逐步回放，标出关键转折和更优走法"],
+    ].forEach(([href, t, d]) => {
       const c = el("div", "card");
-      c.innerHTML = `<h3>${t}</h3><p style="font-size:13.5px;margin-bottom:16px">${d}</p>
-        <a class="btn ${cls}" href="${href}">进入</a>`;
+      c.innerHTML = `<h3>${t}</h3><p>${d}</p><a class="btn" href="${href}">进入</a>`;
       actions.appendChild(c);
     });
 
-    wrap.append(hero, grid, head, actions);
+    wrap.append(hero, directionSlot, gridHead, grid, head, actions);
     app.appendChild(wrap);
     window.LearningSystem.home(app);
   }

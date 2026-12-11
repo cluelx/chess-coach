@@ -78,14 +78,27 @@
     }draw();
   }
   async function home(host){
-    const panel=el('section',null,'card learning-personal-home');host.prepend(panel);
-    try{const data=await api('/api/learning-v5/summary');if(!host.isConnected)return;
-      panel.append(el('h2','我的学习方向'),el('p',data.preferences.answers.goal||'先设定学习目标，或结合已导入棋局继续训练。'));
-      const edit=el('button','设置学习需求','btn sm');edit.onclick=()=>questionnaire(panel,data.preferences);panel.append(edit);
-      for(const [text,href] of [['继续训练','#/training'],['学习资源','#/learning-plan'],['与教练讨论','#/agent']]){const a=el('a',text,'btn sm');a.href=href;panel.append(a);}
-      for(const m of data.categories.items)panel.append(el('p',`${{opening:'开局',middlegame:'中局',endgame:'残局'}[m.phase]}：${m.games} 盘、${m.samples} 个用户着样本；平均损失 ${Math.round(m.mean_loss_cp)} cp（描述性统计）`,'muted'));
-      if(data.preferences.status==='new')await questionnaire(panel,data.preferences);
-    }catch(e){panel.append(el('p','学习摘要暂不可用：'+e.message));}
+    // 首页只留一行摘要，细节收进 details；未填学习需求时自动展开问卷。
+    const slot=host.querySelector('[data-home-direction]');
+    const panel=el('section',null,'home-direction');
+    if(slot)slot.replaceWith(panel);else host.prepend(panel);
+    const box=el('details',null,'home-direction-box'),summary=el('summary'),body=el('div',null,'hd-body');
+    const title=el('span','我的学习方向','hd-title'),hint=el('span','','hd-hint'),caret=el('span','›','hd-caret');
+    caret.setAttribute('aria-hidden','true');
+    summary.append(title,hint,caret);box.append(summary,body);panel.append(box);
+    const phase={opening:'开局',middlegame:'中局',endgame:'残局'};
+    try{
+      const data=await api('/api/learning-v5/summary');if(!panel.isConnected)return;
+      const goal=data.preferences.answers.goal,cats=data.categories.items;
+      hint.textContent=goal||cats.map(m=>`${phase[m.phase]||m.phase} ${Math.round(m.mean_loss_cp)}`).join(' · ')||'还没设学习目标，展开填写';
+      if(goal)body.append(el('p',goal));
+      const actions=el('div',null,'learning-actions');
+      const edit=el('button','设置学习需求','btn sm');edit.onclick=()=>questionnaire(body,data.preferences);actions.append(edit);
+      for(const [text,href] of [['继续训练','#/training'],['学习资源','#/learning-plan'],['与教练讨论','#/agent']]){const a=el('a',text,'btn sm');a.href=href;actions.append(a);}
+      body.append(actions);
+      for(const m of cats)body.append(el('p',`${phase[m.phase]||m.phase}：${m.games} 盘、${m.samples} 个用户着样本；平均损失 ${Math.round(m.mean_loss_cp)} cp（描述性统计）`,'muted'));
+      if(data.preferences.status==='new'){box.open=true;await questionnaire(body,data.preferences);}
+    }catch(e){hint.textContent='学习摘要暂不可用';body.append(el('p',e.message,'muted'));}
   }
   window.LearningSystem={api,resourceCard,renderTasks,home};
 })();

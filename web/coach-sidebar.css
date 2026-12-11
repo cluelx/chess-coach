@@ -1,21 +1,21 @@
-.coach-sidebar {position:fixed;right:0;top:0;bottom:0;width:350px;background:#fff;border-left:1px solid #d7ded7;z-index:80;display:flex;flex-direction:column;padding:16px;box-shadow:-4px 0 22px #172b1810;box-sizing:border-box;color:#263328}
-.coach-sidebar.coach-full{position:relative;inset:auto;width:100%;max-width:1100px;min-height:75vh;height:calc(100vh - 160px);margin:auto;border:1px solid #d7ded7;border-radius:12px;z-index:1;box-shadow:none}
+.coach-sidebar {position:fixed;right:0;top:0;bottom:0;width:350px;background:var(--card);border-left:1px solid var(--line);z-index:80;display:flex;flex-direction:column;padding:16px;box-shadow:-4px 0 22px #172b1810;box-sizing:border-box;color:var(--ink)}
+.coach-sidebar.coach-full{position:relative;inset:auto;width:100%;max-width:1100px;min-height:75vh;height:calc(100vh - 160px);margin:auto;border:1px solid var(--line);border-radius:12px;z-index:1;box-shadow:none}
 .coach-toggle[hidden]{display:none}
-.coach-sidebar header{gap:8px;flex-wrap:wrap}.coach-sidebar select{max-width:100%;min-height:32px}.learning-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.learning-resource{margin:10px 0;padding:12px!important;overflow-wrap:anywhere}.learning-resource h4{margin:4px 0}.coach-job-list{max-height:200px;overflow:auto}.learning-job{border-top:1px solid #ddd;padding:8px 0}.learning-questionnaire label{display:grid;gap:5px;margin:12px 0}.learning-questionnaire input{font:inherit;max-width:100%;padding:8px;border:1px solid #ccd4ca;border-radius:6px}.learning-personal-home{margin:18px 0}.coach-full .coach-messages{min-height:250px}.coach-sidebar .learning-resource{font-size:13px}.coach-sidebar .learning-resource .btn{white-space:normal}.learning-resource textarea{max-width:100%}
-.coach-sidebar[hidden]{display:none}.coach-sidebar h3{margin:0}.coach-sidebar header{display:flex;align-items:center;justify-content:space-between}.coach-sidebar .coach-messages{overflow:auto;flex:1;min-height:100px;padding:12px 0}.coach-sidebar .coach-msg{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f1;border-radius:8px;padding:10px;margin:8px 0;font-size:14px;line-height:1.65}.coach-sidebar .coach-msg.user{background:#eaf1e8}
+.coach-sidebar header{gap:8px;flex-wrap:wrap}.coach-sidebar select{max-width:100%;min-height:32px}.learning-actions{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.learning-resource{margin:10px 0;padding:12px!important;overflow-wrap:anywhere}.learning-resource h4{margin:4px 0}.coach-job-list{max-height:200px;overflow:auto}.learning-job{border-top:1px solid var(--line);padding:8px 0}.learning-questionnaire label{display:grid;gap:5px;margin:12px 0}.learning-questionnaire input{font:inherit;max-width:100%;padding:8px;border:1px solid var(--line-2);border-radius:6px}.learning-personal-home{margin:18px 0}.coach-full .coach-messages{min-height:250px}.coach-sidebar .learning-resource{font-size:13px}.coach-sidebar .learning-resource .btn{white-space:normal}.learning-resource textarea{max-width:100%}
+.coach-sidebar[hidden]{display:none}.coach-sidebar h3{margin:0}.coach-sidebar header{display:flex;align-items:center;justify-content:space-between}.coach-sidebar .coach-messages{overflow:auto;flex:1;min-height:100px;padding:12px 0}.coach-sidebar .coach-msg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--paper);border-radius:8px;padding:10px;margin:8px 0;font-size:14px;line-height:1.65}.coach-sidebar .coach-msg.user{background:var(--green-soft)}
 .coach-sidebar .coach-markdown{white-space:normal}
 .coach-markdown h1,.coach-markdown h2,.coach-markdown h3,.coach-markdown h4{margin:.5em 0 .25em;line-height:1.3;font-size:1.05em}
 .coach-markdown p{margin:.4em 0}
 .coach-markdown ul,.coach-markdown ol{margin:.4em 0;padding-left:1.4em}
 .coach-markdown li{margin:.15em 0}
-.coach-markdown blockquote{margin:.5em 0;padding:.25em .75em;border-left:3px solid #b9c8b3;color:#4b5846;background:#f7f9f4}
-.coach-markdown code{background:#edf1e9;padding:.08em .3em;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
-.coach-markdown pre{background:#f0f3ec;border:1px solid #dce3d8;border-radius:6px;padding:8px;overflow:auto}
+.coach-markdown blockquote{margin:.5em 0;padding:.25em .75em;border-left:3px solid var(--line-2);color:var(--ink-2);background:var(--paper)}
+.coach-markdown code{background:var(--green-soft);padding:.08em .3em;border-radius:4px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+.coach-markdown pre{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px;overflow:auto}
 .coach-markdown pre code{background:transparent;padding:0}
 .coach-markdown table{border-collapse:collapse;margin:.5em 0;width:100%;font-size:.92em}
-.coach-markdown th,.coach-markdown td{border:1px solid #d7ded7;padding:4px 6px;text-align:left;vertical-align:top}
-.coach-markdown th{background:#eef3ea}
-.coach-markdown a{color:#2f6f4e;text-decoration:underline}.coach-sidebar textarea{width:100%;box-sizing:border-box;min-height:80px;padding:10px;font:inherit}.coach-sidebar .coach-status{font-size:12px;color:#58634f;min-height:22px}.coach-sidebar .coach-diagnostics{max-height:160px;overflow:auto;font-size:11px}.coach-sidebar pre,.coach-developer pre,.profile-diagnostics{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;font-size:12px}.coach-toggle{position:fixed;right:20px;bottom:20px;z-index:90}.coach-sidebar .coach-sessions{width:100%;margin-top:8px}.coach-pv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.coach-pv-line{padding:12px;background:#f4f6f1;border:1px solid #dce3d8;border-radius:8px}.coach-pv-line h4{margin:0 0 12px}.coach-pv-moves,.coach-pv-key-nodes{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.coach-pv-moves .on{outline:2px solid #53754c}.coach-key-node{white-space:normal;text-align:left}.coach-developer{margin-top:18px}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.profile-page textarea{width:100%;min-height:100px;box-sizing:border-box}.profile-memory{padding:10px 0;border-bottom:1px solid #ddd}.profile-page .evidence{display:block;margin:6px 0;font-size:13px}
+.coach-markdown th,.coach-markdown td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+.coach-markdown th{background:var(--paper)}
+.coach-markdown a{color:#2f6f4e;text-decoration:underline}.coach-sidebar textarea{width:100%;box-sizing:border-box;min-height:80px;padding:10px;font:inherit}.coach-sidebar .coach-status{font-size:12px;color:var(--ink-2);min-height:22px}.coach-sidebar .coach-diagnostics{max-height:160px;overflow:auto;font-size:11px}.coach-sidebar pre,.coach-developer pre,.profile-diagnostics{white-space:pre-wrap;overflow-wrap:anywhere;max-height:400px;overflow:auto;font-size:12px}.coach-toggle{position:fixed;right:20px;bottom:20px;z-index:90}.coach-sidebar .coach-sessions{width:100%;margin-top:8px}.coach-pv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.coach-pv-line{padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}.coach-pv-line h4{margin:0 0 12px}.coach-pv-moves,.coach-pv-key-nodes{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.coach-pv-moves .on{outline:2px solid #53754c}.coach-key-node{white-space:normal;text-align:left}.coach-developer{margin-top:18px}.profile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.profile-page textarea{width:100%;min-height:100px;box-sizing:border-box}.profile-memory{padding:10px 0;border-bottom:1px solid var(--line)}.profile-page .evidence{display:block;margin:6px 0;font-size:13px}
 @media(min-width:1100px){
   body.coach-sidebar-open{padding-right:350px}
   /* 抽屉占掉 350px 后顶栏改两行，避免「今日题量」被挤到正文上方。 */
@@ -40,6 +40,8 @@
 /* 抽屉模式：宽屏挤压内容，窄屏改为浮层 + 遮罩，避免遮挡正文。 */
 .coach-backdrop{display:none}
 body.coach-sidebar-open .coach-toggle{display:none}
+/* 首页与教练页已有主入口，浮动按钮在所有宽度都不重复出现。 */
+body[data-route="home"] .coach-toggle,body[data-route="agent"] .coach-toggle{display:none!important}
 @media(max-width:1099px){
   body.coach-sidebar-open .coach-backdrop{display:block;position:fixed;inset:0;background:#172b1866;z-index:75}
   .coach-sidebar{box-shadow:-12px 0 40px #172b1826;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
@@ -47,6 +49,4 @@ body.coach-sidebar-open .coach-toggle{display:none}
 @media(max-width:760px){
   .coach-sidebar{width:min(100%,360px);padding:14px}
   .coach-toggle{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 14px;font-size:13px}
-  /* 首页与教练页已有主入口，浮动按钮不再重复出现。 */
-  body[data-route="home"] .coach-toggle,body[data-route="agent"] .coach-toggle{display:none!important}
 }
