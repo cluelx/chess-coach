@@ -72,12 +72,15 @@
   const scope=make('select');scope.setAttribute('aria-label','资源范围');for(const [v,t] of [['mixed','本地优先，按需联网'],['local','只使用本地资源'],['online','只搜索在线资源']])scope.add(new Option(t,v));
   const log=make('div',null,'coach-messages');log.setAttribute('aria-live','polite');
   const jobsHost=make('div',null,'coach-job-list'),status=make('p','DeepSeek Flash · 本地工具','coach-status'),context=make('p','提问时读取页面上下文。','muted');status.setAttribute('role','status');
+  // 旧「AI 推荐」入口合并提示，只在从 #/coach 跳过来时出现一次。
+  const notice=make('p',null,'coach-notice');notice.hidden=true;notice.setAttribute('role','status');let noticeTimer=null;
+  function showNotice(text){notice.textContent=text;notice.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice.hidden=true;},20000);}
   const diagnostics=make('details',null,'coach-diagnostics'),trace=make('pre'),dataTrace=make('pre');diagnostics.append(make('summary','开发者诊断'),dataTrace,trace);
   diagnostics.addEventListener('toggle',()=>{if(diagnostics.open)api('/api/learning-v5/diagnostics').then(d=>dataTrace.textContent=JSON.stringify(d,null,2)).catch(e=>dataTrace.textContent=e.message);});
   const auth=make('div',null,'coach-auth'),authText=make('p'),reauth=make('button','重新授权','btn sm'),authLink=make('a','打开授权页面','btn sm'),authCancel=make('button','取消授权','btn sm'),retry=make('button','恢复上次问题','btn sm');
   auth.hidden=true;authLink.target='_blank';authLink.rel='noopener noreferrer';authLink.hidden=true;authCancel.hidden=true;retry.hidden=true;auth.append(authText,reauth,authLink,authCancel,retry);
   const form=make('form'),input=make('textarea'),send=make('button','发送','btn primary'),stop=make('button','停止','btn sm');input.placeholder='询问棋局、开局表现或学习资料…';input.setAttribute('aria-label','教练问题');input.maxLength=6000;stop.type='button';stop.disabled=true;form.append(input,send,stop);
-  root.append(header,select,sessionActions,scope,context,log,jobsHost,status,auth,diagnostics,form);document.body.append(root);
+  root.append(header,select,sessionActions,scope,context,notice,log,jobsHost,status,auth,diagnostics,form);document.body.append(root);
   const toggle=make('button','AI 教练','btn primary coach-toggle');document.body.append(toggle);
   // 窄屏下侧边栏是浮层，遮罩负责点击关闭并把视觉焦点留在抽屉上。
   const backdrop=make('div',null,'coach-backdrop');backdrop.setAttribute('aria-hidden','true');document.body.append(backdrop);
@@ -87,7 +90,8 @@
     const from=routeHint||location.hash;if(!from.startsWith('#/agent')&&!from.startsWith('#/learning')){returnRoute=from||'#/home';sessionStorage.setItem('coach-return-route',returnRoute);}}
   const inflight=new Map(),cursors=new Map();let pollBusy=false;
   function visible(){document.body.classList.toggle('coach-sidebar-open',!root.hidden&&!full);toggle.setAttribute('aria-expanded',String(!root.hidden));toggle.hidden=full;}
-  function mount(host){full=!!host;root.classList.toggle('coach-full',full);if(host){host.append(root);root.hidden=false;}else{root.hidden=true;if(root.parentElement!==document.body)document.body.append(root);}expand.textContent=full?'返回原页面':'展开页面';visible();}
+  function mount(host){full=!!host;root.classList.toggle('coach-full',full);if(host){host.append(root);root.hidden=false;}else{root.hidden=true;if(root.parentElement!==document.body)document.body.append(root);}expand.textContent=full?'返回原页面':'展开页面';visible();
+    if(host&&sessionStorage.getItem('coach-merged-notice')==='1'){sessionStorage.removeItem('coach-merged-notice');showNotice('「AI 推荐」已经并入这里：以前的推荐、计划和对话记忆都还在，直接问我下一步练什么就行。');}}
   expand.onclick=()=>{if(full)location.hash=returnRoute;else{captureContext();location.hash='#/agent';}};
   toggle.onclick=()=>{root.hidden=!root.hidden;visible();if(!root.hidden)refreshAuth();};close.onclick=()=>{if(full)location.hash=returnRoute;else{root.hidden=true;visible();}};visible();
   backdrop.onclick=()=>{if(full)return;root.hidden=true;visible();};

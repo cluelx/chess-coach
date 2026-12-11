@@ -50,3 +50,5 @@ body[data-route="home"] .coach-toggle,body[data-route="agent"] .coach-toggle{dis
   .coach-sidebar{width:min(100%,360px);padding:14px}
   .coach-toggle{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:8px 14px;font-size:13px}
 }
+/* 合并旧「AI 推荐」入口后的一次性提示 */
+.coach-notice{margin:8px 0 0;padding:9px 11px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:var(--radius-sm);background:var(--green-soft);color:var(--ink-2);font-size:12.5px;line-height:1.6}

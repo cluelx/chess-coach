@@ -112,9 +112,6 @@
   async function boot() {
     state.boot = await api("/api/bootstrap");
     renderWho();
-    for (const item of document.querySelectorAll('[data-nav="coach"]')) {
-      item.style.display = state.boot.tutorials_published ? "" : "none";
-    }
     $("#dbinfo").textContent = `题库 ${state.boot.puzzle_total.toLocaleString()} 题`;
   }
 
@@ -133,7 +130,7 @@
     [/^#\/settings$/, viewLearningSettings],
     [/^#\/favorites$/, viewFavorites],
     [/^#\/material\/([\w-]+)$/, viewMaterial],
-    [/^#\/coach(?:\?.*)?$/, viewCoach],
+    [/^#\/coach(?:\?.*)?$/, () => { sessionStorage.setItem("coach-merged-notice", "1"); location.hash = "#/agent"; }],
     [/^#\/library(?:\?.*)?$/, viewLibrary],
     [/^#\/openings(?:\/([a-z]+))?$/, viewOpenings],
     [/^#\/courses(?:\/(\d))?$/, viewCourses],
@@ -159,7 +156,7 @@
     document.querySelectorAll(".nav a").forEach((a) => a.classList.remove("active"));
     const navMore = document.getElementById("nav-more");
     if (navMore) navMore.open = false;
-    if (!state.boot.tutorials_published && /^#\/(?:lesson|coach)(?:[/?]|$)/.test(hash)) {
+    if (!state.boot.tutorials_published && /^#\/lesson(?:[/?]|$)/.test(hash)) {
       app.replaceChildren(label("p", "empty", "教程正在校对，暂时下架。"), link("去题库", "#/library"));
       return;
     }
@@ -1174,6 +1171,7 @@
     app.append(page);
   }
 
+  // 已废弃：导航不再暴露，路由 #/coach 现重定向到 #/agent。保留实现待第四批清理。
   async function viewCoach() {
     const page=el("section");
     page.append(label("h1","","我的学习教练"));
@@ -2166,8 +2164,12 @@
       <p class="lead">每一步都可以点。棋盘上红色箭头是你实际走的那一手，绿色箭头是引擎认为更好的一手；
       下面那条曲线是整盘的评估走势，往下掉的地方就是转折点。</p>`;
 
-    const box = el("div", "card");
-    box.style.marginTop = "24px";
+    const importDetails = el("details", "rv-import");
+    const importSummary = label("summary", "", "导入棋谱 / 粘贴 PGN");
+    const importBody = el("div", "rv-import-body");
+    importDetails.append(importSummary, importBody);
+
+    const box = el("div", "rv-paste");
     box.innerHTML = `<h3>粘贴棋谱</h3>`;
     const ta = el("textarea", "pgn");
     ta.style.minHeight = "150px";
@@ -2188,21 +2190,22 @@
     const btnDemo = el("button", "btn sm ghost", "填入示例");
     row.append(sel, depth, btn, btnDemo);
     box.append(ta, row);
-    window.GameImport.mount(wrap, game => { ta.value = game.pgn; sel.value = game.player; box.scrollIntoView({behavior: "smooth"}); });
+    window.GameImport.mount(importBody, game => { ta.value = game.pgn; sel.value = game.player; box.scrollIntoView({behavior: "smooth"}); });
+    importBody.append(box);
 
     btnDemo.onclick = () => { ta.value = DEMO_PGN; };
 
     const out = el("div");
     out.style.marginTop = "20px";
 
-    const history = el("div", "card rv-restore");
-    history.style.marginTop = "24px";
+    const history = el("div", "rv-toolbar");
+    const gamesLabel = label("span", "rv-toolbar-label", "当前复盘");
     const games = el("select", "btn sm");
     games.setAttribute("aria-label", "已保存的复盘");
     const remove = label("button", "btn sm ghost", "删除所选复盘");
     const newGame = label("button", "btn sm", "导入新棋谱");
     const seePgn = label("button", "btn sm", "查看已保存棋谱");
-    history.append(label("h3", "", "本地复盘"), games, seePgn, newGame, remove);
+    history.append(gamesLabel, games, seePgn, remove, newGame);
     let activeId = null;
     let selection = 0;
 
@@ -2216,14 +2219,17 @@
         sel.value = entry.color;
         depth.value = String(clampReviewDepth(entry.depth));
         box.hidden = false;
+        importDetails.open = true;
         ta.focus();
       };
       box.hidden = true;
+      importDetails.open = false;
       const player = el("div");
       out.replaceChildren(player);
-      const trainingBox=el('section','card review-training-feedback');
+      const trainingBox=el('section','rv-practice');
       trainingBox.append(label('h3','','围绕本盘练习'),link('查看本盘练习与训练计划','#/training?review_id='+entry.res.id));
-      out.prepend(trainingBox);
+      // 手机上先看棋盘，练习建议放到棋盘之后。
+      if (window.matchMedia("(max-width: 680px)").matches) out.append(trainingBox); else out.prepend(trainingBox);
       if (entry.pgn) {
         const analysisLink = label("button", "btn sm", "在分析棋盘打开整盘（源只读）");
         analysisLink.onclick = () => {const ctx=window.CoachBridge.snapshot();window.AnalysisBoard.open(
@@ -2237,7 +2243,7 @@
         if(!trainingBox.isConnected)return;
         if(!data.profile_evidence.length&&!data.items.some(p=>p.origin.kind==='personal'))trainingBox.append(label('p','muted','本盘暂无已验证的战术主题证据，以下提供基础混合练习。'));
         if(!data.items.length)trainingBox.append(label('p','muted',data.empty_reason));
-        for(const puzzle of data.items){const button=label('button','btn sm',puzzle.origin.kind==='personal'?'复习个人漏杀':('练习 '+puzzle.themes.slice(0,2).map(themeCN).join('、')));button.onclick=()=>openPuzzleModal(puzzle);trainingBox.append(button);}
+        for(const puzzle of data.items){const label_=puzzle.origin.kind==='personal'?'复习个人漏杀':('练习 '+puzzle.themes.slice(0,2).map(themeCN).join('、')+(puzzle.rating===null?'':' · '+puzzle.rating));const button=label('button','btn sm',label_);button.onclick=()=>openPuzzleModal(puzzle);trainingBox.append(button);}
       }).catch(e=>{if(trainingBox.isConnected)trainingBox.append(label('p','muted',e.message));});
       const requested = new URLSearchParams(location.hash.split("?")[1] || "");
       const startPly = Number(requested.get("review_id")) === entry.res.id && requested.has("ply") ? Number(requested.get("ply")) : entry.ply || 0;
@@ -2255,7 +2261,9 @@
       games.replaceChildren(new Option("选择一盘", ""));
       for (const item of items) {
         const h = item.headers;
-        const date = new Date(item.created_at * 1000).toLocaleString("zh-CN");
+        const when = new Date(item.created_at * 1000);
+        const pad = (n) => String(n).padStart(2, "0");
+        const date = `${when.getMonth() + 1} 月 ${when.getDate()} 日 ${pad(when.getHours())}:${pad(when.getMinutes())}`;
         games.add(new Option(
           `${h.White || "白方"} vs ${h.Black || "黑方"} · ${date} · 停在第 ${item.ply} 手`,
           String(item.id),
@@ -2275,6 +2283,7 @@
       ++selection;
       ta.value = "";
       box.hidden = false;
+      importDetails.open = true;
       ta.focus();
     };
 
@@ -2342,21 +2351,21 @@
       }
     };
 
-    const note = el("div", "card");
-    note.style.marginTop = "14px";
-    note.innerHTML = `<div class="eyebrow">判定范围</div>
-      <p style="font-size:13.5px;margin-bottom:10px">复盘由两部分组成，各自负责能负责的事：</p>
+    const note = el("details", "rv-scope");
+    note.innerHTML = `<summary>判定范围：引擎做什么、规则做什么</summary>
+      <p style="font-size:13.5px;margin:12px 0 10px">复盘由两部分组成，各自负责能负责的事：</p>
       <ul style="font-size:13.5px;color:var(--ink-2);padding-left:18px;margin:0">
         <li><b>引擎</b>：每一步的评估、整盘走势、更优走法（本地 Stockfish）</li>
         <li><b>规则</b>：把失误对到知识点（送子、漏杀、叉子、牵制、底线）</li>
       </ul>
       <p class="muted" style="margin-top:12px">兵形好坏、空间、计划是否合理这类需要判断的东西，仍然不做自动关联。</p>`;
 
-    wrap.append(history, box, out, note);
+    wrap.append(history, importDetails, out, note);
     app.appendChild(wrap);
     try {
       const version = selection;
       const items = await refreshGames();
+      importDetails.open = !items.length;
       const requested = Number(new URLSearchParams(location.hash.split("?")[1] || "").get("review_id"));
       if (items.length && selection === version && wrap.isConnected) await openGame(items.some(item => item.id === requested) ? requested : items[0].id);
     } catch (e) {
