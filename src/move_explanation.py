@@ -18,7 +18,9 @@ from .concept_help import concept_descriptions
 from .concept_policy import policy, VERSION
 from .concept_lifecycle import line_positions, material_validation
 
-_RUNNER = Path(__file__).resolve().parents[1] / "vendor/binprop/run_chess_review.py"
+from . import paths, runtime
+
+_RUNNER = paths.resource_path("vendor", "binprop", "run_chess_review.py")
 
 _CONCEPTS = {
     "material advantage for the side to move": "我方至少多一个兵的子力",
@@ -104,9 +106,11 @@ def _ranked_concepts(samples, before_fen=None):
         if key in os.environ
     }
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["PYTHONUTF8"] = "1"
     try:
         process = subprocess.run(
-            [sys.executable, str(_RUNNER)],
+            runtime.worker_command("binprop-review"),
             input=json.dumps({
                 "groups": samples, "before_fen": before_fen, "start_limit": engine.CONCEPT_START_ROUNDS,
                 "followup": engine.CONCEPT_FOLLOWUP_ROUNDS,

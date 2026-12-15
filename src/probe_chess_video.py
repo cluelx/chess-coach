@@ -1,17 +1,28 @@
 """Sparse compatibility probe using the existing parser models."""
-import argparse,json,sys,time,subprocess,re,uuid,hashlib
+import argparse,json,os,sys,time,subprocess,re,uuid,hashlib
 from pathlib import Path
-import numpy as np
-import cv2
-import onnxruntime as ort
-PARSER=Path(__file__).resolve().parents[2]/'chess-video-parser-stage1'
-sys.path.insert(0,str(PARSER))
-from localize import detect
-from recognize_tiles import predict,WEIGHTS
+from . import paths
+
+PARSER=Path(os.environ.get("CHESS_COACH_PARSER_ROOT") or (Path(__file__).resolve().parents[2]/'chess-video-parser-stage1'))
+_UNAVAILABLE=None
+try:
+    import numpy as np
+    import cv2
+    import onnxruntime as ort
+    sys.path.insert(0,str(PARSER))
+    from localize import detect
+    from recognize_tiles import predict,WEIGHTS
+except Exception as _exc:  # 桌面精简版不随包携带视频探测依赖
+    np = cv2 = ort = None
+    detect = predict = None
+    WEIGHTS = ""
+    _UNAVAILABLE = _exc
 
 def probe(source,samples=12):
+    if _UNAVAILABLE is not None:
+        raise RuntimeError(f"当前版本未集成视频探测组件：{_UNAVAILABLE}")
     started=time.monotonic();media=source;remote=source.startswith(('https://','http://'));cap=None
-    evidence=Path(__file__).resolve().parents[1]/'data/video-probes'/uuid.uuid4().hex
+    evidence=paths.data_root()/'video-probes'/uuid.uuid4().hex
     evidence.mkdir(parents=True)
     provenance={'model_sha256':hashlib.sha256(Path(WEIGHTS).read_bytes()).hexdigest(),'input':source,'remote':remote,'cache_used':False,'probe_id':evidence.name}
     headers={}

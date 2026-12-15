@@ -21,9 +21,11 @@ from pathlib import Path
 
 import chess
 
-ROOT = Path(__file__).resolve().parents[1]
-INTAKE_DIR = ROOT / "data" / "video-intake"
-PARSE_DIR = ROOT / "data" / "video-parses"
+from . import paths
+
+ROOT = paths.app_root()
+INTAKE_DIR = paths.data_root() / "video-intake"
+PARSE_DIR = paths.data_root() / "video-parses"
 
 MIN_TREE_NODES = 3          # user decision: only trees with >= 3 nodes take part
 GAP_TOLERANCE_S = 2.5       # occurrence outside every subtitle segment: attach to the nearest edge

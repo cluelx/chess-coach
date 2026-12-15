@@ -851,7 +851,8 @@
     const provider = el("select");
     provider.add(new Option("CodeBuddy CLI", "codebuddy"));
     provider.add(new Option("自定义 API", "api"));
-    provider.value = config.provider;
+    if (config.desktop) provider.querySelector('option[value="codebuddy"]')?.remove();
+    provider.value = config.desktop && config.provider === "codebuddy" ? "api" : config.provider;
     function field(parent, title, value = "", password = false, placeholder = "") {
       const wrapper = label("label", "", title);
       const input = el("input");
@@ -891,10 +892,16 @@
     provider.onchange = update;
     update();
     async function save() {
+      const typedApiKey = apiKey.value || null;
+      const typedBrave = brave.value || null;
       await apiPost("/api/learning/settings", {provider: provider.value, cli_model: cliModel.value.trim(),
         cli_effort: cliEffort.value,
         api_base: base.value.trim(), api_model: model.value.trim(),
-        api_key: apiKey.value || null, brave_key: brave.value || null});
+        api_key: typedApiKey, brave_key: typedBrave});
+      // 桌面版：密钥由 Electron safeStorage 加密保存在用户数据目录，不写入 SQLite
+      if (window.chessDesktop?.storeSecrets && (typedApiKey || typedBrave)) {
+        await window.chessDesktop.storeSecrets({api_key: typedApiKey || undefined, brave_key: typedBrave || undefined});
+      }
       if (apiKey.value) apiKey.placeholder = "已配置，留空保留";
       if (brave.value) brave.placeholder = "已配置，留空保留";
       apiKey.value = brave.value = "";

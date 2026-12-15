@@ -17,14 +17,15 @@ import time
 from collections import defaultdict
 from pathlib import Path
 
+from . import paths
 from .tutorial_align import (INTAKE_DIR, PARAMS, PARSE_DIR, ROOT, SCHEMA as ALIGNMENT_SCHEMA,
                              build_alignment)
 
-PAGES = ROOT / "data" / "tutorial-pages"
+PAGES = paths.data_root() / "tutorial-pages"
 PAGE_SCHEMA = "tutorial-page-v1"
 BUILD_VERSION = "tutorial-page-build-v1"
 START_BOARD = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"
-TEMPLATE = ROOT / "web" / "tutorial" / "index.html"
+TEMPLATE = paths.resource_path("web", "tutorial", "index.html")
 DATA_TOKEN = "__TUTORIAL_DATA__"
 
 

@@ -23,7 +23,7 @@ from functools import wraps
 import chess
 import chess.engine
 
-from . import db, engine
+from . import db, engine, paths
 
 ANALYSIS_VERSION = "engine-service-v3"
 CLASSIFIER_VERSION = "winchance-v2"
@@ -31,8 +31,8 @@ DEFAULT_REVIEW_DEPTH = 20
 DEFAULT_REALTIME_TARGET = 30
 MAX_DEPTH = 40
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUDGET_DIR = os.path.join(ROOT, "data", ".engine-budget")
+ROOT = str(paths.app_root())
+BUDGET_DIR = str(paths.data_root() / ".engine-budget")
 REALTIME_FLAG = os.path.join(BUDGET_DIR, "realtime.priority")
 
 # Win-chance loss thresholds in percentage points (Lichess-style).  The values

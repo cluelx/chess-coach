@@ -1,0 +1,7 @@
+fastapi>=0.110
+uvicorn>=0.27
+python-chess>=1.999
+zstandard>=0.22
+onnxruntime>=1.20,<2
+numpy>=1.26
+pillow>=10

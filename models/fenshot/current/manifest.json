@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "model_name": "fenshot",
+  "model_version": "fenshot-v1.0.0",
+  "release_tag": "fenshot-v1.0.0",
+  "model_file": "chess-tiles-v2.onnx",
+  "sha256": "883f6a8e639e6d6b6399b3fda0508ad772e3c6f9cefa2e678a13f27b9fa6248d",
+  "size_bytes": 1289483,
+  "runtime": "onnxruntime",
+  "runtime_version": ">=1.20.0,<2.0.0",
+  "preprocess_version": "fenshot-tiles-1.0.0",
+  "postprocess_version": "fenshot-detect-py-1.0.0",
+  "min_app_version": "1.0.0",
+  "license": "MIT (fenshot, SORTINO LABS S.R.L.)"
+}

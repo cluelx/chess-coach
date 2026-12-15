@@ -26,7 +26,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from . import codebuddy, db, move_explanation
+from . import codebuddy, db, move_explanation, paths
 
 router = APIRouter(prefix="/api/learning")
 LOGGER = logging.getLogger("chess_coach.learning")
@@ -126,10 +126,32 @@ class SettingsIn(BaseModel):
     brave_key: str | None = Field(default=None, max_length=500)
 
 
+# 桌面端密钥不落 SQLite：明文只存在于本次进程内存（由 Electron safeStorage 持久化，
+# 启动时通过环境变量注入）。set_runtime_secret 供桌面控制接口更新。
+_SECRETS: dict[str, str] = {}
+_DESKTOP_SECRET_KEYS = ("api_key", "brave_key")
+
+
+def set_runtime_secret(name: str, value: str | None) -> None:
+    if name not in _DESKTOP_SECRET_KEYS:
+        raise ValueError("unsupported secret")
+    if value is None or value == "":
+        _SECRETS.pop(name, None)
+    else:
+        _SECRETS[name] = str(value)
+
+
+def default_provider() -> str:
+    configured = os.getenv("CHESS_COACH_DEFAULT_PROVIDER")
+    if configured in ("api", "codebuddy"):
+        return configured
+    return "api" if paths.is_desktop() else "codebuddy"
+
+
 def load_settings():
     db.execute("CREATE TABLE IF NOT EXISTS learning_settings (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
     config = {
-        "provider": "codebuddy", "cli_model": codebuddy.DEFAULT_MODEL,
+        "provider": default_provider(), "cli_model": codebuddy.DEFAULT_MODEL,
         "cli_effort": codebuddy.DEFAULT_EFFORT,
         "api_base": os.getenv("CHESS_COACH_API_BASE", "https://api.deepseek.com"),
         "api_model": os.getenv("CHESS_COACH_MODEL", "deepseek-flash"),
@@ -139,6 +161,10 @@ def load_settings():
     row = db.one("SELECT payload FROM learning_settings WHERE id=1")
     if row:
         config.update(json.loads(row["payload"]))
+    if paths.is_desktop():
+        # 桌面模式：忽略旧数据里可能残留的明文密钥，只使用环境变量与进程内安全存储
+        config["api_key"] = os.getenv("CHESS_COACH_API_KEY", "") or _SECRETS.get("api_key", "")
+        config["brave_key"] = os.getenv("CHESS_COACH_BRAVE_KEY", "") or _SECRETS.get("brave_key", "")
     # 旧默认 auto 与本机不可用的简称统一落到已验证的模型
     if config["cli_model"] in ("auto", "dpsk-flash"):
         config["cli_model"] = codebuddy.DEFAULT_MODEL
@@ -150,7 +176,8 @@ def settings_view():
     config = load_settings()
     return {**{k: v for k, v in config.items() if not k.endswith("_key")},
             "has_api_key": bool(config["api_key"]), "has_brave_key": bool(config["brave_key"]),
-            "cli_detected": bool(codebuddy.command())}
+            "cli_detected": bool(codebuddy.command()),
+            "desktop": paths.is_desktop()}
 
 
 @router.post("/settings")
@@ -161,10 +188,21 @@ def save_settings(body: SettingsIn):
     ):
         raise HTTPException(400, "API 地址需要使用 HTTPS 或本机 HTTP")
     load_settings()
+    payload = body.model_dump(exclude_none=True)
+    if paths.is_desktop():
+        if body.api_key:
+            set_runtime_secret("api_key", body.api_key)
+        if body.brave_key:
+            set_runtime_secret("brave_key", body.brave_key)
+        for key in _DESKTOP_SECRET_KEYS:
+            payload.pop(key, None)
     with db.db() as conn:
         row = conn.execute("SELECT payload FROM learning_settings WHERE id=1").fetchone()
         saved = json.loads(row["payload"]) if row else {}
-        saved.update(body.model_dump(exclude_none=True))
+        saved.update(payload)
+        if paths.is_desktop():
+            for key in _DESKTOP_SECRET_KEYS:
+                saved.pop(key, None)
         conn.execute("INSERT OR REPLACE INTO learning_settings VALUES (1, ?)", (json.dumps(saved),))
     return settings_view()
 
@@ -735,28 +773,10 @@ def position(body: PositionIn):
 
 
 def recognize_image(data: bytes):
-    """用同级 chess-video-lab 的 Fenshot 识别棋盘图；返回棋子摆放列表。"""
-    lab = Path(__file__).resolve().parents[2] / "chess-video-lab"
-    script = """
-import io, json, sys
-from PIL import Image, ImageOps
-from recognize import fenshot_predict
-from scan import locate_boards, read_boards
-im = Image.open(io.BytesIO(sys.stdin.buffer.read()))
-if im.format not in {'PNG','JPEG','WEBP'} or im.width * im.height > 16000000:
-    raise ValueError('Unsupported image')
-im = ImageOps.exif_transpose(im).convert('RGB')
-im.thumbnail((1600, 1600))
-predict = fenshot_predict('models/fenshot-main/packages/fenshot/model/chess-tiles-v2.onnx')
-padded = ImageOps.expand(im, border=24, fill='black')
-variants = [im, padded]
-located = locate_boards(variants)
-results = read_boards(im, located[0], predict) or read_boards(padded, located[1], predict)
-print(json.dumps(results))
-"""
-    result = subprocess.run([sys.executable, "-B", "-c", script], cwd=lab,
-                            input=data, capture_output=True, check=True, timeout=20)
-    return json.loads(result.stdout)
+    """用内置 FENShot 识别棋盘图；返回棋子摆放列表（不依赖外部项目或 Node.js）。"""
+    from .fenshot.service import recognize_image as recognize_impl
+
+    return recognize_impl(data)
 
 
 @router.post("/image")
@@ -767,7 +787,9 @@ def recognize(body: ImageIn):
         raise HTTPException(400, "图片编码无效") from exc
     try:
         return recognize_image(data)
-    except (OSError, subprocess.SubprocessError, ValueError) as exc:
+    except FileNotFoundError as exc:
+        raise HTTPException(422, "未找到 FENShot 模型，请先安装或更新模型") from exc
+    except (OSError, ValueError) as exc:
         raise HTTPException(422, "识棋失败，请检查本地模型依赖或换一张清晰的二维棋盘图") from exc
 
 

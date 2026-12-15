@@ -10,8 +10,10 @@ import time
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs, urlencode, urlunsplit
 
-ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / 'data' / 'video-intake'
+from . import paths
+
+ROOT = paths.app_root()
+CACHE = paths.data_root() / 'video-intake'
 VERSION = 'video-intake-v2-access-check'
 
 

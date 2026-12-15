@@ -79,10 +79,10 @@ async def _execute(lid,jid):
     try:
         job_update(jid,status='running');progress('兼容性检测')
         # Reuse the same detector used by the original video tools, in a cancellable process.
-        import sys,os
-        from pathlib import Path
-        process=await asyncio.create_subprocess_exec(sys.executable,'-X','utf8','-m','src.probe_chess_video',data['url'],
-            cwd=str(Path(__file__).resolve().parents[1]),env={**os.environ,'PYTHONIOENCODING':'utf-8'},
+        import os
+        from . import paths, runtime
+        process=await asyncio.create_subprocess_exec(*runtime.worker_command('probe-video',data['url']),
+            cwd=str(paths.app_root()),env={**os.environ,'PYTHONIOENCODING':'utf-8'},
             stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.DEVNULL)
         try:
             async with asyncio.timeout(180):raw,_=await process.communicate()

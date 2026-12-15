@@ -17,8 +17,10 @@ import threading
 import chess
 import chess.engine
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SEARCH_DIRS = [os.path.join(ROOT, "engine"), os.path.join(ROOT, "engine", "stockfish")]
+from . import paths
+
+ROOT = str(paths.app_root())
+SEARCH_DIRS = [str(d) for d in paths.engine_dirs()]
 
 _lock = threading.Lock()
 _engine: chess.engine.SimpleEngine | None = None
@@ -29,12 +31,24 @@ def find_binary() -> str | None:
     env = os.environ.get("CHESS_ENGINE")
     if env and os.path.exists(env):
         return env
-    for d in SEARCH_DIRS:
-        if not os.path.isdir(d):
+    for d in paths.engine_dirs():
+        if not d.is_dir():
             continue
         for name in sorted(os.listdir(d)):
-            if name.lower().startswith("stockfish") and name.lower().endswith(".exe"):
-                return os.path.join(d, name)
+            lower = name.lower()
+            if not lower.startswith("stockfish"):
+                continue
+            full = d / name
+            if not full.is_file():
+                continue
+            if os.name == "nt":
+                if lower.endswith(".exe"):
+                    return str(full)
+            else:
+                if lower.endswith((".exe", ".txt", ".md", ".json", ".zip")):
+                    continue
+                if os.access(full, os.X_OK):
+                    return str(full)
     return None
 
 
@@ -46,7 +60,11 @@ def info() -> dict:
     path = find_binary()
     if not path:
         return {"available": False, "path": None, "name": None}
-    return {"available": True, "path": os.path.relpath(path, ROOT), "name": "Stockfish"}
+    try:
+        shown = os.path.relpath(path, ROOT)
+    except ValueError:
+        shown = path
+    return {"available": True, "path": shown, "name": "Stockfish"}
 
 
 def _get() -> chess.engine.SimpleEngine | None:

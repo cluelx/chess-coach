@@ -3,16 +3,16 @@ import asyncio
 import json
 import os
 import subprocess
-import sys
-from pathlib import Path
+
+from . import paths, runtime
 
 
 async def acquire_video(url, progress):
     from .video_intake import canonical_url
     url = canonical_url(url)
     process = await asyncio.create_subprocess_exec(
-        sys.executable, '-u', '-X', 'utf8', '-m', 'src.video_intake', url,
-        cwd=str(Path(__file__).resolve().parents[1]),
+        *runtime.worker_command("video-intake", url),
+        cwd=str(paths.app_root()),
         env={**os.environ, 'PYTHONIOENCODING':'utf-8'},
         stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
         limit=64*1024*1024,

@@ -11,11 +11,11 @@ import os
 
 import chess
 
-from . import knowledge, puzzles
+from . import knowledge, paths, puzzles
 from .motifs import PIECE_CN, fork_targets_after, sq_name
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PATH = os.path.join(ROOT, "data", "demos.json")
+ROOT = str(paths.app_root())
+PATH = str(paths.resource_path("data", "demos.json"))
 
 _cache: dict | None = None
 

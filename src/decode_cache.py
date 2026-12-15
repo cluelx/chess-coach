@@ -7,19 +7,23 @@ import threading
 import time
 from pathlib import Path
 
-from . import db, engine
+from . import db, engine, paths
 
 _lock = threading.RLock()
-_root = Path(__file__).resolve().parents[1]
+_root = paths.app_root()
 
 
 def cache_key(request):
     digest = hashlib.sha256(b"decode-cache-v1")
     # Invalidate when the implementation, concept rules or engine binary changes.
     sources = sorted((_root / "src").glob("*.py")) + sorted((_root / "vendor/binprop").rglob("*.py"))
-    for source in sources:
-        digest.update(str(source.relative_to(_root)).encode())
-        digest.update(source.read_bytes())
+    if sources:
+        for source in sources:
+            digest.update(str(source.relative_to(_root)).encode())
+            digest.update(source.read_bytes())
+    else:
+        # PyInstaller 冻结后没有源码文件，以版本号区分实现变化
+        digest.update(f"app-version:{paths.app_version()}".encode())
     binary = engine.find_binary()
     if binary:
         stat = Path(binary).stat()

@@ -1,20 +1,23 @@
 """Adapter to the existing parser CLI; no reconstruction algorithm duplication."""
 import asyncio,json,os,re
 from pathlib import Path
+from . import paths
 from .video_intake import CACHE,digest
-ROOT=Path(__file__).resolve().parents[1]
-PARSER=ROOT.parent/'chess-video-parser-stage1'
+ROOT=paths.app_root()
+PARSER=Path(os.environ.get("CHESS_COACH_PARSER_ROOT") or (ROOT.parent/'chess-video-parser-stage1'))
 
 async def parse_video(artifact_id,progress):
     if not re.fullmatch('[a-f0-9]{24}',artifact_id):raise ValueError('无效媒体产物ID')
+    python=PARSER/('.venv/Scripts/python.exe' if os.name=='nt' else '.venv/bin/python')
+    if not python.is_file():
+        raise RuntimeError('当前版本未集成完整视频识谱组件（需要外部解析器）')
     folder=CACHE/artifact_id
     media=json.loads((folder/'media.json').read_text(encoding='utf8'))
     if media.get('media_completeness',{}).get('status')!='duration_verified':raise ValueError('媒体完整性未通过')
     video=folder/media['file']
     if digest(video)!=media['sha256']:raise ValueError('媒体指纹不一致')
-    output=ROOT/'data/video-parses'/media['sha256']
+    output=paths.data_root()/'video-parses'/media['sha256']
     output.parent.mkdir(parents=True,exist_ok=True)
-    python=PARSER/'.venv/Scripts/python.exe'
     command=[str(python),'-u','-X','utf8','-m','chess_video_parser','parse','--source',str(video),'--json']
     command+=['--resume-run',str(output)] if (output/'manifest.json').exists() else ['--output',str(output)]
     progress('status',text='正在识别画面并构建棋谱树')

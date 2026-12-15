@@ -16,7 +16,9 @@ import sys
 import tempfile
 import threading
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+from . import paths, runtime
+
+ROOT = str(paths.app_root())
 DEFAULT_MODEL = "deepseek-v4.1-flash"
 DEFAULT_EFFORT = "high"
 EFFORTS = ("minimal", "low", "medium", "high", "xhigh", "max")
@@ -74,9 +76,10 @@ def mcp_config():
     env = {"PYTHONPATH": ROOT, "PYTHONIOENCODING": "utf-8"}
     if os.environ.get("CHESS_COACH_MCP_LOG"):
         env["CHESS_COACH_MCP_LOG"] = os.environ["CHESS_COACH_MCP_LOG"]
+    command = runtime.worker_command("mcp-server")
     return json.dumps({"mcpServers": {MCP_SERVER: {
-        "command": sys.executable,
-        "args": ["-B", "-m", "src.mcp_server"],
+        "command": command[0],
+        "args": command[1:],
         "env": env,
     }}}, ensure_ascii=True)
 

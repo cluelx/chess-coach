@@ -95,7 +95,7 @@ def register_tools(record, candidates=None, user_message=""):
         record('tool_started',call_id=call_id,tool=name,arguments=args)
         process=None
         try:
-            from pathlib import Path
+            from . import paths, runtime
             binding=candidates.bind(args['source'],user_message) if candidates else {'source':'direct_tool_call'}
             if probe_attempts>=12:raise ValueError('本轮最多探测12个不同视频')
             if first_probe is not None and time.monotonic()-first_probe>600:raise ValueError('本轮探测总时间预算已用尽')
@@ -103,7 +103,7 @@ def register_tools(record, candidates=None, user_message=""):
             if first_probe is None:first_probe=time.monotonic()
             if candidates and binding.get('url') in candidates.items:candidates.items[binding['url']]['probed']=True
             record('tool_progress',call_id=call_id,tool=name,candidate=binding)
-            process=await asyncio.create_subprocess_exec(sys.executable,'-u','-X','utf8','-m','src.probe_chess_video',args['source'],env={**os.environ,'PYTHONIOENCODING':'utf-8'},cwd=str(Path(__file__).resolve().parents[1]),stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
+            process=await asyncio.create_subprocess_exec(*runtime.worker_command('probe-video',args['source']),env={**os.environ,'PYTHONIOENCODING':'utf-8'},cwd=str(paths.app_root()),stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
             async with asyncio.timeout(120):raw,diagnostics=await process.communicate()
             if diagnostics:record('tool_progress',call_id=call_id,tool=name,diagnostics=diagnostics.decode('utf-8',errors='replace')[-4000:])
             result=json.loads(raw.decode('utf-8'))

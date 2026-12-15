@@ -1,0 +1,120 @@
+name: Build desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.platform }}-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            platform: win
+            arch: x64
+          - os: macos-14
+            platform: mac
+            arch: arm64
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+      CHESS_COACH_KB_URL: ${{ vars.CHESS_COACH_KB_URL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: desktop/requirements-desktop.txt
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+
+      - name: Install backend build dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r desktop/requirements-desktop.txt "pyinstaller>=6.11,<7"
+
+      - name: Fetch Stockfish engine
+        shell: bash
+        run: python scripts/fetch_engine.py --platform "${{ matrix.platform }}" --arch "${{ matrix.arch }}" --output desktop-resources/engine
+
+      - name: Fetch optional knowledge archive
+        if: ${{ vars.CHESS_COACH_KB_URL != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 --retry-delay 2 -o desktop-resources/knowledge/chess_kb_collection.zip "$CHESS_COACH_KB_URL"
+          ls -lh desktop-resources/knowledge/chess_kb_collection.zip
+
+      - name: Build frozen backend (PyInstaller onedir)
+        run: python -m PyInstaller desktop/chess_coach_backend.spec --noconfirm --clean --distpath dist-backend --workpath build/backend
+
+      - name: Smoke test frozen backend
+        shell: bash
+        run: |
+          set -euo pipefail
+          BIN="dist-backend/chess-coach-backend/chess-coach-backend"
+          if [ -f "$BIN.exe" ]; then BIN="$BIN.exe"; fi
+          echo "version: $("$BIN" --version)"
+          test "$("$BIN" --version)" = "$(tr -d '\r\n' < VERSION)"
+          python scripts/smoke_desktop_backend.py --binary "$BIN"
+
+      - name: Install Electron dependencies
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+
+      - name: Build Windows installer (NSIS)
+        if: ${{ matrix.platform == 'win' }}
+        working-directory: desktop
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Build macOS installer (DMG + ZIP)
+        if: ${{ matrix.platform == 'mac' }}
+        working-directory: desktop
+        run: npx electron-builder --mac --${{ matrix.arch }} --publish never
+
+      - name: Verify installer artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh desktop/dist
+          if [ "${{ matrix.platform }}" = "win" ]; then
+            test -f desktop/dist/latest.yml
+            ls desktop/dist/*setup.exe
+          else
+            test -f desktop/dist/latest-mac.yml
+            ls desktop/dist/*.dmg
+            ls desktop/dist/*.zip
+          fi
+
+      - name: Upload installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: chess-coach-${{ matrix.platform }}-${{ matrix.arch }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+            desktop/dist/*.zip
+            desktop/dist/*.blockmap
+            desktop/dist/latest*.yml

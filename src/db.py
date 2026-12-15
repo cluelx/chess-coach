@@ -8,8 +8,10 @@ import time
 from contextlib import contextmanager
 from typing import Any, Iterable
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DB_PATH = os.environ.get("CHESS_COACH_DB_PATH", os.path.join(ROOT, "data", "chess_coach.db"))
+from . import paths
+
+ROOT = str(paths.app_root())
+DB_PATH = str(paths.database_path())
 
 SCHEMA = """
 PRAGMA journal_mode=WAL;

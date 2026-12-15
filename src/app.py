@@ -6,6 +6,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import logging
 import os
 import time
@@ -20,13 +22,15 @@ from pydantic import BaseModel, Field
 from . import coach, db, demos, engine, knowledge, motifs, openings, puzzles, review, similar
 from . import learning, move_explanation, identity, analysis_board, decode_saved, engine_service
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WEB = os.path.join(ROOT, "web")
+from . import paths
+
+ROOT = str(paths.app_root())
+WEB = str(paths.resource_path("web"))
 
 
 def _configure_logging():
     """Agent 排错日志写到 data/logs，按大小滚动，避免无限增长。"""
-    log_dir = os.environ.get("CHESS_COACH_LOG_DIR", os.path.join(ROOT, "data", "logs"))
+    log_dir = os.environ.get("CHESS_COACH_LOG_DIR", str(paths.logs_dir()))
     os.makedirs(log_dir, exist_ok=True)
     logger = logging.getLogger("chess_coach")
     if any(getattr(handler, "_chess_coach_handler", False) for handler in logger.handlers):
@@ -50,6 +54,13 @@ async def lifespan(application):
     previous_extensions=(extensions.openings,extensions.terms,extensions.tutorials)
     from .learning_adapters import initialize
     initialize()
+    if paths.is_desktop():
+        try:
+            from . import model_manager
+
+            model_manager.ensure_seeded()
+        except Exception:
+            logging.getLogger("chess_coach").exception("模型种子初始化失败")
     yield
     from . import coach_auth
     await coach_auth.shutdown()
@@ -70,6 +81,52 @@ async def lifespan(application):
 
 
 app = FastAPI(title="chess-coach",lifespan=lifespan)
+
+SESSION_COOKIE = "chess_coach_session"
+
+
+def _session_cookie(token: str) -> str:
+    return hashlib.sha256(("chess-coach-session:" + token).encode("utf-8")).hexdigest()
+
+
+@app.middleware("http")
+async def local_token_guard(request, call_next):
+    """桌面模式下保护 127.0.0.1 接口：随机 token → HttpOnly Cookie / 请求头。"""
+    token = os.environ.get("CHESS_COACH_TOKEN", "").strip()
+    if not token:
+        return await call_next(request)
+    from fastapi.responses import JSONResponse
+
+    host = (request.headers.get("host") or "").split(":")[0].lower()
+    if host not in ("127.0.0.1", "localhost", "[::1]"):
+        return JSONResponse({"detail": "Invalid host"}, status_code=400)
+    path = request.url.path
+    if path == "/health":
+        return await call_next(request)
+    cookie_value = _session_cookie(token)
+    if path == "/" and request.query_params.get("token"):
+        supplied = request.query_params.get("token", "")
+        if hmac.compare_digest(supplied, token):
+            response = await call_next(request)
+            response.set_cookie(
+                SESSION_COOKIE,
+                cookie_value,
+                httponly=True,
+                samesite="strict",
+                path="/",
+            )
+            return response
+        return JSONResponse({"detail": "Unauthorized local client"}, status_code=401)
+    header_token = request.headers.get("x-chess-coach-token", "")
+    cookie = request.cookies.get(SESSION_COOKIE, "")
+    if header_token:
+        if hmac.compare_digest(header_token, token) or hmac.compare_digest(header_token, cookie_value):
+            return await call_next(request)
+    elif cookie and hmac.compare_digest(cookie, cookie_value):
+        return await call_next(request)
+    return JSONResponse({"detail": "Unauthorized local client"}, status_code=401)
+
+
 app.include_router(learning.router)
 from .sdk_chat import router as sdk_chat_router
 app.include_router(sdk_chat_router)
@@ -94,6 +151,8 @@ app.include_router(game_import_router)
 app.include_router(analysis_board.router)
 from .learning_api import router as learning_v5_router
 app.include_router(learning_v5_router)
+from .desktop_api import router as desktop_router
+app.include_router(desktop_router)
 
 
 class AttemptIn(BaseModel):
@@ -670,6 +729,12 @@ def clear_coach():
 
 
 INDEX = os.path.join(WEB, "index.html")
+
+
+@app.get("/health")
+def healthz():
+    """Electron 启动等待与存活探针；不暴露用户数据。"""
+    return {"ok": True, "app": "chess-coach", "version": paths.app_version()}
 
 
 @app.get("/")

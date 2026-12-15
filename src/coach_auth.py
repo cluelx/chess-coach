@@ -10,6 +10,8 @@ from urllib.parse import urlsplit
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel
 
+from . import paths, runtime
+
 router = APIRouter(prefix="/api/coach-v1/auth")
 TIMEOUT = 300
 TASK = None
@@ -69,8 +71,8 @@ async def _authorize():
         # Isolate the CLI tree: SDK 0.3.303 does not close its transport on
         # cancellation during authenticate() before it has returned an AuthFlow.
         process = await asyncio.create_subprocess_exec(
-            sys.executable, "-B", "-X", "utf8", "-m", "src.coach_auth_worker",
-            cwd=str(Path(__file__).resolve().parents[1]),
+            *runtime.worker_command("coach-auth"),
+            cwd=str(paths.app_root()),
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0)
         async with asyncio.timeout(TIMEOUT):

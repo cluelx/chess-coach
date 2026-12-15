@@ -11,6 +11,21 @@
 - 导入 PGN 后**逐步回放**：棋盘可点、评估曲线、转折点标出「你走的」与「引擎认为更好的」两条箭头，
   同时把失误映射到知识点并给出对应练习题
 
+## 桌面版（Windows / macOS）
+
+仓库已包含 Electron 桌面封装（`desktop/`）与 PyInstaller 后端构建配置，可生成
+Windows NSIS 安装包与 macOS DMG：
+
+- 结构与本地运行/构建步骤见 [desktop/README.md](desktop/README.md)。
+- 安装版把后端、FENShot 识图模型（ONNX，内置 Python 推理，不依赖 Node 或外部项目）、
+  Stockfish 与干净题库种子打包为只读资源；SQLite、知识库、日志、模型与 API Key 密文
+  （Electron `safeStorage`，不写入 SQLite）都在用户数据目录。
+- 软件更新与模型更新相互独立：软件走 `v*` Release + `electron-updater`；FENShot 模型走
+  `fenshot-v*` Release（标记为 prerelease，不干扰软件最新版），应用内可检查、安装与回滚。
+- CI 工作流见 `.github/workflows/`：`build-desktop.yml`、`release-app.yml`、
+  `release-model.yml`。第三方组件许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 桌面版暂不含视频识谱/转写组件与 `web/tutorials/` 旧课程；浏览器方式运行不受影响。
+
 ## 跑起来
 
 ### 知识库与统一教练（阶段 5 主线）
@@ -61,7 +76,7 @@ python run.py                     # http://127.0.0.1:8765
 
 一次学习请求就是一次完整的 CodeBuddy Agent 运行：同一轮里它可以先用 `search_local_materials` 查站内资料，缺什么再用 `WebSearch`/`WebFetch` 找网络来源，读到棋谱就调用 `parse_pgn_or_fen`，需要判断局面就调用 `analyse_position`（Stockfish），最后据此给建议。工具只开放网页和棋课自带的这四项 MCP 能力，默认最多 10 轮、120 秒（实测一次「查资料+解析棋谱+引擎核验」约 80 秒）；页面显示当前是在搜索、读取还是分析，可随时点「停止」。模型返回的资料 ID、来源链接和棋谱都会在本地再核验一遍，再交给棋盘回放。
 
-对话支持直接粘贴来源链接、PGN、完整 FEN，或附上棋盘图、PGN、FEN 文件。识图使用同级 `chess-video-lab` 中的 Fenshot，图片结果仅表示棋子摆放。Lichess 对局链接可尝试导出棋谱，CodeBuddy 模式可通过网页读取整理其他来源。复盘讲解 Beta 复用 Stockfish 和 BinProp。收藏与主动保存的文案保存在当前浏览器。
+对话支持直接粘贴来源链接、PGN、完整 FEN，或附上棋盘图、PGN、FEN 文件。识图使用项目内置的 FENShot 模型（`src/fenshot/`，开发模式回退读取 `models/fenshot/current`，桌面版随包分发并支持独立模型更新），图片结果仅表示棋子摆放。Lichess 对局链接可尝试导出棋谱，CodeBuddy 模式可通过网页读取整理其他来源。复盘讲解 Beta 复用 Stockfish 和 BinProp。收藏与主动保存的文案保存在当前浏览器。
 
 ### 旧档案与备份
 

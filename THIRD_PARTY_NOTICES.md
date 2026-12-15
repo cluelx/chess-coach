@@ -1,0 +1,42 @@
+# 第三方组件与许可声明
+
+本项目桌面安装包（`Chess Coach`）随附以下第三方组件。各组件版权归原作者所有，
+许可全文随包或在对应路径提供。
+
+| 组件 | 用途 | 许可 | 版权 / 来源 | 随包位置 |
+| --- | --- | --- | --- | --- |
+| FENShot（ONNX 棋子分类模型 `fenshot`） | 棋盘图棋子识别 | MIT | Copyright (c) 2026 SORTINO LABS S.R.L. (kibitzo.com) | `resources/models/fenshot/LICENSE`；许可全文亦见仓库 `models/fenshot/LICENSE` |
+| Stockfish | UCI 国际象棋引擎 | GNU GPL v3.0 | Copyright (c) Stockfish developers；<https://github.com/official-stockfish/Stockfish> | `resources/engine/stockfish(.exe)`；声明 `resources/engine/STOCKFISH_NOTICE.txt`，许可全文 `resources/engine/GPLv3.txt` |
+| BinProp 棋理概念库（`vendor/binprop`） | 复盘棋理分析 | MIT | Copyright (c) 2026 Ori Press and Alexander Golubev | 后端冻结资源（`vendor/binprop/LICENSE`） |
+| python-chess | 棋规与 PGN 解析（后端依赖） | GPL-3.0-or-later | <https://github.com/niklasf/python-chess> | 打包进后端可执行文件 |
+| chess.js 0.13.4 | 浏览器端棋规 | BSD-2-Clause | Copyright (c) 2022 Jeff Hlywa；<https://github.com/jhlywa/chess.js> | `web/vendor/chess.min.js` |
+| cburnett 棋子 SVG | 棋盘棋子图形 | GPL-2.0-or-later | Copyright (c) Colin M.L. Burnett；来自 <https://github.com/lichess-org/lila/tree/master/public/piece/cburnett>，未修改 | `web/vendor/pieces/*.svg` |
+| Lichess Puzzle Database | 题库数据（按主题/难度筛选 3.4 万题入库） | CC0-1.0 | <https://database.lichess.org/#puzzles> | 种子数据库 `resources/seed/chess_coach.db` |
+| Lichess chess-openings | 开局名称与归类 | CC0-1.0 | <https://github.com/lichess-org/chess-openings> | 知识库（仅当随包或由知识库索引构建时） |
+| FastAPI / uvicorn / NumPy / ONNX Runtime / Pillow / zstandard | 后端框架与推理运行时 | MIT / BSD / Apache-2.0 等 | 各自项目 | 打包进后端可执行文件 |
+
+## Stockfish 与 GPLv3
+
+Stockfish 以 GPLv3 发布。安装包内的 Stockfish 是未经修改的官方 Release 二进制，
+来源与版本记录在 `resources/engine/engine.json`，源码对应
+<https://github.com/official-stockfish/Stockfish> 的同一 tag。GPLv3 要求随分发提供
+许可证全文，因此 `GPLv3.txt` 与 `STOCKFISH_NOTICE.txt` 会出现在：
+- 安装包的 `resources/engine/`（Electron 启动时复制到用户数据目录 `engine/`）；
+- 开发仓库的 `desktop-resources/engine/GPLv3.txt`。
+
+`scripts/fetch_engine.py` 在下载引擎时会同时写入上述声明与许可证文件（若本地已有
+`GPLv3.txt` 则直接随包携带）。
+
+## 未纳入桌面安装包的内容
+
+- `web/tutorials/` 下的旧课程目录（包含版权未确认的第三方教学材料）不会进入桌面安装包；
+  `desktop/chess_coach_backend.spec` 在收集 `web/` 资源时显式排除了 `web/tutorials/`。
+- 视频识谱/转写组件（`localize`、`recognize_tiles`、faster-whisper、yt-dlp 等）不在
+  桌面 v1 中随包分发。
+- CodeBuddy Agent SDK 及其命令行运行时不在桌面安装包内；桌面版默认使用用户自配的
+  Chat Completions API。
+
+## 项目自身许可
+
+项目自有代码的发布许可（如适用）请以仓库根目录的 LICENSE 文件或仓库说明为准；
+若仓库尚未添加 LICENSE，分发前请由作者确认并补充。

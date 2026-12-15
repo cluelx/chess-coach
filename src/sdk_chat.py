@@ -17,7 +17,9 @@ from pydantic import BaseModel, Field
 router = APIRouter()
 ACTIVE_RUNS = {}
 
-RUNS = Path(__file__).resolve().parents[1] / "data" / "agent-runs"
+from . import paths
+
+RUNS = paths.data_root() / "agent-runs"
 
 def write_run(path, data):
     temporary=path.with_name(path.name+'.'+uuid.uuid4().hex+'.tmp')

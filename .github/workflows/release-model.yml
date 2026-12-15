@@ -1,0 +1,80 @@
+name: Release FENShot model
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Model version without prefix, e.g. 1.0.1 (creates tag fenshot-v<version>)"
+        required: true
+      min_app_version:
+        description: "Minimum compatible app version"
+        default: "1.0.0"
+        required: true
+      model_path:
+        description: "Path to the ONNX weights in the repository"
+        default: "models/fenshot/current/chess-tiles-v2.onnx"
+        required: true
+      notes:
+        description: "Optional extra release notes"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  release-model:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      MODEL_VERSION: ${{ inputs.version }}
+      MIN_APP_VERSION: ${{ inputs.min_app_version }}
+      MODEL_PATH: ${{ inputs.model_path }}
+      MODEL_NOTES: ${{ inputs.notes }}
+      TAG: fenshot-v${{ inputs.version }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ONNX Runtime
+        run: python -m pip install "onnxruntime>=1.20,<2" "numpy>=1.26"
+
+      - name: Validate model and build manifest
+        run: |
+          set -euo pipefail
+          python scripts/package_model_release.py \
+            --version "$MODEL_VERSION" \
+            --min-app-version "$MIN_APP_VERSION" \
+            --model "$MODEL_PATH" \
+            --release-tag "$TAG" \
+            --notes "$MODEL_NOTES" \
+            --output release-model
+          cat release-model/manifest.json
+          cat release-model/SHA256SUMS
+
+      - name: Publish model release
+        run: |
+          set -euo pipefail
+          case "$TAG" in
+            fenshot-v*) ;;
+            *) echo "unexpected tag: $TAG" >&2; exit 1 ;;
+          esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "model release $TAG already exists" >&2
+            exit 1
+          fi
+          # 关键：模型 Release 标记为 prerelease + 非 latest，避免 electron-updater 的
+          # /releases/latest 把模型发布误当成软件版本；应用侧 model_manager 只按 fenshot-v* 前缀筛选。
+          gh release create "$TAG" release-model/* \
+            --title "FENShot model $TAG" \
+            --notes-file release-model/RELEASE_NOTES.md \
+            --prerelease \
+            --latest=false
+          echo "Model release $TAG published."

@@ -1,0 +1,119 @@
+name: Release desktop app
+
+on:
+  workflow_run:
+    workflows: ["Build desktop installers"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. v1.0.0 (must match desktop/package.json version)"
+        required: true
+      run_id:
+        description: "Successful 'Build desktop installers' run id that holds the artifacts"
+        required: true
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  draft-release:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      EVENT_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.workflow_run.head_branch }}
+      SOURCE_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
+      SOURCE_SHA: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Resolve and validate tag
+        id: meta
+        run: |
+          set -euo pipefail
+          TAG="$EVENT_TAG"
+          case "$TAG" in
+            v*) ;;
+            *) echo "release tag must start with v: $TAG" >&2; exit 1 ;;
+          esac
+          VERSION="${TAG#v}"
+          PKG_VERSION="$(node -p "require('./desktop/package.json').version")"
+          if [ "$VERSION" != "$PKG_VERSION" ]; then
+            echo "tag version $VERSION does not match desktop/package.json $PKG_VERSION" >&2
+            exit 1
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG already exists" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chess-coach-*
+          path: release-assets
+          merge-multiple: true
+          run-id: ${{ github.event_name == 'workflow_dispatch' && inputs.run_id || github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ls -lh release-assets
+          test -f release-assets/latest.yml
+          test -f release-assets/latest-mac.yml
+          ls release-assets/chess-coach-*-setup.exe >/dev/null
+          ls release-assets/chess-coach-*.dmg >/dev/null
+
+      - name: Prepare release notes
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          NOTES="docs/release-notes/${TAG}.md"
+          if [ ! -f "$NOTES" ]; then
+            NOTES="$RUNNER_TEMP/release-notes.md"
+            {
+              echo "## Chess Coach ${TAG}"
+              echo
+              echo "### 安装包"
+              echo "- Windows x64：\`chess-coach-${TAG#v}-x64-setup.exe\`（NSIS，可自选安装目录）"
+              echo "- macOS arm64：\`chess-coach-${TAG#v}-arm64.dmg\`（Apple Silicon）"
+              echo
+              echo "### 更新说明"
+              echo "- 软件更新由应用内 \`electron-updater\` 检查本 Release 的 \`latest.yml\` / \`latest-mac.yml\`。"
+              echo "- FENShot 模型独立发布为 \`fenshot-v*\` Release，不随软件版本绑定。"
+              echo
+              echo "### 已知说明"
+              echo "- 未签名构建首次打开时 Windows SmartScreen / macOS Gatekeeper 可能提示；正式分发请配置签名证书。"
+              echo "- 引擎 Stockfish 以 GPLv3 分发，许可与源码链接见安装目录 \`engine/STOCKFISH_NOTICE.txt\`。"
+            } > "$NOTES"
+          fi
+          echo "notes_file=$NOTES" >> "$GITHUB_OUTPUT"
+        id: notes
+
+      - name: Create draft release
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          gh release create "$TAG" release-assets/* \
+            --draft \
+            --target "$SOURCE_SHA" \
+            --title "Chess Coach ${TAG}" \
+            --notes-file "${{ steps.notes.outputs.notes_file }}"
+          echo "Draft release created. Publish it on GitHub to make electron-updater see this version."

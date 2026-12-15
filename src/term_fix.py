@@ -31,9 +31,11 @@ import re
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-INTAKE_DIR = ROOT / "data" / "video-intake"
-FIX_DIR = ROOT / "data" / "term-fixes"
+from . import paths
+
+ROOT = paths.app_root()
+INTAKE_DIR = paths.data_root() / "video-intake"
+FIX_DIR = paths.data_root() / "term-fixes"
 
 SCHEMA = "term-fix-v1"
 ARTIFACT_ID_RE = re.compile(r"^[0-9a-f]{8,64}$")

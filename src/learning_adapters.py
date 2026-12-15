@@ -10,11 +10,11 @@ from functools import lru_cache
 import io
 import chess
 import chess.pgn
-from . import db
+from . import db, paths
 from .coach_extensions import extensions
 from .learning_modules import opening_matcher,query_expand,tutorial_index
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=paths.app_root()
 
 
 class Terms:
@@ -157,7 +157,7 @@ class Tutorials:
         from .video_intake import canonical_url
         self.ensure();deleted={r['source_id'] for r in db.query('SELECT source_id FROM learning_deleted_tutorial')}
         for item in tutorial_index.list_tutorials(self.path):
-            tid=item['tutorial_id'];folder=self.root/'data/tutorial-pages'/tid
+            tid=item['tutorial_id'];folder=paths.data_root()/'tutorial-pages'/tid
             if tid in deleted or not item.get('local_url') or not (folder/'meta.json').is_file() or not (folder/'tutorial-data.json').is_file():continue
             try:
                 if canonical_url(item.get('source_url') or '')==url:return item
@@ -198,12 +198,12 @@ def cached_openings(archive,archive_stamp,terms_stamp):
 
 
 def initialize(root=None):
-    root=Path(root or ROOT)
+    root=Path(root or paths.app_root())
     if extensions.terms is None:extensions.terms=Terms()
     if extensions.openings is None:
-        archive=root/'chess_kb_collection.zip'
-        if archive.exists():extensions.openings=cached_openings(str(archive.resolve()),archive.stat().st_mtime_ns,query_expand.TERMS_PATH.stat().st_mtime_ns)
-    target=Path(db.DB_PATH).resolve().parent/'tutorial-index-v1.sqlite3'
+        archive=paths.kb_archive()
+        if archive is not None:extensions.openings=cached_openings(str(archive.resolve()),archive.stat().st_mtime_ns,query_expand.TERMS_PATH.stat().st_mtime_ns)
+    target=paths.tutorial_index_path()
     if extensions.tutorials is None or extensions.tutorials.path!=target:
         extensions.tutorials=Tutorials(root,target,extensions.terms)
     return extensions.capabilities()

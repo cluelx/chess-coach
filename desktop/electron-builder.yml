@@ -1,0 +1,55 @@
+appId: com.cluelx.chesscoach
+productName: Chess Coach
+copyright: Copyright © 2026 cluelx
+directories:
+  output: dist
+  buildResources: build
+files:
+  - main.js
+  - preload.js
+  - package.json
+extraResources:
+  - from: ../dist-backend/chess-coach-backend
+    to: backend
+  - from: ../models
+    to: models
+    filter:
+      - "fenshot/current/**"
+      - "fenshot/LICENSE"
+  - from: ../desktop-resources/engine
+    to: engine
+  - from: ../desktop-resources/knowledge
+    to: knowledge
+  - from: ../desktop-resources/seed
+    to: seed
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: chess-coach-${version}-${arch}-setup.${ext}
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Chess Coach
+  deleteAppDataOnUninstall: false
+mac:
+  category: public.app-category.board-games
+  target:
+    - target: dmg
+    - target: zip
+  artifactName: chess-coach-${version}-${arch}.${ext}
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+dmg:
+  artifactName: chess-coach-${version}-${arch}.${ext}
+publish:
+  provider: github
+  owner: cluelx
+  repo: chess-coach

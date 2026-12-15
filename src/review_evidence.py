@@ -13,7 +13,11 @@ import sys
 
 import chess
 
-LIBRARY = Path(__file__).resolve().parents[1] / "vendor/binprop/binary_properties/motifs/chess/claude-opus-5.json"
+from . import paths
+
+LIBRARY = paths.resource_path(
+    "vendor", "binprop", "binary_properties", "motifs", "chess", "claude-opus-5.json"
+)
 NAMES = {1: "兵", 2: "马", 3: "象", 4: "车", 5: "后", 6: "王"}
 MAX_RECORDS = 20000
 
