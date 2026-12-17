@@ -4,7 +4,7 @@ $qa=(Resolve-Path -LiteralPath $env:ACADEMY_QA).Path;if($qa -eq [IO.Path]::GetPa
 $rev=(git rev-parse HEAD).Trim();$out=Join-Path $qa "report/gates/$rev";New-Item -ItemType Directory -Force -Path $out|Out-Null
 $log=Join-Path $out "$Gate.log";$receipt=Join-Path $out "$Gate.json";$started=(Get-Date).ToUniversalTime().ToString('o');$steps=[Collections.Generic.List[object]]::new()
 function Mark([string]$state){[ordered]@{commit=$rev;gate=$Gate;state=$state;started=$started;checked=(Get-Date).ToUniversalTime().ToString('o');steps=@($steps)}|ConvertTo-Json -Depth 6|Set-Content -LiteralPath $receipt -Encoding utf8NoBOM}
-function Step([string]$name,[scriptblock]$job){$t=Get-Date; "== $name =="|Out-File -LiteralPath $log -Append; & $job *>>$log;$code=$LASTEXITCODE;$steps.Add(@{name=$name;exit=$code;seconds=[int]((Get-Date)-$t).TotalSeconds});Mark running;if($code -ne 0){throw "$name exit $code"} }
+function Step([string]$name,[scriptblock]$job){$startedStep=Get-Date; "== $name =="|Out-File -LiteralPath $log -Append; & $job *>>$log;$code=$LASTEXITCODE;$steps.Add(@{name=$name;exit=$code;seconds=[int]((Get-Date)-$startedStep).TotalSeconds});Mark running;if($code -ne 0){throw "$name exit $code"} }
 function Targeted([bool]$desktop){$extra=if($desktop){@('--native')}else{@()};foreach($t in 'onboarding-experience','curriculum-journey','puzzle-journey','decision-journey','lesson-variation','play-journey','growth-works','personas'){if(Test-Path "tests/ui-redesign/$t.cjs"){Step $t {node "tests/ui-redesign/$t.cjs" @extra}}}}
 Mark running
 try{
