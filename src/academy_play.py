@@ -35,6 +35,13 @@ class Line(BaseModel):
     sans:str=Field(min_length=1,max_length=1600)
     idea:str=Field(max_length=700,default='')
     structure:str=Field(max_length=350,default='')
+@router.get('/study-board')
+def study_board(fen:str):
+    b=valid(fen);pieces=[]
+    for sq,p in sorted(b.piece_map().items()):
+        if p.piece_type==chess.KING:continue
+        pieces.append({'square':chess.square_name(sq),'side':'white' if p.color else 'black','piece':p.symbol(),'attacked':b.is_attacked_by(not p.color,sq),'defended':b.is_attacked_by(p.color,sq)})
+    return {'pieces':pieces,'rule':'几何攻击线；被牵制棋子也算攻击。无保护不等于能被安全吃掉。'}
 @router.get('/repertoire')
 def book():
     lid=db.local_learner_id()

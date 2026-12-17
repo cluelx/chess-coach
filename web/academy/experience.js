@@ -31,7 +31,7 @@ async function diagnostics(root){
  const holder=n('section',null,'card');const buttons=n('nav');out.append(buttons,holder);
  async function show(type){
   holder.replaceChildren();const old=await read('diagnosis',type);if(old)holder.append(n('p','上次结果：'+old.summary));
-  if(type==='openings'){holder.append(n('h3','开局建议'),n('p','执白可从意大利开局学习出子和中心，替代选择是伦敦体系。执黑应对 1.e4 可用 1...e5；应对 1.d4 可用 1...d5。不是对你棋力的测量。'),link('看典型局面','#/repertoire'));return;}
+  if(type==='openings'){const recent=await read('diagnosis','style'),pref=recent?.summary||'',closed=pref.includes('稳健占中');holder.append(n('h3','开局建议'),n('p',closed?'你的短测选择了稳健占中，建议先试伦敦体系；也可以改选意大利开局。':pref?'短测有开放中心或主动出子的线索，可先试意大利开局；这只是可调整的建议。':'暂无偏好诊断，以下是易上手的起点，并非根据你棋谱推断。'),link('进入执白推荐',closed?'#/repertoire?line=london':'#/repertoire?line=italian'),link('执黑应对 1.e4','#/repertoire?line=classical'),link('执黑应对 1.d4','#/repertoire?line=queens'),n('p','执白可从意大利开局学习出子和中心，替代选择是伦敦体系。执黑应对 1.e4 可用 1...e5；应对 1.d4 可用 1...d5。不是对你棋力的测量。'),link('看典型局面','#/repertoire'));return;}
   const style=type==='style',initial=new Chess().fen(),fens=style?[initial,'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2']:['7k/8/5KQ1/8/8/8/8/8 w - - 0 1','6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1'];
   let i=0,correct=0,hints=0,themes=[];const start=performance.now(),h=n('h3'),board=n('div'),status=n('p'),controls=n('div',null,'academy-actions');holder.append(h,board,status,controls);
   function turn(){

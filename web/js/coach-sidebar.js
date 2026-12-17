@@ -209,8 +209,11 @@
   // 窄屏下侧边栏是浮层，遮罩负责点击关闭并把视觉焦点留在抽屉上。
   const backdrop=make('div',null,'coach-backdrop');backdrop.setAttribute('aria-hidden','true');document.body.append(backdrop);
   let conversationId=sessionStorage.getItem('personal-coach-conversation'),runId=null,controller=null,authTimer=null,lastFailedQuestion=null,full=false,returnRoute='#/home',restoreVersion=0;
+  let contextRemoved=false;const cDetails=make('details',null,'coach-context-details'),cSummary=make('summary','局面上下文'),cText=make('p',''),cClear=make('button','不附带此局面','btn sm');cClear.type='button';cDetails.append(cSummary,cText,cClear);headText.append(cDetails);
+  function activeContext(){const raw=(full&&retainedSnapshot)||window.CoachBridge.snapshot();if(contextRemoved)return {route:location.hash,page:'learning',revision:raw?.revision||0,history:[],ply:0};return raw||{}}
+  cClear.onclick=()=>{contextRemoved=!contextRemoved;cClear.textContent=contextRemoved?'重新附带当前局面':'不附带此局面';refreshContext()};
   let retainedSnapshot=null;try{retainedSnapshot=JSON.parse(sessionStorage.getItem('coach-page-context')||'null');returnRoute=sessionStorage.getItem('coach-return-route')||returnRoute;}catch{}
-  function captureContext(routeHint){const snapshot=window.CoachBridge.snapshot();if(snapshot.fen||snapshot.source_pgn){if(routeHint)snapshot.route=routeHint;retainedSnapshot=snapshot;try{sessionStorage.setItem('coach-page-context',JSON.stringify(snapshot));}catch{}}
+  function captureContext(routeHint){const snapshot=window.CoachBridge.snapshot();if(routeHint&&routeHint!==returnRoute)contextRemoved=false;if(!snapshot.fen&&!snapshot.source_pgn&&routeHint&&!/^#\/(agent|coach|learning)(?:[?]|$)/.test(routeHint)){retainedSnapshot=null;sessionStorage.removeItem('coach-page-context')}if(snapshot.fen||snapshot.source_pgn){if(routeHint)snapshot.route=routeHint;retainedSnapshot=snapshot;try{sessionStorage.setItem('coach-page-context',JSON.stringify(snapshot));}catch{}}
     const from=routeHint||location.hash;if(!/^#\/(agent|coach|learning)(?:[?]|$)/.test(from)){returnRoute=from||'#/home';sessionStorage.setItem('coach-return-route',returnRoute);}}
   const inflight=new Map(),cursors=new Map();let pollBusy=false,creating=null,sessionSeq=0;
   function visible(){
@@ -223,11 +226,11 @@
   }
   let studio=null,returnAsSidebar=false;
   function retainBoard(value) {
-    retainedSnapshot=value;
+    if(value?.fen!==retainedSnapshot?.fen)contextRemoved=false;retainedSnapshot=value;
     try{sessionStorage.setItem('coach-page-context',JSON.stringify(value))}catch{}
     refreshContext();
   }
-  function refreshContext(){const s=(full&&retainedSnapshot)||window.CoachBridge.snapshot();
+  function refreshContext(){const s=activeContext();cText.textContent=contextRemoved?'本轮不附带局面。':s.fen?'FEN：'+s.fen:'没有附带棋局。';
     context.textContent=s&&s.fen?`正在读：当前局面 · ${s.history?.length||s.ply||0} 半步`:'正在读：当前页面';}
   function mount(host){full=!!host;root.classList.toggle('coach-full',full);closeResults();if(host){
       if(window.AcademyStudio)studio ||= AcademyStudio.create(root,retainBoard);
@@ -555,8 +558,10 @@
     }
     select.value=conversationId||'';
   }
-  async function renderJobs(jobs){jobsHost.replaceChildren();for(const j of jobs.filter(x=>x.kind==='video_tutorial'||['running','queued','interrupted'].includes(x.status)||(x.status==='failed'&&x===jobs[0]))){
+  async function renderJobs(jobs){jobsHost.replaceChildren();for(const j of jobs.filter(x=>x.kind==='video_tutorial'||x===jobs[0]||['running','queued','interrupted'].includes(x.status)||(x.status==='failed'&&x===jobs[0]))){
     const row=make('div',null,'learning-job');row.append(make('p',`${j.kind==='video_tutorial'?'视频教程':'教练回答'} · ${j.status} · ${j.progress?.stage||''}`));
+    if(j.kind==='coach_agent'){
+      const result=typeof j.result==='string'?JSON.parse(j.result||'{}'):j.result||{},usage=result.usage||{},elapsed=Math.max(0,Math.round(((['queued','running'].includes(j.status)?Date.now()/1000:j.updated_at)-j.created_at)||0));const message='实际经过 '+elapsed+' 秒 · '+(Number.isFinite(usage.input_tokens)&&Number.isFinite(usage.output_tokens)?'已报告 Token：输入 '+usage.input_tokens+' / 输出 '+usage.output_tokens+(result.usage_complete?'':'（部分）'):'Token 未报告')+' · 费用不可用';row.append(make('small',message));}
     if(j.kind==='coach_agent'&&['interrupted','failed'].includes(j.status)){
       const retry=make('button','载入原问题重试','btn sm');
       retry.onclick=()=>{const old=typeof j.input==='string'?JSON.parse(j.input):j.input;input.value=old.message;scope.value=old.resource_scope||'mixed';input.focus();autosize();};
@@ -697,7 +702,7 @@
     closeResults();
     if(!conversationId){const d=await api('/api/coach-v1/conversations',{});if(startCid!==conversationId)return;conversationId=d.id;sessionStorage.setItem('personal-coach-conversation',conversationId);}
     ++restoreVersion;
-    const cid=conversationId,snapshot=(full&&retainedSnapshot)||window.CoachBridge.snapshot(),active={controller:new AbortController(),runId:null};let expected=snapshot.revision,partial='';inflight.set(cid,active);busy();
+    const cid=conversationId,snapshot=activeContext(),active={controller:new AbortController(),runId:null};let expected=snapshot.revision,partial='';inflight.set(cid,active);busy();
     context.textContent=snapshot.fen?`正在读：当前局面 · ${snapshot.history?.length||snapshot.ply||0} 半步`:'正在读：当前页面（未选棋局）';
     form.dataset.pending='';
     bubble(question,'user');const answer=bubble('','assistant'),answerMsg=answer.closest('.coach-msg');answerMsg.classList.add('streaming');

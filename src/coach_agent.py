@@ -88,7 +88,7 @@ def validate_context(context):
     return data
 
 
-def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,resource_scope='mixed',visible=None,candidates=None,ratings=None):
+def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,resource_scope='mixed',visible=None,candidates=None,ratings=None,study_tools=()):
     from codebuddy_agent_sdk import tool,create_sdk_mcp_server
     registered=[];names=[];comparisons={}
     cache={}
@@ -100,6 +100,7 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
         return learning_store.get_resource(lid,rid)
     budget=budget or ToolBudget()
     def add(name,description,properties,required,handler):
+        if name in {'get_study_materials','draft_study_plan','read_teaching_work','draft_teaching_work'} and name not in study_tools:return
         if visible is not None and name not in visible:return
         schema={"type":"object","properties":properties,"required":required,"additionalProperties":False}
         @tool(name,description,schema)
@@ -900,10 +901,14 @@ async def ask(body:Ask):
                 visible={'get_conversation_message'}
                 budget.archive_only=True
             study_intent=bool(re.search('制定|制订|学习计划|混合计划|第二天|周末休息|调整计划|今天学什么|几周计划|本周计划|一周计划',body.message))
-            if study_intent and visible is not None:visible=visible|{'get_study_materials','draft_study_plan'}
-            if visible is not None and re.search('学.{0,5}开局|学.{0,5}伦敦|教程|这[份个]报告|研究成果|只改写成果|研究这个开局',body.message):visible=visible|{'read_teaching_work','draft_teaching_work','get_study_materials'}
-            if visible is not None and re.search('找.{0,12}视频|推荐.{0,10}视频',body.message):visible=visible|{'get_study_materials'}
-            server,names=register_tools(context,record,emit_ui,lid,budget,collect,body.resource_scope,visible,candidates,ratings)
+            study_tools=set()
+            if study_intent:
+                study_tools.add('get_study_materials')
+                if not re.search('为何|为什么|只.{0,3}解释|今天学什么',body.message):study_tools.add('draft_study_plan')
+            if re.search('学.{0,5}开局|学.{0,5}伦敦|教程|这[份个]报告|研究成果|只改写成果|研究这个开局',body.message):study_tools.update(['read_teaching_work','draft_teaching_work','get_study_materials'])
+            if re.search('找.{0,12}视频|推荐.{0,10}视频',body.message):study_tools.add('get_study_materials')
+            if visible is not None:visible=visible|study_tools
+            server,names=register_tools(context,record,emit_ui,lid,budget,collect,body.resource_scope,visible,candidates,ratings,study_tools)
             native=[] if archive_only or body.resource_scope=='local' else ['WebSearch','WebFetch']
             if bili_only and native and not re.search('字幕|原文|详细阅读|逐个核实|深度|精读|https?://',body.message+body.research_plan):
                 native=['WebSearch']
