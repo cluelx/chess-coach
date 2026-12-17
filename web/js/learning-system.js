@@ -100,7 +100,7 @@
   async function questionnaire(host,current){
     const a={...current.answers},panel=el('section',null,'card learning-questionnaire');host.replaceChildren(panel);
     panel.append(el('h2','先认识你'),el('p','只需三项，也可跳过。保存不会生成或替换计划。'));
-    const field=(parent,key,title,options=null)=>{const l=el('label',title),f=el(options?'select':'input');if(options)for(const x of options)f.add(new Option(x,x));if(options&&a[key]&&!options.includes(a[key]))f.add(new Option(a[key],a[key]));f.value=a[key]??(options?'不知道':'');if(key==='minutes_per_day'){f.type='number';f.min=1;f.max=480;}f.oninput=()=>a[key]=key==='minutes_per_day'?(f.value?Number(f.value):null):f.value;l.append(f);parent.append(l);return f;};
+    const field=(parent,key,title,options=null)=>{const l=el('label',title),f=el(options?'select':'input');f.setAttribute('aria-label',title);if(options)for(const x of options)f.add(new Option(x,x));if(options&&a[key]&&!options.includes(a[key]))f.add(new Option(a[key],a[key]));f.value=a[key]??(options?'不知道':'');if(key==='minutes_per_day'){f.type='number';f.min=1;f.max=480;}f.oninput=()=>a[key]=key==='minutes_per_day'?(f.value?Number(f.value):null):f.value;l.append(f);parent.append(l);return f;};
     field(panel,'level','当前水平',['不知道','从零开始','会下棋，想少漏子','有棋谱，想系统复盘']);field(panel,'goal','学习目标');field(panel,'minutes_per_day','每天可投入分钟数');
     const more=el('details');more.append(el('summary','可选：开局和学习偏好'));for(const [k,t]of [['white_openings','常用执白开局'],['black_openings','执黑应对'],['weaknesses','薄弱环节'],['time_control','常用时限'],['notes','其他偏好']])field(more,k,t);panel.append(more);
     const go=el('button','保存学习档案','btn primary'),skip=el('button','暂时跳过','btn');panel.append(go,skip);
