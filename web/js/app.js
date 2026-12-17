@@ -2013,7 +2013,8 @@
     };
     btnClose.onclick = close;
     if(window.TrainingTracker && !opts.trainingDisabled) {
-      board.setInteractive(false);btnHint.disabled=true;
+      const trainingControls=enabled=>{board.setInteractive(enabled);btnHint.disabled=!enabled;reveal.disabled=!enabled;};
+      trainingControls(false);
       const retry=label('button','btn sm','重试保存本步');retry.hidden=true;tools.append(retry);
       const applyUci=uci=>{const move=board.chess.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]});if(!move)throw Error('返回的练习走法无法回放');board.render();board.setLastMove(move.from,move.to);};
       const finished=result=>{
@@ -2026,7 +2027,7 @@
       };
       let busy=false;
       const action=async(kind,uci=null,requestId=window.TrainingTracker.requestId())=>{
-        if(busy||trackedDone||disposed)return;busy=true;board.setInteractive(false);btnHint.disabled=true;retry.hidden=true;
+        if(busy||trackedDone||disposed)return;busy=true;trainingControls(false);retry.hidden=true;
         try {
           const result=await window.TrainingTracker.action(tracker.id,kind,uci,requestId);
           if(disposed)return;
@@ -2040,18 +2041,21 @@
         }catch(e){
           fb.className='feedback show bad';fb.textContent='保存未确认：'+e.message+'。请重试本步，避免重复计数。';retry.hidden=false;
           retry.onclick=()=>sendAction(kind,uci,requestId);
-        }finally{busy=false;if(!trackedDone&&!disposed&&retry.hidden){board.setInteractive(true);btnHint.disabled=false;}}
+        }finally{busy=false;if(!trackedDone&&!disposed&&retry.hidden)trainingControls(true);}
       };
       const sendAction=(...args)=>{trackedPending=action(...args);return trackedPending;};
       board.onMove=mv=>{if(busy||trackedDone)return;const uci=mv.from+mv.to+(mv.promotion||'');board.undo();board.render();sendAction('move',uci);};
       btnHint.onclick=()=>sendAction('hint');reveal.onclick=()=>{if(tracker&&!busy&&!trackedDone)sendAction('reveal');};
       const initialize=async()=>{
-        try{tracker=await window.TrainingTracker.start(puzzle,opts.taskId);if(disposed){window.TrainingTracker.action(tracker.id,'abandon').catch(()=>{});return;}board.setInteractive(true);btnHint.disabled=false;instruction();retry.hidden=true;
+        try{tracker=await window.TrainingTracker.start(puzzle,opts.taskId);if(disposed){window.TrainingTracker.action(tracker.id,'abandon').catch(()=>{});return;}trainingControls(true);instruction();retry.hidden=true;
           if(document.activeElement===btnAnalysis||document.activeElement===overlay)boardHost.querySelector('[tabindex="0"]')?.focus({preventScroll:true});}
         catch(e){fb.className='feedback show bad';fb.textContent='练习初始化失败：'+e.message;retry.textContent='重试初始化';retry.hidden=false;retry.onclick=initialize;}
       };
       fb.className='feedback show tip';fb.textContent='正在创建可追溯的练习记录…';initialize();
-    } else {board.setInteractive(true);instruction();}
+    } else {
+      board.setInteractive(true);instruction();reveal.disabled=!puzzle.solution?.length;
+      reveal.onclick=()=>{if(reveal.disabled)return;reveal.disabled=true;btnHint.disabled=true;board.setInteractive(false);demo.hidden=false;completed();answer.open=true;fb.className='feedback show tip';fb.textContent='已查看完整解答，不计解题完成。可逐步演示或从头重做。';};
+    }
     window.__cc = {
       id: puzzle.id,
       fen: () => board.fen,
