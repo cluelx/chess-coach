@@ -115,7 +115,12 @@
       if(!r.ok)throw Error("暂时无法打开历史棋局，请重试。");
       const session=await r.json();if(!host.isConnected)return;session.return_context={route:location.hash,source_id:g.id,label:'返回历史棋局'};sessionStorage.setItem('cc-analysis-source',JSON.stringify({session}));location.hash='#/analysis';});row.append(open);gameList.append(row);}}
     async function start(ids,force=false){if(!ids.length){status.textContent="没有待分析棋局";return;}if(!confirm(`运行 ${ids.length} 盘 Stockfish 按设置深度分析？可能耗时，可在任务列表取消。`))return;try{await api("/history/analyse",{game_ids:ids,depth:(await fetch("/api/analysis-board/settings").then(r=>r.json())).review_depth,confirmed:true,force});await refreshJobs();}catch(e){status.textContent=e.message;}}
-    analyse.onclick=()=>start(current.games.filter(g=>!g.analysed).slice(0,20).map(g=>g.id));
+    // A PGN import can be committed before its asynchronous list refresh has rendered.
+// Snapshot the authoritative history at the user's click, then confirm that exact batch.
+    analyse.onclick=safe(async()=>{
+      const latest=await api("/profile");if(!host.isConnected)return;
+      await start(latest.games.filter(g=>!g.analysed).slice(0,20).map(g=>g.id));
+    });
     const searchInput=make("input"),phase=make("select"),searchButton=make("button","检索历史局面","btn sm"),searchResults=make("div");searchInput.placeholder="开局名、战术或失误标签";phase.add(new Option("全部阶段",""));for(const key of ["opening","middlegame","endgame"])phase.add(new Option(labels[key],key));
     phase.setAttribute('aria-label','棋局阶段');searchInput.setAttribute('aria-label','检索关键词');searchResults.setAttribute('role','status');
     search.append(make("h2","历史相似局面"),searchInput,phase,searchButton,searchResults);

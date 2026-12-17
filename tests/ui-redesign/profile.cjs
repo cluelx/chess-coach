@@ -68,9 +68,16 @@ suite('profile',async({s,p,pass,capture,metrics,observe,native})=>{
  await preview.click();await p.locator('.history-preview').getByText(/可新增 0 盘 · 重复 1/).waitFor();assert.ok(await submit.isDisabled());
  pass('批量 PGN：旧响应、替换文件、变更执子方均使旧确认失效；去重和防双提交');
  await label('棋谱来源').selectOption('local');await label('上传单局或多局 PGN').setInputFiles(file(pgna));await btn('一键导入').click();
- await p.locator('.game-import select[aria-label^="逐盘执子"]').first().selectOption('white');await btn('按选择导入').click();
- await observe('local import',async()=>(await profile()).games.length===2);await p.locator('.game-import').getByText(/新增 1 局/).waitFor();
- await btn('分析未分析棋局').click();await p.locator('.profile-jobs').getByText(/history_analysis/).first().waitFor();
+ await p.locator('.game-import select[aria-label^="逐盘执子"]').first().selectOption('white');
+ // Preserve the real backend payload; delay just the first UI refresh so its obsolete
+ // one-game DOM is still visible when the learner asks to analyse the entire batch.
+ await p.evaluate(()=>{const original=window.fetch;let release;const hold=new Promise(r=>{release=r});window.__profileDelay={seen:false,release:()=>{release();window.fetch=original}};window.fetch=async(...args)=>{const response=await original.apply(window,args);if(new URL(response.url).pathname==='/api/coach-v1/profile'&&!window.__profileDelay.seen){window.__profileDelay.seen=true;await hold}return response}});try{
+  await btn('按选择导入').click();await p.locator('.game-import').getByText(/新增 1 局/).waitFor();await p.waitForFunction(()=>window.__profileDelay.seen,null,{timeout:10000});
+  assert.equal(await history.getByRole('button',{name:'分析此盘',exact:true}).count(),1);
+  const posted=p.waitForRequest(r=>new URL(r.url()).pathname==='/api/coach-v1/history/analyse'&&r.method()==='POST',{timeout:15000});
+  await btn('分析未分析棋局').click();const body=(await posted).postDataJSON();assert.equal(new Set(body.game_ids).size,2);metrics.freshBatch=2;
+ }finally{await p.evaluate(()=>window.__profileDelay.release())}
+ await p.locator('.profile-jobs').getByText(/history_analysis/).first().waitFor();
  const complete=await observe('Stockfish batch',async()=>{const jobs=await s.call('/api/coach-v1/jobs');return jobs.items.find(x=>x.kind==='history_analysis'&&x.status==='completed')},90000,800);
  metrics.batch=complete.status;const rich=await profile();metrics.games=rich.games.map(g=>[g.headers.Event,g.analysed,g.analysis_depth]);
  assert.ok(rich.games.every(g=>g.analysed));await btn('按当前设置重新分析',history).waitFor({timeout:15000});

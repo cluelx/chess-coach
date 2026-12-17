@@ -3,7 +3,7 @@ const {run,assert,output,delay}=require('./fixture.cjs');
 const old=process.argv.includes('--baseline');
 run('p0-multi',async(s,p)=>{
  const r={},btn=(x,h=p)=>h.getByRole('button',{name:x,exact:true}).first();
- await s.route('training','.training-form');p.on('dialog',d=>d.accept());
+ await s.route('training','.training-form');if(s.native)await s.electron.evaluate(({dialog})=>{dialog.showMessageBoxSync=()=>0});p.on('dialog',d=>d.accept());
  const inputs=p.locator('.training-form input');for(const [i,v]of ['分步训练','1','1','mateIn2','400','2100'].entries())await inputs.nth(i).fill(v);
  await btn('预览计划').click();await p.locator('.training-proposal').filter({hasText:'分步训练'}).waitFor();await btn('确认应用计划').click();const listed=p.waitForResponse(x=>x.url().includes('recommendations?')&&x.url().includes('mateIn2'));await btn('练习此任务').click();await listed;await delay(350);
  await btn('开始',p.locator('.quiz-item').first()).click();const dialog=p.getByRole('dialog',{name:'战术练习'});await dialog.waitFor();
