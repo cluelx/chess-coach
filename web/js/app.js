@@ -2907,6 +2907,7 @@
     const explore=label('button','btn sm','在公共棋盘探索当前节点');
     explore.onclick=()=>{const ctx=window.CoachBridge.snapshot();window.AnalysisBoard.open({type:'pgn',pgn:opts.pgn||res.source_pgn,exploration_history:[...moves.slice(0,cur).map(m=>m.uci),...chain(branch).map(n=>n.uci)],selected_ply:cur},board.orientation,{route:'#/review',review_id:res.id,ply:cur,label:'返回复盘',orientation:board.orientation,analysis_perspective:perspectiveFilter.value});};
     branchBar.append(explore);
+    const spar=label('button','btn sm','从此局面对弈');spar.onclick=()=>location.hash='#/play?fen='+encodeURIComponent(board.fen);branchBar.append(spar);
 
     function chain(node) {
       const path=[];

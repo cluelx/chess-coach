@@ -153,6 +153,8 @@ from .academy import router as academy_router
 app.include_router(academy_router)
 from .academy_plans import router as academy_plan_router
 app.include_router(academy_plan_router)
+from .academy_play import router as academy_play_router
+app.include_router(academy_play_router)
 from .desktop_api import router as desktop_router
 if paths.is_desktop():
     app.include_router(desktop_router)

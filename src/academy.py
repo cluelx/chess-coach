@@ -42,7 +42,8 @@ def update_note(kind:str,ref:str,body:Note):
     return {'saved':True}
 @router.get('/notes/{kind}/{ref}')
 def read_note(kind:str,ref:str):
-    ref_ok(kind,ref);lid=db.local_learner_id()
+    if not (kind=='play' and ref in ('current','last-finished')):ref_ok(kind,ref)
+    lid=db.local_learner_id()
     with db.db() as c:
         init(c);return {'value':get(c,lid,kind,ref)}
 @router.get('/notes/{kind}')
