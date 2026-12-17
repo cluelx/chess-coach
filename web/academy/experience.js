@@ -20,7 +20,7 @@ async function after(root,route){
 }
 function ask(text){window.CoachChat?.draft(text);}
 async function desk(host){
- const welcome=n('section',null,'desk-progress academy-deck');welcome.append(n('h2','继续学习'),n('p','读一节、练一题，或告诉教练你今天想学什么。'));const buttons=n('nav');buttons.append(link('国际象棋入门','#/first-game'),link('私人教练','#/agent'),link('学习计划','#/study-plan'),link('自选诊断','#/diagnostics'),link('电脑对局','#/play'),link('个人开局库','#/repertoire'),link('成长记录','#/growth'),link('教练成果','#/study-works'));welcome.append(buttons);host.prepend(welcome);
+ const welcome=n('section',null,'desk-progress academy-deck');welcome.append(n('h2','继续学习'),n('p','读一节、练一题，或告诉教练你今天想学什么。'));const buttons=n('nav');buttons.append(link('国际象棋入门','#/first-game'),link('私人教练','#/agent'),link('学习计划','#/study-plan'));buttons.children[1].classList.add('primary');const more=n('details',null,'desk-more');more.append(n('summary','其他学习入口'));const others=n('nav');others.append(link('自选诊断','#/diagnostics'),link('电脑对局','#/play'),link('个人开局库','#/repertoire'),link('成长记录','#/growth'),link('教练成果','#/study-works'));more.append(others);welcome.append(buttons,more);host.prepend(welcome);
  const x=await read('position','first-game');if(x?.section!=null&&welcome.isConnected)buttons.firstChild.textContent='继续入门课 · 第 '+(x.section+1)+' 节';
  window.AcademyPlans?.home(welcome);
 }
