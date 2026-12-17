@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import hashlib
 import itertools
+import json
 from pathlib import Path
 import time
 
-from . import engine, move_explanation
+from . import engine, move_explanation, paths
 from .concept_policy import VERSION
 
 
@@ -67,6 +68,16 @@ def compare_runs(runs):
                        for s in ("stable", "sensitive", "incomplete", "no_signal")}}
 
 
+def _source_fingerprints():
+    # PyInstaller packages most project modules as bytecode. Do not assume the
+    # original .py files are present beside a frozen module's __file__ path.
+    root = paths.app_root()
+    if paths.is_frozen():
+        return json.loads((root / "src/concept-stability-sha256.json").read_text(encoding="utf-8"))
+    files = json.loads((root / "src/concept_stability_sources.json").read_text(encoding="utf-8"))
+    return {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest() for rel in files}
+
+
 def experiment(fen, recommended, played, *, depths=(10, 12), reply_profiles=((1, 1), (3, 2)),
                initial=None, history=None, on_run=None):
     profiles = list(dict.fromkeys((d, tuple(p)) for d in depths for p in reply_profiles))
@@ -82,18 +93,14 @@ def experiment(fen, recommended, played, *, depths=(10, 12), reply_profiles=((1,
     binary = engine.find_binary()
     report = {"version": VERSION, "fen": fen, "recommended": recommended, "played": played,
               "engine": engine.info(), "engine_sha256": hashlib.sha256(Path(binary).read_bytes()).hexdigest() if binary else None,
-              "source_sha256": {str(p.relative_to(Path(__file__).resolve().parents[1])): hashlib.sha256(p.read_bytes()).hexdigest()
-                                for p in [Path(__file__), Path(__file__).with_name("engine.py"), Path(__file__).with_name("move_explanation.py"),
-                                          Path(__file__).with_name("coach_analysis.py"), Path(__file__).with_name("concept_policy.py"),
-                                          Path(__file__).resolve().parents[1] / "vendor/binprop/run_chess_review.py",
-                                          Path(__file__).resolve().parents[1] / "vendor/binprop/binary_properties/motifs/chess/claude-opus-5.json"]},
+              "source_sha256": _source_fingerprints(),
               "method": "Fixed root moves; fresh UCI game for each uncached search; one thread. Compare states, immediate trends and continuation support categories.",
               "limitations": "稳定只针对本次有限参数网格；采样频次不是概率，也不证明概念规则符合所有棋理。",
               "runs": []}
     for depth, replies in profiles:
         started = time.perf_counter()
         try:
-            result = move_explanation.explain(fen, recommended, played, initial=initial, history=history,
+            result = move_explanation.explain_for_stability(fen, recommended, played, initial=initial, history=history,
                                               depth=depth, reply_counts=replies)
             row = {"depth": depth, "reply_counts": list(replies), "status": result["status"],
                    "quality": result.get("quality", {}), "concepts": result.get("coach", {}).get("concepts", []),

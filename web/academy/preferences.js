@@ -30,9 +30,14 @@
     board.chess.move('e4');board.setLastMove('e2','e4');
     panel.refreshBoard=()=>board.render();
     const portable=!!window.chessDesktop?.isDesktop;
-    choices.append(n('p','muted',portable?
-      '当前桌面版关闭后会重置外观。请记下方案码，下次输入即可恢复棋盘、主题和教练布局。':
-      '外观保存在当前浏览器和站点。更换端口或设备时，可用方案码恢复。'));
+    const persistence=n('p','muted',portable?
+      (window.chessDesktop?.saveAppearance?'外观保存在当前桌面档案，重启后会恢复。':'当前桌面运行时不支持自动保存，可用方案码恢复。'):
+      '外观保存在当前浏览器和站点。更换端口或设备时，可用方案码恢复。');
+    choices.append(persistence);
+    panel.updatePersistence=ok=>{
+      persistence.textContent=ok?'外观保存在当前桌面档案，重启后会恢复。':
+        '这次未能写入桌面外观。可复制方案码备用。';
+    };
     const transfer=n('details','display-transfer'),summary=n('summary','','外观方案码');
     const current=n('input');current.readOnly=true;current.setAttribute('aria-label','当前外观方案码');
     current.value=Academy.exportAppearance();current.onfocus=()=>current.select();
@@ -56,6 +61,9 @@
       el.setAttribute('aria-pressed',String(prefs[key]===el.value));
     document.querySelector('.display-preferences')?.refreshPreset?.();
     if(key==='pieces')document.querySelector('.display-preferences')?.refreshBoard?.();
+  });
+  document.addEventListener('academy:appearance-stored',event=>{
+    document.querySelector('.display-preferences')?.updatePersistence?.(event.detail);
   });
   function mount(page,api,desktop){
     page.classList.add('preferences');

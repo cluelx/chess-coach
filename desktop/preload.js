@@ -1,11 +1,14 @@
 'use strict';
 
 const { contextBridge, ipcRenderer } = require('electron');
+const appearanceArg = '--chess-coach-appearance=';
 
 contextBridge.exposeInMainWorld('chessDesktop', {
   isDesktop: true,
   platform: process.platform,
   edition: process.argv.includes('--chess-coach-edition=full') ? 'full' : 'lite',
+  appearance: (process.argv.find(arg => arg.startsWith(appearanceArg)) || '').slice(appearanceArg.length),
+  saveAppearance: value => ipcRenderer.invoke('desktop:appearance', value),
   chooseMedia: (mode) => ipcRenderer.invoke('desktop:media','choose',mode),
   importMediaData: (kind) => ipcRenderer.invoke('desktop:media','import',kind),
   saveMediaResult: (id, subtitles) => ipcRenderer.invoke('desktop:media','save',{id,subtitles:subtitles===true}),

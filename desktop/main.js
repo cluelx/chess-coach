@@ -39,6 +39,37 @@ const DIRS = {
   engine: path.join(USER_DATA, 'engine'),
 };
 
+const APPEARANCE_PATTERN = /^CC2-[01][01][012][012][01][01]-(?:[3-6][0-9]|70)$/;
+const APPEARANCE_PATH = path.join(DIRS.data, 'appearance-v2.txt');
+
+function readAppearance() {
+  try {
+    const stat = fs.lstatSync(APPEARANCE_PATH);
+    if (!stat.isFile() || stat.size !== 13) return '';
+    const value = fs.readFileSync(APPEARANCE_PATH, 'utf8');
+    return APPEARANCE_PATTERN.test(value) ? value : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+function saveAppearance(value) {
+  if (typeof value !== 'string' || value.length !== 13 || !APPEARANCE_PATTERN.test(value)) {
+    return { ok: false };
+  }
+  const pending = APPEARANCE_PATH + '.' + crypto.randomUUID() + '.tmp';
+  try {
+    fs.writeFileSync(pending, value, { flag: 'wx', mode: 0o600 });
+    fs.renameSync(pending, APPEARANCE_PATH);
+    return { ok: true };
+  } catch (_) {
+    log('appearance preferences could not be saved');
+    return { ok: false };
+  } finally {
+    try { fs.unlinkSync(pending); } catch (_) { /* only our own temporary file */ }
+  }
+}
+
 let mainWindow = null;
 let backendProc = null;
 let backendInfo = null;
@@ -497,17 +528,18 @@ async function backendRequest(method, route, body, timeoutMs = 30000) {
 /* ------------------------------------------------------------------ */
 
 function createWindow() {
+  const appearance = readAppearance();
   mainWindow = new BrowserWindow({
     width: 1440,
     height: 920,
     minWidth: 1024,
     minHeight: 700,
     show: false,
-    backgroundColor: '#14161a',
+    backgroundColor: appearance.startsWith('CC2-1') ? '#161815' : '#f7f3e9',
     title: TEST_CHANNEL ? 'Chess Coach 内测版' : 'Chess Coach',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
-      additionalArguments: ['--chess-coach-edition=' + EDITION],
+      additionalArguments: ['--chess-coach-edition=' + EDITION, '--chess-coach-appearance=' + appearance],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -791,12 +823,16 @@ async function rollbackModel() {
 /* ------------------------------------------------------------------ */
 
 function setupIpc() {
-  function trusted(event) {
+  function trusted(event, allowedPaths = ['/']) {
     const contents = mainWindow?.webContents;
     if (!backendInfo || !contents || event.sender !== contents || !event.senderFrame ||
         event.senderFrame !== contents.mainFrame) return false;
-    const url = new URL(event.senderFrame.url);
-    return url.origin === origin() && url.pathname === '/';
+    try {
+      const url = new URL(event.senderFrame.url);
+      return url.origin === origin() && allowedPaths.includes(url.pathname);
+    } catch (_) {
+      return false;
+    }
   }
   function handle(channel, fn) {
     ipcMain.handle(channel, (event, ...args) => {
@@ -804,6 +840,11 @@ function setupIpc() {
       return fn(event, ...args);
     });
   }
+  ipcMain.handle('desktop:appearance', (event, value) => {
+    const pages = ['/', '/static/coach-analysis.html', '/static/review-lab/index.html', '/static/tutorial/index.html'];
+    if (!trusted(event, pages)) throw new Error('非受信任窗口');
+    return saveAppearance(value);
+  });
   handle('desktop:media', (_event, action, arg) => mediaCommand(action, arg));
   handle('desktop:install-codebuddy', (_event, offline) => installCodeBuddy(offline === true));
   handle('desktop:configure-codebuddy', (_event, action) => configureCodeBuddy(action));

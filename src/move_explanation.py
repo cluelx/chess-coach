@@ -286,9 +286,8 @@ def _explain(fen: str, recommended: str, played: str, *,
     return result
 
 
-def explain(fen: str, recommended: str, played: str, *, initial=None, history=None,
+def explain_for_stability(fen: str, recommended: str, played: str, *, initial=None, history=None,
             depth=engine.REVIEW_REPLY_DEPTH, reply_counts=(3, 2)) -> dict:
-    from .coach_analysis import build
     if not 1 <= depth <= 30 or len(reply_counts) != 2 or any(type(n) is not int or not 1 <= n <= 4 for n in reply_counts):
         raise ValueError("深度须为1–30，两层候选数量须为1–4")
     # Keep history in the key: repetition and draw rights can change the search.
@@ -299,13 +298,13 @@ def explain(fen: str, recommended: str, played: str, *, initial=None, history=No
         if chess.Move.from_uci(uci) not in board.legal_moves:
             raise ValueError("非法走法")
     from .decode_cache import get_or_compute
-    request = {"fen": board.fen(), "initial": initial, "history": list(history or []),
+    request = {"pipeline": "stability-v1", "fen": board.fen(), "initial": initial, "history": list(history or []),
                "recommended": recommended, "played": played, "depth": depth, "reply_counts": list(reply_counts)}
-    return get_or_compute(request, lambda: _explain_complete(fen, recommended, played, initial=initial,
+    return get_or_compute(request, lambda: _explain_for_stability(fen, recommended, played, initial=initial,
                                history=history, depth=depth, reply_counts=reply_counts))
 
 
-def _explain_complete(fen, recommended, played, *, initial, history, depth, reply_counts):
+def _explain_for_stability(fen, recommended, played, *, initial, history, depth, reply_counts):
     from .coach_analysis import build
     result = (_same_move(fen, recommended, initial=initial, history=history, depth=depth, reply_counts=reply_counts)
               if recommended == played else _explain(fen, recommended, played, initial=initial, history=history,
@@ -393,7 +392,7 @@ def explain_position(initial: str, history: list[str], candidate: str | None = N
             "san": board.san(played), "uci": played.uci(),
             "best": {"san": board.san(recommended), "uci": recommended.uci()},
         }
-        result = explain(board.fen(), recommended.uci(), played.uci(),
+        result = explain_for_stability(board.fen(), recommended.uci(), played.uci(),
                          initial=initial, history=history, depth=depth, reply_counts=reply_counts)
         return {"status": result["status"], "turn": turn, "analysis": result}
     except (chess.engine.EngineError, TimeoutError):

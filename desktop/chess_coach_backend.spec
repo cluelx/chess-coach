@@ -38,6 +38,19 @@ for rel in ("learning_modules/terms.json", "coach_video_catalog.json"):
     if source.is_file():
         datas.append((str(source), str((Path("src") / rel).parent)))
 
+# Record source provenance before compilation without shipping or shadowing Python modules.
+stability_sources = json.loads((SRC / "concept_stability_sources.json").read_text(encoding="utf-8"))
+stability_hashes = {}
+for rel in stability_sources:
+    source = ROOT / rel
+    if source.is_symlink() or not source.resolve().is_relative_to(ROOT) or not source.is_file():
+        raise ValueError("Invalid concept stability provenance source: " + rel)
+    stability_hashes[rel] = hashlib.sha256(source.read_bytes()).hexdigest()
+stability_manifest = Path(CONF["workpath"]) / "concept-stability-sha256.json"
+stability_manifest.parent.mkdir(parents=True, exist_ok=True)
+stability_manifest.write_text(json.dumps(stability_hashes, indent=2) + "\n", encoding="utf-8")
+datas.append((str(stability_manifest), "src"))
+
 # BinProp concept library (Python runner + JSON libraries + LICENSE)
 vendor_root = ROOT / "vendor" / "binprop"
 for path in sorted(vendor_root.rglob("*")):

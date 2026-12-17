@@ -1,4 +1,4 @@
-# 棋课 · chess-coach
+# Chess Coach · 私人棋院
 
 一个本地跑的国际象棋教程与复盘网站。前后端 + 本地引擎；默认离线，可配置 AI 教练。
 
@@ -20,6 +20,8 @@ pwsh -NoProfile -File scripts/build-windows.ps1
 ```
 
 成品 ZIP 和 SHA-256 位于 `desktop/dist/`。完整解压后打开 `Chess Coach.exe`。FFmpeg、Stockfish、视频识谱、Whisper 转写、FENShot 和干净的题库种子随包交付。AI 教练由测试者在设置中获取 CodeBuddy 并登录。桌面构建与测试数据说明见 [desktop/README.md](desktop/README.md)。
+
+[私人棋院界面规范](docs/ui-redesign/DESIGN_SYSTEM.md) · [源码和便携版回归说明](tests/ui-redesign/README.md)
 
 ## 跑起来
 

@@ -1,0 +1,12 @@
+[
+  "src/concept_stability.py",
+  "src/concept_stability_sources.json",
+  "src/engine.py",
+  "src/move_explanation.py",
+  "src/coach_analysis.py",
+  "src/concept_lifecycle.py",
+  "src/concept_policy.py",
+  "src/decode_cache.py",
+  "vendor/binprop/run_chess_review.py",
+  "vendor/binprop/binary_properties/motifs/chess/claude-opus-5.json"
+]

@@ -32,14 +32,16 @@ def check_content(app, manifest):
     for name in manifest:
         n = name.lower()
         if any(x in n for x in ("silman", "/web/tutorials/", "codebuddy-headless", "codebuddy-profile",
-                                ".env", ".npmrc", "secrets.bin", "cookies.sqlite", "credentials.json")):
+                                ".env", ".npmrc", "secrets.bin", "cookies.sqlite", "credentials.json", "/lessons/")):
             raise ValueError("Unexpected content: " + name)
-        if n.endswith((".db", ".db-wal", ".db-shm", ".sqlite", ".sqlite3", ".log", ".whl")) and n != "resources/seed/chess_coach.db":
+        if n.endswith((".db", ".db-wal", ".db-shm", ".sqlite", ".sqlite3", ".log", ".whl", ".mp4", ".wav")) and n != "resources/seed/chess_coach.db":
             raise ValueError("Unexpected private data or extra package: " + name)
     prefix = "resources/backend/_internal"
     assert prefix+"/web/review-lab/features.js" in manifest,"Missing reachable concept visualization"
     assert "resources/knowledge/chess_kb_collection.zip" in manifest,"Missing public opening data"
-    required_runtime = ("vendor/video-parser/PARSER-MANIFEST.json", "vendor/whisper-tiny/model.bin")
+    required_runtime = ("vendor/video-parser/PARSER-MANIFEST.json", "vendor/whisper-tiny/model.bin",
+                        "src/concept-stability-sha256.json", "web/academy/ui.js",
+                        "web/first-game/course.zh-CN.json", "web/first-game/player.js")
     for rel in required_runtime:
         if f"{prefix}/{rel}" not in manifest:
             raise ValueError(f"Missing runtime file: {rel}")

@@ -8,19 +8,28 @@
   const valid = (key,value) => key==='split' ? Number.isFinite(value)&&value>=30&&value<=70 : options[key]?.includes(value);
   const preference = 'chess_coach_display_v2';
   const prefs={...defaults};
-  // The desktop host deliberately creates an ephemeral partition. Never place
-  // display state in server cookies, conversation metadata or the learner profile.
+  // The desktop host retains an ephemeral partition. It persists only the
+  // validated appearance code, separate from learning data and credentials.
   const presetKeys=Object.keys(options);
   const exportAppearance=()=> 'CC2-'+presetKeys.map(k=>options[k].indexOf(prefs[k])).join('')+'-'+prefs.split;
-  function importAppearance(input) {
+  function decodeAppearance(input) {
     const data=/^CC2-(\d{6})-(\d{2})$/.exec(input.trim().toUpperCase());
-    if(!data)return false;
+    if(!data)return null;
     const next=Object.fromEntries(presetKeys.map((k,i)=>[k,options[k][Number(data[1][i])]]));
     next.split=Number(data[2]);
-    if(!Object.entries(next).every(([key,value])=>valid(key,value)))return false;
-    for(const [key,value] of Object.entries(next))set(key,value);
+    return Object.entries(next).every(([key,value])=>valid(key,value)) ? next : null;
+  }
+  function importAppearance(input) {
+    const next=decodeAppearance(input);
+    if(!next)return false;
+    Object.assign(prefs,next);
+    changed(Object.keys(next));
     return true;
   }
+  const native=window.chessDesktop;
+  const restored=decodeAppearance(native?.appearance||'');
+  if(restored)Object.assign(prefs,restored);
+  // Current-origin values are newer after a same-process navigation.
   try {
     const saved = JSON.parse(localStorage.getItem(preference)||'{}');
     for(const k of Object.keys(defaults)) if(valid(k,saved[k])) prefs[k]=saved[k];
@@ -29,13 +38,21 @@
     for (const k of ['theme','nav','palette','pieces','coords']) html.dataset[k]=prefs[k];
     html.style.colorScheme=prefs.theme;
   }
+  function changed(keys) {
+    paint();
+    try{localStorage.setItem(preference,JSON.stringify(prefs))}catch{}
+    native?.saveAppearance?.(exportAppearance())
+      .then(result=>{
+        document.dispatchEvent(new CustomEvent('academy:appearance-stored',{detail:result?.ok===true}));
+      }).catch(()=>{
+        document.dispatchEvent(new CustomEvent('academy:appearance-stored',{detail:false}));
+      });
+    for(const key of keys)document.dispatchEvent(new CustomEvent('academy:display',{detail:key}));
+  }
   function set(key,value) {
     if(!valid(key,value))return;
     prefs[key]=value;
-    paint();
-    const data=JSON.stringify(prefs);
-    try{localStorage.setItem(preference,data)}catch{}
-    document.dispatchEvent(new CustomEvent('academy:display',{detail:key}));
+    changed([key]);
   }
   paint();
   const icons = {
