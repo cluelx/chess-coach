@@ -57,12 +57,17 @@ async function playback(url) {
   const v=document.querySelector('video');
   const range=await fetch(v.src,{headers:{Range:'bytes=0-1023'}});
   const hash=(await range.arrayBuffer()).byteLength;
-  const p=new Promise((res,rej)=>{
-   if(v.readyState>=1){res();return;}
-   v.addEventListener('loadedmetadata',res,{once:true});v.addEventListener('error',()=>rej(Error('Media decode '+v.error?.message)),{once:true});
-  });
-  v.muted=true;v.preload='auto';v.load();
-  await Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Error('no decoded metadata')),12000))]);
+  v.muted=true;v.preload='auto';
+  // A loaded element already proves decoding. Calling load() in that
+  // case discards the metadata and used to race the assertion below.
+  if(v.readyState<1||!Number.isFinite(v.duration)||!v.videoWidth){
+   const p=new Promise((res,rej)=>{
+    v.addEventListener('loadedmetadata',res,{once:true});
+    v.addEventListener('error',()=>rej(Error('Media decode '+v.error?.message)),{once:true});
+   });
+   v.load();
+   await Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Error('no decoded metadata')),12000))]);
+  }
   return [range.status,hash,v.duration,v.videoWidth];
  });
  assert.equal(measured[0],206);
