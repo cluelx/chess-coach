@@ -187,6 +187,7 @@ async def import_knowledge(body:ImportedFile):
 # desktop control; keep a single implementation for both frontends.
 for url,handler,methods in (
     ("/status",media.status,["GET"]),("/jobs",media.jobs,["GET"]),
+    ("/jobs/{jid}/pause",media.pause,["POST"]),("/jobs/{jid}/resume",media.resume_job,["POST"]),
     ("/jobs/{jid}",media.status_job,["GET"]),("/jobs/{jid}/cancel",media.cancel,["POST"]),
     ("/jobs/{jid}/pgn",media.pgn,["GET"]),("/jobs/{jid}/subtitles",media.subtitles,["GET"]),
     ("/online",media.start_online,["POST"]),("/online/{jid}",media.online_status,["GET"]),

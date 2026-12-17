@@ -2,7 +2,7 @@
   'use strict';
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
   const names={queued:'等待执行',running:'正在处理',completed:'已完成',failed:'失败',
-    interrupted:'已中断',cancelled:'已取消',cancel_requested:'正在取消'};
+    interrupted:'已中断',cancelled:'已取消',cancel_requested:'正在取消',paused:'已暂停',pause_requested:'本阶段结束后暂停'};
   const stages={capture:'识别棋盘',recognition:'识别棋子',cursor:'游标标记',fragments:'重建片段',gaps:'校验缺口',forest:'重建棋谱树',export:'导出棋谱'};
   async function request(url, options={}) {
     const response=await fetch(url,{cache:'no-store',...options});
@@ -11,7 +11,7 @@
     return data;
   }
   const post=(url,body)=>request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
-  const isBusy=job=>['queued','running','cancel_requested'].includes(job.status);
+  const isBusy=job=>['queued','running','paused','pause_requested','cancel_requested'].includes(job.status);
   // Decoder messages may include a whole local path or a signed CDN URL.
   // Keep details useful while displaying a brief actionable headline in both shells.
   function readable(value){
@@ -187,6 +187,9 @@
           if(!j.online_tutorial&&!j.mode)actions.append(btn('保存 PGN',()=>run(()=>saveResult(j,false),()=>{status.textContent=desktop?'PGN 已保存。':'已请求下载 PGN。';})));
           if(j.mode==='subtitles')actions.append(btn('保存字幕 JSON',()=>run(()=>saveResult(j,true),()=>{status.textContent=desktop?'字幕已保存。':'已请求下载字幕。';})));
           link(actions,'打开交互教程',j.tutorial_url);favorite(j,actions);
+        }
+        if(isBusy(j)&&j.status!=='cancel_requested'&&(j.online_tutorial||!j.source_url)){
+          const hold=['pause_requested','paused'].includes(j.status);actions.append(btn(hold?'继续处理':'阶段结束后暂停',()=>run(()=>desktop?desktop.pauseMediaJob(j.id,hold):post(base+'/jobs/'+j.id+'/'+(hold?'resume':'pause')),refreshJobs)));
         }
         if(isBusy(j)&&j.status!=='cancel_requested')actions.append(btn('取消任务',()=>run(()=>cancel(j),refreshJobs)));
         if(['failed','cancelled','interrupted'].includes(j.status)&&j.source_url)actions.append(btn('重试',()=>retry(j)));

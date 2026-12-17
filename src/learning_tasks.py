@@ -73,8 +73,12 @@ async def _start(lid,cid,rid,keep_video=False,review_subtitles=False):
 
 
 async def execute(lid,jid):
-    async with VIDEO_SLOT:
-        await _execute(lid,jid)
+    from . import media_pause
+    try:
+        async with VIDEO_SLOT:
+            await media_pause.checkpoint(jid,'进入探测前')
+            await _execute(lid,jid)
+    finally:media_pause.resume(jid)
 
 
 async def probe_video(url, *, require_compatible=False, reference=""):
@@ -163,6 +167,8 @@ async def _execute(lid,jid):
     try:
         job_update(jid,status='running');progress('兼容性检测')
         await probe_video(data['url'], require_compatible=True, reference=jid)
+        from . import media_pause
+        await media_pause.checkpoint(jid,'探测完成')
         progress('下载与字幕、识谱')
         from .material_tools import acquire_materials
         result=await acquire_materials(data['url'],lambda kind,**kw:progress(kind,**{k:v for k,v in kw.items() if k!='event_type'}),progress)
@@ -186,6 +192,7 @@ async def _execute(lid,jid):
             except Exception:
                 correction={'unavailable':True}
         from .tutorial_page import ensure_page
+        await media_pause.checkpoint(jid,'字幕和识谱已完成')
         progress('生成交互教程')
         tutorial=await asyncio.to_thread(ensure_page,result['id'])
         with db.db() as c:c.execute('DELETE FROM learning_deleted_tutorial WHERE source_id=?',(result['id'],))

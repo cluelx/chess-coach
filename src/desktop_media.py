@@ -15,7 +15,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from . import paths
+from . import paths,media_pause
 from .codebuddy_discovery import local_path
 from .media_runtime import info, MissingComponent
 from .video_intake import CACHE, digest, parse_subtitles, write
@@ -72,6 +72,7 @@ def _job(jid):
             stages=json.loads(manifest.read_text(encoding="utf-8")).get("stages",{})
             data["stages"]={k:v.get("status") for k,v in stages.items()}
         except (OSError,ValueError,AttributeError): pass
+    if jid in RUNNING and media_pause.state(jid):data.update(status=media_pause.state(jid),message="已在阶段边界暂停" if media_pause.state(jid)=="paused" else "已请求暂停，当前阶段结束后停止")
     return data
 
 
@@ -108,11 +109,14 @@ async def process(folder, source, subtitle, tutorial, cleanup=None):
     try:
         async with VIDEO_SLOT:
             update(folder,status="running",message="核对视频与格式…")
+            await media_pause.checkpoint(folder.name,"检查文件")
             duration=await asyncio.to_thread(describe,source,tutorial and subtitle is None)
             sh=await asyncio.to_thread(digest,source) if tutorial else None
             output=(paths.data_root()/"video-parses"/sh) if sh else (folder/"output")
             update(folder,message="正在识别视频、重建棋谱树…",parse_hash=sh)
+            await media_pause.checkpoint(folder.name,"解析棋谱前")
             result,graph=await run_parser(source,output)
+            await media_pause.checkpoint(folder.name,"棋谱已解析")
             pending=result.get("pending_reviews",[])
             extra={}
             pgn=output/"result"/"all.pgn"
@@ -133,6 +137,7 @@ async def process(folder, source, subtitle, tutorial, cleanup=None):
         from .video_diagnostics import safe_detail
         update(folder,status="failed",message=safe_detail(str(exc).replace(str(source),source.name),420))
     finally:
+        media_pause.resume(folder.name)
         if cleanup is not None:
             await asyncio.to_thread(cleanup)
 
@@ -240,6 +245,22 @@ def jobs():
     items.sort(key=lambda data:data.get("updated_at",0),reverse=True)
     return {"items":items[:35]}
 
+
+@router.post("/jobs/{jid}/pause")
+async def pause(jid:str):
+    if jid not in RUNNING:
+        from .learning_tasks import job
+        from .coach_api import JOBS
+        from . import db
+        if jid not in JOBS or job(db.local_learner_id(),jid).get('kind')!='video_tutorial':raise HTTPException(409,"当前任务不在执行")
+    media_pause.request(jid)
+    return {"status":media_pause.state(jid)}
+
+@router.post("/jobs/{jid}/resume")
+async def resume_job(jid:str):
+    if not media_pause.state(jid):raise HTTPException(409,"没有正在暂停的任务")
+    media_pause.resume(jid)
+    return {"status":"running"}
 
 @router.post("/jobs/{jid}/cancel")
 async def cancel(jid:str):
@@ -374,6 +395,7 @@ def online_status(jid:str):
         try:
             stages={k:v.get("status") for k,v in json.loads(manifest.read_text(encoding="utf8")).get("stages",{}).items()}
         except (OSError,ValueError,AttributeError):pass
+    if media_pause.state(jid):state=media_pause.state(jid);msg="已暂停" if state=="paused" else "当前阶段结束后暂停"
     return {"id":jid,"status":state,"message":msg,"updated_at":j["updated_at"],"online_tutorial":True,
             "source_url":j["input"].get("url"),"stages":stages,"branches":stage.get("branches",{}),
             "tutorial_url":tut.get("local_url"),"resource_id":tut.get("id"),"name":tut.get("title") or "B 站教程"}

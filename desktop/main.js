@@ -351,6 +351,7 @@ async function mediaCommand(action,arg) {
   }
   const {id,subtitles}=arg||{};
   if(typeof id!=='string'||!/^[a-f0-9]{32}$/.test(id))throw new Error('无效任务编号。');
+  if(action==='pause'||action==='resume')return backendRequest('POST',api+'jobs/'+id+'/'+action,{});
   if(action==='cancel')return backendRequest('POST',api+'jobs/'+id+'/cancel',{});
   if(action!=='save'||!backendInfo)throw new Error('无法执行操作。');
   const file=subtitles?'transcript.json':'all.pgn', ext=subtitles?'json':'pgn';

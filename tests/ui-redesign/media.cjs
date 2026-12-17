@@ -39,6 +39,11 @@ suite('media',async({s,p,pass,capture,observe,native,metrics})=>{
   const row=p.locator('.learning-job[data-job-id="'+start.id+'"]');
   await row.waitFor({timeout:25000});
   if(handoff){
+   if(flags.includes('--verify-pause')){
+    await btn('阶段结束后暂停',row).click();await observe('actual stage-boundary pause',async()=>(await getJobs()).find(x=>x.id===start.id)?.status==='paused',90000);
+    await s.route('library','.puzzle-row');await delay(1400);assert.equal((await getJobs()).find(x=>x.id===start.id)?.status,'paused');
+    await s.route('video','.media-history');await btn('继续处理',row).click();pass('真实识谱在阶段边界暂停，切页后仍暂停，主动继续');
+   }
    await capture('job-active');
    await s.route('library','.puzzle-row');
    await s.route('video','.media-history');

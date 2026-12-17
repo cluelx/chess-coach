@@ -13,6 +13,7 @@ contextBridge.exposeInMainWorld('chessDesktop', {
   importMediaData: (kind) => ipcRenderer.invoke('desktop:media','import',kind),
   saveMediaResult: (id, subtitles) => ipcRenderer.invoke('desktop:media','save',{id,subtitles:subtitles===true}),
   startMediaOnline: (url, mode, review) => ipcRenderer.invoke('desktop:media','online',{url,mode,review:review===true}),
+  pauseMediaJob: (id, resume=false) => ipcRenderer.invoke('desktop:media',resume?'resume':'pause',{id}),
   cancelMediaJob: (id) => ipcRenderer.invoke('desktop:media','cancel',{id}),
   installCodeBuddy: (offline = false) => ipcRenderer.invoke('desktop:install-codebuddy', offline === true),
   configureCodeBuddy: (action) => ipcRenderer.invoke('desktop:configure-codebuddy', action),

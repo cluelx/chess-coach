@@ -12,3 +12,4 @@
 - 证据：learning-p0.json、multi-baseline.json、multi-candidate.json、decisions.json 及 p0/ 截图。下一步 P1。
 P1：三项建档、用户自主邀请教练、从零入门、首页继续入口、三类诊断、基础情境帮助和密度设置、入门课章节和着法持久保存已接通。真实 Edge 使用 25 分钟合成档案，未创建训练或调用模型；reload 后第 4 节第 1 着、棋风不记对错、专业模式和关闭指南均通过。证据 onboarding-experience.json。
 P2：新增有版本的混合计划，教练可通过 get_study_materials / draft_study_plan 使用档案和具体材料，仅生成草稿；用户确认整份采用。真实页面验证课程定位、固定题目、仅看解答不计成绩、实战先决条件、重复采用、局部改版后保留完成状态与历史。四种任务浏览器证据 curriculum-journey.json；更多材料类型及真实模型待 P5–P6。
+P3：入门课新增不改原局面的试走、翻转、画箭头、术语/棋谱解释及局面提问；原课程和分支隔离。真实 6 节点视频样片在阶段边界暂停、切到题库仍暂停、继续后生成 PGN；手动校正、刷新恢复、字幕与棋盘联动、206 播放、离线 Whisper 完成。证据 course-variation.json、media.json 与截图。此暂停不会强行中断正在执行的原子阶段，页面明确说明。其余课件格式与远程流的兼容性单列。
