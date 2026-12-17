@@ -80,7 +80,7 @@
     levels.append(summary,choices);
     const direction=n('div');direction.dataset.homeDirection='1';
     lower.append(levels,direction);
-    view.append(head,spread,band,lower);root.append(view);
+    view.append(head,spread,band,lower);root.append(view);AcademyExperience.desk(view).catch(e=>AcademyExperience.err(view,e));
     let puzzles=[],index=0;
     function draw(num) {
       index=(num+puzzles.length)%puzzles.length;

@@ -1,0 +1,52 @@
+/* Shared navigation, durable learner preferences, and optional diagnostic experiences. */
+(()=>{
+'use strict';
+const n=(tag,text,cls)=>Object.assign(document.createElement(tag),{textContent:text??'',className:cls||''});
+const button=(label,fn)=>{const b=n('button',label,'btn sm');b.type='button';b.onclick=async()=>{try{await fn(b)}catch(e){err(b.closest('section,main,dialog')||document.querySelector('#app'),e)}};return b;};
+const link=(name,url)=>Object.assign(n('a',name,'btn sm'),{href:url});
+const err=(root,e)=>{let out=root.querySelector('.experience-error');if(!out){out=n('p',null,'experience-error feedback show bad');out.setAttribute('role','alert');root.append(out)}out.textContent=e.message||String(e);};
+async function api(url,data,method){const r=await fetch('/api/academy'+url,{method:method||(data?'POST':'GET'),headers:{'content-type':'application/json'},body:data?JSON.stringify(data):undefined});const x=await r.json();if(!r.ok)throw Error(typeof x.detail==='string'?x.detail:'学习记录暂不可用 ('+r.status+')');return x;}
+const read=async(k,id)=>(await api('/notes/'+k+'/'+encodeURIComponent(id))).value;
+const save=(k,id,value)=>api('/notes/'+k+'/'+encodeURIComponent(id),{value},'PUT');
+const page=(root,title,lead)=>{root.replaceChildren();const section=n('section',null,'academy-work academy-deck');section.append(n('h1',title),n('p',lead,'lead'));root.append(section);return section};
+const routes={home:'从「继续学习」开始，或向私人教练提一个问题。',agent:'只问当前问题即可。查看计划与转换视频都需要你确认。',library:'先选主题或难度。做错可继续，查看答案不会记为完成。',practice:'先看轮到哪方，再点击或拖动棋子。',training:'已完成的题目仍在原计划中，点击题号可以重做。',review:'粘贴 PGN 后，在逐步对照中查看双方非一选，或先自己尝试。','first-game':'点击棋谱切换局面；按左右方向键切换步骤。',courses:'任选一章，从当前着法开始。','game-import':'导入 PGN 后区分执黑和执白，再开始复盘。',play:'选难度和执子方；从开局或合法 FEN 都能开始。',video:'先看原片，需要棋谱时再主动转换。',openings:'从典型局面开始，学会一条变化再练习。'};
+let mode='simple';
+async function after(root,route){
+ if(!root.isConnected)return;
+ const [pref,help]=await Promise.all([read('view','density'),read('help',route.replace(/[^\w-]/g,'')||'home')]);
+ if(!root.isConnected)return;mode=pref?.mode==='pro'?'pro':'simple';document.documentElement.dataset.learningMode=mode;
+ if(!routes[route])return;const box=n('details',null,'academy-help'),sum=n('summary','本页指南'),p=n('p',routes[route]);
+ box.open=!help?.seen;box.append(sum,p,button('知道了',async()=>{box.open=false;await save('help',route,{seen:true})}),button(mode==='pro'?'切换简洁模式':'切换专业模式',async b=>{mode=mode==='pro'?'simple':'pro';await save('view','density',{mode});document.documentElement.dataset.learningMode=mode;b.textContent=mode==='pro'?'切换简洁模式':'切换专业模式'}));root.append(box);
+}
+function ask(text){window.CoachChat?.draft(text);}
+async function desk(host){
+ const welcome=n('section',null,'desk-progress academy-deck');welcome.append(n('h2','继续学习'),n('p','读一节、练一题，或告诉教练你今天想学什么。'));const buttons=n('nav');buttons.append(link('国际象棋入门','#/first-game'),link('私人教练','#/agent'),link('学习计划','#/study-plan'),link('自选诊断','#/diagnostics'),link('电脑对局','#/play'),link('个人开局库','#/repertoire'),link('成长记录','#/growth'));welcome.append(buttons);host.prepend(welcome);
+ const x=await read('position','first-game');if(x?.section!=null&&welcome.isConnected)buttons.firstChild.textContent='继续入门课 · 第 '+(x.section+1)+' 节';
+ window.AcademyPlans?.home(welcome);
+}
+async function diagnostics(root){
+ const out=page(root,'自选诊断','棋力、偏好和开局建议相互独立。短诊断只是初步线索，不是等级分。');
+ const base=await LearningSystem.api('/api/learning-v5/summary');const amount=base.categories?.items?.reduce((s,x)=>s+(x.samples||0),0)||0;
+ out.append(n('p','自评：'+(base.preferences.answers.level||'尚未填写')+'；已有阶段统计样本：'+amount+'。可先看实战记录，也可直接尝试。'),link('跳过诊断，返回首页','#/home'));
+ const holder=n('section',null,'card');const buttons=n('nav');out.append(buttons,holder);
+ async function show(type){
+  holder.replaceChildren();const old=await read('diagnosis',type);if(old)holder.append(n('p','上次结果：'+old.summary));
+  if(type==='openings'){holder.append(n('h3','开局建议'),n('p','执白可从意大利开局学习出子和中心，替代选择是伦敦体系。执黑应对 1.e4 可用 1...e5；应对 1.d4 可用 1...d5。不是对你棋力的测量。'),link('看典型局面','#/repertoire'));return;}
+  const style=type==='style',initial=new Chess().fen(),fens=style?[initial,'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2']:['7k/8/5KQ1/8/8/8/8/8 w - - 0 1','6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1'];
+  let i=0,correct=0,hints=0,themes=[];const start=performance.now(),h=n('h3'),board=n('div'),status=n('p'),controls=n('div',null,'academy-actions');holder.append(h,board,status,controls);
+  function turn(){
+   h.textContent=(style?'棋风选择':'棋力小测')+' '+(i+1)+'/'+fens.length;status.textContent=style?'两种选择都合理，只记录偏好。':'请试着一步将死黑王。';controls.replaceChildren();
+   async function accept(value){
+    if(style)themes.push(value);else if(value)correct++;
+    i++;if(i<fens.length){turn();return}const summary=style?'选择记录：'+themes.join('、')+'（2 个局面，不能据此定型）':'正确 '+correct+'/2，提示 '+hints+' 次，仅作初步线索';await save('diagnosis',type,{summary,samples:i,correct:style?null:correct,hints,seconds:Math.round((performance.now()-start)/1000),source:'optional-diagnostic'});holder.replaceChildren(n('h3','已保存诊断'),n('p',summary),link('返回首页','#/home'));
+   }
+   const b=new Board(board,{fen:fens[i],interactive:!style,onMove:()=>{let ok=b.chess.in_checkmate();b.setInteractive(false);accept(ok).catch(e=>err(holder,e));}});
+   if(style){for(const [key,u] of (i===0?[['开放中心','e2e4'],['稳健占中','d2d4']]:[['主动出子','g1f3'],['先巩固中心','d2d3']]))controls.append(button(key,async()=>{await accept(key)}));}
+   else controls.append(button('提示',()=>{hints++;status.textContent=i===0?'用后贴近底线，白王保护后。':'借助车控制底线。'}));
+   controls.append(link('暂时跳过','#/home'));
+  }turn();
+ }
+ for(const [id,name] of [['strength','棋力小测'],['style','棋风偏好'],['openings','开局建议']])buttons.append(button(name,()=>show(id)));holder.append(n('p','选择上方任一项开始。'));
+}
+window.AcademyExperience={n,button,link,err,api,read,save,page,after,desk,diagnostics,ask};
+})();

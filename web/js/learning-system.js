@@ -98,28 +98,14 @@
     }catch(e){host.append(el('p',e.message));}
   }
   async function questionnaire(host,current){
-    const state={...current.answers},groups=[
-      [['level','自评水平（可选）'],['ratings','各平台等级分及时间控制'],['goal','学习目标'],['target_rating','目标等级分']],
-      [['weaknesses','自认为薄弱的环节'],['minutes_per_day','每天可投入分钟数'],['methods','学习方式偏好（逗号分隔）'],['explanation','希望讲解的详细程度']],
-      [['white_openings','常用执白开局'],['black_openings','常用执黑开局'],['time_control','常用时间控制'],['notes','其他需求']]];let step=0;
-    const panel=el('section',null,'card learning-questionnaire');host.replaceChildren(panel);
-    function draw(){panel.replaceChildren(el('h2',`学习需求 ${step+1}/3`),el('p','均可留空、填写“不知道”或跳过。自评与系统实战统计分开保存。','muted'));
-      for(const [key,title] of groups[step]){const label=el('label',title);const field=el('input');field.value=Array.isArray(state[key])?state[key].join(', '):state[key]??'';field.maxLength=key==='notes'?1000:key==='goal'?500:300;
-        if(key==='minutes_per_day'){field.type='number';field.min=1;field.max=480;}
-        field.oninput=()=>state[key]=key==='minutes_per_day'?(field.value?Number(field.value):null):key==='methods'?field.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean):field.value;
-        label.append(field);panel.append(label);}
-      const platform=el('a','平台用户名与别名请在设置中管理','btn sm');platform.href='#/settings';panel.append(platform);
-      const controls=el('div',null,'learning-actions');if(step){const prev=el('button','上一步','btn');prev.onclick=()=>{step--;draw();};controls.append(prev);}
-      const busy=value=>{for(const node of panel.querySelectorAll('input,button'))node.disabled=value};
-      const next=el('button',step===2?'保存并查看学习建议':'下一步','btn primary');next.onclick=async()=>{if(step<2){step++;draw();return;}if(next.disabled)return;busy(true);try{
-        const saved=await api('/api/learning-v5/preferences',{...state,revision:current.revision},'PUT');
-        panel.replaceChildren(el('h2','学习需求已保存'),el('p',saved.plan_action));
-        const plan=el('button','预览初始训练计划','btn primary');plan.onclick=async()=>{if(plan.disabled)return;plan.disabled=true;try{
-          const draft=await api('/api/training/plan/preview',{goal:state.goal||undefined,daily_count:state.minutes_per_day?Math.max(1,Math.min(30,Math.floor(state.minutes_per_day/3))):undefined});panel.append(el('p','每日题数按约每题 3 分钟估算，可在训练页调整；不是能力测量。','muted'),window.TrainingPage.proposalCard(draft,()=>plan.disabled=true));
-        }catch(e){plan.disabled=false;alert(e.message);}};panel.append(plan);
-      }catch(e){busy(false);alert(e.message);}};controls.append(next);
-      const skip=el('button','暂时跳过','btn');skip.onclick=async()=>{if(skip.disabled)return;busy(true);try{await api('/api/learning-v5/preferences',{...current.answers,revision:current.revision,skipped:true},'PUT');panel.replaceChildren(el('p','已跳过，可随时在首页重新填写。'));}catch(e){busy(false);alert(e.message);}};controls.append(skip);panel.append(controls);
-    }draw();
+    const a={...current.answers},panel=el('section',null,'card learning-questionnaire');host.replaceChildren(panel);
+    panel.append(el('h2','先认识你'),el('p','只需三项，也可跳过。保存不会生成或替换计划。'));
+    const field=(parent,key,title,options=null)=>{const l=el('label',title),f=el(options?'select':'input');if(options)for(const x of options)f.add(new Option(x,x));if(options&&a[key]&&!options.includes(a[key]))f.add(new Option(a[key],a[key]));f.value=a[key]??(options?'不知道':'');if(key==='minutes_per_day'){f.type='number';f.min=1;f.max=480;}f.oninput=()=>a[key]=key==='minutes_per_day'?(f.value?Number(f.value):null):f.value;l.append(f);parent.append(l);return f;};
+    field(panel,'level','当前水平',['不知道','从零开始','会下棋，想少漏子','有棋谱，想系统复盘']);field(panel,'goal','学习目标');field(panel,'minutes_per_day','每天可投入分钟数');
+    const more=el('details');more.append(el('summary','可选：开局和学习偏好'));for(const [k,t]of [['white_openings','常用执白开局'],['black_openings','执黑应对'],['weaknesses','薄弱环节'],['time_control','常用时限'],['notes','其他偏好']])field(more,k,t);panel.append(more);
+    const go=el('button','保存学习档案','btn primary'),skip=el('button','暂时跳过','btn');panel.append(go,skip);
+    async function write(skipped){go.disabled=skip.disabled=true;try{const d=await api('/api/learning-v5/preferences',{...(skipped?current.answers:a),revision:current.revision,skipped},'PUT');panel.replaceChildren(el('h2',skipped?'已跳过，可以自由学习':'学习档案已保存'),el('p',[d.answers.level,d.answers.goal,d.answers.minutes_per_day?d.answers.minutes_per_day+' 分钟/天':''].filter(Boolean).join(' · ')||'可随时补填'));const c=el('button','请教练为我制定计划','btn primary');c.onclick=()=>AcademyExperience.ask('请根据我的学习档案制定一份可执行的混合学习计划。我的目标：'+(d.answers.goal||'从基础开始')+'；每天 '+(d.answers.minutes_per_day||'未指定')+' 分钟。');const l=el('a','先自由探索','btn');l.href='#/first-game';panel.append(el('p','当前计划不变。要调整时可再请教练。'),c,l);}catch(e){go.disabled=skip.disabled=false;panel.append(el('p',e.message));}}
+    skip.onclick=()=>write(true);go.onclick=()=>{if(!panel.querySelector('input[type=number]').reportValidity())return;write(false)};
   }
   async function home(host,onSummary){
     // 新用户问卷在推荐练习下方展开，可跳过或收起。

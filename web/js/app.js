@@ -150,6 +150,11 @@
     [/^#\/practice(?:\?.*)?$/, viewPractice],
     [/^#\/analysis$/, () => window.AnalysisBoard.render(app)],
     [/^#\/review(?:\?.*)?$/, viewReview],
+    [/^#\/diagnostics$/,()=>AcademyExperience.diagnostics(app)],
+    [/^#\/study-plan(?:\?.*)?$/,()=>AcademyPlans.render(app)],
+    [/^#\/growth$/,()=>AcademyPlans.growth(app)],
+    [/^#\/play(?:\?.*)?$/,()=>AcademyPlay.render(app)],
+    [/^#\/repertoire(?:\?.*)?$/,()=>AcademyPlay.library(app)],
     [/^#\/profile$/, () => window.CoachProfile.render(app)],
     [/^#\/training(?:\?.*)?$/, () => window.TrainingPage.render(app,openPuzzleModal)],
   ];
@@ -216,7 +221,7 @@
       if (m) {
         current.setAttribute("aria-busy", "true");
         try {
-          await fn(...m.slice(1));
+          await fn(...m.slice(1));if(current.isConnected)AcademyExperience.after(current,document.body.dataset.route).catch(e=>console.warn("学习引导暂不可用"));
         } catch (e) {
           if (current === app) {
             document.body.classList.remove("learning-mode");

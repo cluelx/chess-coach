@@ -753,7 +753,7 @@
       }else{const count=log.querySelectorAll('.coach-msg').length;if(count!==c.total)await restore(true);busy();}
     }
   }catch(e){status.textContent=e.message;}finally{pollBusy=false;}}
-  window.CoachChat={mount,restore,captureContext,renderMarkdown:markdown};
+  window.CoachChat={mount,restore,captureContext,renderMarkdown:markdown,draft(text){captureContext(location.hash);input.value=String(text).slice(0,6000);autosize();if(!full)location.hash='#/agent';setTimeout(()=>input.focus(),150);}};
   window.addEventListener('coach-library-changed',({detail:{id,event}})=>{
     if(['favorite','unfavorite','deleted'].includes(event)){const mark=states[id]??={};mark.favorite=event==='favorite';refreshMarks(id);}
   });window.addEventListener('learning-jobs-changed',poll);setInterval(()=>{if(!root.hidden)poll();},2000);

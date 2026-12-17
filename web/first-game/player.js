@@ -37,7 +37,8 @@
       " "+m.uci.slice(0,2)+(m.capture?" × ":" → ")+m.uci.slice(2,4)+
       (m.uci.length>4?" ＝ "+names[m.uci[4]]:"");
   }
-  function build(target,data,pieces) {
+  function build(target,data,pieces,resume=null) {
+    let pendingSave=Promise.resolve();
     const chapters=data.chapters;
     if(data.schema!==1 || !chapters?.length)throw Error("这份课程数据不完整。");
     let section=0,step=0;
@@ -126,6 +127,7 @@
       const redraw=section!==s||!list.children.length;
       const ch=chapters[s],m=ch.moves[p-1],state=m||ch;
       section=s;step=p;
+      if(global.AcademyExperience){pendingSave=pendingSave.catch(()=>{}).then(()=>global.AcademyExperience.save('position','first-game',{section:s,step:p})).catch(e=>{if(target.isConnected)global.AcademyExperience.err(target,e)});}
       if(redraw)prepare(ch);
       target.dataset.section=String(s);target.dataset.ply=String(p);
       target.dataset.fen=state.fen;
@@ -160,7 +162,8 @@
         e.preventDefault();e.key==="ArrowRight"?forward():back();
       } else if(e.key==="Home"){e.preventDefault();go(section,0);}
     });
-    go(0,0);
+    const sr=Number.isInteger(resume?.section)&&resume.section>=0&&resume.section<chapters.length?resume.section:0;
+    go(sr,Number.isInteger(resume?.step)&&resume.step>=0&&resume.step<=chapters[sr].moves.length?resume.step:0);
   }
   async function mount(host,options={}) {
     const slot=node("article","fg-lesson");slot.setAttribute("aria-label","国际象棋入门");
@@ -173,7 +176,8 @@
         data=await r.json();
       }
       if(slot.parentNode!==host)return;
-      build(slot,data,options.pieces);
+      const resume=global.AcademyExperience?await global.AcademyExperience.read('position','first-game').catch(()=>null):null;
+      if(slot.isConnected)build(slot,data,options.pieces,resume);
     } catch (err) {
       if(slot.parentNode!==host)return;
       slot.replaceChildren(node("p","fg-body","无法打开这节课。"+err.message));

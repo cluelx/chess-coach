@@ -149,6 +149,8 @@ app.include_router(game_import_router)
 app.include_router(analysis_board.router)
 from .learning_api import router as learning_v5_router
 app.include_router(learning_v5_router)
+from .academy import router as academy_router
+app.include_router(academy_router)
 from .desktop_api import router as desktop_router
 if paths.is_desktop():
     app.include_router(desktop_router)
