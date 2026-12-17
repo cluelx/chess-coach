@@ -135,7 +135,9 @@
   const routes = [
     [/^#\/video$/, () => window.DesktopMedia.render(app)],
     [/^#\/home$/, viewHome],
-    [/^#\/first-game$/, () => window.FirstGame.mount(app)],
+    [/^#\/first-game(?:\?.*)?$/, () => window.FirstGame.mount(app)],
+    [/^#\/task-puzzle\?.+$/,()=>AcademyPlans.puzzle(app,openPuzzleModal)],
+    [/^#\/study-material\?.+$/,()=>AcademyPlans.material(app)],
     [/^#\/learning$/, () => {location.hash='#/agent';}],
     [/^#\/agent$/, () => window.CoachChat.mount(app)],
     [/^#\/learning-plan$/, () => window.LearningSystem.renderTasks(app)],
@@ -2019,7 +2021,7 @@
         fb.textContent=result.correct?'独立完成，已记录耗时并更新复习与计划进度。':result.solved?'已完成；本次有错误或使用提示，将安排短间隔复习。':'本题未完成，错误和耗时已记录，可稍后复习。';
         if(result.stats){state.boot.stats=result.stats;state.boot.progress=result.progress;renderWho();}
         if(result.status==='viewed')fb.textContent='已查看完整解答，不计解题完成。可逐步演示或从头重做。';
-        completed();answer.open=result.status==='viewed';opts.onDone?.(result.solved);opts.onResult?.(result);
+        completed();answer.open=result.status==='viewed';opts.onDone?.(result.solved);opts.onResult?.({...result,session_id:tracker.id});
       };
       let busy=false;
       const action=async(kind,uci=null,requestId=window.TrainingTracker.requestId())=>{

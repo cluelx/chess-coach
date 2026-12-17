@@ -1,0 +1,129 @@
+"""Revisioned, local, opt-in study plans. The model can propose; only UI can adopt."""
+import copy, hashlib, json, time, uuid
+from datetime import date,timedelta
+from urllib.parse import urlsplit, quote
+from fastapi import APIRouter,HTTPException
+from pydantic import BaseModel,Field
+from . import db,training,learning_system as ls
+from .academy import get,save,init,entries,event
+router=APIRouter(prefix='/api/academy')
+def tok():return uuid.uuid4().hex
+def catalog(lid):
+    rows=[]
+    def add(key,kind,title,route,**extra):rows.append(dict(key=key,kind=kind,title=title,route=route,**extra))
+    for i,title in [(0,'第一盘棋'),(8,'将军与应将'),(9,'将死'),(11,'王车易位'),(13,'兵升变'),(14,'短对局逐步回放')]:
+        add('course:'+str(i),'course',title,'#/first-game?section='+str(i))
+    for key,title in [('italian','意大利开局'),('london','伦敦体系'),('queens','后兵开局')]:add('opening:'+key,'opening',title,'#/repertoire?line='+key)
+    add('play:start','play','从初始局面执白与入门电脑实战','#/play?side=white&difficulty=gentle')
+    add('review:after','review','复盘刚保存的电脑对局','#/review',requires='saved-game')
+    add('test:understanding','assessment','口述对方的威胁并完成棋力小测','#/diagnostics')
+    for r in db.query('SELECT id,rating FROM puzzle ORDER BY id LIMIT 12'):
+        add('puzzle:'+r['id'],'puzzle','固定战术题 '+r['id'],'#/task-puzzle?key='+quote('lichess:'+r['id']),puzzle_key='lichess:'+r['id'],rating=r['rating'])
+    for r in db.query('SELECT id,puzzle FROM training_personal WHERE learner_id=? AND active=1 ORDER BY updated_at DESC LIMIT 8',(lid,)):
+        add('error:'+r['id'],'personal','个人复盘失误 · '+r['id'][:8],'#/task-puzzle?key='+quote('personal:'+r['id']),puzzle_key='personal:'+r['id'])
+    for r in db.query('SELECT id,kind,title,url FROM learning_resource WHERE learner_id=? ORDER BY created_at DESC LIMIT 90',(lid,)):
+        kind=r['kind'];url=r['url'] or ''
+        if url:
+            u=urlsplit(url)
+            if u.scheme not in ('http','https') or not u.hostname or u.username or u.password:continue
+            add('resource:'+r['id'],kind,r['title'],url,network='打开时需联网，当前未验证可访问性')
+        elif kind in ('tutorial','course','game','article','knowledge','engine','puzzle'):
+            add('resource:'+r['id'],kind,r['title'],'#/study-material?id='+r['id'])
+    return rows
+def current(c,lid):return get(c,lid,'curriculum','index',{'revision':0,'active':None,'draft':None})
+def overview(lid):
+    with db.db() as c:
+        init(c);idx=current(c,lid);return {**idx,'draft':get(c,lid,'curriculum-version',idx['draft']) if idx['draft'] else None,'active':get(c,lid,'curriculum-version',idx['active']) if idx['active'] else None,'statuses':{x['ref']:x['value'] for x in entries(c,lid,'task-status',500)},'versions':[{'id':x['ref'],'title':x['value']['title'],'revision':x['value']['revision']} for x in entries(c,lid,'curriculum-version',60)]}
+def make_draft(lid,title,rows,base_revision,source='coach'):
+    if not isinstance(title,str) or not title.strip() or len(title)>180 or not 1<=len(rows)<=160:raise ValueError('计划需要标题及 1–160 个具体任务')
+    pool={x['key']:x for x in catalog(lid)}
+    with db.db() as c:
+        init(c);c.execute('BEGIN IMMEDIATE');idx=current(c,lid)
+        if idx['revision']!=base_revision:raise ValueError('计划已更新，请重开后修改')
+        prior=get(c,lid,'curriculum-version',idx['draft'] or idx['active'] or '',{})
+        old={t['id']:t for t in prior.get('tasks',[])};tasks=[];seen=set()
+        for item in rows:
+            ref=item['key'];material=pool.get(ref)
+            token=item.get('id')
+            if token and token not in old:raise ValueError('未知原任务标识')
+            if not material and token and old[token]['key']==ref:material=old[token]['material']
+            if not material:raise ValueError('资料未在可用清单中：'+str(ref)[:65])
+            tid=token if token and old[token]['key']==ref else tok()
+            if tid in seen:raise ValueError('任务身份重复')
+            seen.add(tid)
+            day,mins=item['day'],item['minutes'];goal=item['goal']
+            if type(day)!=int or not 1<=day<=90 or type(mins)!=int or not 1<=mins<=480 or not isinstance(goal,str) or not 1<=len(goal.strip())<=350:raise ValueError('请填写合理的天数、分钟和任务目标')
+            tasks.append(dict(id=tid,key=ref,material=material,day=day,minutes=mins,goal=goal.strip()))
+        ref=tok();v=dict(id=ref,title=title.strip(),revision=idx['revision']+1,source=source,tasks=tasks,created=time.time(),start=prior.get('start') or date.today().isoformat())
+        save(c,lid,'curriculum-version',ref,v);idx.update(draft=ref,revision=v['revision']);save(c,lid,'curriculum','index',idx);return v
+class Draft(BaseModel):
+    title:str=Field(min_length=1,max_length=180)
+    tasks:list[dict]=Field(min_length=1,max_length=160)
+    base_revision:int=Field(ge=0)
+class Confirm(BaseModel):
+    confirmed:bool=False
+class Outcome(BaseModel):
+    value:str
+    receipt:str=''
+def need(value):
+    if not value:raise HTTPException(409,'此操作需要明确确认')
+@router.get('/catalog')
+def materials():return {'items':catalog(db.local_learner_id())}
+@router.get('/plans')
+def plans():return overview(db.local_learner_id())
+@router.get('/plans/{ref}')
+def version(ref:str):
+    with db.db() as c:
+        init(c);v=get(c,db.local_learner_id(),'curriculum-version',ref)
+        if not v:raise HTTPException(404,'版本不存在')
+        return v
+@router.post('/plans')
+def draft(x:Draft):
+    try:return make_draft(db.local_learner_id(),x.title,x.tasks,x.base_revision,'edited')
+    except (ValueError,KeyError,TypeError) as e:raise HTTPException(409,str(e)) from e
+@router.post('/plans/{ref}/adopt')
+def adopt(ref:str,body:Confirm):
+    need(body.confirmed);lid=db.local_learner_id()
+    with db.db() as c:
+        init(c);c.execute('BEGIN IMMEDIATE');idx=current(c,lid)
+        if idx['active']==ref:return {'active':ref,'reused':True}
+        if idx['draft']!=ref:raise HTTPException(409,'只可采用当前完整草稿')
+        idx.update(active=ref,draft=None);save(c,lid,'curriculum','index',idx);event(c,lid,'adopt:'+ref,'adopt',ref,{});return {'active':ref}
+def locate(lid,tid,ref):
+    with db.db() as c:
+        init(c);v=get(c,lid,'curriculum-version',ref,{})
+        t=next((x for x in v.get('tasks',[]) if x['id']==tid),None)
+        if not t:raise HTTPException(404,'原任务或版本不存在')
+        return t
+@router.get('/plans/{ref}/tasks/{tid}')
+def resolve(ref:str,tid:str):
+    lid=db.local_learner_id();t=locate(lid,tid,ref);m=t['material'];versioned=next((r for r in catalog(lid) if r['key']==t['key']),None)
+    if not versioned and t['key'].startswith('resource:'):
+        try:row=ls.get_resource(lid,t['key'][9:]);versioned=m if row else None
+        except ValueError:pass
+    if not versioned:return {'ready':False,'reason':'原资料暂不可用，可替换或重查；学习记录保留。'}
+    if m.get('requires')=='saved-game':
+        with db.db() as c:
+            game=get(c,lid,'play','last-finished')
+            if not game:return {'ready':False,'reason':'先完成并保存电脑对局，再回到这里复盘。'}
+            return {'ready':True,'route':'#/play?game='+game['id']}
+    return {'ready':True,**versioned}
+@router.post('/plans/{ref}/tasks/{tid}')
+def outcome(ref:str,tid:str,body:Outcome):
+    lid=db.local_learner_id();t=locate(lid,tid,ref)
+    if body.value not in ('completed','skipped','pending'):raise HTTPException(400,'无效状态')
+    with db.db() as c:
+        init(c);c.execute('BEGIN IMMEDIATE')
+        if current(c,lid)['active']!=ref:raise HTTPException(409,'历史计划只读')
+        old=get(c,lid,'task-status',tid,{'value':'pending'})
+        if old['value']==body.value:return old
+        if old['value']=='completed':raise HTTPException(409,'已完成记录保留，可单独重练')
+        if body.value=='completed' and t['material']['kind'] in ('puzzle','personal'):
+            row=c.execute("SELECT puzzle_key,status,correct,errors,hints FROM training_session WHERE learner_id=? AND id=?",(lid,body.receipt)).fetchone()
+            if not row or row['puzzle_key']!=t['material']['puzzle_key'] or row['status']!='completed':raise HTTPException(409,'须实际做完此题，只看解答不计完成')
+        if body.value=='completed' and t['material']['kind']=='play':
+            game=get(c,lid,'game',body.receipt)
+            if not game or not game.get('saved') or not game.get('moves'):raise HTTPException(409,'先完成并保存有效对局')
+        state={'value':body.value,'when':time.time(),'receipt':body.receipt};save(c,lid,'task-status',tid,state)
+        event(c,lid,'task:'+tid+':'+body.value,'task',tid,state);return state
+

@@ -151,6 +151,8 @@ from .learning_api import router as learning_v5_router
 app.include_router(learning_v5_router)
 from .academy import router as academy_router
 app.include_router(academy_router)
+from .academy_plans import router as academy_plan_router
+app.include_router(academy_plan_router)
 from .desktop_api import router as desktop_router
 if paths.is_desktop():
     app.include_router(desktop_router)

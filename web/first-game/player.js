@@ -177,7 +177,8 @@
       }
       if(slot.parentNode!==host)return;
       const resume=global.AcademyExperience?await global.AcademyExperience.read('position','first-game').catch(()=>null):null;
-      if(slot.isConnected)build(slot,data,options.pieces,resume);
+      const raw=new URLSearchParams(location.hash.split('?')[1]||'').get('section');const initial=raw!==null&&/^[0-9]{1,2}$/.test(raw)?{section:Number(raw),step:0}:resume;
+      if(slot.isConnected)build(slot,data,options.pieces,initial);
     } catch (err) {
       if(slot.parentNode!==host)return;
       slot.replaceChildren(node("p","fg-body","无法打开这节课。"+err.message));

@@ -576,6 +576,18 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
     add('propose_plan_update','提出训练计划调整草案，返回证据并显示用户确认按钮；不写入计划、不自动应用。',
         {'goal':{'type':'string','maxLength':500},'daily_count':{'type':'integer','minimum':1,'maximum':30},'days':{'type':'integer','minimum':1,'maximum':28},
          'themes':{'type':'array','items':{'type':'string'},'maxItems':10},'rating_min':{'type':'integer'},'rating_max':{'type':'integer'}},[],propose)
+    from . import academy_plans as study
+    async def study_sources(args):
+        data=study.overview(lid)
+        tasks=(data['draft'] or data['active'] or {}).get('tasks',[])
+        return {'revision':data['revision'],'sources':study.catalog(lid),'current_tasks':[{k:x[k] for k in ('id','day','goal','minutes','key')} for x in tasks],'preferences':learning_store.preferences(lid).get('answers',{})}
+    add('get_study_materials','读取学习档案、已有混合计划与真实材料键。制定、调整前先调用；不执行学习任务。',{},[],study_sources)
+    async def study_draft(args):
+        v=study.make_draft(lid,args['title'],args['tasks'],args['base_revision'])
+        emit_ui({'action':'propose_curriculum','ref':v['id'],'title':v['title']})
+        return {'status':'draft_only','id':v['id'],'days':max(x['day'] for x in v['tasks']),'task_count':len(v['tasks']),'message':'已保存完整草稿，等待用户整份确认。'}
+    add('draft_study_plan','根据用户意图创建完整混合计划草稿。仅使用已查到的 key，局部调整沿用未变任务 id；不采用。',
+        {'title':{'type':'string','maxLength':180},'base_revision':{'type':'integer','minimum':0},'tasks':{'type':'array','minItems':1,'maxItems':160,'items':{'type':'object','properties':{'id':{'type':'string'},'day':{'type':'integer','minimum':1,'maximum':90},'key':{'type':'string'},'goal':{'type':'string','maxLength':350},'minutes':{'type':'integer','minimum':1,'maximum':480}},'required':['day','key','goal','minutes'],'additionalProperties':False}}},['title','base_revision','tasks'],study_draft)
     async def ui(args):
         action=args["action"]
         # A model may express "jump within this PV" using jump_ply + role.
@@ -877,6 +889,8 @@ async def ask(body:Ask):
             if archive_only:
                 visible={'get_conversation_message'}
                 budget.archive_only=True
+            study_intent=bool(re.search('制定|制订|学习计划|混合计划|第二天|周末休息|调整计划|今天学什么|几周计划|本周计划|一周计划',body.message))
+            if study_intent and visible is not None:visible=visible|{'get_study_materials','draft_study_plan'}
             server,names=register_tools(context,record,emit_ui,lid,budget,collect,body.resource_scope,visible,candidates,ratings)
             native=[] if archive_only or body.resource_scope=='local' else ['WebSearch','WebFetch']
             if bili_only and native and not re.search('字幕|原文|详细阅读|逐个核实|深度|精读|https?://',body.message+body.research_plan):
@@ -886,7 +900,7 @@ async def ask(body:Ask):
             options=CodeBuddyAgentOptions(**sdk_options, model=MODEL,tools=native,allowed_tools=[*names,*native],mcp_servers={'personal-coach':server},
                 hooks={'PreToolUse':[HookMatcher(hooks=[before_native])],'PostToolUse':[HookMatcher(hooks=[after_native])]},
                 setting_sources=[],permission_mode='dontAsk',persist_session=False,include_partial_messages=True,
-                max_turns=36 if research else 12,request_timeout_ms=timeout*1000,system_prompt=COACH_PROMPT + ("\n此精简版不支持新增视频教程。" if paths.is_desktop() and not paths.has_video_pipeline() else ""))
+                max_turns=36 if research else 12,request_timeout_ms=timeout*1000,system_prompt=COACH_PROMPT + '\n优先直接满足当前意图。计划、教程、视频与单着答疑不同。对制订或编辑混合学习计划，先 get_study_materials，再 draft_study_plan，只输出草稿摘要；不自动采用。追问为何安排时只解释，不写草案。找视频直接提供可核实链接，绝不自动转换；学开局给有顺序、合法棋谱与典型局面的教程；单着问题简短回答，不堆资料。' + ("\n此精简版不支持新增视频教程。" if paths.is_desktop() and not paths.has_video_pipeline() else ""))
             record('configuration',model=MODEL,allowed_tools=[*names,*native],resource_scope=body.resource_scope,timeout_s=timeout,persist_session=False)
             payload={'history':history,'message':body.message,'resource_scope':body.resource_scope,
                      'user_resources':user_resources,'context':cc.page_snapshot(context)}

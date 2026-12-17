@@ -1,5 +1,5 @@
 """Training API; all plan and review-state edits require explicit confirmation."""
-from fastapi import APIRouter,HTTPException
+from fastapi import APIRouter,HTTPException,Query
 import json
 from pydantic import BaseModel,Field
 from . import db,training
@@ -43,6 +43,10 @@ def move(session_id:str,body:ActionIn):
 def session_history(session_id:str):
     if not db.one('SELECT id FROM training_session WHERE id=? AND learner_id=?',(session_id,db.local_learner_id())):raise HTTPException(404,'练习会话不存在')
     return {'items':[{**dict(r),'response':json.loads(r['response'])} for r in db.query('SELECT * FROM training_answer WHERE session_id=? ORDER BY created_at',(session_id,))]}
+
+
+@router.get('/exercise')
+def named_exercise(key:str=Query(min_length=1,max_length=150)):return run(training.exercise,key)
 
 
 @router.get('/meta')

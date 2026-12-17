@@ -1,0 +1,12 @@
+const {run,assert,output}=require('./fixture.cjs');
+run('curriculum',async(s,p)=>{
+ const cards=(await s.call('/api/academy/catalog')).items,refs=['course:8','puzzle:','play:start','review:after'];const tasks=refs.map((k,i)=>({day:1+Math.floor(i/2),key:cards.find(c=>c.key.startsWith(k)).key,goal:['识别将军','练习计算','保存实战','回看本盘'][i],minutes:5}));
+ const v=await s.call('/api/academy/plans',{title:'两天减少漏子',base_revision:0,tasks});assert.ok(!(await s.call('/api/academy/plans')).active);
+ await s.route('study-plan?version='+v.id);await p.getByRole('button',{name:'确认采用整份计划'}).click();await p.getByText(/版本 1 · 执行中/).waitFor();await s.call('/api/academy/plans/'+v.id+'/adopt',{confirmed:true});
+ let d=await s.call('/api/academy/plans');assert.equal(d.active.tasks.length,4);const first=p.locator('.academy-work section').filter({hasText:'识别将军'}).first();await first.getByRole('button',{name:'打开具体材料'}).click();
+ await p.waitForFunction(()=>document.querySelector('.fg-lesson')?.dataset.section==='8');await s.route('study-plan?version='+v.id);await first.getByRole('button',{name:'确认学完'}).click();await first.getByRole('button',{name:'回看材料'}).waitFor();await s.shot('experience','mixed-plan');
+ assert.ok(!(await s.call('/api/academy/plans/'+v.id+'/tasks/'+v.tasks[3].id)).ready);const second=p.locator('.academy-work section').filter({hasText:'练习计算'}).first();await second.getByRole('button',{name:'打开具体材料'}).click();const dlg=p.getByRole('dialog',{name:'战术练习'});await dlg.waitFor();
+ await p.waitForFunction(()=>window.__cc?.expect());await dlg.getByRole('button',{name:'查看完整解答'}).click();await dlg.getByText(/不计解题完成/).waitFor();await dlg.getByRole('button',{name:'演示下一步'}).click();await dlg.getByRole('button',{name:'关闭'}).click();assert.equal((await s.call('/api/academy/plans')).statuses[v.tasks[1].id],undefined);
+ const rows=v.tasks.map(({id,key,day,minutes,goal},i)=>({id,key,day:i===3?3:day,minutes,goal}));const v2=await s.call('/api/academy/plans',{title:v.title,base_revision:1,tasks:rows});await s.call('/api/academy/plans/'+v2.id+'/adopt',{confirmed:true});assert.equal((await s.call('/api/academy/plans')).statuses[v.tasks[0].id].value,'completed');
+ assert.equal((await s.call('/api/academy/plans/'+v.id)).tasks[3].day,2);output('curriculum-journey'+(s.native?'-desktop':''),{concreteTaskKinds:4,stableRevision:true,noAutoAdoption:true,completedSurvivesEdit:true,noDoubleCount:true,viewingAnswerDidNotCredit:true,prerequisiteCheck:true});
+},{native:process.argv.includes('--native')}).catch(e=>{console.error(e.stack);process.exitCode=1});
