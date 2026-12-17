@@ -10,17 +10,17 @@ const read=async(k,id)=>(await api('/notes/'+k+'/'+encodeURIComponent(id))).valu
 const save=(k,id,value)=>api('/notes/'+k+'/'+encodeURIComponent(id),{value},'PUT');
 const page=(root,title,lead)=>{root.replaceChildren();const section=n('section',null,'academy-work academy-deck');section.append(n('h1',title),n('p',lead,'lead'));root.append(section);return section};
 const routes={home:'从「继续学习」开始，或向私人教练提一个问题。',agent:'只问当前问题即可。查看计划与转换视频都需要你确认。',library:'先选主题或难度。做错可继续，查看答案不会记为完成。',practice:'先看轮到哪方，再点击或拖动棋子。',training:'已完成的题目仍在原计划中，点击题号可以重做。',review:'粘贴 PGN 后，在逐步对照中查看双方非一选，或先自己尝试。','first-game':'点击棋谱切换局面；按左右方向键切换步骤。',courses:'任选一章，从当前着法开始。','game-import':'导入 PGN 后区分执黑和执白，再开始复盘。',play:'选难度和执子方；从开局或合法 FEN 都能开始。',video:'先看原片，需要棋谱时再主动转换。',openings:'从典型局面开始，学会一条变化再练习。'};
-let mode='simple';
+let mode='simple';function applyDensity(root){document.documentElement.dataset.learningMode=mode;for(const e of root.querySelectorAll('details[data-mode-detail]'))e.open=mode==='pro';}
 async function after(root,route){
  if(!root.isConnected)return;
  const [pref,help]=await Promise.all([read('view','density'),read('help',route.replace(/[^\w-]/g,'')||'home')]);
  if(!root.isConnected)return;mode=pref?.mode==='pro'?'pro':'simple';document.documentElement.dataset.learningMode=mode;
  if(!routes[route])return;const box=n('details',null,'academy-help'),sum=n('summary','本页指南'),p=n('p',routes[route]);
- box.open=!help?.seen;box.append(sum,p,button('知道了',async()=>{box.open=false;await save('help',route,{seen:true})}),button(mode==='pro'?'切换简洁模式':'切换专业模式',async b=>{mode=mode==='pro'?'simple':'pro';await save('view','density',{mode});document.documentElement.dataset.learningMode=mode;b.textContent=mode==='pro'?'切换简洁模式':'切换专业模式'}));root.append(box);
+ box.open=!help?.seen;box.append(sum,p,button('知道了',async()=>{box.open=false;await save('help',route,{seen:true})}),button(mode==='pro'?'切换简洁模式':'切换专业模式',async b=>{mode=mode==='pro'?'simple':'pro';await save('view','density',{mode});applyDensity(root);b.textContent=mode==='pro'?'切换简洁模式':'切换专业模式'}));root.append(box);const detail=n('details',null,'academy-help');detail.dataset.modeDetail='1';detail.append(n('summary','专业信息与记录'),link('查看实际训练样本','#/growth'),link('查看棋局分析','#/review'),link('查看学习版本','#/study-plan'));root.append(detail);applyDensity(root);
 }
 function ask(text){window.CoachChat?.draft(text);}
 async function desk(host){
- const welcome=n('section',null,'desk-progress academy-deck');welcome.append(n('h2','继续学习'),n('p','读一节、练一题，或告诉教练你今天想学什么。'));const buttons=n('nav');buttons.append(link('国际象棋入门','#/first-game'),link('私人教练','#/agent'),link('学习计划','#/study-plan'),link('自选诊断','#/diagnostics'),link('电脑对局','#/play'),link('个人开局库','#/repertoire'),link('成长记录','#/growth'));welcome.append(buttons);host.prepend(welcome);
+ const welcome=n('section',null,'desk-progress academy-deck');welcome.append(n('h2','继续学习'),n('p','读一节、练一题，或告诉教练你今天想学什么。'));const buttons=n('nav');buttons.append(link('国际象棋入门','#/first-game'),link('私人教练','#/agent'),link('学习计划','#/study-plan'),link('自选诊断','#/diagnostics'),link('电脑对局','#/play'),link('个人开局库','#/repertoire'),link('成长记录','#/growth'),link('教练成果','#/study-works'));welcome.append(buttons);host.prepend(welcome);
  const x=await read('position','first-game');if(x?.section!=null&&welcome.isConnected)buttons.firstChild.textContent='继续入门课 · 第 '+(x.section+1)+' 节';
  window.AcademyPlans?.home(welcome);
 }

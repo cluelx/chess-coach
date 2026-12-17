@@ -671,6 +671,7 @@
     (lastBody||log).append(b);return expected;
   }
   function applyUI(cmd,expected){
+    if(cmd.action==='propose_work'){if(/^[a-f0-9]{32}$/.test(cmd.ref)){const a=make('a','打开教练成果 · '+cmd.title,'btn primary');a.href='#/study-works?id='+cmd.ref;log.append(a)}return expected;}
     if(cmd.action==='propose_curriculum'){const entry=make('a','打开计划草稿 · '+cmd.title,'btn primary');if(/^[a-f0-9]{32}$/.test(cmd.ref)){entry.href='#/study-plan?version='+cmd.ref;log.append(entry)}return expected;}
     if(cmd.action==='propose_plan_update'){log.append(window.TrainingPage.proposalCard(cmd.proposal,()=>status.textContent='已确认训练计划。'));return expected;}
     if(cmd.action==='propose_resource_task'){log.append(resourceCard(cmd.proposal.resource,{conversationId:()=>conversationId,proposal:cmd.proposal}));return expected;}

@@ -23,12 +23,9 @@ suite('study',async({s,p,pass,capture,metrics,observe,native})=>{
    }
    throw Error('fixture unexpectedly long');
  }
- await label('自评水平（可选）').fill('初学者');await label('学习目标').fill('减少一步漏杀，先看对方威胁');
- await btn('下一步').click();await label('每天可投入分钟数').fill('15');
- await btn('上一步').click();assert.equal(await label('学习目标').inputValue(),'减少一步漏杀，先看对方威胁');await btn('下一步').click();await btn('下一步').click();
- await label('常用执白开局').fill('意大利开局');await btn('保存并查看学习建议').click();await btn('预览初始训练计划').click();
- await p.locator('.training-proposal').first().waitFor();assert.equal((await s.call('/api/learning-v5/preferences')).answers.minutes_per_day,15);
- assert.ok(!(await s.call('/api/training/plan')).plan);pass('新用户三步问卷、数据回填、保存，预览草案不生效');
+ await label('当前水平').selectOption('从零开始');await label('学习目标').fill('减少一步漏杀，先看对方威胁');await label('每天可投入分钟数').fill('15');await btn('保存学习档案').click();await btn('请教练为我制定计划').waitFor();
+ assert.equal((await s.call('/api/learning-v5/preferences')).answers.minutes_per_day,15);
+ assert.ok(!(await s.call('/api/training/plan')).plan);assert.equal((await s.call('/api/academy/plans')).active,null);pass('新用户三项档案、时间保存、教练邀约独立；两个计划系统均无自动采用');
  await s.route('training','.training-form');
  const inputs=p.locator('.training-form input');
  for(const [i,value] of ['练习一步杀','1','2','mateIn1','400','1600'].entries())await inputs.nth(i).fill(value);

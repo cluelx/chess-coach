@@ -576,7 +576,17 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
     add('propose_plan_update','提出训练计划调整草案，返回证据并显示用户确认按钮；不写入计划、不自动应用。',
         {'goal':{'type':'string','maxLength':500},'daily_count':{'type':'integer','minimum':1,'maximum':30},'days':{'type':'integer','minimum':1,'maximum':28},
          'themes':{'type':'array','items':{'type':'string'},'maxItems':10},'rating_min':{'type':'integer'},'rating_max':{'type':'integer'}},[],propose)
-    from . import academy_plans as study
+    from . import academy_plans as study,academy_works as works
+    async def get_work(args):
+        if not args.get('work_id'):return works.works()
+        return works.work(args['work_id'],0)
+    add('read_teaching_work','读取本地教程、研究或报告；仅用户需要创建或修改时使用。',{'work_id':{'type':'string'}},[],get_work)
+    async def write_work(args):
+        doc=works.propose(lid,works.Proposal(**args))
+        emit_ui({'action':'propose_work','ref':doc['id'],'title':doc['title']})
+        return {'status':'draft_only','title':doc['title'],'revision':doc['version'],'changed':len(doc['changed']),'sections':len(doc['parts'])}
+    part_fields={k:{'type':'string'} for k in ['id','title','text','san','fen']}
+    add('draft_teaching_work','创建或局部更新可回放的教程、研究或报告草稿。部分需精确保留的旧章节沿用 id。fen 可省略使用初始局面；san 示例用空格分隔合法 SAN，不含回合数。不得为简单问答创建。',{'work_id':{'type':'string'},'base':{'type':'integer'},'kind':{'type':'string','enum':['lesson','research','report']},'title':{'type':'string'},'parts':{'type':'array','items':{'type':'object','properties':part_fields,'required':['title','text'],'additionalProperties':False}}},['kind','title','parts'],write_work)
     async def study_sources(args):
         data=study.overview(lid)
         tasks=(data['draft'] or data['active'] or {}).get('tasks',[])
@@ -891,6 +901,8 @@ async def ask(body:Ask):
                 budget.archive_only=True
             study_intent=bool(re.search('制定|制订|学习计划|混合计划|第二天|周末休息|调整计划|今天学什么|几周计划|本周计划|一周计划',body.message))
             if study_intent and visible is not None:visible=visible|{'get_study_materials','draft_study_plan'}
+            if visible is not None and re.search('学.{0,5}开局|学.{0,5}伦敦|教程|这[份个]报告|研究成果|只改写成果|研究这个开局',body.message):visible=visible|{'read_teaching_work','draft_teaching_work','get_study_materials'}
+            if visible is not None and re.search('找.{0,12}视频|推荐.{0,10}视频',body.message):visible=visible|{'get_study_materials'}
             server,names=register_tools(context,record,emit_ui,lid,budget,collect,body.resource_scope,visible,candidates,ratings)
             native=[] if archive_only or body.resource_scope=='local' else ['WebSearch','WebFetch']
             if bili_only and native and not re.search('字幕|原文|详细阅读|逐个核实|深度|精读|https?://',body.message+body.research_plan):
@@ -900,7 +912,7 @@ async def ask(body:Ask):
             options=CodeBuddyAgentOptions(**sdk_options, model=MODEL,tools=native,allowed_tools=[*names,*native],mcp_servers={'personal-coach':server},
                 hooks={'PreToolUse':[HookMatcher(hooks=[before_native])],'PostToolUse':[HookMatcher(hooks=[after_native])]},
                 setting_sources=[],permission_mode='dontAsk',persist_session=False,include_partial_messages=True,
-                max_turns=36 if research else 12,request_timeout_ms=timeout*1000,system_prompt=COACH_PROMPT + '\n优先直接满足当前意图。计划、教程、视频与单着答疑不同。对制订或编辑混合学习计划，先 get_study_materials，再 draft_study_plan，只输出草稿摘要；不自动采用。追问为何安排时只解释，不写草案。找视频直接提供可核实链接，绝不自动转换；学开局给有顺序、合法棋谱与典型局面的教程；单着问题简短回答，不堆资料。' + ("\n此精简版不支持新增视频教程。" if paths.is_desktop() and not paths.has_video_pipeline() else ""))
+                max_turns=36 if research else 12,request_timeout_ms=timeout*1000,system_prompt=COACH_PROMPT + '\n优先直接满足当前意图。计划、教程、视频与单着答疑不同。对制订或编辑混合学习计划，先 get_study_materials，再 draft_study_plan，只输出草稿摘要；不自动采用。追问为何安排时只解释，不写草案。找视频直接提供可核实链接，绝不自动转换；用户要求教程、要学某个开局或要求研究成果，使用 draft_teaching_work 创建独立、分章、有合法 SAN 的可回放草稿，局部修改先 read_teaching_work。找视频时可从 get_study_materials 读取有出处的真实链接；单着问题简短回答，不堆资料。' + ("\n此精简版不支持新增视频教程。" if paths.is_desktop() and not paths.has_video_pipeline() else ""))
             record('configuration',model=MODEL,allowed_tools=[*names,*native],resource_scope=body.resource_scope,timeout_s=timeout,persist_session=False)
             payload={'history':history,'message':body.message,'resource_scope':body.resource_scope,
                      'user_resources':user_resources,'context':cc.page_snapshot(context)}

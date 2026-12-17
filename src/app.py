@@ -149,10 +149,13 @@ app.include_router(game_import_router)
 app.include_router(analysis_board.router)
 from .learning_api import router as learning_v5_router
 app.include_router(learning_v5_router)
+from . import academy_growth  # register growth before copying routes
 from .academy import router as academy_router
 app.include_router(academy_router)
 from .academy_plans import router as academy_plan_router
 app.include_router(academy_plan_router)
+from .academy_works import router as academy_works_router
+app.include_router(academy_works_router)
 from .academy_play import router as academy_play_router
 app.include_router(academy_play_router)
 from .desktop_api import router as desktop_router

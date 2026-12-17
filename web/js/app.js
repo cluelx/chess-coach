@@ -155,6 +155,7 @@
     [/^#\/diagnostics$/,()=>AcademyExperience.diagnostics(app)],
     [/^#\/study-plan(?:\?.*)?$/,()=>AcademyPlans.render(app)],
     [/^#\/growth$/,()=>AcademyPlans.growth(app)],
+    [/^#\/study-works(?:\?.*)?$/,()=>AcademyWorks.render(app)],
     [/^#\/play(?:\?.*)?$/,()=>AcademyPlay.render(app)],
     [/^#\/repertoire(?:\?.*)?$/,()=>AcademyPlay.library(app)],
     [/^#\/profile$/, () => window.CoachProfile.render(app)],

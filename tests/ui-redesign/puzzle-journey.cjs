@@ -17,6 +17,6 @@ run('p0-multi',async(s,p)=>{
  for(let i=0;i<8;i++){d=await move(await p.evaluate(()=>__cc.expect()));if(d.status!=='active')break;await ready();}
  r.outcome=d.status;await btn('关闭',dialog).click();await p.reload();await p.locator('.training-status').waitFor();const plan=await s.call('/api/training/plan');
  r.credited=plan.progress.completed;r.planListsIdentity=(await p.locator('.training-status').innerText()).includes(r.id);r.taskId=plan.tasks[0].id;
- output('multi-'+(old?'baseline':'candidate'),r);console.log(JSON.stringify(r));
+ output('multi-'+(old?'baseline':'candidate')+(s.native?'-desktop':''),r);console.log(JSON.stringify(r));
  assert.equal(r.retained,true);assert.equal(r.outcome,'completed');assert.equal(r.credited,old?0:1);assert.equal(r.planListsIdentity,!old);assert.equal(r.restartButton,old?0:1);
-},{sourceRoot:old?require('path').join(process.env.ACADEMY_QA,'v2-source'):undefined}).catch(e=>{console.error(e.message);process.exitCode=1});
+},{native:process.argv.includes('--native'),sourceRoot:old?require('path').join(process.env.ACADEMY_QA,'v2-source'):undefined}).catch(e=>{console.error(e.message);process.exitCode=1});

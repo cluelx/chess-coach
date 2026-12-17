@@ -40,7 +40,7 @@ function room(dir,gb){
  const x=fs.statfsSync(dir);
  assert.ok(x.bavail*x.bsize>gb*1024**3,'Not enough room in the QA location');
 }
-assert.ok(path.resolve(temp,'desktop','Chess Coach')===desktop);
+assert.ok(desktop.startsWith(temp+path.sep)&&path.basename(desktop)==='Chess Coach','Use a separately unpacked candidate inside the isolated QA directory');
 room(temp,2.5);
 const allow=n=>!target.length||target.includes(n);
 assert.ok(fs.existsSync(path.join(desktop,'Chess Coach.exe')), 'Extract the exact built ZIP; no static overlay');

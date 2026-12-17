@@ -39,6 +39,9 @@ def update_note(kind:str,ref:str,body:Note):
     ref_ok(kind,ref);lid=db.local_learner_id()
     with db.db() as c:
         init(c);save(c,lid,kind,ref,body.value)
+        if kind in ('position','diagnosis','practice','reading'):
+            from .training import today
+            event(c,lid,'learn:'+today()+':'+kind+':'+ref,kind,ref,{})
     return {'saved':True}
 @router.get('/notes/{kind}/{ref}')
 def read_note(kind:str,ref:str):

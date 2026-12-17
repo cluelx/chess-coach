@@ -29,11 +29,18 @@ def catalog(lid):
             add('resource:'+r['id'],kind,r['title'],url,network='打开时需联网，当前未验证可访问性')
         elif kind in ('tutorial','course','game','article','knowledge','engine','puzzle'):
             add('resource:'+r['id'],kind,r['title'],'#/study-material?id='+r['id'])
+    add('guide:rules','web','国际棋联正式规则：行棋及胜负（英文）','https://handbook.fide.com/chapter/E012023',network='官方网页；打开时实际确认网络状态')
+    for code,title in [('BV1qTp6zJEHC','新手教程：意大利开局'),('BV1Se411D7QD','新手之友：伦敦系统'),('BV1cK4y1w7S8','伦敦体系 EP4：镜像变化')]:
+        add('video:'+code,'video',title,'https://www.bilibili.com/video/'+code,network='原站链接，时长及可访问性以原站为准；不自动转换')
+    add('pgn:mini','game','四步杀示范对局：按着法回放','#/first-game?section=14')
+    add('kb:notation','knowledge','本地知识：读懂将军、将死和棋谱符号','#/first-game?section=8')
+    for row in db.query('SELECT id,title FROM kb_document ORDER BY title,id LIMIT 12'):
+        add('kbdoc:'+row['id'],'knowledge',row['title'],'#/study-material?id=kbdoc:'+quote(row['id']))
     return rows
 def current(c,lid):return get(c,lid,'curriculum','index',{'revision':0,'active':None,'draft':None})
 def overview(lid):
     with db.db() as c:
-        init(c);idx=current(c,lid);return {**idx,'draft':get(c,lid,'curriculum-version',idx['draft']) if idx['draft'] else None,'active':get(c,lid,'curriculum-version',idx['active']) if idx['active'] else None,'statuses':{x['ref']:x['value'] for x in entries(c,lid,'task-status',500)},'versions':[{'id':x['ref'],'title':x['value']['title'],'revision':x['value']['revision']} for x in entries(c,lid,'curriculum-version',60)]}
+        init(c);idx=current(c,lid);return {**idx,'today':training.today(),'draft':get(c,lid,'curriculum-version',idx['draft']) if idx['draft'] else None,'active':get(c,lid,'curriculum-version',idx['active']) if idx['active'] else None,'statuses':{x['ref']:x['value'] for x in entries(c,lid,'task-status',500)},'versions':[{'id':x['ref'],'title':x['value']['title'],'revision':x['value']['revision']} for x in entries(c,lid,'curriculum-version',60)]}
 def make_draft(lid,title,rows,base_revision,source='coach'):
     if not isinstance(title,str) or not title.strip() or len(title)>180 or not 1<=len(rows)<=160:raise ValueError('计划需要标题及 1–160 个具体任务')
     pool={x['key']:x for x in catalog(lid)}
@@ -54,7 +61,7 @@ def make_draft(lid,title,rows,base_revision,source='coach'):
             day,mins=item['day'],item['minutes'];goal=item['goal']
             if type(day)!=int or not 1<=day<=90 or type(mins)!=int or not 1<=mins<=480 or not isinstance(goal,str) or not 1<=len(goal.strip())<=350:raise ValueError('请填写合理的天数、分钟和任务目标')
             tasks.append(dict(id=tid,key=ref,material=material,day=day,minutes=mins,goal=goal.strip()))
-        ref=tok();v=dict(id=ref,title=title.strip(),revision=idx['revision']+1,source=source,tasks=tasks,created=time.time(),start=prior.get('start') or date.today().isoformat())
+        ref=tok();v=dict(id=ref,title=title.strip(),revision=idx['revision']+1,source=source,tasks=tasks,created=time.time(),start=prior.get('start') or training.today())
         save(c,lid,'curriculum-version',ref,v);idx.update(draft=ref,revision=v['revision']);save(c,lid,'curriculum','index',idx);return v
 class Draft(BaseModel):
     title:str=Field(min_length=1,max_length=180)

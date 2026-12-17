@@ -15,7 +15,7 @@ assert.ok(config&&path.isAbsolute(config),'Set ACADEMY_SDK_LOCAL to the official
 s.profile=profile;
 s.db=path.join(profile,native?'database/chess_coach.db':'qa.db');
 const receipt={scope,model,transport:'real CodeBuddy Agent SDK; no mocks',profile:'isolated test profile',cases:[]};
-const write=()=>output('live-deepseek-'+scope,receipt);
+const write=()=>output('live-deepseek-'+scope+(process.argv.includes('--learning-intents')?'-intents':''),receipt);
 
 function prepare(){
  const stamp=path.join(profile,'.academy-live-fixture');
@@ -164,6 +164,23 @@ async function test(){
  if(!await coach.isVisible())await p.locator('.coach-toggle').click();
  await coach.locator('.coach-scope').selectOption('local');
  await ask('board-context','根据这个分析棋盘，白方一步将死。只给 SAN 和记号，再说是哪种棋子走的。',{fen,answer:/Qg7\s*#/i});
+ if(process.argv.includes('--learning-intents')){
+  await s.route('agent','.coach-full');await coach.locator('.coach-scope').selectOption('local');
+  await ask('mixed-plan','我是刚入门的新手，每天有25分钟。为我制定两天混合学习计划。两天内共安排四项不同材料：入门课的将军章节、固定战术题、意大利开局视频、示范棋谱。请保存为可执行草稿，不要采用。',{answer:/计划|草稿/});
+  const orig=await s.call('/api/academy/plans');const draft=orig.draft;assert.ok(draft&&draft.tasks.length>=4);const mix=[...new Set(draft.tasks.map(t=>t.material.kind))];assert.ok(mix.includes('video')&&mix.includes('puzzle')&&mix.includes('course')&&mix.includes('game'));assert.notEqual(orig.active?.id,draft.id);
+  for(const t of draft.tasks){const r=await s.call('/api/academy/plans/'+draft.id+'/tasks/'+t.id);assert.ok(r.ready)}
+  receipt.plan={days:[...new Set(draft.tasks.map(t=>t.day))],kinds:mix,adopted:false,materialRoutesResolved:true};write();
+  await ask('explain-day','这个计划第二天为什么这样排？用两句话解释，不要重新生成计划。',{answer:/第.?二天|第二日|复习|巩固|实战|视频|棋谱/});
+  assert.equal((await s.call('/api/academy/plans')).revision,orig.revision);
+  await ask('adjust','调整计划：只将第二天移到第三天，原任务和其他安排都不要改。请给全计划的新草稿供我比较。',{answer:/计划|草稿|第三天/});
+  const next=(await s.call('/api/academy/plans')).draft;assert.notEqual(next?.id,draft.id);assert.ok(!next.tasks.some(t=>t.day===2));const kept=draft.tasks.filter(t=>t.day===1);assert.ok(kept.length&&kept.every(t=>next.tasks.some(x=>x.id===t.id&&x.day===1&&x.key===t.key)));receipt.plan.retainedFirstDay=kept.length;write();
+  const oldWorks=(await s.call('/api/academy/works')).items.length;
+  await ask('video-links','找两个伦敦体系视频。我只想看真实原站链接，请不要转换视频。',{answer:/bilibili\.com\/video\/BV/i});
+  assert.equal((await s.call('/api/academy/works')).items.length,oldWorks);
+  await ask('opening-tutorial','我想学伦敦体系，请为我创建分章节开局教程草稿，含从标准初始局面开始的一条合法主线，不要修改学习计划。',{answer:/伦敦|教程/});
+  const works=(await s.call('/api/academy/works')).items;assert.ok(works.length>oldWorks);const w=await s.call('/api/academy/works/'+works[0].ref);
+  assert.ok(w.doc.parts.length>=2&&w.doc.parts.some(x=>x.san)&&w.index.active===0);receipt.work={sections:w.doc.parts.length,validatedSAN:true,adopted:false};write();
+ }
  const status=await s.call('/api/coach-v1/auth');
  assert.equal(status.status,'verified');
  receipt.authAfter=status.status;receipt.pass=true;write();
