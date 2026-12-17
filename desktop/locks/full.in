@@ -1,0 +1,9 @@
+-r lite.in
+requests==2.33.1
+yt-dlp==2026.11.23
+av==16.1.0
+opencv-python-headless==5.1.0.95
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+tokenizers==0.22.2
+huggingface-hub==0.35.3

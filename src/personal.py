@@ -264,7 +264,7 @@ def profile(learner_id):
             group=groups[key]; group["samples"]+=1;group["games"].add(row["game_id"])
             group["updated_at"]=max(group["updated_at"] or 0,row["updated_at"])
             has_problem=(bool(forcing_omissions) if key=="decision_habits" else
-                         bool(e["findings"]) or (e.get("classification") in ("mistake","blunder") if e.get("classification") else e.get("loss_cp",0)>=120) or (key=="strategy" and e.get("concept_evidence")))
+                         (key=="tactics" and bool(e["findings"])) or e.get("loss_cp",0)>=120 or (key=="strategy" and e.get("concept_evidence")))
             if has_problem:
                 group["evidence"].append({"position_id":row["id"],"game_id":row["game_id"],"ply":row["ply"]+1,"position_ply":row["ply"],"fen":row["fen"],"loss_cp":e["loss_cp"],"findings":e["findings"],"concept_evidence":e.get("concept_evidence",[]),"opening":row["opening"]})
     result=[]
@@ -278,6 +278,12 @@ def profile(learner_id):
                      interpretation="尚无可验证的战略/决策习惯证据" if group["name"] in ("strategy","decision_habits") and not errors else "统计候选，不是长期弱点定论")
         if group["name"]=="decision_habits" and errors:
             group["interpretation"]="重复遗漏可验证强制着的观察模式；不推断时间管理、注意力或心理原因。"
+        if group["name"] in ("tactics","strategy"):
+            group.update(status="insufficient_evidence",confidence=0,error_rate=None,
+                         denominator_kind="opportunities_unknown",observed_events=errors,
+                         interpretation="仅记录已发现事件，缺少完整机会分母，不能推断掌握率或长期弱点")
+        else:
+            group["denominator_kind"]="analysed_player_moves"
         result.append(group)
     attempts=db.one("SELECT COUNT(*) n,COALESCE(SUM(correct),0) correct,COALESCE(AVG(ms),0) mean_ms FROM attempt WHERE learner_id=?",(learner_id,))
     return {"schema_version":"learner-profile-v1","metrics":result,"practice":dict(attempts),"training":training.summary(learner_id),"games":games(learner_id),
@@ -359,11 +365,11 @@ def delete_memory(learner_id,memory_id):
     return {"deleted":True}
 
 
-def search_positions(learner_id,fen=None,query="",phase=None,opening=None,mistake=None,limit=5,per_game_limit=None):
+def search_positions(learner_id,fen=None,query="",phase=None,opening=None,mistake=None,limit=5,per_game_limit=None,offset=0):
     if phase not in (None,"opening","middlegame","endgame"):
         raise ValueError("阶段不合法")
     target=features(chess.Board(fen)) if fen else None
-    rows=db.query("SELECT p.*,g.headers FROM personal_position p JOIN personal_game g ON g.id=p.game_id WHERE g.learner_id=?",(learner_id,))
+    rows=db.query("SELECT p.*,g.headers,g.player AS learner_side FROM personal_position p JOIN personal_game g ON g.id=p.game_id WHERE g.learner_id=?",(learner_id,))
     found=[]
     terms=query.lower().split()
     for row in rows:
@@ -382,7 +388,8 @@ def search_positions(learner_id,fen=None,query="",phase=None,opening=None,mistak
                 scores["material"]+=sum(min(f["pieces"][side][p],n) for p,n in target["pieces"][side].items())/16
             scores["structural_tags"]=len(set(f.get("tags",[]))&set(target["tags"]))/max(1,len(set(f.get("tags",[]))|set(target["tags"])))
             scores["layout"]=sum(p==target["layout"].get(s) for s,p in f.get("layout",{}).items())/32
-        found.append({"id":row["id"],"game_id":row["game_id"],"ply":row["ply"],"fen":row["fen"],"phase":row["phase"],"opening":row["opening"],"evidence":e,"score":round(sum(scores.values()),4),"score_components":scores})
+        h=json.loads(row['headers'])
+        found.append({"id":row["id"],"game_date":h.get("UTCDate") or h.get("Date"),"learner_side":row["learner_side"],"game_id":row["game_id"],"ply":row["ply"],"fen":row["fen"],"phase":row["phase"],"opening":row["opening"],"evidence":e,"score":round(sum(scores.values()),4),"score_components":scores})
     found.sort(key=lambda r:(-r["score"],r["id"]))
     # Avoid five identical opening positions from one game monopolising Top-5.
     selected=[];seen=set();game_counts={}
@@ -392,5 +399,7 @@ def search_positions(learner_id,fen=None,query="",phase=None,opening=None,mistak
         if per_game_limit is not None and game_counts.get(r['game_id'],0)>=per_game_limit:continue
         game_counts[r['game_id']]=game_counts.get(r['game_id'],0)+1
         seen.add(key);selected.append(r)
-        if len(selected)>=min(20,max(1,limit)):break
-    return {"items":selected,"method":"deterministic_structure_and_evidence","total_candidates":len(found)}
+        if len(selected)>offset+min(20,max(1,limit)):break
+    exact_games={r["game_id"] for r in found if r["score_components"]["exact"]==10}
+    return {"items":selected[offset:offset+limit],"has_more":len(selected)>offset+limit,"offset":offset,"method":"deterministic_structure_and_evidence","total_candidates":len(found),
+            "total_exact_games":len(exact_games) if target else None}

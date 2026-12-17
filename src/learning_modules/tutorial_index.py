@@ -159,10 +159,11 @@ def _load_all_json(path: Path, root: Path, files: dict[str, dict[str, Any]], fai
     return data
 
 
-def _source_map(root: Path, failures: list[dict[str, str]]) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+def _source_map(root: Path, failures: list[dict[str, str]], data_dir: Path | None = None) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     source_files: dict[str, dict[str, Any]] = {}
     intake: dict[str, dict[str, Any]] = {}
-    intake_dir = root / "data" / "video-intake"
+    data_dir = data_dir or root / "data"
+    intake_dir = data_dir / "video-intake"
     if intake_dir.is_dir():
         for folder in sorted(path for path in intake_dir.iterdir() if path.is_dir() and re.fullmatch(r"[a-f0-9]{24}", path.name)):
             intake_id = folder.name
@@ -177,7 +178,7 @@ def _source_map(root: Path, failures: list[dict[str, str]]) -> tuple[dict[str, d
                                  "media_path": media_path, "transcript_path": transcript_path}
 
     pages: dict[str, dict[str, Any]] = {}
-    page_dir = root / "data" / "tutorial-pages"
+    page_dir = data_dir / "tutorial-pages"
     if page_dir.is_dir():
         for folder in sorted(path for path in page_dir.iterdir() if path.is_dir() and re.fullmatch(r"[a-f0-9]{24}", path.name)):
             tutorial_id = folder.name
@@ -192,7 +193,7 @@ def _source_map(root: Path, failures: list[dict[str, str]]) -> tuple[dict[str, d
                                   "folder": folder}
 
     parse_by_sha: dict[str, dict[str, Any]] = {}
-    parse_dir = root / "data" / "video-parses"
+    parse_dir = data_dir / "video-parses"
     if parse_dir.is_dir():
         for folder in sorted(path for path in parse_dir.iterdir() if path.is_dir() and re.fullmatch(r"[a-f0-9]{64}", path.name)):
             sha = folder.name
@@ -207,7 +208,7 @@ def _source_map(root: Path, failures: list[dict[str, str]]) -> tuple[dict[str, d
                                  "graph": graph if isinstance(graph, dict) else None,
                                  "graph_path": graph_path, "manifest_path": folder / "manifest.json",
                                  "review_exists": (folder / "result" / "review.html").is_file()}
-    return source_files, {"intake": intake, "pages": pages, "parse_by_sha": parse_by_sha}
+    return source_files, {"data_dir": data_dir, "intake": intake, "pages": pages, "parse_by_sha": parse_by_sha}
 
 
 def _collect_pending(manifest: dict[str, Any] | None) -> list[Any] | None:
@@ -244,7 +245,7 @@ def _tutorial_bundle(root: Path, tutorial_id: str, parts: dict[str, Any]) -> dic
     local_url = f"/tutorial/{tutorial_id}" if page_available or can_build_page else None
     segments = page_data.get("segments") if page_data else transcript.get("segments", [])
     segments = segments if isinstance(segments, list) else []
-    source_transcript = (root / "data" / "video-intake" / tutorial_id / "transcript.json").relative_to(root).as_posix()
+    source_transcript = (parts.get("data_dir", root / "data") / "video-intake" / tutorial_id / "transcript.json").relative_to(root).as_posix()
     segment_rows = []
     for ordinal, segment in enumerate(segments):
         if not isinstance(segment, dict):
@@ -395,11 +396,11 @@ def _connect(db_path: Path) -> sqlite3.Connection:
     return conn
 
 
-def build_index(root: Path | str = DEFAULT_ROOT, db_path: Path | str = DEFAULT_DB) -> dict[str, Any]:
+def build_index(root: Path | str = DEFAULT_ROOT, db_path: Path | str = DEFAULT_DB, *, data_dir: Path | None = None) -> dict[str, Any]:
     started = time.perf_counter()
     root, db_path = Path(root).resolve(), Path(db_path).resolve()
     failures: list[dict[str, str]] = []
-    source_files, parts = _source_map(root, failures)
+    source_files, parts = _source_map(root, failures, data_dir)
     tutorial_ids = sorted(set(parts["intake"]) | set(parts["pages"]))
     bundles = [_tutorial_bundle(root, tutorial_id, parts) for tutorial_id in tutorial_ids]
     for bundle in bundles:

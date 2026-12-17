@@ -28,7 +28,14 @@ def digest(path):
 def write(path, data):
     tmp = path.with_suffix('.tmp')
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf8')
-    tmp.replace(path)
+    for delay in (.015, .03, .06, .12, .24, .32, None):
+        try:
+            tmp.replace(path)
+            break
+        except OSError as exc:
+            if delay is None or getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            time.sleep(delay)
 
 
 def canonical_url(url):
@@ -93,12 +100,31 @@ def parse_subtitles(raw, ext):
     return [dict(id=f's{i:06d}', **row) for i, row in enumerate(normalized)]
 
 
+def transcribe(video, folder, duration, model='small', language=None, emit=lambda **x:None):
+    from .media_runtime import asr_model_path
+    from faster_whisper import WhisperModel
+    transcriber = WhisperModel(asr_model_path(model), device='cpu', compute_type='int8', local_files_only=paths.is_desktop())
+    segments, detected = transcriber.transcribe(str(video), language=language, word_timestamps=True, vad_filter=True)
+    rows = []
+    with (folder/'asr-segments.jsonl').open('w', encoding='utf8') as log:
+        for i, seg in enumerate(segments):
+            row = {'id': f's{i:06d}', 'start_s': seg.start, 'end_s': seg.end, 'text': seg.text,
+                   'words': [{'start_s': w.start, 'end_s': w.end, 'text': w.word, 'probability': w.probability} for w in seg.words or []]}
+            rows.append(row)
+            log.write(json.dumps(row, ensure_ascii=False)+'\n'); log.flush()
+            emit(type='status', text='转写完整音轨', processed_s=seg.end, duration_s=duration)
+    if not rows:
+        raise RuntimeError('完整音轨未识别到语音')
+    return {'source': 'faster-whisper', 'language': detected.language, 'model': model, 'raw_file': 'asr-segments.jsonl', 'segments': rows}
+
 def acquire(url, emit=lambda **x: None, model='small', language=None):
     from .video_access import check_access, verify_duration
     from yt_dlp import YoutubeDL
     import av
-    import imageio_ffmpeg
+    from .media_runtime import ffmpeg
     url = canonical_url(url)
+    if paths.is_desktop() and urlsplit(url).hostname != 'www.bilibili.com':
+        raise ValueError('桌面完整版仅支持有权处理的公开 B 站视频。')
     key = hashlib.sha256(json.dumps([VERSION, url, model, language]).encode()).hexdigest()[:24]
     folder = CACHE / key
     folder.mkdir(parents=True, exist_ok=True)
@@ -119,17 +145,19 @@ def acquire(url, emit=lambda **x: None, model='small', language=None):
                 emit(type='media_ready',id=key,media=media,cached=True)
                 emit(type='status', text='命中视频与字幕缓存')
                 return {'id': key, 'media': media, 'transcript': json.loads(transcript_path.read_text(encoding='utf8')), 'cached': True}
+        had_media=any(folder.glob('video.*'))
         emit(type='stage', name='获取视频与字幕', state='running')
         options = {'noplaylist': True, 'quiet': True, 'no_warnings': True, 'retries': 3, 'socket_timeout': 30,
-                   'ffmpeg_location': imageio_ffmpeg.get_ffmpeg_exe(), 'format': 'bestvideo[height<=720]+bestaudio/best[height<=720]',
+                   'ffmpeg_location': ffmpeg(), 'format': 'bestvideo[height<=720]+bestaudio/best[height<=720]',
                    'merge_output_format': 'mkv', 'outtmpl': str(folder/'video.%(ext)s')}
         cookie_file = os.environ.get('CHESS_COACH_VIDEO_COOKIE_FILE')
         if cookie_file:
             options['cookiefile'] = cookie_file
+        from .video_diagnostics import safe_detail
         class Logger:
             def debug(self, msg): pass
-            def warning(self, msg): emit(type='status', text=str(msg)[:500])
-            def error(self, msg): emit(type='status', text=str(msg)[:500])
+            def warning(self, msg): emit(type='status', text=safe_detail(msg, 500))
+            def error(self, msg): emit(type='status', text=safe_detail(msg, 500))
         options['logger'] = Logger()
         last_progress = [0.0]
         def progress(event):
@@ -154,7 +182,7 @@ def acquire(url, emit=lambda **x: None, model='small', language=None):
                     raise RuntimeError('媒体缺少视频或音轨，不能视为完整视频')
                 duration = float(container.duration/av.time_base) if container.duration else None
             completeness=verify_duration(access['expected_duration_s'],duration)
-            media = {'schema_version': 2, 'access':access,'media_completeness':completeness, 'source_url': url, 'platform': info.get('extractor_key'), 'video_id': info.get('id'),
+            media = {'schema_version': 2, 'fresh_download':not had_media, 'access':access,'media_completeness':completeness, 'source_url': url, 'platform': info.get('extractor_key'), 'video_id': info.get('id'),
                      'part': int(parse_qs(urlsplit(url).query).get('p', ['1'])[0]), 'title': info.get('title'), 'duration_s': duration,
                      'file': video.name, 'sha256': digest(video), 'time_offset_s': 0, 'pipeline_version': VERSION, 'versions': {n: version(n) for n in ('yt-dlp', 'av', 'faster-whisper')},
                      'board_requirement': 'flat_2d', 'board_verified': False}
@@ -177,25 +205,12 @@ def acquire(url, emit=lambda **x: None, model='small', language=None):
                             transcript = {'source': source, 'language': lang, 'raw_file': raw_path.name, 'segments': segments}
                             break
                         except Exception as exc:
-                            attempts.append({'source': source, 'language': lang, 'error': str(exc)[:400]})
+                            attempts.append({'source': source, 'language': lang, 'error': safe_detail(str(exc),400)})
                     if transcript: break
                 if transcript: break
         if transcript is None:
             emit(type='status', text='无可用平台字幕，使用 faster-whisper 转写完整音轨')
-            from faster_whisper import WhisperModel
-            transcriber = WhisperModel(model, device='cpu', compute_type='int8')
-            segments, detected = transcriber.transcribe(str(video), language=language, word_timestamps=True, vad_filter=True)
-            rows = []
-            with (folder/'asr-segments.jsonl').open('w', encoding='utf8') as log:
-                for i, seg in enumerate(segments):
-                    row = {'id': f's{i:06d}', 'start_s': seg.start, 'end_s': seg.end, 'text': seg.text,
-                           'words': [{'start_s': w.start, 'end_s': w.end, 'text': w.word, 'probability': w.probability} for w in seg.words or []]}
-                    rows.append(row)
-                    log.write(json.dumps(row, ensure_ascii=False)+'\n'); log.flush()
-                    emit(type='status', text='转写完整音轨', processed_s=seg.end, duration_s=duration)
-            if not rows:
-                raise RuntimeError('完整音轨未识别到语音')
-            transcript = {'source': 'faster-whisper', 'language': detected.language, 'model': model, 'raw_file': 'asr-segments.jsonl', 'segments': rows}
+            transcript=transcribe(video,folder,duration,model,language,emit)
         transcript.update(schema_version=2,media_completeness=media['media_completeness'], full_track_saved=True, completeness='unverified_platform_track' if transcript['source'] != 'faster-whisper' else 'full_audio_processed', media_sha256=media['sha256'], attempts=attempts,
                           timestamp_basis='original_video_seconds', duration_s=duration)
         if duration:
@@ -225,5 +240,6 @@ if __name__ == '__main__':
         result = acquire(args.url, emit, model=os.environ.get('CHESS_COACH_WHISPER_MODEL', 'small'))
         emit(type='intake_result', **result)
     except Exception as exc:
-        emit(type='error', text=f'{type(exc).__name__}: {exc}')
+        from .video_diagnostics import safe_detail
+        emit(type='error', text=safe_detail(f'{type(exc).__name__}: {exc}'))
         raise SystemExit(1)

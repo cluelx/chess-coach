@@ -235,3 +235,17 @@ body.editing #board { display: none; }
 .corr-meta { margin-top: 3px; font-size: 11px; }
 .corr-empty { margin: 6px 0 0; }
 .corr-note-line { margin: 6px 0 0; color: var(--green); }
+
+#editor-host .editor[hidden]{display:none}
+.editor-main,.fen-line,.editor-side{min-width:0;max-width:100%}
+.editor .field-row,.editor .fen-line{flex-wrap:wrap}
+.editor .fen-text{flex:1 1 150px}
+.editor .advice,.editor .downstream{overflow-wrap:anywhere}
+main>.panel,header>*,.actions,.tree-scroll,.editor,.editor-panel,.editor-main,.editor-side{min-width:0;max-width:100%}
+.panel,header{overflow-wrap:anywhere}
+@media(max-width:760px){
+  main{grid-template-columns:minmax(0,1fr)}
+  .section-head,.editor .actions,.corr-head{flex-wrap:wrap}
+  .board-panel{position:static}
+  .badge,.editor button,.filter-row label{max-width:100%;white-space:normal}
+}

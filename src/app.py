@@ -64,6 +64,8 @@ async def lifespan(application):
     yield
     from . import coach_auth
     await coach_auth.shutdown()
+    from . import desktop_media
+    await desktop_media.shutdown()
     from .coach_agent import ACTIVE
     from .coach_api import JOBS
     from .sdk_chat import ACTIVE_RUNS
@@ -82,54 +84,50 @@ async def lifespan(application):
 
 app = FastAPI(title="chess-coach",lifespan=lifespan)
 
-SESSION_COOKIE = "chess_coach_session"
-
-
-def _session_cookie(token: str) -> str:
-    return hashlib.sha256(("chess-coach-session:" + token).encode("utf-8")).hexdigest()
+# The renderer never receives a reusable credential. Electron injects this
+# header into requests for one exact origin in a private session only.
+_LOCAL_TOKEN = os.environ.pop("CHESS_COACH_TOKEN", "").strip()
+if paths.is_desktop() and len(_LOCAL_TOKEN) < 32:
+    raise RuntimeError("Desktop sidecar requires a private session token")
 
 
 @app.middleware("http")
 async def local_token_guard(request, call_next):
-    """桌面模式下保护 127.0.0.1 接口：随机 token → HttpOnly Cookie / 请求头。"""
-    token = os.environ.get("CHESS_COACH_TOKEN", "").strip()
-    if not token:
-        return await call_next(request)
     from fastapi.responses import JSONResponse
 
-    host = (request.headers.get("host") or "").split(":")[0].lower()
-    if host not in ("127.0.0.1", "localhost", "[::1]"):
+    if not _LOCAL_TOKEN:
+        return await call_next(request)
+    port = request.scope.get("server", (None, None))[1]
+    host = request.headers.get("host", "").lower()
+    if host not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
         return JSONResponse({"detail": "Invalid host"}, status_code=400)
-    path = request.url.path
-    if path == "/health":
+    if request.url.path == "/health" and request.method == "GET":
         return await call_next(request)
-    cookie_value = _session_cookie(token)
-    if path == "/" and request.query_params.get("token"):
-        supplied = request.query_params.get("token", "")
-        if hmac.compare_digest(supplied, token):
-            response = await call_next(request)
-            response.set_cookie(
-                SESSION_COOKIE,
-                cookie_value,
-                httponly=True,
-                samesite="strict",
-                path="/",
-            )
-            return response
+    origin = request.headers.get("origin")
+    if origin and origin != "http://" + host:
+        return JSONResponse({"detail": "Invalid origin"}, status_code=403)
+    supplied = request.headers.get("x-chess-coach-token", "")
+    if not hmac.compare_digest(supplied.encode(), _LOCAL_TOKEN.encode()):
         return JSONResponse({"detail": "Unauthorized local client"}, status_code=401)
-    header_token = request.headers.get("x-chess-coach-token", "")
-    cookie = request.cookies.get(SESSION_COOKIE, "")
-    if header_token:
-        if hmac.compare_digest(header_token, token) or hmac.compare_digest(header_token, cookie_value):
-            return await call_next(request)
-    elif cookie and hmac.compare_digest(cookie, cookie_value):
-        return await call_next(request)
-    return JSONResponse({"detail": "Unauthorized local client"}, status_code=401)
+    if request.url.path.startswith("/api/desktop/") and request.method != "GET":
+        proof = hmac.new(_LOCAL_TOKEN.encode(), b"desktop-control", "sha256").hexdigest()
+        if not hmac.compare_digest(request.headers.get("x-chess-coach-control", "").encode(), proof.encode()):
+            return JSONResponse({"detail": "Main process required"}, status_code=403)
+    response = await call_next(request)
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; "
+        "object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'"
+    )
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 app.include_router(learning.router)
 from .sdk_chat import router as sdk_chat_router
-app.include_router(sdk_chat_router)
+if not paths.is_desktop():
+    app.include_router(sdk_chat_router)  # Legacy video-only development workflow.
 from .tutorial_routes import router as tutorial_router
 app.include_router(tutorial_router)
 db.init_db()
@@ -152,7 +150,13 @@ app.include_router(analysis_board.router)
 from .learning_api import router as learning_v5_router
 app.include_router(learning_v5_router)
 from .desktop_api import router as desktop_router
-app.include_router(desktop_router)
+if paths.is_desktop():
+    app.include_router(desktop_router)
+    from .desktop_media import router as desktop_media_router
+    app.include_router(desktop_media_router)
+else:
+    from .browser_media import router as browser_media_router
+    app.include_router(browser_media_router)
 
 
 class AttemptIn(BaseModel):
@@ -732,9 +736,12 @@ INDEX = os.path.join(WEB, "index.html")
 
 
 @app.get("/health")
-def healthz():
+def healthz(challenge: str = Query(default="", max_length=64)):
     """Electron 启动等待与存活探针；不暴露用户数据。"""
-    return {"ok": True, "app": "chess-coach", "version": paths.app_version()}
+    result = {"ok": True, "app": "chess-coach", "version": paths.app_version()}
+    if _LOCAL_TOKEN and challenge:
+        result["proof"] = hmac.new(_LOCAL_TOKEN.encode(), b"health:" + challenge.encode(), "sha256").hexdigest()
+    return result
 
 
 @app.get("/")

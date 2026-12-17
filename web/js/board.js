@@ -163,7 +163,9 @@
           if (piece) {
             const img = document.createElement("img");
             const color = piece.color === "w" ? "w" : "b";
-            img.src = this.pieceBase + color + PIECES[piece.type].toUpperCase() + ".svg";
+            const key = color + PIECES[piece.type].toUpperCase();
+            // Offline lessons supply an embedded SVG resolver. URL prefixes remain the default.
+            img.src = typeof this.pieceBase === "function" ? this.pieceBase(key) : this.pieceBase + key + ".svg";
             img.alt = color + piece.type;
             el.appendChild(img);
           }

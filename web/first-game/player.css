@@ -1,0 +1,126 @@
+/* The player is deliberately scoped. No global body, .board, button or nav rules leak into Chess Coach. */
+.fg-lesson {
+  --fg-ink:#103836; --fg-copy:#354943; --fg-muted:#536c63; --fg-line:#cacfc2;
+  --fg-warm:#f9f1da; --fg-honey:#ffca63; --fg-green:#286453; --fg-white:#fffdf7;
+  --fg-code:Consolas, "SFMono-Regular", ui-monospace, monospace;
+  color:var(--fg-ink); width:100%; max-width:1120px; margin:0 auto;
+  font:16px/1.6 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;
+  container-type:inline-size;
+}
+.fg-lesson *, .fg-lesson *::before, .fg-lesson *::after { box-sizing:border-box; }
+.fg-lesson :is(button,select){font:inherit; color:inherit; cursor:pointer; appearance:none; margin:0;}
+.fg-lesson :focus-visible{outline:3px solid #b77924;outline-offset:4px;}
+.fg-lesson :disabled{cursor:default;opacity:.44;}
+.fg-lesson .fg-icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
+.fg-lesson .fg-header,.fg-lesson .fg-identity,.fg-lesson .fg-nav,.fg-lesson .fg-controls,
+.fg-lesson .fg-eyebrow,.fg-lesson .fg-message,.fg-lesson .fg-caption,.fg-lesson .fg-turn,
+.fg-lesson .fg-action,.fg-lesson .fg-picker,.fg-lesson .fg-move {display:flex;align-items:center;}
+.fg-lesson .fg-header{justify-content:space-between;gap:14px;padding:0 0 18px;border-bottom:1px solid var(--fg-line);margin-bottom:25px;}
+.fg-lesson .fg-identity{gap:12px;font-size:21px;letter-spacing:.03em;font-weight:700;}
+.fg-lesson .fg-emblem{width:26px;height:26px;display:inline-block;flex:none;border-radius:4px;background:conic-gradient(from 90deg,var(--fg-ink) 0 25%,#d69c3a 0 50%,var(--fg-ink) 0 75%,#d69c3a 0);}
+.fg-lesson .fg-identity small{font:700 12px/1.3 var(--fg-code);letter-spacing:.14em;color:var(--fg-muted);border-left:1px solid var(--fg-line);padding:3px 0 3px 14px;}
+.fg-lesson .fg-nav{gap:8px;min-width:0;}
+.fg-lesson .fg-action,.fg-lesson .fg-picker,.fg-lesson .fg-move{
+  border:1px solid var(--fg-line);border-radius:10px;min-height:43px;padding:8px 14px;
+  gap:7px;background:var(--fg-white);font-size:15px;font-weight:600;justify-content:center;
+}
+.fg-lesson .fg-nav .fg-action{width:43px;flex:none;padding:0;}
+.fg-lesson .fg-action:not(:disabled):hover,.fg-lesson .fg-move:not([aria-pressed="true"]):hover,.fg-lesson .fg-picker:hover{border-color:var(--fg-green);background:#e4ede5;}
+.fg-lesson .fg-picker{position:relative;min-width:0;padding:0;flex:auto;max-width:100%;}
+.fg-lesson .fg-picker .fg-icon{position:absolute;pointer-events:none;color:var(--fg-muted);left:13px;width:18px;}
+.fg-lesson .fg-picker .fg-icon:last-child{left:auto;right:11px;}
+.fg-lesson .fg-chapters{line-height:1.5;width:310px;max-width:100%;min-width:0;height:42px;padding:0 35px 0 40px;font-size:15px;background:transparent;border:none;border-radius:inherit;white-space:nowrap;text-overflow:ellipsis;}
+.fg-lesson .fg-layout{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);column-gap:clamp(26px,4.6cqi,60px);align-items:start;}
+.fg-lesson .fg-stage,.fg-lesson .fg-detail{min-width:0;}
+.fg-lesson .fg-stage{width:100%;margin-inline:auto;}
+.fg-lesson .fg-board.board-wrap{user-select:none;width:100%;max-width:100%;padding:9px;border-radius:17px;background:#103837;box-shadow:0 10px 25px -17px #09282580;}
+.fg-lesson .fg-board .board{position:relative;display:grid;width:100%;aspect-ratio:1;overflow:hidden;border-radius:8px;border:none;box-shadow:none;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));}
+.fg-lesson .fg-board .sq{position:relative;min-width:0;min-height:0;display:grid;place-items:center;cursor:default;}
+.fg-lesson .fg-board .light{background:#f9f1da;}
+.fg-lesson .fg-board .dark{background:#7bae9e;}
+.fg-lesson .fg-board .sq img{width:93%;height:93%;position:relative;z-index:2;pointer-events:none;filter:drop-shadow(0 1.3px 0 #143a392f);}
+.fg-lesson .fg-board .sq.last::after,.fg-lesson .fg-board .sq.check::after,.fg-lesson .fg-board .sq.mark::before{content:"";position:absolute;inset:0;}
+.fg-lesson .fg-board .sq.last::after{background:#ffbf38a3;box-shadow:inset 0 0 0 2px #b16b128c;}
+.fg-lesson .fg-board .sq.mark::before{background:#ffcc4530;box-shadow:inset 0 0 0 3px #be7919c9;}
+.fg-lesson .fg-board .sq.check::after{background:#ef6657c9;box-shadow:inset 0 0 0 3px #bf483b;}
+.fg-lesson .fg-board .coord{font:700 clamp(9px,1.12cqi,12px)/1 var(--fg-code);position:absolute;z-index:4;color:#335248;}
+.fg-lesson .fg-board .coord.f{bottom:2px;right:3px;}
+.fg-lesson .fg-board .coord.r{top:2px;left:3px;}
+.fg-lesson .fg-board .dark .coord{color:#0b3c39;}
+.fg-lesson .fg-board .arrow-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;}
+.fg-lesson .fg-message,.fg-lesson .fg-eyebrow,.fg-lesson .fg-caption{justify-content:space-between;gap:10px;}
+.fg-lesson .fg-message {font-size:14px;color:var(--fg-muted);margin-top:13px;padding:0 5px;font-variant-numeric:tabular-nums;}
+.fg-lesson .fg-turn{gap:8px;}
+.fg-lesson .fg-turn::before{content:"";display:block;width:13px;height:13px;border-radius:50%;border:1.6px solid var(--fg-ink);background:var(--fg-white);}
+.fg-lesson .fg-turn[data-color="黑"]::before{background:var(--fg-ink);}
+.fg-lesson .fg-turn[data-color="end"]::before{background:var(--fg-honey);border-color:#9d651b;}
+.fg-lesson .fg-detail{display:flex;flex-direction:column;align-self:stretch;padding:5px 0 35px;}
+.fg-lesson .fg-eyebrow{font-size:14px;font-weight:600;color:var(--fg-green);line-height:1.5;letter-spacing:.02em;}
+.fg-lesson .fg-time{color:var(--fg-muted);font-size:13px;font-weight:400;font-variant-numeric:tabular-nums;}
+.fg-lesson .fg-heading{margin:14px 0 23px;font:700 clamp(25px,3.43cqi,39px)/1.32 "Noto Serif SC","Source Han Serif SC","Songti SC",SimSun,serif;letter-spacing:-.025em;color:var(--fg-ink);text-wrap:balance;}
+.fg-lesson .fg-copy{border-left:3px solid #d49a35;padding-left:17px;min-height:114px;}
+.fg-lesson .fg-move-title{display:block;font-size:17px;font-weight:700;line-height:1.5;letter-spacing:.02em;}
+.fg-lesson .fg-body{margin:6px 0 0;font-size:clamp(15px,1.66cqi,18px);line-height:1.85;color:var(--fg-copy);text-wrap:pretty;}
+.fg-lesson .fg-score{margin:22px 0 20px;padding-top:12px;border-top:1px solid var(--fg-line);}
+.fg-lesson .fg-caption{font-size:16px;margin-bottom:10px;}
+.fg-lesson .fg-first{background:transparent;color:var(--fg-green);border:none;font-size:14px;padding:4px 0;}
+.fg-lesson .fg-first[aria-pressed="true"]{font-weight:700;}
+.fg-lesson .fg-first:hover{text-decoration:underline;}
+.fg-lesson .fg-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.fg-lesson .fg-move{min-width:0;justify-content:start;padding:7px 13px;gap:10px;min-height:39px;border:1px solid #d4d7cb;border-radius:8px;font:600 17px/1.1 var(--fg-code);}
+.fg-lesson .fg-move[aria-pressed="true"]{background:var(--fg-ink);color:white;border-color:var(--fg-ink);}
+.fg-lesson .fg-move small{font-size:14px;font-weight:400;min-width:20px;opacity:.79;}
+.fg-lesson .fg-side{display:grid;place-items:center;width:21px;height:21px;flex:none;border-radius:50%;font:600 12px/1 "Microsoft YaHei",sans-serif;}
+.fg-lesson .fg-side.white{border:1px solid #657973;background:#fffdf8;color:var(--fg-ink);}
+.fg-lesson .fg-side.black{background:#173a38;color:#fff;border:1px solid #8db5a6;}
+.fg-lesson .fg-controls{margin-top:auto;gap:10px;display:grid;grid-template-columns:auto 1fr 1fr;}
+.fg-lesson .fg-controls .fg-action{min-height:47px;white-space:nowrap;}
+.fg-lesson .fg-controls .fg-next{flex-direction:row-reverse;background:var(--fg-green);color:white;border-color:var(--fg-green);}
+.fg-lesson .fg-controls .fg-next:not(:disabled):hover{background:#154c43;color:white;}
+.fg-lesson .fg-reset{background:transparent;border-color:transparent;font-weight:500;padding-left:2px;color:var(--fg-muted);}
+@container (max-width:895px){
+ .fg-lesson .fg-identity small{display:none;}
+ .fg-lesson .fg-layout{column-gap:23px;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);}
+ .fg-lesson .fg-controls{gap:6px;}
+ .fg-lesson .fg-controls .fg-action{gap:4px;font-size:14px;padding-inline:7px;}
+ .fg-lesson .fg-move{padding-inline:8px;gap:6px;}
+ .fg-lesson .fg-detail{padding-bottom:0;}
+}
+@container (max-width:695px){
+ .fg-lesson .fg-layout{display:flex;flex-direction:column;gap:16px;}
+ .fg-lesson .fg-identity{font-size:17px;}
+ .fg-lesson .fg-identity small{display:block;}
+ .fg-lesson .fg-header{flex-wrap:wrap;gap:13px;padding-bottom:0;border:none;margin-bottom:13px;}
+ .fg-lesson .fg-nav{width:100%;}
+ .fg-lesson .fg-picker{flex:1;}
+ .fg-lesson .fg-chapters{width:100%;font-size:14px;}
+ .fg-lesson .fg-stage{max-width:460px;}
+ .fg-lesson .fg-board.board-wrap{padding:6px;border-radius:12px;}
+ .fg-lesson .fg-message{font-size:13px;margin-top:7px;}
+ .fg-lesson .fg-detail{padding:0;display:flex;}
+ .fg-lesson .fg-copy{min-height:0;padding-left:12px;}
+ .fg-lesson .fg-heading{margin:8px 0 13px;letter-spacing:0;font-size:25px;}
+ .fg-lesson .fg-move-title{font-size:16px;}
+ .fg-lesson .fg-body{margin:3px 0 0;font-size:15px;line-height:1.65;}
+ .fg-lesson .fg-controls{order:4;margin-top:15px;}
+ .fg-lesson .fg-score{order:5;margin:16px 0 18px;padding-top:8px;}
+ .fg-lesson .fg-move{min-height:42px;}
+}
+@container (max-width:349px){
+ .fg-lesson .fg-reset .fg-icon,.fg-lesson .fg-picker .fg-icon:first-child{display:none;}
+ .fg-lesson .fg-chapters{padding:0 28px 0 8px;}
+ .fg-lesson .fg-move{font-size:15px;}
+ .fg-lesson .fg-identity small{font-size:10px;}
+}
+/* Only while this hash route is mounted. Keep the existing AI link in the header; the floating launcher
+   would sit directly on the player's Next button on a 1120×735 laptop or over the score on a phone. */
+body[data-route="first-game"] .coach-toggle {display:none;}
+@media(min-width:1101px) and (max-width:1220px) {
+ body[data-route="first-game"] .topbar{gap:12px;padding-inline:16px;}
+ body[data-route="first-game"] .topbar .nav a{padding-inline:9px;}
+}
+@media(max-width:695px){
+ body[data-route="first-game"] .app{padding:18px 14px 50px;}
+ body[data-route="first-game"] .topbar{position:static;}
+}
+

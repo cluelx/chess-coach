@@ -140,11 +140,15 @@ def _themes(learner_id,review_id=None):
         for f in saved['res'].get('findings',[]):
             for theme in puzzles.themes_for_kps([f['kp_id']]):themes[theme]=themes.get(theme,0)+4
             refs.append({'review_id':review_id,'ply':f['ply'],'motif':f['motif'],'themes':puzzles.themes_for_kps([f['kp_id']]),'scope':'this_game_not_long_term_weakness'})
+    counted=set()
     for metric in profile['metrics']:
         if metric['status']!='candidate':continue
         if metric['name'] in ('opening','middlegame','endgame'):themes[metric['name']]=themes.get(metric['name'],0)+1
         for e in metric['evidence']:
             for finding in e['findings']:
+                key=(e['position_id'],finding.get('motif'),finding.get('kp_id'))
+                if key in counted:continue
+                counted.add(key)
                 for theme in puzzles.themes_for_kps([finding['kp_id']]):themes[theme]=themes.get(theme,0)+2
             ref_themes={metric['name']} if metric['name'] in ('opening','middlegame','endgame') else set()
             ref_themes.update(t for f in e['findings'] for t in puzzles.themes_for_kps([f['kp_id']]))

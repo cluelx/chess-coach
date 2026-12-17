@@ -33,7 +33,12 @@ def run_worker(
     args: tuple[str, ...] = (),
     extra_path: Path | None = None,
 ) -> subprocess.CompletedProcess[str]:
-    command = [sys.executable, "-m", module, *args]
+    if getattr(sys, "frozen", False):
+        if module != "binary_properties.runtime" or args != ("--worker",):
+            raise ValueError("Unsupported bundled BinProp worker")
+        command = [sys.executable, "--worker", "binprop-runtime"]
+    else:
+        command = [sys.executable, "-m", module, *args]
     started = time.monotonic()
     process = subprocess.Popen(
         command,

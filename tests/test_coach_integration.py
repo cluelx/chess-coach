@@ -204,7 +204,7 @@ def test_agent_uses_real_sdk_tools_and_only_validated_ui(store):
     rid,a=save_game();events=[];commands=[]
     ctx=coach_agent.validate_context(coach_agent.Context(route="#/review",revision="5",review_id=rid,initial=chess.STARTING_FEN,fen=chess.STARTING_FEN))
     server,names=coach_agent.register_tools(ctx,lambda kind,**data:events.append({"kind":kind,**data}),commands.append,"local")
-    assert len(names)==28 and not any("Bash" in n or "download" in n for n in names)
+    assert len(names)==29 and any(n.endswith("__propose_memory") for n in names) and not any("Bash" in n or "download" in n for n in names)
     handlers=server["server"].tools
     async def run():
         result=await handlers["get_current_position"].handler({});assert not result.get("isError")

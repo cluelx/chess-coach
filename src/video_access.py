@@ -14,8 +14,11 @@ def check_access(ydl,url,info=None):
         if payload.get('code')!=0:raise ValueError('access_unknown: 无法核验B站访问权限')
         data=payload['data'];rights=data.get('rights') or {}
         evidence={'is_upower_exclusive':data.get('is_upower_exclusive'),'rights':rights}
-        if data.get('is_upower_exclusive') or any(rights.get(k) for k in ('pay','ugc_pay','ugc_pay_preview','arc_pay')):
-            raise ValueError('access_restricted: 充电专属、付费或试看视频，已跳过')
+        blocked = [k for k in ('pay','ugc_pay','ugc_pay_preview','arc_pay') if rights.get(k)]
+        if data.get('is_upower_exclusive'):
+            blocked.insert(0, 'is_upower_exclusive')
+        if blocked:
+            raise ValueError('access_restricted: 充电专属、付费或试看视频，已跳过；平台标记=' + ','.join(blocked))
         part=int(parse_qs(urlsplit(url).query).get('p',['1'])[0])
         page=next((x for x in data.get('pages',[]) if x.get('page')==part),None)
         if not page:raise ValueError('access_unknown: 无法核验指定分集')

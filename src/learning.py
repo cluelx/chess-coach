@@ -45,7 +45,7 @@ class PositionIn(BaseModel):
 
 
 class ImageIn(BaseModel):
-    data: str = Field(max_length=7000000)
+    data: str = Field(max_length=7_000_000)
 
 
 class ExplainIn(BaseModel):
@@ -90,9 +90,14 @@ def review_matches(body: ReviewMatchIn):
     return matches
 
 
+class _RejectRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError("带凭据的 API 请求不允许重定向")
+
+
 def json_request(url, headers, data=None):
     request = Request(url, data=data, headers=headers)
-    with urlopen(request, timeout=15) as response:
+    with build_opener(_RejectRedirects()).open(request, timeout=60) as response:
         return json.loads(response.read(1000000))
 
 
@@ -126,30 +131,28 @@ class SettingsIn(BaseModel):
     brave_key: str | None = Field(default=None, max_length=500)
 
 
-# 桌面端密钥不落 SQLite：明文只存在于本次进程内存（由 Electron safeStorage 持久化，
-# 启动时通过环境变量注入）。set_runtime_secret 供桌面控制接口更新。
-_SECRETS: dict[str, str] = {}
-_DESKTOP_SECRET_KEYS = ("api_key", "brave_key")
-
-
-def set_runtime_secret(name: str, value: str | None) -> None:
-    if name not in _DESKTOP_SECRET_KEYS:
-        raise ValueError("unsupported secret")
-    if value is None or value == "":
-        _SECRETS.pop(name, None)
-    else:
-        _SECRETS[name] = str(value)
+# Keep the web build's optional integrations separate. Desktop never consults
+# old API settings, environment credentials or an installed CLI.
+if paths.is_desktop():
+    from .desktop_sdk import scrub_environment
+    scrub_environment()
 
 
 def default_provider() -> str:
+    if paths.is_desktop():
+        return 'codebuddy'
     configured = os.getenv("CHESS_COACH_DEFAULT_PROVIDER")
     if configured in ("api", "codebuddy"):
         return configured
-    return "api" if paths.is_desktop() else "codebuddy"
+    return "codebuddy"
 
 
 def load_settings():
     db.execute("CREATE TABLE IF NOT EXISTS learning_settings (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
+    if paths.is_desktop():
+        return {"provider": "codebuddy", "cli_model": codebuddy.DEFAULT_MODEL,
+                "cli_effort": codebuddy.DEFAULT_EFFORT, "api_base": "", "api_model": "",
+                "api_key": "", "brave_key": ""}
     config = {
         "provider": default_provider(), "cli_model": codebuddy.DEFAULT_MODEL,
         "cli_effort": codebuddy.DEFAULT_EFFORT,
@@ -161,14 +164,37 @@ def load_settings():
     row = db.one("SELECT payload FROM learning_settings WHERE id=1")
     if row:
         config.update(json.loads(row["payload"]))
-    if paths.is_desktop():
-        # 桌面模式：忽略旧数据里可能残留的明文密钥，只使用环境变量与进程内安全存储
-        config["api_key"] = os.getenv("CHESS_COACH_API_KEY", "") or _SECRETS.get("api_key", "")
-        config["brave_key"] = os.getenv("CHESS_COACH_BRAVE_KEY", "") or _SECRETS.get("brave_key", "")
     # 旧默认 auto 与本机不可用的简称统一落到已验证的模型
     if config["cli_model"] in ("auto", "dpsk-flash"):
         config["cli_model"] = codebuddy.DEFAULT_MODEL
     return config
+
+
+def _favorites_table():
+    db.execute("CREATE TABLE IF NOT EXISTS desktop_favorite ("
+               "learner TEXT NOT NULL, id TEXT NOT NULL, payload TEXT NOT NULL, "
+               "PRIMARY KEY(learner,id))")
+
+
+@router.get("/favorites")
+def favorites():
+    _favorites_table()
+    return {row["id"]: json.loads(row["payload"]) for row in db.query(
+        "SELECT id, payload FROM desktop_favorite WHERE learner=?", (db.local_learner_id(),))}
+
+
+@router.post("/favorites")
+def save_favorite(item: dict):
+    key = item.get("id")
+    if not isinstance(key, str) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,256}", key):
+        raise HTTPException(400, "资料编号无效")
+    serialized = json.dumps(item, ensure_ascii=False, allow_nan=False)
+    if len(serialized.encode()) > 4 * 1024 * 1024:
+        raise HTTPException(413, "收藏资料超过 4 MiB")
+    _favorites_table()
+    db.execute("INSERT OR REPLACE INTO desktop_favorite VALUES(?,?,?)",
+               (db.local_learner_id(), key, serialized))
+    return {"ok": True}
 
 
 @router.get("/settings")
@@ -182,27 +208,21 @@ def settings_view():
 
 @router.post("/settings")
 def save_settings(body: SettingsIn):
+    if paths.is_desktop():
+        if body.provider != "codebuddy" or body.model_fields_set - {"provider"}:
+            raise HTTPException(400, "测试版仅使用 CodeBuddy SDK，不接受 API 参数或密钥。")
+        return settings_view()
     url = urlsplit(body.api_base)
-    if not url.hostname or url.username or url.query or url.fragment or (
+    if not url.hostname or url.username is not None or url.query or url.fragment or "\\" in body.api_base or (
         url.scheme != "https" and not (url.scheme == "http" and url.hostname in ("localhost", "127.0.0.1", "::1"))
     ):
         raise HTTPException(400, "API 地址需要使用 HTTPS 或本机 HTTP")
     load_settings()
     payload = body.model_dump(exclude_none=True)
-    if paths.is_desktop():
-        if body.api_key:
-            set_runtime_secret("api_key", body.api_key)
-        if body.brave_key:
-            set_runtime_secret("brave_key", body.brave_key)
-        for key in _DESKTOP_SECRET_KEYS:
-            payload.pop(key, None)
     with db.db() as conn:
         row = conn.execute("SELECT payload FROM learning_settings WHERE id=1").fetchone()
         saved = json.loads(row["payload"]) if row else {}
         saved.update(payload)
-        if paths.is_desktop():
-            for key in _DESKTOP_SECRET_KEYS:
-                saved.pop(key, None)
         conn.execute("INSERT OR REPLACE INTO learning_settings VALUES (1, ?)", (json.dumps(saved),))
     return settings_view()
 
@@ -319,7 +339,9 @@ def failure_payload(exc, *, request_id, operation, started, stage=None):
         "elapsed_ms": elapsed,
     }
     detail = getattr(exc, "detail", "")
-    if detail:
+    if paths.is_desktop():
+        payload["message"] = MODEL_FAILED
+    elif detail:
         payload["details"] = str(detail)[-1600:]
     return payload
 
@@ -329,7 +351,7 @@ def log_failure(payload, exc):
         "operation=%s stage=%s code=%s request_id=%s elapsed_ms=%s message=%s details=%s",
         payload["operation"], payload["stage"], payload["code"], payload["request_id"],
         payload["elapsed_ms"], payload["message"], payload.get("details", ""),
-        exc_info=exc,
+        exc_info=None if paths.is_desktop() else exc,
     )
 
 
@@ -485,7 +507,7 @@ async def chat_stream(body: ChatIn):
 
     def simple_case():
         message = body.message.strip()
-        return (body.image or not message or re.fullmatch(r"https?://\S+", message)
+        return (paths.is_desktop() or body.image or not message or re.fullmatch(r"https?://\S+", message)
                 or re.match(r"^\s*(?:\[\w+\s+\"|\d+\.\s*[a-hKQRBNO]|[prnbqkPRNBQK1-8]+/)", message)
                 or load_settings()["provider"] != "codebuddy")
 
@@ -722,11 +744,16 @@ def translate(body: TranslationIn):
             return {"translation": translated[:12000]}
     except MODEL_ERRORS:
         pass
-    raise HTTPException(503, "翻译未完成，请检查模型 API 配置或 CodeBuddy 登录状态")
+    raise HTTPException(503, "翻译未完成，请检查登录状态或模型配置")
 
 
 @router.post("/search")
 def search(body: SearchIn):
+    if paths.is_desktop():
+        try:
+            return online_sources(body.query)
+        except MODEL_ERRORS as exc:
+            raise HTTPException(503, "请在设置中获取 CodeBuddy SDK 并登录后重试。") from exc
     key = load_settings()["brave_key"]
     if not key:
         raise HTTPException(503, "尚未配置联网搜索。可先使用本地资料。")

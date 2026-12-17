@@ -178,3 +178,42 @@ def test_indexed_generated_tutorial_reuses_without_probe_download_or_parser(data
         assert result['result']['cache']=='existing_generated_tutorial' and not coach_api.JOBS
         assert coach_agent.conversation(cid)['messages']
     asyncio.run(run())
+
+
+def test_family_search_excludes_similarly_named_unrelated_openings(providers):
+    terms,openings=providers
+    from src import coach_context as cc
+    for query in ('斯堪的纳维亚防御','Scandinavian Defense'):
+        rows=openings.search(query,limit=100)['items']
+        assert rows and all(r['pgn'].startswith('1. e4 d5') for r in rows)
+    aliases=cc.opening_aliases(terms,'帮我找一些 B 站讲解伦敦体系的视频，按知识点整理。')
+    row=dict(kind='video',url='https://bilibili.com/video/BV1zkmMBkE19/')
+    for title in ('伦敦美食','www.bilibili.com','国际象棋西西里防御'):
+        assert not cc.usable_bili_video(dict(row,title=title),aliases)
+    for title in ('新手学伦敦系统','London System','伦敦开局入门'):
+        assert cc.usable_bili_video(dict(row,title=title),aliases)
+
+
+def test_full_tree_keeps_pages_outside_model_response(database,providers,monkeypatch):
+    from src.coach_budget import ToolBudget
+    from src.coach_research import combined
+    from src.learning_api import resource_board
+    terms,book=providers
+    monkeypatch.setattr(extensions,'openings',book)
+    rows={}
+    budget=ToolBudget()
+    budget.opening_aliases=('scandinavian defense',)
+    def collect(r):rows[r['id']]=r
+    server,_=coach_agent.register_tools({},lambda *a,**k:None,lambda cmd:None,'local',
+                                        budget=budget,candidates=rows,emit_resource=collect)
+    result=asyncio.run(server['server'].tools['search_opening_knowledge'].handler(
+        dict(query='Scandinavian Defense',limit=3,offset=3)))
+    data=json.loads(result['content'][0]['text'])
+    assert data['board_lines']==data['total']==len(rows)>3
+    assert data['returned']==len(data['items'])==3
+    assert all(rows[r['resource_id']]['pgn']==r['pgn'] for r in data['items'])
+    merged=combined(list(rows.values()),'local')
+    store.save_candidates('local',[merged])
+    tree=resource_board(merged['id'])
+    assert merged['line_count']==len(set(x['pgn'] for x in rows.values()))
+    assert len(tree['nodes'])>len(rows)

@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 import re
 import sqlite3
+import logging
+import zipfile
 import threading
 from functools import lru_cache
 import io
@@ -66,7 +68,10 @@ def fts_expression(query,expansion=None):
 def fts_rows(table,query,expansion=None):
     if table not in ('kb_fts','search_fts'):raise ValueError('Unknown search index')
     expression=fts_expression(query,expansion);parts=[];args=[]
-    if expression:parts.append(f'SELECT rowid FROM {table} WHERE {table} MATCH ?');args.append(expression)
+    if expression:
+        score="bm25(kb_fts,0,5,1)" if table=="kb_fts" else "bm25(search_fts)"
+        parts.append(f"SELECT rowid AS rid,{score} AS relevance FROM {table} WHERE {table} MATCH ?")
+        args.append(expression)
     # unicode61 does not segment Chinese. Literal substring fallback keeps whole
     # concept groups (AND between concepts, OR within aliases), without a model.
     if re.search(r'[\u3400-\u9fff]',query):
@@ -80,8 +85,9 @@ def fts_rows(table,query,expansion=None):
                 choices.append(f"({field}) LIKE ? ESCAPE '\\'")
                 args.append('%'+term.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%')
             if choices:clauses.append('('+' OR '.join(choices)+')')
-        if clauses:parts.append(f'SELECT rowid FROM {table} WHERE '+' AND '.join(clauses))
-    return ' UNION '.join(parts) or f'SELECT rowid FROM {table} WHERE 0',args
+        if clauses:parts.append(f'SELECT rowid AS rid,1 AS relevance FROM {table} WHERE '+' AND '.join(clauses))
+    raw=' UNION ALL '.join(parts) or 'SELECT NULL AS rid,NULL AS relevance WHERE 0'
+    return ("WITH hits AS MATERIALIZED ("+raw+") SELECT rid,min(relevance) AS relevance FROM hits GROUP BY rid"),args
 
 
 class Openings:
@@ -123,6 +129,13 @@ class Openings:
                 'source':'https://github.com/lichess-org/chess-openings','license':'CC0-1.0 (source README)','attribution':'Lichess chess-openings','data_version':self.index.data_version,
                 **self.terms.opening_labels(r['name'])}
                for r in self.index.records if matches(r)]
+        # A family alias can occur inside an unrelated family's variation.
+        roots={normalize(r['name']) for r in items if ':' not in r['name']}
+        aliases={normalize(query)}
+        for group in groups:aliases.update(normalize(w) for w in group)
+        families=roots & aliases
+        if families and any(':' in r['name'] and normalize(r['name'].split(':')[0]) in families for r in items):
+            items=[r for r in items if normalize(r['name'].split(':')[0]) in families]
         known={normalize(t.get('links',{}).get('dataset_name') or t['en']) for t in self.terms.document['terms'] if t['category']=='opening'}
         items.sort(key=lambda r:(0 if normalize(r['name'])==normalize(query) else 1 if normalize(r['name']) in known else 2,len(r['pgn']),r['eco'],r['name']))
         from .learning_system import page
@@ -136,7 +149,7 @@ class Tutorials:
 
     def rebuild(self):
         with self.lock:
-            self.last_report=tutorial_index.build_index(self.root,self.path)
+            self.last_report=tutorial_index.build_index(self.root,self.path,data_dir=paths.data_root() if paths.is_desktop() else None)
             for r in db.query('SELECT source_id FROM learning_deleted_tutorial'):self.remove(r['source_id'])
             return self.last_report
 
@@ -156,8 +169,10 @@ class Tutorials:
     def find_by_url(self,url):
         from .video_intake import canonical_url
         self.ensure();deleted={r['source_id'] for r in db.query('SELECT source_id FROM learning_deleted_tutorial')}
+        # Match rebuild(): a supplied non-desktop index root need not be the repo.
+        data_dir=paths.data_root() if paths.is_desktop() else self.root/'data'
         for item in tutorial_index.list_tutorials(self.path):
-            tid=item['tutorial_id'];folder=paths.data_root()/'tutorial-pages'/tid
+            tid=item['tutorial_id'];folder=data_dir/'tutorial-pages'/tid
             if tid in deleted or not item.get('local_url') or not (folder/'meta.json').is_file() or not (folder/'tutorial-data.json').is_file():continue
             try:
                 if canonical_url(item.get('source_url') or '')==url:return item
@@ -169,20 +184,32 @@ class Tutorials:
         from .learning_system import page
         deleted={r['source_id'] for r in db.query('SELECT source_id FROM learning_deleted_tutorial')}
         if fen:
-            result=tutorial_index.search_fen(self.path,fen,limit=offset+limit+len(deleted)*10)
+            result=tutorial_index.search_fen(self.path,fen,limit=2**31-1)
             items=[x for x in result['matches'] if x['tutorial_id'] not in deleted and x['match_kind']!='same_piece_placement_different_turn_or_rights']
-            total=result['counts']['exact_fen']+result['counts']['same_position_ignoring_move_counters']
+            from contextlib import closing
+            from collections import defaultdict
+            anchors=defaultdict(list)
+            with closing(sqlite3.connect(str(self.path))) as conn:
+                for tid,tree,node,stamp in conn.execute('SELECT DISTINCT tutorial_id,tree_id,node_id,time_s FROM segment_nodes WHERE time_s IS NOT NULL ORDER BY time_s'):
+                    anchors[tid,str(tree),str(node)].append(float(stamp))
+            items=[dict(x,time_s=stamp) for x in items for stamp in
+                   anchors.get((x['tutorial_id'],str(x['tree_id']),str(x['node_id'])),[x.get('time_s')])]
+            if start_s is not None or end_s is not None:
+                items=[x for x in items if x.get('time_s') is not None and
+                       (start_s is None or x['time_s']>=start_s) and (end_s is None or x['time_s']<=end_s)]
+            total=len(items)
             return page(items[offset:offset+limit],total,limit,offset,match_semantics=result['match_semantics'])
         rows_sql,args=fts_rows('search_fts',query,self.terms.expand_query(query))
-        with sqlite3.connect(str(self.path)) as c:
+        from contextlib import closing
+        with closing(sqlite3.connect(str(self.path))) as c:
             c.row_factory=sqlite3.Row
-            where='f.rowid IN ('+rows_sql+')'
+            where='1=1'
             if start_s is not None:where+=' AND (f.end_s IS NULL OR CAST(f.end_s AS REAL)>=?)';args.append(start_s)
             if end_s is not None:where+=' AND (f.start_s IS NULL OR CAST(f.start_s AS REAL)<=?)';args.append(end_s)
             if deleted:where+=' AND f.tutorial_id NOT IN ('+','.join('?' for _ in deleted)+')';args.extend(sorted(deleted))
-            joined=' FROM search_fts f JOIN tutorials t ON t.tutorial_id=f.tutorial_id WHERE '+where
+            joined=' FROM ('+rows_sql+') ranked JOIN search_fts f ON f.rowid=ranked.rid JOIN tutorials t ON t.tutorial_id=f.tutorial_id WHERE '+where
             total=c.execute('SELECT COUNT(*)'+joined,args).fetchone()[0]
-            rows=c.execute('SELECT f.tutorial_id,f.segment_id,f.start_s,f.end_s,f.text,f.source_path,t.title,t.source_url,t.local_url,t.quality_status,t.warnings_json,t.pending_json,t.author'+joined+' ORDER BY rank,f.tutorial_id,f.start_s LIMIT ? OFFSET ?',(*args,limit,offset)).fetchall()
+            rows=c.execute('SELECT f.tutorial_id,f.segment_id,f.start_s,f.end_s,f.text,f.source_path,t.title,t.source_url,t.local_url,t.quality_status,t.warnings_json,t.pending_json,t.author'+joined+' ORDER BY ranked.relevance,f.tutorial_id,CAST(f.start_s AS REAL),f.rowid LIMIT ? OFFSET ?',(*args,limit,offset)).fetchall()
             items=[]
             for r in rows:
                 item=dict(r);item['text']=item['text'][:1200]
@@ -198,11 +225,17 @@ def cached_openings(archive,archive_stamp,terms_stamp):
 
 
 def initialize(root=None):
-    root=Path(root or paths.app_root())
+    root=Path(root or (paths.data_root().parent if paths.is_desktop() else paths.app_root()))
     if extensions.terms is None:extensions.terms=Terms()
     if extensions.openings is None:
         archive=paths.kb_archive()
-        if archive is not None:extensions.openings=cached_openings(str(archive.resolve()),archive.stat().st_mtime_ns,query_expand.TERMS_PATH.stat().st_mtime_ns)
+        if archive is not None:
+            try:
+                extensions.openings=cached_openings(str(archive.resolve()),archive.stat().st_mtime_ns,query_expand.TERMS_PATH.stat().st_mtime_ns)
+            except (zipfile.BadZipFile, OSError, ValueError, KeyError, RuntimeError):
+                if not paths.is_desktop():
+                    raise
+                logging.getLogger("chess_coach").warning("可选知识包不可用，已跳过开局索引")
     target=paths.tutorial_index_path()
     if extensions.tutorials is None or extensions.tutorials.path!=target:
         extensions.tutorials=Tutorials(root,target,extensions.terms)

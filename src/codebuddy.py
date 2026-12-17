@@ -56,6 +56,12 @@ def _tail(value, limit=1200):
 
 
 def command():
+    if paths.is_desktop():
+        from . import desktop_sdk
+        try:
+            return [desktop_sdk.options()["codebuddy_code_path"]]
+        except (ValueError, ImportError, OSError):
+            return None
     explicit = os.environ.get("CHESS_COACH_CODEBUDDY_BIN")
     exe = explicit or shutil.which("codebuddy.cmd" if os.name == "nt" else "codebuddy")
     if exe:
@@ -94,7 +100,7 @@ def _env():
 
 
 def _check(model, effort):
-    model = model or os.environ.get("CHESS_COACH_MODEL", DEFAULT_MODEL)
+    model = DEFAULT_MODEL if paths.is_desktop() else model or os.environ.get("CHESS_COACH_MODEL", DEFAULT_MODEL)
     if not re.fullmatch(r"[a-zA-Z0-9_.-]{1,80}", model):
         raise AgentError("无效的 CodeBuddy 模型 ID", code="invalid_model",
                          stage="config", retryable=False)
@@ -182,6 +188,18 @@ def _actual_model(envelope):
 def request(messages, *, model=None, effort=None, tools=(), mcp=False,
             max_turns=5, timeout=45, meta=None):
     model = _check(model, effort)
+    if paths.is_desktop():
+        import asyncio
+        from . import desktop_sdk
+        try:
+            return asyncio.run(desktop_sdk.request(messages, model=model, effort=effort, tools=tools,
+                               mcp=mcp, max_turns=max_turns, timeout=timeout, meta=meta))
+        except desktop_sdk.Unavailable as exc:
+            raise AgentError(str(exc), code="sdk_unavailable", stage="config", retryable=False) from None
+        except Exception as exc:
+            if re.search(r"authentication required|authentication_failed|unauthorized|401", str(exc), re.I):
+                raise LoginRequired("请在 AI 教练中登录 CodeBuddy。") from None
+            raise AgentError("CodeBuddy SDK 请求失败，请检查登录、账号额度和网络。", code="sdk_failed") from None
     if not command():
         raise AgentError("CodeBuddy CLI 不可用", code="cli_unavailable",
                          stage="cli", retryable=False)
@@ -258,6 +276,8 @@ def stop(holder):
 def stream(messages, *, model=None, effort=None, tools=AGENT_TOOLS, mcp=True,
            max_turns=AGENT_TURNS, timeout=AGENT_TIMEOUT, holder=None):
     """逐条产出 CLI 的 stream-json 事件；调用方停止时用 stop(holder) 结束进程。"""
+    if paths.is_desktop():
+        raise AgentError("桌面版只允许通过 CodeBuddy SDK 使用教练。", code="sdk_required")
     model = _check(model, effort)
     if not command():
         raise AgentError("CodeBuddy CLI 不可用", code="cli_unavailable",

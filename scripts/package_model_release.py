@@ -80,12 +80,16 @@ def main() -> int:
         raise SystemExit("模型文件超过 256MB 上限")
 
     tag = args.release_tag.strip() or f"{TAG_PREFIX}{version}"
-    if not tag.startswith(TAG_PREFIX):
-        raise SystemExit(f"模型 Release tag 必须以 {TAG_PREFIX} 开头：{tag}")
+    if tag != f"{TAG_PREFIX}{version}":
+        raise SystemExit("Release tag 必须匹配模型版本")
+    if model.name != "chess-tiles-v2.onnx":
+        raise SystemExit("模型文件名必须是 chess-tiles-v2.onnx")
     output = args.output.resolve()
     if output.exists():
-        shutil.rmtree(output)
-    output.mkdir(parents=True)
+        raise SystemExit("输出目录已存在，请使用全新的输出目录")
+    output.mkdir(parents=True, exist_ok=False)
+    license_file = Path(__file__).resolve().parents[1] / "models/fenshot/LICENSE"
+    shutil.copy2(license_file, output / "LICENSE")
 
     shape, empty_ratio = validate_onnx(model)
     sha = sha256_file(model)

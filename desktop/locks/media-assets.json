@@ -1,0 +1,102 @@
+{
+  "ffmpeg": {
+    "license": "LGPL-3.0-or-later",
+    "archives": {
+      "ffmpeg-n8.1.4-24-ge1b5b997de-win64-lgpl-shared-8.1.zip": {
+        "url": "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-15-12-47/ffmpeg-n8.1.4-24-ge1b5b997de-win64-lgpl-shared-8.1.zip",
+        "size": 81419418,
+        "sha256": "6684797693953d52ce21d7a52e5a20233bcdd9e5fd9535f5c172ce694c5b4928"
+      },
+      "ffmpeg-source.tar.gz": {
+        "url": "https://codeload.github.com/FFmpeg/FFmpeg/tar.gz/e1b5b997de",
+        "size": 16966355,
+        "sha256": "b9de31249462314bb1b6a0f0853c547cb435200fdce8bd8e4effb424712290d6"
+      },
+      "ffmpeg-build-scripts.tar.gz": {
+        "url": "https://codeload.github.com/FFmpeg-Builds/FFmpeg-Builds/tar.gz/0b392d468c422feddf541738819e53fcc5a857c4",
+        "size": 128573,
+        "sha256": "5e8636cc19ce71e1c162d25173250302a458b9ea6d0a919836f70da569340540"
+      }
+    },
+    "binary_archive": "ffmpeg-n8.1.4-24-ge1b5b997de-win64-lgpl-shared-8.1.zip",
+    "files": {
+      "LICENSE.txt": {
+        "size": 7651,
+        "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768"
+      },
+      "bin/swresample-6.dll": {
+        "size": 749568,
+        "sha256": "a844fcb59c054dbf65ed78a197450cdfb0ed75b22ccff4281fe55e5216cbd908"
+      },
+      "bin/avdevice-62.dll": {
+        "size": 4950016,
+        "sha256": "56f4d3c3e6646dc47b785d96a3fed7f581bd9dbd66a9e4dcce25ffcec0566d71"
+      },
+      "bin/ffprobe.exe": {
+        "size": 268800,
+        "sha256": "26b6b3e8292aa991e053e104a8ac55d51b2498bb8e8f277bc2c70797d9b47aad"
+      },
+      "bin/avutil-60.dll": {
+        "size": 3026944,
+        "sha256": "0aadaa677ed5fc3f1fbfdf4854d5d0c3834b5d2f14c61dafb1761f800f58ae26"
+      },
+      "bin/avcodec-62.dll": {
+        "size": 93527552,
+        "sha256": "2eacc44fb90364db814bd978cfd15879e8d07a0f14e228677ebff2a99cadc4ec"
+      },
+      "bin/avfilter-11.dll": {
+        "size": 32129536,
+        "sha256": "8e127741976eb04c979c472727f4088e525066d9f418b0cddcdcf5256a8cdb09"
+      },
+      "bin/ffmpeg.exe": {
+        "size": 554496,
+        "sha256": "8bfcc7bb5b134d3ef9aeac83bec0eea8ede2f89184967bbcc55ef5db504e9114"
+      },
+      "bin/avformat-62.dll": {
+        "size": 19948032,
+        "sha256": "3f0ac86367c624d9df00645965f88ce33eebee7c1fb340dc798c0360831c27c0"
+      },
+      "bin/swscale-9.dll": {
+        "size": 12972032,
+        "sha256": "23713ccae853a19a7f3af9b33816f626fe392d9eb7e11a5de077ca7211b4e040"
+      }
+    }
+  },
+  "asr": {
+    "commit": "d90ca5fe260221311c53c58e660288d3deb8d356",
+    "project": "https://huggingface.co/Systran/faster-whisper-tiny",
+    "license": "MIT",
+    "files": {
+      "README.md": {
+        "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/README.md",
+        "size": 1991,
+        "sha256": "29fb8444a02c1f133ab7e538525aa478ff68845964f21cf42500842b0e4a7b20"
+      },
+      "config.json": {
+        "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/config.json",
+        "size": 2249,
+        "sha256": "a73a28cdfe1c43ccc7202fa333d1f89c202477271407ae9a7f19afa52039cac8"
+      },
+      "model.bin": {
+        "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/model.bin",
+        "size": 75538270,
+        "sha256": "dcb76c6586fc06cbdac6dd21f14cfd129cc4cdd9dce19bf4ffa62e59cbe6e6d1"
+      },
+      "tokenizer.json": {
+        "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/tokenizer.json",
+        "size": 2203239,
+        "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+      },
+      "vocabulary.txt": {
+        "url": "https://huggingface.co/Systran/faster-whisper-tiny/resolve/d90ca5fe260221311c53c58e660288d3deb8d356/vocabulary.txt",
+        "size": 459861,
+        "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+      },
+      "LICENSE-OpenAI-Whisper.txt": {
+        "url": "https://raw.githubusercontent.com/openai/whisper/v20250625/LICENSE",
+        "size": 1063,
+        "sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d"
+      }
+    }
+  }
+}

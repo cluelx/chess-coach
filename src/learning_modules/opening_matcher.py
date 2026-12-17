@@ -82,6 +82,8 @@ class OpeningIndex:
         digest = hashlib.sha256()
         with zipfile.ZipFile(archive_path) as archive:
             for member in TSV_MEMBERS:
+                if archive.getinfo(member).file_size > 16 * 1024 * 1024:
+                    raise ValueError("Opening index is too large")
                 raw = archive.read(member)
                 digest.update(member.encode("utf-8") + b"\0" + hashlib.sha256(raw).digest())
                 text = io.StringIO(raw.decode("utf-8-sig"), newline="")

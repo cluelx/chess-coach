@@ -1,0 +1,195 @@
+(() => {
+  'use strict';
+  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
+  const api=(...args)=>window.LearningSystem.api(...args);
+  const kinds={research:'收藏回答',course:'课程',tutorial:'交互教程',video:'在线视频',article:'知识资料',opening:'开局参考',game:'棋局',puzzle:'习题',engine:'引擎推演'};
+  const url=id=>'#/favorites/'+encodeURIComponent(id);
+  function a(text,href) {const n=el('a',text,'btn sm');n.href=href;return n;}
+  function button(text,fn,cls='btn sm') {
+    const n=el('button',text,cls);n.type='button';n.onclick=fn;return n;
+  }
+  function dialog(title,body,confirmTitle,read) {
+    const d=el('dialog',null,'coach-plan study-dialog'),form=el('form');
+    form.method='dialog';
+    const controls=el('div',null,'learning-actions');
+    const ok=el('button',confirmTitle,'btn primary');ok.type='submit';ok.value='save';
+    const cancel=button('取消',()=>d.close('cancel'),'btn');
+    controls.append(cancel,ok);
+    const warning=el('p',null,'muted');warning.setAttribute('role','alert');
+    form.append(el('h2',title),body,warning,controls);d.append(form);document.body.append(d);
+    return new Promise(resolve=>{
+      let data=null;
+      form.addEventListener('submit',event=>{
+        try{data=read?read():true;}catch(e){event.preventDefault();warning.textContent=e.message;}
+      });
+      d.addEventListener('close',()=>{
+        const result=d.returnValue==='save'?data:null;
+        d.remove();resolve(result);
+      },{once:true});
+      d.showModal();
+    });
+  }
+  function confirm(title,text,ok='确认') {
+    return dialog(title,el('p',text),ok);
+  }
+  function notifyChange(id,event) {
+    window.dispatchEvent(new CustomEvent('coach-library-changed',{detail:{id,event}}));
+  }
+  async function mark(id,event) {
+    const data=await api('/api/learning-v5/resources/'+encodeURIComponent(id)+'/state',{event});
+    notifyChange(id,event);return data;
+  }
+  async function saveAnswer(message,items,course) {
+    const body=el('div');
+    const input=el('input');
+    input.required=true;input.maxLength=200;input.autofocus=true;input.setAttribute('aria-label',course?'课程名称':'收藏标题');
+    input.value=String(message.content||'').trim().split('\n')[0].replace(/^#+\s*/,'').slice(0,80)||'国际象棋学习';
+    const row=el('label',course?'课程名称':'收藏标题');row.append(input);body.append(row);
+    const choices=[];
+    if(course) {
+      body.append(el('p','为资料填写课次；相同数字会合为一课，留空表示跳过。保存现有回答和真实资源，不另行请求模型。'));
+      for(const [i,item] of items.entries()){
+        if(!item.id)continue;
+        const label=el('label',(kinds[item.kind]||'资料')+' · '+(item.line_name||item.title));
+        const n=el('input');n.type='number';n.min=1;n.max=10000;n.step=1;
+        n.setAttribute('aria-label','课次 '+item.title);
+        n.value=i+1;label.append(n);body.append(label);choices.push({n,id:item.id});
+      }
+    }
+    const saved=await dialog(course?'按这份回答生成课程':'收藏这份回答',body,course?'确认生成':'确认收藏',()=>{
+      const title=input.value.trim();if(!title)throw Error('请输入标题。');
+      const order=choices.filter(x=>x.n.value.trim()).map(x=>({id:x.id,lesson:Number(x.n.value)}));
+      if(course&&!order.length)throw Error('至少选择一项资料。');
+      return {title,message_id:message.id,course,confirmed:true,ordered_ids:order.map(x=>x.id),lesson_numbers:order.map(x=>x.lesson)};
+    });
+    if(!saved)return null;
+    const result=await api('/api/learning-v5/library',saved);
+    if(!result.id)throw Error('服务没有确认已保存。');
+    notifyChange(result.id,course?'course':'research');
+    return result;
+  }
+  function statusNode() {
+    const n=el('p',null,'muted');n.setAttribute('role','status');return n;
+  }
+  const materialUrl=({local_url:href}={})=>/^\/tutorial\/[a-f0-9]{24}(?:[?#].*)?$/.test(href||'')?href:null;
+  async function detailsFor(container,entry,states,onChange) {
+    if(container.dataset.loaded==='yes')return;
+    container.dataset.loaded='yes';
+    const status=statusNode();status.textContent='正在读取…';container.append(status);
+    try {
+      const item=await api('/api/learning-v5/resources/'+encodeURIComponent(entry.id));
+      status.remove();
+      if(item.content){
+        const body=el('div',null,'saved-answer');
+        if(window.CoachChat?.renderMarkdown)window.CoachChat.renderMarkdown(body,item.content);
+        else body.textContent=item.content;
+        container.append(body);
+      }
+      if(item.kind==='course'){
+        const materials=Array.isArray(item.materials)?item.materials:[];
+        const byLesson=new Map();
+        for(const [i,r] of materials.entries()){
+          const lesson=r.lesson||i+1;
+          if(!byLesson.has(lesson))byLesson.set(lesson,[]);
+          byLesson.get(lesson).push(r);
+        }
+        const done=[...byLesson.values()].filter(rows=>rows.every(r=>['learned','understood'].includes(states[r.id]?.state))).length;
+        container.append(el('p','已学 '+done+' / '+byLesson.size+' 课 · '+materials.length+' 项资料','muted'));
+        for(const [lesson,rows] of byLesson){
+          container.append(el('h3','第 '+lesson+' 课'));
+          for(const r of rows)container.append(window.LearningSystem.resourceCard(r));
+        }
+      } else if(item.kind==='research') {
+        const materials=Array.isArray(item.materials)?item.materials:[];
+        if(materials.length) {
+          const list=el('details');list.append(el('summary','关联资料（'+materials.length+'）'));
+          for(const r of materials)list.append(window.LearningSystem.resourceCard(r));
+          container.append(list);
+        }
+      } else if(item.kind==='tutorial') {
+        const href=materialUrl(item);
+        if(href)container.append(a('打开交互教程',href));
+        else container.append(el('p','教程没有可打开的本地地址。','muted'));
+      } else container.append(window.LearningSystem.resourceCard(item));
+      const actions=el('div',null,'learning-actions'),feedback=statusNode();
+      const isSnapshot=['research','course'].includes(item.kind);
+      const favorite=!!states[item.id]?.favorite;
+      const label=item.kind==='course'?'删除课程':'取消收藏';
+      const remove=button(label,async()=>{
+        if(!await confirm(label,item.kind==='course'?'只删除这份课程，不会删除原回答或学习资料。':
+          '只取消这份收藏，不会删除原回答、视频或解析产物。',label))return;
+        remove.disabled=true;feedback.textContent='正在更新…';
+        try{
+          if(isSnapshot) {
+            await api('/api/learning-v5/resources/'+encodeURIComponent(item.id)+'?confirmed=true',{},'DELETE');
+            notifyChange(item.id,'unfavorite');
+          } else await mark(item.id,'unfavorite');
+          onChange(item.id);
+        }catch(e){feedback.textContent=e.message;remove.disabled=false;}
+      });
+      if(item.kind!=='tutorial'||favorite)actions.append(remove);
+      else actions.append(button('收藏教程',async()=>{
+        try{await mark(item.id,'favorite');onChange(item.id);}
+        catch(e){feedback.textContent=e.message;}
+      }));
+      if(item.kind==='tutorial') {
+        const del=button('删除本地教程',async()=>{
+          if(!await confirm('删除本地教程？','该教程将移入备份，识谱产物保留。','删除教程'))return;
+          del.disabled=true;
+          try{await api('/api/learning-v5/resources/'+encodeURIComponent(item.id)+'?confirmed=true',{},'DELETE');notifyChange(item.id,'deleted');onChange(item.id);}
+          catch(e){feedback.textContent=e.message;del.disabled=false;}
+        });
+        actions.append(del);
+      }
+      container.append(actions,feedback);
+    }catch(e){status.textContent='资料加载失败：'+e.message;container.dataset.loaded='no';}
+  }
+  async function render(host,focusId) {
+    const main=el('section',null,'coach-library');host.append(main);
+    main.append(el('h1','收藏与课程'),el('p','保存的回答、课程和收藏的交互教程都在这里。','muted'));
+    const nav=el('div',null,'learning-actions'),list=el('div'),status=statusNode();
+    main.append(nav,status,list);
+    let filter='all',all=[],states={},offset=0,more=true;
+    const tabs={all:'全部',favorites:'仅收藏',research:'回答',course:'课程',tutorial:'交互教程',other:'其他资料'};
+    function show(){
+      if(!main.isConnected)return;
+      nav.replaceChildren();list.replaceChildren();
+      for(const [key,label] of Object.entries(tabs)){
+        const n=button(label,()=>{filter=key;show();});
+        n.setAttribute('aria-pressed',String(key===filter));nav.append(n);
+      }
+      const items=all.filter(r=>filter==='all'||r.kind===filter||(filter==='favorites'&&(r.kind==='research'||states[r.id]?.favorite))||(filter==='other'&&!['research','course','tutorial'].includes(r.kind)));
+      if(!items.length)list.append(el('p',all.length?'这个分类暂无内容。':'还没有收藏。可以从教练回答下保存，或收藏已生成的交互教程。','muted'));
+      for(const item of items){
+        const box=el('details',null,'card saved-resource');box.dataset.resourceId=item.id;
+        box.append(el('summary',(states[item.id]?.favorite?'★ ':'')+(kinds[item.kind]||'资料')+' · '+item.title));
+        const content=el('div');
+        const open=()=>detailsFor(content,item,states,async id=>{
+          if(location.hash===url(id))history.replaceState(null,'','#/favorites');
+          try{await load(true);status.textContent='已更新收藏与课程。';}catch(e){status.textContent=e.message;}
+        });
+        box.append(content);list.append(box);
+        box.addEventListener('toggle',()=>{if(box.open)open();});
+        if(item.id===focusId){box.open=true;open();}
+      }
+      if(more)list.append(button('加载更多',()=>load(false).catch(e=>status.textContent=e.message)));
+    }
+    async function load(reset) {
+      status.textContent='正在读取收藏与课程…';
+      if(reset){offset=0;all=[];}
+      const data=await api('/api/learning-v5/library?limit=50&offset='+offset);
+      states=data.states;all.push(...data.items.filter(x=>!all.some(y=>y.id===x.id)));
+      offset+=data.returned;more=data.has_more;status.textContent='';show();
+    }
+    try{
+      await load(true);
+      if(focusId&&!all.some(r=>r.id===focusId)){
+        const one=await api('/api/learning-v5/resources/'+encodeURIComponent(focusId));
+        if(!['research','course','tutorial'].includes(one.kind)&&!states[one.id]?.favorite)
+          status.textContent='该资料尚未收藏，或收藏已经移除。';
+        else {all.unshift(one);show();}
+      }
+    }catch(e){status.textContent='无法读取收藏与课程：'+e.message;list.append(button('重新读取',()=>load(true).catch(err=>status.textContent=err.message)));}
+  }
+  window.CoachLibrary={render,saveAnswer,confirm,mark,notifyChange,url};
+})();

@@ -29,6 +29,7 @@ class ToolBudget:
         self.empty_total = self.failures = 0
         self.seen = {}
         self.reason = None
+        self.finish_requested=False
         self.stop = asyncio.Event()
         self.results = []
         self.query_rejections=0
@@ -50,6 +51,8 @@ class ToolBudget:
         self.seen[key] = self.seen.get(key, 0) + 1
 
     def guidance(self):
+        if self.finish_requested:
+            return {'state':'finish','message':'用户要求立即停止检索，利用已有证据整理回答。'}
         if self.empty>=self.max_empty:
             return {'state':'change_strategy','message':'本轮连续检索为空；这不是任务失败。先检查实际数据覆盖、放宽一个筛选、换中英文同义词或转查其他来源。仅本地模式不得联网；所有来源不足时解释限制并完成回答。'}
         if self.calls>=self.max_calls-3:
@@ -67,7 +70,8 @@ class ToolBudget:
         if isinstance(result,dict):
             self.results.append({'tool':name,'status':result.get('status','ok'),
                 'total':result.get('total'),'returned':result.get('returned'),
-                'resource_ids':[r.get('id') for r in result.get('resources',[]) if isinstance(r,dict)],
+                'resource_ids':[r.get('id') for r in result.get('resources',[]) if isinstance(r,dict)]+[
+                    r['resource_id'] for r in result.get('items',[]) if isinstance(r,dict) and r.get('resource_id')],
                 'evidence_ids':[r.get('id') or r.get('position_id') for r in result.get('items',[])[:5] if isinstance(r,dict)]})
 
     def conclusion(self):

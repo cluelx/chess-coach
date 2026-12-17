@@ -1,0 +1,22 @@
+[
+  "apply_confirmed_gaps.py",
+  "changes.py",
+  "chess_video_parser/__init__.py",
+  "chess_video_parser/__main__.py",
+  "chess_video_parser/artifacts.py",
+  "chess_video_parser/download.py",
+  "chess_video_parser/files.py",
+  "chess_video_parser/pipeline.py",
+  "chess_video_parser/render.py",
+  "cursor_detection.py",
+  "forest_reconstruction.py",
+  "localize.py",
+  "recognize_tiles.py",
+  "reconcile_nearby_cached.py",
+  "reconcile_trees.py",
+  "reconstruct.py",
+  "reconstruct_weighted.py",
+  "search_gaps.py",
+  "state_graph.py",
+  "stitch_local.py"
+]

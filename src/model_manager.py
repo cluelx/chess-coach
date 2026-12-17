@@ -6,10 +6,13 @@
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import hashlib
 import json
 import os
 import shutil
+import re
+from urllib.parse import urlsplit, parse_qsl, urlencode, urlunsplit
 import subprocess
 import threading
 import time
@@ -37,6 +40,11 @@ REQUIRED_MANIFEST_KEYS = (
 )
 
 _install_lock = threading.RLock()
+_switch_lock = threading.RLock()
+_TAG = re.compile(r"fenshot-v[0-9]+\.[0-9]+\.[0-9]+")
+_SLOT = re.compile(r"current|previous|version-[0-9a-f]{32}")
+_GITHUB_TOKEN = os.environ.pop("CHESS_COACH_GITHUB_TOKEN", "") if paths.is_desktop() else ""
+
 
 # 与内置识图代码兼容的预处理/后处理版本；软件只接受自己认识的版本。
 PREPROCESS_VERSION = "fenshot-tiles-1.0.0"
@@ -47,12 +55,64 @@ def _model_root() -> Path:
     return paths.models_dir() / MODEL_NAME
 
 
+@contextmanager
+def _writer():
+    """Serialize mutators across sidecar processes as well as HTTP threads."""
+    with _install_lock:
+        root = _model_root()
+        root.mkdir(parents=True, exist_ok=True)
+        with (root / ".install.lock").open("a+b") as handle:
+            if os.name == "nt":
+                import msvcrt
+
+                if handle.tell() == 0:
+                    handle.write(b"0")
+                    handle.flush()
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            # Closing the descriptor always releases the kernel lock, even on crash.
+            yield
+
+
+def _slots() -> tuple[Path, Path]:
+    root = _model_root()
+    try:
+        state = json.loads((root / "active.json").read_text(encoding="utf8"))
+        names = (state["current"], state["previous"])
+        if names[0] == names[1] or not all(isinstance(n, str) and _SLOT.fullmatch(n) for n in names):
+            raise ValueError("无效的模型版本指针")
+        return root / names[0], root / names[1]
+    except (FileNotFoundError, ValueError, KeyError, TypeError):
+        # Legacy layout remains readable without an in-place migration.
+        return root / "current", root / "previous"
+
+
 def current_dir() -> Path:
-    return _model_root() / "current"
+    return _slots()[0]
 
 
 def previous_dir() -> Path:
-    return _model_root() / "previous"
+    return _slots()[1]
+
+
+def _commit_slots(current: Path, previous: Path) -> None:
+    from .fenshot.recognize import release_predictor
+
+    root = _model_root()
+    tmp = root / (".active-" + uuid.uuid4().hex)
+    try:
+        with tmp.open("x", encoding="utf8") as handle:
+            json.dump({"current": current.name, "previous": previous.name}, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        release_predictor()
+        os.replace(tmp, root / "active.json")
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def _bundled_dir() -> Path:
@@ -131,11 +191,17 @@ def validate_manifest(manifest: dict, app_version: str | None = None) -> tuple[b
         return False, "manifest 缺少字段：" + ", ".join(missing)
     if manifest["model_name"] != MODEL_NAME:
         return False, f"模型名称不匹配：{manifest['model_name']}"
-    if not isinstance(manifest["model_version"], str) or not manifest["model_version"]:
-        return False, "model_version 无效"
-    model_file = str(manifest["model_file"])
-    if model_file != Path(model_file).name or not model_file:
-        return False, "model_file 必须是文件名"
+    if not _TAG.fullmatch(str(manifest["model_version"])) or manifest.get("release_tag") != manifest["model_version"]:
+        return False, "模型版本或 release_tag 无效"
+    if manifest.get("schema_version") != 1 or manifest["model_file"] != MODEL_FILE:
+        return False, "不支持的文件名或清单版本"
+    if type(manifest.get("size_bytes")) is not int or not 0 < manifest["size_bytes"] <= MAX_MODEL_BYTES:
+        return False, "模型大小无效"
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", str(manifest["min_app_version"])):
+        return False, "最低应用版本无效"
+    if not all(re.fullmatch(r"(>=|<=|==|>|<)[0-9]+(?:\.[0-9]+){0,2}", c.strip())
+               for c in str(manifest["runtime_version"]).split(",")):
+        return False, "运行时版本范围无效"
     sha = str(manifest["sha256"]).strip().lower()
     if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
         return False, "sha256 格式无效"
@@ -170,8 +236,11 @@ def _dir_info(directory: Path) -> dict | None:
     manifest = read_manifest(directory)
     if not manifest:
         return None
-    model_file = directory / str(manifest.get("model_file") or MODEL_FILE)
-    present = model_file.is_file()
+    model_file = directory / MODEL_FILE
+    present = (manifest.get("model_file") == MODEL_FILE and model_file.is_file()
+               and not model_file.is_symlink() and not directory.is_symlink()
+               and model_file.stat().st_size == manifest.get("size_bytes")
+               and model_file.stat().st_size <= MAX_MODEL_BYTES)
     return {
         "dir": str(directory),
         "model_version": manifest.get("model_version"),
@@ -186,33 +255,44 @@ def _dir_info(directory: Path) -> dict | None:
     }
 
 
+def _usable(directory: Path) -> bool:
+    info = _dir_info(directory)
+    return bool(info and info["integrity"] and validate_manifest(read_manifest(directory))[0])
+
+
 def ensure_seeded() -> dict:
-    """首次启动把随包模型复制到用户数据目录（已有模型永不覆盖）。"""
-    with _install_lock:
-        if (current_dir() / MODEL_FILE).is_file() and read_manifest(current_dir()):
-            return status()
-        bundled = _bundled_dir()
-        if bundled.is_dir() and bundled.resolve() != current_dir().resolve():
-            _model_root().mkdir(parents=True, exist_ok=True)
-            staging = _model_root() / f".seed-{uuid.uuid4().hex[:8]}"
-            try:
-                shutil.copytree(bundled, staging)
-                if current_dir().exists():
-                    shutil.rmtree(current_dir())
-                staging.rename(current_dir())
-            finally:
-                if staging.exists():
-                    shutil.rmtree(staging, ignore_errors=True)
+    """Never overwrite a user's existing directory, even if its files are corrupt."""
+    with _writer(), _switch_lock:
+        current, previous = _slots()
+        if not _usable(current):
+            if _usable(previous):
+                _commit_slots(previous, current)
+            elif _bundled_dir().resolve() != current.resolve() and _usable(_bundled_dir()):
+                _model_root().mkdir(parents=True, exist_ok=True)
+                stage = _model_root() / (".seed-" + uuid.uuid4().hex)
+                try:
+                    shutil.copytree(_bundled_dir(), stage)
+                    if not _usable(stage):
+                        raise ValueError("种子模型校验失败")
+                    _atomic_switch(stage)
+                finally:
+                    if stage.exists():
+                        shutil.rmtree(stage, ignore_errors=True)
         return status()
 
 
 def status() -> dict:
+    with _switch_lock:
+        return _status()
+
+
+def _status() -> dict:
     current = _dir_info(current_dir())
     previous = _dir_info(previous_dir())
-    compatible = True
-    reason = "ok"
+    compatible = False
+    reason = "当前模型缺失或校验失败"
     manifest = read_manifest(current_dir()) if current else None
-    if manifest:
+    if manifest and current["integrity"]:
         compatible, reason = validate_manifest(manifest)
     return {
         "model_name": MODEL_NAME,
@@ -220,7 +300,7 @@ def status() -> dict:
         "runtime": "onnxruntime",
         "runtime_version": _runtime_installed(),
         "models_dir": str(_model_root()),
-        "installed": bool(current and current.get("path")),
+        "installed": bool(current and current["integrity"]),
         "current": current,
         "previous": previous,
         "compatible": compatible,
@@ -257,43 +337,77 @@ def smoke_test(model_file: str | os.PathLike) -> tuple[bool, str]:
         return False, f"{type(exc).__name__}: {exc}"
 
 
-def _api_headers() -> dict[str, str]:
-    headers = {
-        "Accept": "application/vnd.github+json",
-        "User-Agent": f"chess-coach/{paths.app_version()}",
-    }
-    token = os.environ.get("CHESS_COACH_GITHUB_TOKEN")
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    return headers
+_GITHUB_HOSTS = {"github.com", "api.github.com", "objects.githubusercontent.com",
+                 "release-assets.githubusercontent.com", "github-releases.githubusercontent.com"}
 
 
 def _releases_url() -> str:
-    override = os.environ.get("CHESS_COACH_MODEL_RELEASES_URL")
-    if override:
-        return override
-    return f"https://api.github.com/repos/{paths.update_repo()}/releases?per_page=50"
+    return os.getenv("CHESS_COACH_MODEL_RELEASES_URL") or (
+        f"https://api.github.com/repos/{paths.update_repo()}/releases?per_page=50"
+    )
 
 
-def _fetch_json(url: str, timeout: float = 15) -> object:
-    request = urllib.request.Request(url, headers=_api_headers())
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        raw = response.read(4 * 1024 * 1024)
+def _validate_url(url: str) -> None:
+    parts = urlsplit(url)
+    trusted = _GITHUB_HOSTS | {urlsplit(_releases_url()).hostname}
+    if (parts.scheme != "https" or not parts.hostname or parts.hostname not in trusted
+            or parts.username is not None or parts.port not in (None, 443)
+            or parts.fragment or "\\" in url or any(ord(c) < 32 for c in url)):
+        raise ValueError("模型下载地址不是受信任的 HTTPS 来源")
+
+
+class _ModelRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _validate_url(newurl)
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected:
+            redirected.remove_header("Authorization")
+        return redirected
+
+
+def _open(url: str, timeout: float):
+    _validate_url(url)
+    request = urllib.request.Request(url, headers={"User-Agent": f"chess-coach/{paths.app_version()}"})
+    token = _GITHUB_TOKEN or os.getenv("CHESS_COACH_GITHUB_TOKEN")
+    if urlsplit(url).hostname == "api.github.com":
+        request.add_header("Accept", "application/vnd.github+json")
+        if token:
+            request.add_unredirected_header("Authorization", f"Bearer {token}")
+    return urllib.request.build_opener(_ModelRedirect()).open(request, timeout=timeout)
+
+
+def _fetch_json(url: str, timeout: float = 15, limit: int = 4 * 1024 * 1024) -> object:
+    with _open(url, timeout) as response:
+        raw = response.read(limit + 1)
+    if len(raw) > limit:
+        raise ValueError("更新元数据超出上限")
     return json.loads(raw.decode("utf-8"))
 
 
-def _pick_latest(releases: list[dict]) -> dict | None:
-    best: tuple[tuple[int, ...], dict] | None = None
-    for release in releases:
-        if not isinstance(release, dict) or release.get("draft"):
-            continue
-        tag = str(release.get("tag_name") or "")
-        if not tag.startswith(TAG_PREFIX):
-            continue
-        key = _parse_version(tag[len(TAG_PREFIX):])
-        if best is None or key > best[0]:
-            best = (key, release)
-    return best[1] if best else None
+def _releases(timeout: float):
+    parts = urlsplit(_releases_url())
+    params = dict(parse_qsl(parts.query))
+    size = min(100, max(1, int(params.get("per_page", 50))))
+    seen = set()
+    for page in range(1, 21):
+        params.update(page=page, per_page=size)
+        url = urlunsplit(parts._replace(query=urlencode(params)))
+        batch = _fetch_json(url, timeout)
+        if not isinstance(batch, list):
+            raise ValueError("Release 列表格式无效")
+        new = False
+        for release in batch:
+            if not isinstance(release, dict):
+                continue
+            tag = str(release.get("tag_name", ""))
+            if tag in seen or release.get("draft"):
+                continue
+            seen.add(tag)
+            new = True
+            if _TAG.fullmatch(tag):
+                yield release
+        if len(batch) < size or not new:
+            break
 
 
 def _asset(assets: list[dict], name: str) -> dict | None:
@@ -315,53 +429,36 @@ def check_latest(timeout: float = 15) -> dict:
         "repository": paths.update_repo(),
     }
     try:
-        releases = _fetch_json(_releases_url(), timeout=timeout)
-        if not isinstance(releases, list):
-            raise ValueError("Release 列表格式无效")
-    except Exception as exc:  # noqa: BLE001 - offline is a normal state
-        result["reason"] = f"无法连接更新服务：{type(exc).__name__}: {exc}"
-        return result
-    release = _pick_latest(releases)
-    if release is None:
-        result["ok"] = True
-        result["reason"] = "没有可用的模型发布"
-        return result
-    tag = str(release.get("tag_name"))
-    assets = release.get("assets") or []
-    manifest_asset = _asset(assets, "manifest.json")
-    checksums_asset = _asset(assets, "SHA256SUMS")
-    latest = {
-        "tag": tag,
-        "release_name": release.get("name"),
-        "published_at": release.get("published_at"),
-        "manifest": None,
-        "assets": {},
-    }
-    result["latest"] = latest
-    if not manifest_asset or not manifest_asset.get("browser_download_url"):
-        result["reason"] = "模型 Release 缺少 manifest.json"
-        return result
-    try:
-        manifest = _fetch_json(str(manifest_asset["browser_download_url"]), timeout=timeout)
-        if not isinstance(manifest, dict):
-            raise ValueError("manifest 格式无效")
-    except Exception as exc:  # noqa: BLE001
-        result["reason"] = f"读取模型 manifest 失败：{exc}"
-        return result
-    latest["manifest"] = manifest
-    model_asset = _asset(assets, str(manifest.get("model_file") or ""))
-    latest["assets"] = {
-        "manifest": manifest_asset.get("browser_download_url"),
-        "model": model_asset.get("browser_download_url") if model_asset else None,
-        "checksums": checksums_asset.get("browser_download_url") if checksums_asset else None,
-    }
-    if not latest["assets"]["model"]:
-        result["reason"] = "模型 Release 缺少权重文件"
-        return result
-    compatible, reason = validate_manifest(manifest)
-    if not compatible:
-        result["ok"] = True
-        result["reason"] = reason
+        releases = sorted(_releases(timeout), reverse=True,
+                          key=lambda r: _parse_version(r["tag_name"][len(TAG_PREFIX):]))
+        for release in releases:
+            tag = release["tag_name"]
+            assets = release.get("assets") or []
+            metadata = _asset(assets, "manifest.json")
+            model = _asset(assets, MODEL_FILE)
+            if not metadata or not model:
+                result["reason"] = "模型 Release 缺少必要资产"
+                continue
+            manifest_url = metadata.get("browser_download_url") or ""
+            model_url = model.get("browser_download_url") or ""
+            _validate_url(manifest_url)
+            _validate_url(model_url)
+            manifest = _fetch_json(manifest_url, timeout, limit=65536)
+            compatible, reason = validate_manifest(manifest)
+            if not compatible or manifest["release_tag"] != tag:
+                result["reason"] = reason if not compatible else "模型版本与 Release tag 不一致"
+                continue
+            result["latest"] = {
+                "tag": tag, "release_name": release.get("name"), "published_at": release.get("published_at"),
+                "manifest": manifest, "assets": {"manifest": manifest_url, "model": model_url},
+            }
+            break
+        else:
+            result["ok"] = True
+            result["reason"] = result["reason"] or "没有可用的模型发布"
+            return result
+    except Exception as exc:
+        result["reason"] = f"无法读取模型更新：{type(exc).__name__}"
         return result
     current_version = result["current_version"]
     available = str(tag[len(TAG_PREFIX):])
@@ -381,16 +478,17 @@ def check_latest(timeout: float = 15) -> dict:
 
 
 def _download(url: str, dest: Path, progress=None, expected_size: int | None = None) -> None:
-    request = urllib.request.Request(url, headers=_api_headers())
-    with urllib.request.urlopen(request, timeout=60) as response, dest.open("wb") as handle:
+    with _open(url, 60) as response, dest.open("xb") as handle:
         total = int(response.headers.get("Content-Length") or expected_size or 0)
+        if total > MAX_MODEL_BYTES or (expected_size and expected_size != total):
+            raise ValueError("下载大小与模型清单不符")
         downloaded = 0
         while True:
             chunk = response.read(64 * 1024)
             if not chunk:
                 break
             downloaded += len(chunk)
-            if downloaded > MAX_MODEL_BYTES:
+            if downloaded > (expected_size or MAX_MODEL_BYTES):
                 raise ValueError("模型文件超过大小限制")
             handle.write(chunk)
             if progress:
@@ -400,28 +498,23 @@ def _download(url: str, dest: Path, progress=None, expected_size: int | None = N
 
 
 def _atomic_switch(staging_dir: Path) -> str | None:
-    """staging → current，保留 current → previous；失败自动恢复。"""
-    from .fenshot.recognize import release_predictor
-
-    current = current_dir()
-    previous = previous_dir()
-    _model_root().mkdir(parents=True, exist_ok=True)
-    previous_version = (read_manifest(current) or {}).get("model_version")
-    release_predictor()
-    if previous.exists():
-        shutil.rmtree(previous)
-    moved = False
-    try:
-        if current.exists():
-            current.rename(previous)
-            moved = True
-        staging_dir.rename(current)
-    except Exception:
-        if moved and not current.exists() and previous.exists():
-            previous.rename(current)
-        raise
-    release_predictor()
-    return previous_version
+    """One file replacement commits BOTH slots. A failed replacement never
+    removes either old version, including across a crash or interrupted rollback.
+    """
+    with _switch_lock:
+        current, previous = _slots()
+        version = (read_manifest(current) or {}).get("model_version")
+        target = _model_root() / ("version-" + uuid.uuid4().hex)
+        fallback = current if _usable(current) else previous
+        staging_dir.rename(target)
+        try:
+            _commit_slots(target, fallback)
+        except Exception:
+            shutil.rmtree(target, ignore_errors=True)
+            raise
+        if previous != fallback and previous.name.startswith("version-") and _usable(previous):
+            shutil.rmtree(previous, ignore_errors=True)
+        return version
 
 
 def install_manifest(manifest: dict, model_url: str, progress=None) -> dict:
@@ -429,8 +522,11 @@ def install_manifest(manifest: dict, model_url: str, progress=None) -> dict:
     compatible, reason = validate_manifest(manifest)
     if not compatible:
         raise ValueError(reason)
-    with _install_lock:
-        _model_root().mkdir(parents=True, exist_ok=True)
+    with _writer():
+        current = (read_manifest(current_dir()) or {}).get("model_version", "")
+        if (_usable(current_dir()) and _parse_version(str(current)[len(TAG_PREFIX):]) >=
+                _parse_version(manifest["model_version"][len(TAG_PREFIX):])):
+            raise ValueError("新版本必须高于当前模型版本；如需回退请使用回滚")
         staging = _model_root() / f".staging-{uuid.uuid4().hex[:10]}"
         staging.mkdir(parents=True, exist_ok=True)
         try:
@@ -473,7 +569,7 @@ def install_manifest(manifest: dict, model_url: str, progress=None) -> dict:
                 shutil.rmtree(staging, ignore_errors=True)
 
 
-def update_from_github(progress=None) -> dict:
+def update_from_github(progress=None, *, tag: str, sha256: str) -> dict:
     with _install_lock:
         info = check_latest()
         if not info["ok"]:
@@ -485,41 +581,37 @@ def update_from_github(progress=None) -> dict:
         url = (latest.get("assets") or {}).get("model")
         if not manifest or not url:
             raise RuntimeError(info["reason"] or "模型发布信息不完整")
+        if tag != latest["tag"] or sha256 != manifest["sha256"]:
+            raise ValueError("模型发布信息已变化，请重新检查并确认")
         result = install_manifest(manifest, url, progress=progress)
         result["check"] = info
         return result
 
 
 def rollback() -> dict:
-    """切回上一个模型版本；旧的 current 保留为 previous，可再次回滚。"""
-    from .fenshot.recognize import release_predictor
-
-    with _install_lock:
-        current = current_dir()
-        previous = previous_dir()
-        if not (previous / MODEL_FILE).is_file() or not read_manifest(previous):
-            raise ValueError("没有可回滚的上一个模型版本")
-        release_predictor()
-        failed = _model_root() / f".rollback-{uuid.uuid4().hex[:10]}"
-        try:
-            if current.exists():
-                current.rename(failed)
-            previous.rename(current)
-        except Exception:
-            if not current.exists() and failed.exists():
-                failed.rename(current)
-            raise
-        failed.rename(previous)
-        release_predictor()
+    """Switch both immutable paths at once; reject damaged rollback targets."""
+    with _writer(), _switch_lock:
+        current, previous = _slots()
+        if not _usable(previous):
+            raise ValueError("没有通过校验的上一个模型版本")
+        _commit_slots(previous, current)
         return {"rolled_back": True, "status": status()}
 
 
 def local_model_path() -> Path | None:
     """当前生效模型文件路径（供识图使用）。"""
-    for directory in (current_dir(), previous_dir(), _bundled_dir()):
-        manifest = read_manifest(directory)
-        name = str((manifest or {}).get("model_file") or MODEL_FILE)
-        candidate = directory / name
-        if candidate.is_file():
-            return candidate
-    return None
+    with _switch_lock:
+        for directory in (*_slots(), _bundled_dir()):
+            if _usable(directory):
+                return directory / MODEL_FILE
+        return None
+
+
+def active_predictor():
+    from .fenshot.recognize import get_predictor
+
+    with _switch_lock:
+        resolved = local_model_path()
+        if resolved is None:
+            raise FileNotFoundError("未找到通过完整性校验的 FENShot 模型")
+        return get_predictor(resolved)

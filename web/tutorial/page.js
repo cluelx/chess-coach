@@ -3,7 +3,30 @@
    Isolated trees are aligned too, but flagged as likely-to-need-fixing and hidden by default. */
 (function () {
   const $ = (id) => document.getElementById(id);
-  const DATA = window.TUTORIAL_DATA;
+  const DATA = JSON.parse($('window.TUTORIAL_DATA').textContent);
+  const META = JSON.parse($('window.TUTORIAL_META').textContent);
+  const favorite=$('tutorial-favorite'),library=$('tutorial-library'),libraryStatus=$('tutorial-library-status');
+  if(favorite&&META?.intake_id&&/^[a-f0-9]{24}$/.test(META.intake_id)){
+    const endpoint='/api/learning-v5/tutorials/'+META.intake_id+'/favorite';
+    let marked=false;
+    function set(data){marked=!!data.favorite;favorite.textContent=marked?'取消收藏教程':'收藏教程';
+      library.href=marked?'/#/favorites/'+data.id:'/#/favorites';}
+    async function change(event) {
+      const result=await fetch(endpoint,event?{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({event})}:{cache:'no-store'});
+      const data=await result.json();if(!result.ok)throw Error(typeof data.detail==='string'?data.detail:'收藏状态不可用');
+      set(data);
+    }
+    change().then(()=>{
+      favorite.disabled=false;
+      favorite.onclick=async()=>{
+        favorite.disabled=true;
+        try{await change(marked?'unfavorite':'favorite');libraryStatus.textContent=marked?'教程已收藏。':'已取消收藏。';}
+        catch(e){libraryStatus.textContent='收藏未更新：'+e.message;}
+        finally{favorite.disabled=false;}
+      };
+    }).catch(e=>libraryStatus.textContent=e.message);
+  }
   if (!DATA) { $('title').textContent = '缺少 tutorial-data.js，请先运行 align.py 与 build.py'; return; }
   const TE = window.TutorialEditor;
 
@@ -115,13 +138,22 @@
     if (editor.isOpen) closeEditor(); else openEditor();
   }
 
+  const overlayKey='chess-coach-corrections:'+DATA.video.sha256+':'+DATA.graph_revision;
+  function persistCorrections(){
+    if(!DATA.video.sha256||!DATA.graph_revision)return;
+    try{
+      if(store.size)localStorage.setItem(overlayKey,JSON.stringify(store.toJSON()));
+      else localStorage.removeItem(overlayKey);
+    }catch{setCorrNote('浏览器无法保存，请下载修正 JSON。');}
+  }
+  const safeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
   function renderCorrections() {
     const host = $('corrections');
     const list = store.all();
     host.replaceChildren();
     const head = document.createElement('div');
     head.className = 'corr-head';
-    head.innerHTML = `<strong>人工修正覆盖层</strong><span class="muted">${list.length} 条 · 不修改 parser 产物，仅以 JSON 文件保存</span>`;
+    head.innerHTML = `<strong>人工修正覆盖层</strong><span class="muted">${list.length} 条 · 不修改 parser 产物，在当前浏览器保留，可导出 JSON</span>`;
     const btns = document.createElement('div');
     btns.className = 'corr-actions';
     const download = document.createElement('button');
@@ -153,8 +185,8 @@
       const v = rec.validation || {};
       const title = document.createElement('div');
       title.className = 'corr-title';
-      title.innerHTML = `<span>节点 ${rec.node_id} · 树 ${rec.tree}</span>`
-        + `<span class="badge ${v.errors ? 'flagged' : 'text'}">保存时校验 ${v.errors || 0} 错 / ${v.warnings || 0} 警</span>`;
+      title.innerHTML = `<span>节点 ${safeText(rec.node_id)} · 树 ${safeText(rec.tree)}</span>`
+        + `<span class="badge ${v.errors ? 'flagged' : 'text'}">保存时校验 ${safeText(v.errors || 0)} 错 / ${safeText(v.warnings || 0)} 警</span>`;
       const goto = document.createElement('button');
       goto.type = 'button';
       goto.textContent = '定位';
@@ -165,7 +197,7 @@
       const del = document.createElement('button');
       del.type = 'button';
       del.textContent = '删除';
-      del.onclick = () => { store.remove(rec.node_id); refreshAll(); reloadEditor(); };
+      del.onclick = () => { store.remove(rec.node_id); refreshAll();persistCorrections(); reloadEditor(); };
       title.append(goto, del);
       li.append(title);
       li.append(el('div', 'corr-fen', `parser 原值：${rec.before || '?'}`));
@@ -183,7 +215,7 @@
     clear.textContent = `清空全部 ${list.length} 条`;
     clear.onclick = () => {
       if (!window.confirm('清空本页所有人工修正？（已下载的 JSON 不受影响）')) return;
-      store.clear();
+      store.clear();persistCorrections();
       refreshAll();
       reloadEditor();
     };
@@ -213,6 +245,7 @@
       if (!res.ok) { window.alert('载入失败：' + res.error); return; }
       refreshAll();
       reloadEditor();
+      if(!res.stale)persistCorrections();
       setCorrNote(`已载入 ${res.count} 条修正${res.stale ? '（注意：graph_revision 与当前数据不同，节点可能已变化）' : ''}`);
     }).catch((error) => window.alert('读取文件失败：' + error.message));
   }
@@ -359,7 +392,7 @@
       <li>问题标签全部由 parser 产物算出（不猜测）：${issues}。</li>
       <li>${rootNote}${invalidNote}</li>
       <li>${flipNote}</li>
-      <li>人工修正：编辑器自研 FEN 解析，<strong>不依赖 chess.js 合法性</strong>（破损局面也能改），chess.js 只产生建议性提示，不阻止保存。修正存为 <code>tutorial-corrections-v1</code> 覆盖层，绑定媒体指纹与 graph revision，只能下载/载入 JSON，<strong>不会写回 parser 产物</strong>。</li>
+      <li>人工修正：编辑器自研 FEN 解析，<strong>不依赖 chess.js 合法性</strong>（破损局面也能改），chess.js 只产生建议性提示，不阻止保存。修正存为 <code>tutorial-corrections-v1</code> 覆盖层，绑定媒体指纹与 graph revision，在当前浏览器保留，也可下载/载入 JSON，<strong>不会写回 parser 产物</strong>。</li>
       <li>下游影响：改动一个父局面后，编辑器会用 chess.js 逐个检查其子孙节点的 <code>move_uci</code> 是否仍合法、走完后是否仍等于记录局面，<strong>只报告不改写</strong>。因此方向翻转这类整树问题应优先回识谱阶段处理，逐点手工修正只适合个别节点。</li>
       <li>三态区分：<code>parser_raw</code>（机器原值）／<code>heuristic_suspect</code>（启发式怀疑，如疑似翻转）／<code>human_verified</code>（本页保存的人工修正）。任何下游消费都必须带上这个状态，不能把人工值当成 parser 输出。</li>
       <li>回合号取自 FEN 的 fullmove / 行棋方字段（parser 识别结果），而非树内相对序号：树根不是初始局面时，相对序号会从 1 重新数起，导致编号错位。若 FEN 计数本身不可信（如方向读反的树），回合号也会跟着错。</li>
@@ -560,12 +593,12 @@
     if (correction) {
       const v = correction.validation || {};
       rows.push(`<div class="row corrected-box"><strong>人工修正</strong>（${new Date(correction.edited_at).toLocaleString()}）`
-        + ` · 保存时校验 ${v.errors || 0} 错 / ${v.warnings || 0} 警`
-        + (correction.note ? ` · 依据：${correction.note}` : '')
-        + `<div class="muted">parser 原值 <code>${correction.before || node.fen}</code></div></div>`);
+        + ` · 保存时校验 ${safeText(v.errors || 0)} 错 / ${safeText(v.warnings || 0)} 警`
+        + (correction.note ? ` · 依据：${safeText(correction.note)}` : '')
+        + `<div class="muted">parser 原值 <code>${safeText(correction.before || node.fen)}</code></div></div>`);
     }
     rows.push(`<div class="row muted">节点 ${nodeId} · 树 ${activeTree} · 第 ${node.abs_ply ?? '?'} 半回合（取自 FEN 计数）· 树内第 ${node.ply} 步 · ${node.state_status || ''}</div>`);
-    rows.push(`<div class="row muted"><code>${correction ? correction.after : node.fen}</code></div>`);
+    rows.push(`<div class="row muted"><code>${safeText(correction ? correction.after : node.fen)}</code></div>`);
     $('position-info').innerHTML = rows.join('');
     $('position-info').querySelectorAll('[data-jump]').forEach((b) => {
       b.onclick = () => selectPosition(Number(b.dataset.jump));
@@ -699,6 +732,10 @@
     graph_revision: DATA.graph_revision || null,
     video_id: DATA.video.video_id || null,
   });
+  try{
+    const data=JSON.parse(localStorage.getItem(overlayKey)||'null');
+    if(data&&data.media_sha256===DATA.video.sha256&&data.graph_revision===DATA.graph_revision)store.load(data);
+  }catch{/* Export is still available without local storage. */}
   editor = TE.BoardEditor({
     host: $('editor-host'),
     pieceBase: '/static/vendor/pieces/',
@@ -708,7 +745,7 @@
     store,
     graphRevision: DATA.graph_revision,
     mediaSha256: DATA.video.sha256,
-    onSaved: () => { refreshAll(); if (editor.isOpen) editor.refresh(); },
+    onSaved: () => { refreshAll();persistCorrections(); if (editor.isOpen) editor.refresh(); },
     onCancelled: () => closeEditor(),
     onChanged: (dirty) => $('edit-toggle').classList.toggle('dirty', dirty),
   });
@@ -752,16 +789,18 @@
   const deepLink=new URLSearchParams(location.search),requestedTime=Number(deepLink.get('t'));
   const requestedTree=deepLink.get('tree'),requestedNode=deepLink.get('node');
   if(requestedTree&&requestedNode&&DATA.trees[requestedTree]?.nodes[requestedNode]){
-    activeTree=requestedTree;activeNode=requestedNode;showNode(activeNode,null);renderTree();updateNav();
+    const index=allPositions.findIndex(p=>String(p.tree_id??p.tree)===requestedTree&&String(p.node_id)===requestedNode&&Math.abs(p.time_s-requestedTime)<0.01);
+    if(index>=0)selectPosition(index);
+    else{activeTree=requestedTree;activeNode=requestedNode;showNode(activeNode,null);renderTree();updateNav();}
   }else if(deepLink.has('t')&&Number.isFinite(requestedTime)&&requestedTime>=0){
     let target=-1,distance=Infinity;
     allPositions.forEach((p,i)=>{const d=Math.abs(p.time_s-requestedTime);if(positionVisible(p)&&d<distance){target=i;distance=d;}});
     if(target>=0)selectPosition(target);
   }
-  const intakeId=window.TUTORIAL_META?.intake_id;
-  if(/^[a-f0-9]{24}$/.test(intakeId||'')){
+  const intakeId=META?.intake_id;
+  if(META?.local_media !== false && /^[a-f0-9]{24}$/.test(intakeId||'')){
     const media=document.createElement('video');media.controls=true;media.preload='none';media.style.cssText='width:100%;max-height:380px;margin:12px 0;background:#162019';
-    media.src='/api/sdk/video-artifacts/'+intakeId+'/media';
+    media.src='/tutorial/'+intakeId+'/media';
     const hint=document.createElement('p');hint.textContent='本地视频播放与字幕、棋盘按已有时间锚点联动；待复核状态仍然保留。';
     let mediaFailed=false;media.onerror=()=>{mediaFailed=true;hint.textContent='浏览器无法播放此媒体格式，请使用上方原视频链接。';};
     $('subtitle').parentElement.append(media,hint);

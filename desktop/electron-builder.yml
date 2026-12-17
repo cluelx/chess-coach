@@ -9,6 +9,8 @@ files:
   - preload.js
   - package.json
 extraResources:
+  - from: ../THIRD_PARTY_NOTICES.md
+    to: THIRD_PARTY_NOTICES.md
   - from: ../dist-backend/chess-coach-backend
     to: backend
   - from: ../models
@@ -20,6 +22,8 @@ extraResources:
     to: engine
   - from: ../desktop-resources/knowledge
     to: knowledge
+  - from: ../desktop-resources/notices
+    to: notices
   - from: ../desktop-resources/seed
     to: seed
 win:

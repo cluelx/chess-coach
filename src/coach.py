@@ -5,7 +5,7 @@ import re
 import time
 import urllib.request
 import subprocess
-from . import codebuddy, db, knowledge, openings
+from . import codebuddy, db, knowledge, openings, paths
 
 def init():
     with db.db() as c:
@@ -42,6 +42,8 @@ def load(lid):
     return state
 
 def provider():
+    if paths.is_desktop():
+        return "codebuddy" if codebuddy.command() else "local"
     if os.environ.get("CHESS_COACH_API_KEY"):
         return "api"
     return "codebuddy" if codebuddy.command() else "local"
@@ -72,7 +74,7 @@ def model_request(message, state, options):
         "practice":{k:{"seen":v["seen"],"accuracy":v["accuracy"]} for k,v in state["progress"].items()},
         "recent_dialogue":state.get("conversation",[])[-4:],"catalog":options},ensure_ascii=False)}
     ]}
-    if provider() == "codebuddy":
+    if paths.is_desktop() or provider() == "codebuddy":
         parsed=codebuddy.request(body["messages"])
     else:
         req=urllib.request.Request(base+"/chat/completions",json.dumps(body).encode(),

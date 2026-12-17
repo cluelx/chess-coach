@@ -1,0 +1,2 @@
+# Preserve exact bytes of the pinned video parser snapshot.
+vendor/video-parser/** -text

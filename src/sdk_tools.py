@@ -90,12 +90,11 @@ def register_tools(record, candidates=None, user_message=""):
     definition_probe=TOOL_DEFINITIONS[2]
     async def execute_probe(args):
         nonlocal probe_attempts,first_probe
-        import sys
+        from .video_diagnostics import safe_detail, VideoFailure
+        from .video_probe_worker import run_probe, rejection, report
         call_id=uuid.uuid4().hex;start=time.monotonic();name='probe_chess_video'
-        record('tool_started',call_id=call_id,tool=name,arguments=args)
-        process=None
+        record('tool_started',call_id=call_id,tool=name,arguments={'source':safe_detail(args['source'])})
         try:
-            from . import paths, runtime
             binding=candidates.bind(args['source'],user_message) if candidates else {'source':'direct_tool_call'}
             if probe_attempts>=12:raise ValueError('本轮最多探测12个不同视频')
             if first_probe is not None and time.monotonic()-first_probe>600:raise ValueError('本轮探测总时间预算已用尽')
@@ -103,40 +102,41 @@ def register_tools(record, candidates=None, user_message=""):
             if first_probe is None:first_probe=time.monotonic()
             if candidates and binding.get('url') in candidates.items:candidates.items[binding['url']]['probed']=True
             record('tool_progress',call_id=call_id,tool=name,candidate=binding)
-            process=await asyncio.create_subprocess_exec(*runtime.worker_command('probe-video',args['source']),env={**os.environ,'PYTHONIOENCODING':'utf-8'},cwd=str(paths.app_root()),stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
-            async with asyncio.timeout(120):raw,diagnostics=await process.communicate()
-            if diagnostics:record('tool_progress',call_id=call_id,tool=name,diagnostics=diagnostics.decode('utf-8',errors='replace')[-4000:])
-            result=json.loads(raw.decode('utf-8'))
+            result=await run_probe(args['source'],timeout=120,reference=call_id)
+            if result.get('decision')!='compatible':
+                report(rejection(result),worker="probe-video",reference=call_id,exit_code=0)
             result['candidate']=binding
-            if process.returncode:raise ValueError(result.get('error'))
+            # Detailed worker diagnostics stay local; don't put them in AI context.
+            for row in result.get('samples', []):
+                row.pop('diagnostic', None)
             record('tool_completed',call_id=call_id,tool=name,result=result,duration_s=round(time.monotonic()-start,3))
             return {'content':[{'type':'text','text':json.dumps(result)}]}
         except asyncio.CancelledError:
             record('tool_cancelled',call_id=call_id,tool=name,duration_s=round(time.monotonic()-start,3))
             raise
         except Exception as exc:
-            record('tool_failed',call_id=call_id,tool=name,error=str(exc),duration_s=round(time.monotonic()-start,3))
-            return {'isError':True,'content':[{'type':'text','text':str(exc)}]}
-        finally:
-            if process and process.returncode is None:process.kill();await process.wait()
+            summary = str(exc) if isinstance(exc, VideoFailure) else safe_detail(str(exc))
+            record('tool_failed',call_id=call_id,tool=name,error=summary,duration_s=round(time.monotonic()-start,3))
+            return {'isError':True,'content':[{'type':'text','text':summary}]}
     @tool(definition_probe['name'],definition_probe['description'],definition_probe['input_schema'])
     async def probe(args):
         from .video_intake import canonical_url
         source=args.get('source','')
         try:key=canonical_url(source) if source.startswith('http') else str(__import__('pathlib').Path(source).resolve())
         except (ValueError,TypeError):key=source
+        from .video_diagnostics import safe_detail
         if key not in probe_tasks:
             async def limited():
                 async with semaphore:return await execute_probe(args)
             probe_tasks[key]=asyncio.create_task(limited())
         else:
-            record('tool_progress',tool='probe_chess_video',text='复用本轮同一视频/分集探测结果',source=key)
+            record('tool_progress',tool='probe_chess_video',text='复用本轮同一视频/分集探测结果',source=safe_detail(key,180))
         return await probe_tasks[key]
     batch_definition=TOOL_DEFINITIONS[4]
     @tool(batch_definition['name'],batch_definition['description'],batch_definition['input_schema'])
     async def batch(args):
         call_id=uuid.uuid4().hex;start=time.monotonic()
-        record('tool_started',tool='probe_chess_videos',call_id=call_id,arguments=args)
+        record('tool_started',tool='probe_chess_videos',call_id=call_id,arguments={'count':len(args['sources']) if isinstance(args.get('sources'),list) else 0})
         sources=args.get('sources')
         if not isinstance(sources,list) or not 1<=len(sources)<=6 or not all(isinstance(x,str) and x.strip() for x in sources):
             record('tool_failed',tool='probe_chess_videos',call_id=call_id,error='sources需为1至6个非空视频地址')

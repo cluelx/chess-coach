@@ -1,0 +1,10 @@
+Chess Coach | Windows x64 免安装测试包
+
+1. 将 ZIP 完整解压到本地文件夹，双击 Chess Coach.exe。请保留同目录下的 resources 和其他文件。
+2. 题库、Stockfish、截图转 FEN、视频转谱、视频教程、字幕转写均可离线使用。FFmpeg 和 Whisper 已随包交付。
+3. 使用 AI 教练时，打开「设置」并按提示获取 CodeBuddy，然后选择登录。默认使用国内服务。
+4. 想复盘自己的对局，可以导入 PGN。已经获得授权的资料可从「视频工作台」导入。
+5. 测试数据默认保存在 %APPDATA%\chess-coach-portable。替换程序文件夹时，应用会继续使用此数据目录。
+
+第三方许可在 resources\THIRD_PARTY_NOTICES.md。Stockfish 源码随包放在 resources\engine。
+FFmpeg 对应源码、构建脚本和许可放在 resources\backend\_internal\vendor\ffmpeg。

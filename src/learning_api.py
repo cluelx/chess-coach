@@ -6,7 +6,7 @@ from fastapi import APIRouter,HTTPException,Query
 from fastapi.responses import HTMLResponse
 import html
 from pydantic import BaseModel,Field
-from . import db,learning_system as store
+from . import db,paths,learning_system as store
 from .coach_extensions import extensions
 
 router=APIRouter(prefix='/api/learning-v5')
@@ -108,17 +108,132 @@ def update_task(task_id:str,body:TaskUpdate):
     return {'updated':True}
 
 
+class ResourceState(BaseModel):
+    event:str=Field(pattern='^(favorite|unfavorite|unseen|later|learning|learned|review|understood|unclear)$')
+
+
+@router.post('/resources/{rid}/state')
+def resource_state(rid:str,body:ResourceState):
+    lid=db.local_learner_id()
+    event=body.event
+    kinds=("favorite","unfavorite") if event in ("favorite","unfavorite") else (
+        "unseen","later","learning","learned","review","understood","unclear")
+    placeholders=",".join("?" for _ in kinds)
+    with db.db() as c:
+        c.execute("BEGIN IMMEDIATE")
+        if not c.execute("SELECT 1 FROM learning_resource WHERE id=? AND learner_id=?",(rid,lid)).fetchone():
+            raise HTTPException(404,"资源不存在或已失效")
+        previous=c.execute(f"""SELECT event FROM learning_activity WHERE learner_id=? AND resource_id=?
+                AND event IN ({placeholders}) ORDER BY created_at DESC,rowid DESC LIMIT 1""",
+                (lid,rid,*kinds)).fetchone()
+        changed=not previous or previous["event"]!=event
+        if changed:
+            c.execute('INSERT INTO learning_activity VALUES(?,?,?,?,?)',
+                      (uuid.uuid4().hex,lid,rid,event,time.time()))
+    return {"event":event,"changed":changed}
+
+
+@router.get('/library')
+def library(limit:int=100,offset:int=0):
+    lid=db.local_learner_id()
+    states={}
+    for row in db.query("""SELECT a.resource_id,a.event FROM learning_activity a
+            JOIN learning_resource r ON r.id=a.resource_id AND r.learner_id=a.learner_id
+            WHERE a.learner_id=? ORDER BY a.created_at,a.rowid""",(lid,)):
+        event=row['event']
+        if event in ('favorite','unfavorite'):
+            states.setdefault(row['resource_id'],{})['favorite']=event=='favorite'
+        elif event in ('unseen','later','learning','learned','review','understood','unclear'):
+            states.setdefault(row['resource_id'],{})['state']=event
+    items=[]
+    for row in db.query("""SELECT id,title,kind,created_at FROM learning_resource WHERE learner_id=?
+                           ORDER BY created_at DESC,id DESC""",(lid,)):
+        if row["kind"] in ("research","course","tutorial") or states.get(row["id"],{}).get("favorite"):
+            items.append(dict(row))
+    offset=max(0,offset)
+    limit=min(100,max(1,limit))
+    value=store.page(items[offset:offset+limit],len(items),limit,offset)
+    return {"states":states,**value}
+
+class SaveResearch(BaseModel):
+    message_id:str=Field(min_length=1,max_length=64)
+    title:str=Field(min_length=1,max_length=200)
+    course:bool=False
+    confirmed:bool=False
+    ordered_ids:list[str]=Field(default_factory=list)
+    lesson_numbers:list[int]=Field(default_factory=list)
+
+
+@router.post('/library')
+def save_research(body:SaveResearch):
+    lid=db.local_learner_id()
+    title=body.title.strip()
+    if not title:
+        raise HTTPException(400,"请输入标题")
+    row=db.one("""SELECT m.content,m.context FROM coach_message m JOIN coach_conversation c
+        ON c.id=m.conversation_id WHERE c.learner_id=? AND m.id=? AND m.role='assistant'""",(lid,body.message_id))
+    if not row:raise HTTPException(404,'找不到这份教练回答')
+    items=json.loads(row['context']).get('resources',[])
+    if body.course:
+        if not body.confirmed:raise HTTPException(409,'请确认学习顺序')
+        by_id={r['id']:r for r in items}
+        if not body.ordered_ids or any(i not in by_id for i in body.ordered_ids):
+            raise HTTPException(400,'请从本次研究选择课程资料')
+        numbers=body.lesson_numbers or list(range(1,len(body.ordered_ids)+1))
+        if len(numbers)!=len(body.ordered_ids) or any(n<1 or n>10000 for n in numbers):
+            raise HTTPException(400,'每项资料需指定有效课次')
+        order={}
+        for n,rid in zip(numbers,body.ordered_ids):order.setdefault(rid,n)
+        items=[dict(by_id[rid],lesson=order[rid]) for rid in sorted(order,key=order.get)]
+        for r in items:call(store.get_resource,r['id'])
+    kind='course' if body.course else 'research'
+    saved=store.resource(lid,kind,title,source_id=body.message_id,content=row['content'],materials=items)
+    return {'id':saved['id'],'count':len(items)}
+
+
 class VideoIn(BaseModel):
     resource_id:str=Field(max_length=64)
     conversation_id:str=Field(max_length=64)
     confirmed:bool=False
+    keep_video:bool=False
+    review_subtitles:bool=False
+
+
+@router.post('/resources/{rid}/probe')
+async def probe_resource(rid:str,confirmed:bool=False):
+    if not paths.has_video_pipeline():
+        raise HTTPException(501, "精简版不含抽帧检测。")
+    if paths.is_desktop():
+        from .media_runtime import ffmpeg, MissingComponent
+        try: ffmpeg()
+        except MissingComponent as exc: raise HTTPException(409,str(exc)) from exc
+    if not confirmed:raise HTTPException(409,'请确认抽帧检测')
+    from .learning_tasks import VIDEO_SLOT,probe_video
+    from .video_intake import canonical_url
+    from urllib.parse import urlsplit
+    r=call(store.get_resource,rid)
+    try:
+        if r['kind']!='video':raise ValueError('需要在线视频')
+        url=canonical_url(r.get('url') or '')
+        if urlsplit(url).hostname!='www.bilibili.com':raise ValueError('目前仅支持 B 站检测')
+        async with VIDEO_SLOT:
+            decision=await probe_video(url)
+        return {'decision':decision}
+    except ValueError as exc:
+        raise HTTPException(504 if getattr(exc,"code",None)=="worker_timeout" else 400,str(exc)) from exc
 
 
 @router.post('/video-jobs')
 async def video(body:VideoIn):
+    if not paths.has_video_pipeline():
+        raise HTTPException(501, "精简版不包含新增视频教程；请使用完整版本。")
+    if paths.is_desktop():
+        from .media_runtime import ffmpeg, MissingComponent
+        try: ffmpeg()
+        except MissingComponent as exc: raise HTTPException(409,str(exc)) from exc
     if not body.confirmed:raise HTTPException(409,'需确认后才能下载并生成教程')
     from .learning_tasks import start
-    try:return await start(db.local_learner_id(),body.conversation_id,body.resource_id)
+    try:return await start(db.local_learner_id(),body.conversation_id,body.resource_id,body.keep_video,body.review_subtitles)
     except ValueError as exc:raise HTTPException(400,str(exc)) from exc
 
 
@@ -131,7 +246,8 @@ def resource_board(rid:str):
     from .analysis_board import source_session,SessionIn,create_session
     r=call(store.get_resource,rid)
     with db.db() as c:c.execute('INSERT INTO learning_activity VALUES(?,?,?,?,?)',(uuid.uuid4().hex,db.local_learner_id(),rid,'analysis_board_opened',time.time()))
-    if r['kind']=='opening':return create_session(SessionIn(type='pgn',pgn=r['pgn'],return_context={'source_id':r['source_id'],'label':'开局样例来源'}))
+    if r['kind']=='engine':return create_session(SessionIn(type='pgn',pgn=r['pgn'],return_context={'source_id':r['source_id'],'label':'引擎变化起点'}))
+    if r['kind']=='opening':return create_session(SessionIn(type='pgn',pgn=r['pgn'],selected_ply=0 if r.get('merged') else 800,return_context={'source_id':r['source_id'],'label':'标准开局变例树' if r.get('merged') else '开局样例来源'}))
     if r['kind']=='game':return source_session('history',r['source_id'],r.get('ply',0))
     if r['kind']=='tutorial':
         position=next((p for p in r.get('positions',[]) if p.get('node_id') and p.get('tree_id')),None)
@@ -199,6 +315,56 @@ def delete_resource(rid:str,confirmed:bool=False):
                     c.execute('DELETE FROM learning_resource WHERE id=?',(linked['id'],))
     if r['kind']=='tutorial' and extensions.tutorials:extensions.tutorials.remove(r['source_id'])
     return {'deleted':True,'artifacts_retained':True,'generated_page_archived':archive_path is not None}
+
+
+def _tutorial_entry(tid):
+    import re
+    from .tutorial_page import PAGES
+    lid=db.local_learner_id()
+    if not re.fullmatch("[a-f0-9]{24}",tid) or db.one(
+        "SELECT source_id FROM learning_deleted_tutorial WHERE source_id=?",(tid,)):
+        raise HTTPException(404,"教程不存在或已删除")
+    meta=PAGES/tid/"meta.json"
+    if meta.is_symlink() or not meta.is_file() or not meta.resolve().is_relative_to(PAGES.resolve()):
+        raise HTTPException(404,"找不到已保存的教程")
+    data=json.loads(meta.read_text(encoding="utf-8"))
+    r=store.resource(lid,"tutorial",data.get("title") or "交互教程",
+                     source_id=tid,local_url="/tutorial/"+tid,persist=False)
+    saved=db.one("SELECT id FROM learning_resource WHERE id=? AND learner_id=?",(r["id"],lid))
+    row=db.one("""SELECT event FROM learning_activity WHERE learner_id=? AND resource_id=?
+                   AND event IN ('favorite','unfavorite') ORDER BY created_at DESC,rowid DESC LIMIT 1""",(lid,r["id"]))
+    return r,bool(saved and row and row["event"]=="favorite")
+
+
+@router.get('/tutorials/{tid}/favorite')
+def tutorial_favorite(tid:str):
+    resource,favorite=_tutorial_entry(tid)
+    return {"id":resource["id"],"favorite":favorite}
+
+
+@router.post('/tutorials/{tid}/favorite')
+def update_tutorial_favorite(tid:str,body:ResourceState):
+    if body.event not in ("favorite","unfavorite"):
+        raise HTTPException(400,"请选择收藏或取消收藏")
+    resource,_=_tutorial_entry(tid)
+    lid=db.local_learner_id()
+    if not db.one("SELECT id FROM learning_resource WHERE id=? AND learner_id=?",(resource["id"],lid)):
+        if body.event=="unfavorite":return {"id":resource["id"],"favorite":False}
+        store.save_resource(lid,resource)
+    resource_state(resource["id"],body)
+    return {"id":resource["id"],"favorite":body.event=="favorite"}
+
+
+@router.get('/video-candidates')
+def video_candidates(query:str=Query("",max_length=120)):
+    catalog=paths.resource_path("src","coach_video_catalog.json")
+    try:data=json.loads(catalog.read_text(encoding="utf-8"))
+    except (OSError,ValueError):raise HTTPException(503,"本地视频候选索引暂不可读") from None
+    key=query.strip().casefold()
+    from .video_intake import canonical_url
+    items=[{"title":title,"url":canonical_url("https://www.bilibili.com/video/"+bv)}
+           for bv,title in data["items"] if key in title.casefold()][:20]
+    return {"items":items,"basis":"项目已登记的公开视频候选，不等于实时全站搜索；转化前仍须重新检查访问和兼容性。"}
 
 
 @router.get('/knowledge')

@@ -6,7 +6,6 @@ const {
   Menu,
   dialog,
   ipcMain,
-  safeStorage,
   shell,
 } = require('electron');
 const { autoUpdater } = require('electron-updater');
@@ -16,12 +15,18 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 
-const APP_NAME = 'chess-coach';
+const PACKAGE = require('./package.json');
+const TEST_CHANNEL = PACKAGE.coachPreview === true;
+const EDITION = (PACKAGE.coachEdition === 'full' || (!app.isPackaged && process.env.CHESS_COACH_EDITION==='full')) ? 'full' : 'lite';
+const APP_NAME = TEST_CHANNEL ? 'chess-coach-portable' : 'chess-coach';
 app.setName(APP_NAME);
 
 const REPO_ROOT = path.resolve(__dirname, '..');
-const USER_DATA = path.join(app.getPath('appData'), APP_NAME);
+const customProfile = app.commandLine.getSwitchValue('user-data-dir');
+const USER_DATA = customProfile && path.isAbsolute(customProfile)
+  ? path.resolve(customProfile) : path.join(app.getPath('appData'), APP_NAME);
 app.setPath('userData', USER_DATA);
+app.setPath('sessionData', USER_DATA);
 
 const DIRS = {
   root: USER_DATA,
@@ -38,6 +43,10 @@ let mainWindow = null;
 let backendProc = null;
 let backendInfo = null;
 let backendExited = false;
+let updateReady = false;
+
+const origin = () => backendInfo ? 'http://127.0.0.1:' + backendInfo.port : null;
+const proof = (token, text) => crypto.createHmac('sha256', token).update(text).digest('hex');
 let quitting = false;
 let startingBackend = false;
 
@@ -85,16 +94,6 @@ function copyFileIfMissing(source, target, mode) {
   return true;
 }
 
-function seedModels() {
-  const seed = path.join(resourceRoot(), 'models', 'fenshot', 'current');
-  const target = path.join(DIRS.models, 'fenshot', 'current');
-  if (!fs.existsSync(path.join(seed, 'manifest.json'))) return;
-  if (fs.existsSync(path.join(target, 'manifest.json'))) return;
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.cpSync(seed, target, { recursive: true });
-  log(`seeded model -> ${target}`);
-}
-
 function seedEngine() {
   const seed = app.isPackaged
     ? path.join(resourceRoot(), 'engine')
@@ -139,8 +138,7 @@ function seedDatabase() {
 
 function seedResources() {
   try {
-    seedModels();
-    seedEngine();
+    if (!app.isPackaged) seedEngine();
     seedKnowledge();
     seedDatabase();
   } catch (error) {
@@ -149,55 +147,59 @@ function seedResources() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Secrets: Electron safeStorage (Windows DPAPI / macOS Keychain)      */
+/* CodeBuddy: only the main process can choose a local wheel.           */
 /* ------------------------------------------------------------------ */
 
-function secretsFile() {
-  return path.join(USER_DATA, 'secrets.bin');
+async function installCodeBuddy(offline) {
+  let source;
+  if (offline) {
+    const selection = await dialog.showOpenDialog(mainWindow, {
+      title: '选择 CodeBuddy Agent SDK 0.3.303 官方文件',
+      properties: ['openFile'],
+      filters: [{ name: 'Python wheel', extensions: ['whl'] }],
+    });
+    if (selection.canceled) return { cancelled: true };
+    source = selection.filePaths[0];
+    if (!source || !path.isAbsolute(source)) throw new Error('请选择本机官方 SDK 文件。');
+  } else {
+    const choice = await dialog.showMessageBox(mainWindow, {
+      type: 'question', title: '获取 CodeBuddy SDK',
+      message: '从官方 PyPI 下载 CodeBuddy Agent SDK 0.3.303（含运行程序）？',
+      detail: '仅安装到本应用的数据目录。约 75 MB，校验通过后才可使用。请先阅读设置页中的腾讯服务协议；下载不会登录或调用模型。',
+      buttons: ['下载并校验', '取消'], cancelId: 1, defaultId: 0,
+    });
+    if (choice.response !== 0) return { cancelled: true };
+  }
+  return backendRequest('POST', '/api/desktop/codebuddy/install', { source }, 300000);
 }
 
-function loadSecrets() {
-  try {
-    if (!fs.existsSync(secretsFile())) return {};
-    if (!safeStorage.isEncryptionAvailable()) return {};
-    const decrypted = safeStorage.decryptString(fs.readFileSync(secretsFile()));
-    return JSON.parse(decrypted || '{}');
-  } catch (error) {
-    log(`load secrets failed: ${error && error.message}`);
-    return {};
+async function configureCodeBuddy(action) {
+  let body;
+  if (action === 'choose') {
+    const selection = await dialog.showOpenDialog(mainWindow, {
+      title: '选择 CodeBuddy Python SDK 或 Python 环境文件夹',
+      properties: ['openDirectory'],
+    });
+    if (selection.canceled || selection.filePaths.length !== 1) return { cancelled: true };
+    body = { directory: selection.filePaths[0] };
+  } else if (action === 'auto') {
+    body = { auto: true };
+  } else if (action === 'cn' || action === 'intl') {
+    body = { region: action };
+  } else {
+    throw new Error('无效的 CodeBuddy 设置');
   }
+  return backendRequest('POST', '/api/desktop/codebuddy/config', body);
 }
 
-function writeSecrets(merged) {
-  if (!safeStorage.isEncryptionAvailable()) {
-    throw new Error('当前系统安全存储不可用，无法加密保存 API Key');
+async function openCodeBuddyLocation() {
+  const { ready, install_dir: dir } = await backendRequest('GET', '/api/desktop/codebuddy/status');
+  if (!ready || typeof dir !== 'string' || !path.isAbsolute(dir) || /^[\\/]{2}/.test(dir) || !fs.statSync(dir).isDirectory()) {
+    throw new Error('当前 CodeBuddy SDK 文件夹不存在，请重新检测。');
   }
-  fs.mkdirSync(USER_DATA, { recursive: true });
-  fs.writeFileSync(
-    secretsFile(),
-    safeStorage.encryptString(JSON.stringify(merged)),
-    { mode: 0o600 }
-  );
-}
-
-async function storeSecrets(patch) {
-  const clean = {};
-  for (const key of ['api_key', 'brave_key']) {
-    if (patch && typeof patch[key] === 'string' && patch[key].trim()) {
-      clean[key] = patch[key].trim();
-    }
-  }
-  if (!Object.keys(clean).length) return { ok: true };
-  const merged = { ...loadSecrets(), ...clean };
-  writeSecrets(merged);
-  if (backendInfo) {
-    try {
-      await backendRequest('POST', '/api/desktop/secrets', clean, 15000);
-    } catch (error) {
-      log(`push secrets to backend failed: ${error && error.message}`);
-    }
-  }
-  return { ok: true, has_api_key: Boolean(merged.api_key), has_brave_key: Boolean(merged.brave_key) };
+  const failure = await shell.openPath(dir);
+  if (failure) throw new Error('无法打开这个文件夹。可复制设置页显示的路径。');
+  return true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -231,12 +233,26 @@ function findDevPython() {
 }
 
 function buildBackendEnv(port, token) {
-  const secrets = loadSecrets();
-  const env = { ...process.env };
-  delete env.CHESS_COACH_API_KEY;
-  delete env.CHESS_COACH_BRAVE_KEY;
+  // Never hand a packaged SDK an arbitrary shell full of developer secrets.
+  // Web builds and developer mode are kept separate from distributed testers.
+  const safeKey = /^(PATH|PATHEXT|SYSTEMROOT|WINDIR|COMSPEC|TEMP|TMP|TMPDIR|PROGRAMDATA|PROGRAMFILES(?:\(X86\))?|PROGRAMW6432|COMMONPROGRAMFILES(?:\(X86\))?|COMMONPROGRAMW6432|LOCALAPPDATA|APPDATA|USERPROFILE|USERDOMAIN|USERNAME|HOME|HOMEPATH|HOMEDRIVE|LANG|LANGUAGE|LC_[A-Z_]+|TZ|PROCESSOR_ARCHITECTURE|PROCESSOR_IDENTIFIER|NUMBER_OF_PROCESSORS|OS|SYSTEMDRIVE|__CF_USER_TEXT_ENCODING|CHESS_COACH_VIDEO_MODEL)$/i;
+  const env = app.isPackaged
+    ? Object.fromEntries(Object.entries(process.env).filter(([key]) => safeKey.test(key)))
+    : { ...process.env };
+  for (const key of Object.keys(env)) {
+    if (/^(CODEBUDDY_|OPENAI_|ANTHROPIC_|DEEPSEEK_|CHESS_COACH_(API_|BRAVE_|CODEBUDDY_|WORKBUDDY_|DEFAULT_PROVIDER|MODEL$))/i.test(key)) {
+      delete env[key];
+    }
+  }
+  if (app.isPackaged) {
+    delete env.CHESS_ENGINE;
+    delete env.CHESS_COACH_MODEL_PATH;
+  }
   Object.assign(env, {
+    CHESS_COACH_SDK_CWD: process.cwd(),
+    CHESS_COACH_SDK_APP_DIR: path.dirname(app.getPath('exe')),
     CHESS_COACH_DESKTOP: '1',
+    CHESS_COACH_EDITION: EDITION,
     CHESS_COACH_HOST: '127.0.0.1',
     CHESS_COACH_PORT: String(port),
     CHESS_COACH_TOKEN: token,
@@ -248,14 +264,76 @@ function buildBackendEnv(port, token) {
     CHESS_COACH_MODELS_DIR: DIRS.models,
     CHESS_COACH_BUNDLED_MODELS_DIR: path.join(resourceRoot(), 'models'),
     CHESS_COACH_LOG_DIR: DIRS.logs,
-    CHESS_COACH_ENGINE_DIR: DIRS.engine,
+    CHESS_COACH_ENGINE_DIR: app.isPackaged ? path.join(process.resourcesPath, 'engine') : DIRS.engine,
     CHESS_COACH_VERSION: app.getVersion(),
     PYTHONIOENCODING: 'utf-8',
     PYTHONUTF8: '1',
   });
-  if (secrets.api_key) env.CHESS_COACH_API_KEY = secrets.api_key;
-  if (secrets.brave_key) env.CHESS_COACH_BRAVE_KEY = secrets.brave_key;
+  for (const name of ['VIRTUAL_ENV', 'CONDA_PREFIX', 'PYTHONUSERBASE', 'PYENV_ROOT', 'UV_TOOL_DIR']) {
+    if (process.env[name]) env['CHESS_COACH_SDK_' + name] = process.env[name];
+  }
   return env;
+}
+
+
+async function chooseLocal(title, props, exts) {
+  const options={title,properties:props};
+  if(exts) options.filters=[{name:title,extensions:exts}];
+  const r=await dialog.showOpenDialog(mainWindow,options);
+  return !r.canceled&&r.filePaths.length===1?r.filePaths[0]:null;
+}
+function defaultExportDirectory() {
+  // Known-folder lookup can fail on clean or redirected Windows profiles.
+  for (const key of ['documents', 'downloads', 'home']) {
+    try {
+      const directory=app.getPath(key);
+      if(path.isAbsolute(directory) && fs.statSync(directory).isDirectory())return directory;
+    } catch (_) {}
+  }
+  return USER_DATA;
+}
+async function mediaCommand(action,arg) {
+  const api='/api/desktop/media/';
+  if(action==='import') {
+    if(!['tutorial','knowledge'].includes(arg))throw new Error('无效的资料类型。');
+    const tutorial=arg==='tutorial';
+    const source=await chooseLocal(tutorial?'选择已有教程文件夹':'选择有来源和许可的知识库 JSONL',
+       [tutorial?'openDirectory':'openFile'],tutorial?undefined:['jsonl']);
+    return source?backendRequest('POST',api+arg,{source},300000):{cancelled:true};
+  }
+  if(EDITION!=='full')throw new Error('请使用完整版。');
+  if(action==='choose'){
+    if(!['pgn','tutorial','tutorial-subtitle'].includes(arg))throw new Error('无效任务类型。');
+    const source=await chooseLocal('选择本机二维棋盘视频',['openFile'],['mp4','m4v','webm','mov','mkv','avi']);
+    if(!source)return {cancelled:true};
+    let subtitle;
+    if(arg==='tutorial-subtitle'){
+      subtitle=await chooseLocal('选择该视频的字幕文件',['openFile'],['srt','vtt']);
+      if(!subtitle)return {cancelled:true};
+    }
+    return backendRequest('POST',api+'jobs',{source,subtitle,tutorial:arg!=='pgn'});
+  }
+  if(action==='online'){
+    const {url,mode,review}=arg||{};
+    if(typeof url!=='string'||url.length>2000||!['probe','subtitles','tutorial'].includes(mode))throw new Error('无效任务。');
+    return backendRequest('POST',api+'online',{url,mode,review_subtitles:review===true});
+  }
+  const {id,subtitles}=arg||{};
+  if(typeof id!=='string'||!/^[a-f0-9]{32}$/.test(id))throw new Error('无效任务编号。');
+  if(action==='cancel')return backendRequest('POST',api+'jobs/'+id+'/cancel',{});
+  if(action!=='save'||!backendInfo)throw new Error('无法执行操作。');
+  const file=subtitles?'transcript.json':'all.pgn', ext=subtitles?'json':'pgn';
+  const r=await dialog.showSaveDialog(mainWindow,{title:subtitles?'保存字幕':'保存本地棋谱',
+    defaultPath:path.join(defaultExportDirectory(),file),filters:[{name:ext.toUpperCase(),extensions:[ext]}]});
+  if(r.canceled||!r.filePath)return {cancelled:true};
+  const res=await fetch(origin()+api+'jobs/'+id+(subtitles?'/subtitles':'/pgn'),
+   {redirect:'error',headers:{'x-chess-coach-token':backendInfo.token},signal:AbortSignal.timeout(30000)});
+  const size=Number(res.headers.get('content-length'));
+  if(!res.ok||!Number.isSafeInteger(size)||size<1||size>32*1024*1024)throw new Error('无法安全读取导出文件。');
+  const bytes=Buffer.from(await res.arrayBuffer());
+  if(bytes.length!==size)throw new Error('导出文件长度不符。');
+  fs.writeFileSync(r.filePath,bytes);
+  return {saved:true};
 }
 
 async function startBackend() {
@@ -289,35 +367,43 @@ async function startBackend() {
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    backendProc.stdout.on('data', (chunk) => logStream.write(chunk));
-    backendProc.stderr.on('data', (chunk) => logStream.write(chunk));
+    const child = backendProc;
+    // Avoid copying raw model or SDK output into a persistent log.
+    child.stdout.resume();
+    child.stderr.resume();
+    child.once('close', () => logStream.end());
     backendProc.on('error', (error) => {
       backendExited = true;
       logStream.write(`\n[spawn error] ${error && error.stack}\n`);
       log(`backend spawn error: ${error && error.message}`);
     });
     backendProc.on('exit', (code, signal) => {
+      if (child !== backendProc) return;
+      backendInfo = null;
       backendExited = true;
       backendProc = null;
       logStream.write(`\n[backend exited] code=${code} signal=${signal}\n`);
       log(`backend exited code=${code} signal=${signal}`);
-      if (!quitting) handleBackendCrash(code, signal);
+      if (!quitting && !startingBackend) handleBackendCrash(code, signal);
     });
-    backendInfo = { port, token };
     const deadline = Date.now() + 45000;
     while (Date.now() < deadline) {
       if (backendExited) {
         throw new Error(`后端启动失败，请查看日志：${logFile}`);
       }
       try {
-        const response = await fetch(`http://127.0.0.1:${port}/health`, {
-          signal: AbortSignal.timeout(1200),
+        const challenge = crypto.randomBytes(32).toString('hex');
+        const response = await fetch('http://127.0.0.1:' + port + '/health?challenge=' + challenge, {
+          signal: AbortSignal.timeout(1200), redirect: 'error',
         });
-        if (response.ok) {
+        if (response.ok && (await response.json()).proof === proof(token, 'health:' + challenge)
+            && child === backendProc && !quitting) {
+          backendInfo = { port, token };
           log(`backend ready on 127.0.0.1:${port}`);
           return;
         }
-      } catch (_) {
+      } catch (error) {
+        if (backendInfo) throw error;
         /* keep polling */
       }
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -331,23 +417,15 @@ async function startBackend() {
 function stopBackend() {
   const proc = backendProc;
   backendProc = null;
+  backendInfo = null;
   if (!proc) return;
-  try {
-    proc.kill();
-  } catch (_) {
-    /* ignore */
-  }
   if (process.platform === 'win32' && proc.pid) {
-    try {
-      spawnSync('taskkill', ['/pid', String(proc.pid), '/T', '/F'], {
-        windowsHide: true,
-        stdio: 'ignore',
-        timeout: 4000,
-      });
-    } catch (_) {
-      /* ignore */
-    }
+    const result = spawnSync('taskkill', ['/pid', String(proc.pid), '/T', '/F'], {
+      windowsHide: true, stdio: 'ignore', timeout: 4000,
+    });
+    if (result.status === 0) return;
   }
+  try { proc.kill(); } catch (_) { /* already stopped */ }
 }
 
 async function handleBackendCrash(code, signal) {
@@ -377,9 +455,7 @@ async function handleBackendCrash(code, signal) {
 
 function loadMainPage() {
   if (!mainWindow || !backendInfo) return;
-  mainWindow.loadURL(
-    `http://127.0.0.1:${backendInfo.port}/?token=${encodeURIComponent(backendInfo.token)}`
-  );
+  mainWindow.loadURL(origin() + '/');
 }
 
 async function backendRequest(method, route, body, timeoutMs = 30000) {
@@ -388,8 +464,9 @@ async function backendRequest(method, route, body, timeoutMs = 30000) {
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const response = await fetch(`http://127.0.0.1:${backendInfo.port}${route}`, {
-      method,
+      method, redirect: 'error',
       headers: {
+        'x-chess-coach-control': proof(backendInfo.token, 'desktop-control'),
         'content-type': 'application/json',
         'x-chess-coach-token': backendInfo.token,
       },
@@ -427,31 +504,44 @@ function createWindow() {
     minHeight: 700,
     show: false,
     backgroundColor: '#14161a',
-    title: 'Chess Coach',
+    title: TEST_CHANNEL ? 'Chess Coach 内测版' : 'Chess Coach',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
+      additionalArguments: ['--chess-coach-edition=' + EDITION],
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      partition: 'coach-' + crypto.randomUUID(),
       spellcheck: false,
     },
   });
-  const origin = `http://127.0.0.1:${backendInfo.port}`;
+  const contents = mainWindow.webContents;
+  contents.session.setPermissionRequestHandler((_webContents, _permission, reply) => reply(false));
+  contents.session.webRequest.onBeforeSendHeaders((details, reply) => {
+    const headers = details.requestHeaders;
+    for (const key of Object.keys(headers)) {
+      if (/^x-chess-coach-/i.test(key)) delete headers[key];
+    }
+    if (backendInfo && new URL(details.url).origin === origin() && details.webContentsId === contents.id) {
+      headers['x-chess-coach-token'] = backendInfo.token;
+    }
+    reply({ requestHeaders: headers });
+  });
+  const isBackendOrigin = (url) => {
+    try { return backendInfo !== null && new URL(url).origin === origin(); }
+    catch (_) { return false; }
+  };
+  contents.on('will-redirect', (event, legacyUrl) => {
+    if (!isBackendOrigin(event.url ?? legacyUrl)) event.preventDefault();
+  });
   mainWindow.once('ready-to-show', () => mainWindow.show());
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:\/\//i.test(url)) {
-      shell.openExternal(url).catch(() => {});
-    }
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
     return { action: 'deny' };
   });
-  mainWindow.webContents.on('will-navigate', (event, url) => {
-    let local = false;
-    try {
-      local = new URL(url).origin === origin;
-    } catch (_) {
-      local = false;
-    }
-    if (local) return;
+  mainWindow.webContents.on('will-navigate', (event, legacyUrl) => {
+    const url = event.url ?? legacyUrl;
+    if (isBackendOrigin(url)) return;
     event.preventDefault();
     if (/^https?:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
   });
@@ -473,7 +563,7 @@ function sendStatus(payload) {
 
 function setupAutoUpdater() {
   autoUpdater.autoDownload = false;
-  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.logger = {
     info: (message) => log(`[updater] ${message}`),
     warn: (message) => log(`[updater:warn] ${message}`),
@@ -521,6 +611,7 @@ function setupAutoUpdater() {
     });
   });
   autoUpdater.on('update-downloaded', async (info) => {
+    updateReady = true;
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setProgressBar(-1);
     sendStatus({
       type: 'app',
@@ -531,7 +622,7 @@ function setupAutoUpdater() {
       type: 'info',
       title: '软件更新',
       message: `新版本 v${info.version} 已下载完成`,
-      detail: '重启应用后完成安装；选择「稍后」将在下次退出时自动安装。',
+      detail: '选择「稍后」不会在退出时自动安装，可点击更新提示重启安装。',
       buttons: ['立即重启安装', '稍后'],
       defaultId: 0,
       cancelId: 1,
@@ -549,6 +640,10 @@ function setupAutoUpdater() {
 }
 
 function checkForAppUpdates(manual = false) {
+  if (TEST_CHANNEL) {
+    if (manual) sendStatus({ type: 'app', state: 'idle', message: '内测版不自动升级，请使用测试发放的新安装包。' });
+    return;
+  }
   if (!app.isPackaged) {
     if (manual) {
       dialog.showMessageBox(mainWindow, {
@@ -604,7 +699,7 @@ async function checkModelUpdate(manual = true) {
         defaultId: 0,
         cancelId: 1,
       });
-      if (response === 0) return updateModel();
+      if (response === 0) return updateModel(info.latest);
       sendStatus({ type: 'model', state: 'idle', message: '' });
       return info;
     }
@@ -625,10 +720,11 @@ async function checkModelUpdate(manual = true) {
   }
 }
 
-async function updateModel() {
+async function updateModel(confirmed) {
+  if (!confirmed) return checkModelUpdate(true);
   try {
     sendStatus({ type: 'model', state: 'downloading', message: '正在下载并校验模型…' });
-    const result = await backendRequest('POST', '/api/desktop/model/update', {}, 300000);
+    const result = await backendRequest('POST', '/api/desktop/model/update', { tag: confirmed.tag, sha256: confirmed.manifest.sha256 }, 300000);
     sendStatus({ type: 'model', state: 'idle', message: '' });
     if (result.updated) {
       dialog.showMessageBox(mainWindow, {
@@ -695,22 +791,38 @@ async function rollbackModel() {
 /* ------------------------------------------------------------------ */
 
 function setupIpc() {
-  ipcMain.handle('desktop:store-secrets', (_event, patch) => storeSecrets(patch || {}));
-  ipcMain.handle('desktop:get-info', () => ({
+  function trusted(event) {
+    const contents = mainWindow?.webContents;
+    if (!backendInfo || !contents || event.sender !== contents || !event.senderFrame ||
+        event.senderFrame !== contents.mainFrame) return false;
+    const url = new URL(event.senderFrame.url);
+    return url.origin === origin() && url.pathname === '/';
+  }
+  function handle(channel, fn) {
+    ipcMain.handle(channel, (event, ...args) => {
+      if (!trusted(event)) throw new Error('非受信任窗口');
+      return fn(event, ...args);
+    });
+  }
+  handle('desktop:media', (_event, action, arg) => mediaCommand(action, arg));
+  handle('desktop:install-codebuddy', (_event, offline) => installCodeBuddy(offline === true));
+  handle('desktop:configure-codebuddy', (_event, action) => configureCodeBuddy(action));
+  handle('desktop:open-codebuddy-location', () => openCodeBuddyLocation());
+  handle('desktop:get-info', () => ({
     version: app.getVersion(),
     platform: process.platform,
     userData: USER_DATA,
     dirs: DIRS,
   }));
-  ipcMain.handle('desktop:check-app-update', () => {
+  handle('desktop:check-app-update', () => {
     checkForAppUpdates(true);
     return { ok: true };
   });
-  ipcMain.handle('desktop:check-model-update', () => checkModelUpdate(true));
-  ipcMain.handle('desktop:update-model', () => updateModel());
-  ipcMain.handle('desktop:rollback-model', () => rollbackModel());
-  ipcMain.on('desktop:install-update', () => {
-    if (app.isPackaged) {
+  handle('desktop:check-model-update', () => checkModelUpdate(true));
+  handle('desktop:update-model', () => updateModel());
+  handle('desktop:rollback-model', () => rollbackModel());
+  ipcMain.on('desktop:install-update', (event) => {
+    if (trusted(event) && updateReady && app.isPackaged) {
       quitting = true;
       stopBackend();
       autoUpdater.quitAndInstall();
@@ -758,6 +870,7 @@ function setupMenu() {
     },
     {
       label: '更新',
+      visible: !TEST_CHANNEL,
       submenu: [{ label: '检查软件更新', click: () => checkForAppUpdates(true) }],
     },
     {
@@ -812,7 +925,7 @@ if (!app.requestSingleInstanceLock()) {
     seedResources();
     setupIpc();
     setupMenu();
-    setupAutoUpdater();
+    if (!TEST_CHANNEL) setupAutoUpdater();
     try {
       await startBackend();
     } catch (error) {
@@ -823,11 +936,18 @@ if (!app.requestSingleInstanceLock()) {
       return;
     }
     createWindow();
-    if (app.isPackaged) {
+    if (app.isPackaged && !TEST_CHANNEL) {
       setTimeout(() => checkForAppUpdates(false), 6000);
     }
-    app.on('activate', () => {
-      if (BrowserWindow.getAllWindows().length === 0 && backendInfo) createWindow();
+    app.on('activate', async () => {
+      if (quitting || startingBackend || BrowserWindow.getAllWindows().length) return;
+      try {
+        if (!backendInfo) await startBackend();
+        createWindow();
+      } catch (error) {
+        dialog.showErrorBox('无法启动服务', error.message);
+        app.quit();
+      }
     });
   });
 

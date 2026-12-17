@@ -5,7 +5,15 @@ const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('chessDesktop', {
   isDesktop: true,
   platform: process.platform,
-  storeSecrets: (secrets) => ipcRenderer.invoke('desktop:store-secrets', secrets || {}),
+  edition: process.argv.includes('--chess-coach-edition=full') ? 'full' : 'lite',
+  chooseMedia: (mode) => ipcRenderer.invoke('desktop:media','choose',mode),
+  importMediaData: (kind) => ipcRenderer.invoke('desktop:media','import',kind),
+  saveMediaResult: (id, subtitles) => ipcRenderer.invoke('desktop:media','save',{id,subtitles:subtitles===true}),
+  startMediaOnline: (url, mode, review) => ipcRenderer.invoke('desktop:media','online',{url,mode,review:review===true}),
+  cancelMediaJob: (id) => ipcRenderer.invoke('desktop:media','cancel',{id}),
+  installCodeBuddy: (offline = false) => ipcRenderer.invoke('desktop:install-codebuddy', offline === true),
+  configureCodeBuddy: (action) => ipcRenderer.invoke('desktop:configure-codebuddy', action),
+  openCodeBuddyLocation: () => ipcRenderer.invoke('desktop:open-codebuddy-location'),
   getInfo: () => ipcRenderer.invoke('desktop:get-info'),
   checkAppUpdate: () => ipcRenderer.invoke('desktop:check-app-update'),
   checkModelUpdate: () => ipcRenderer.invoke('desktop:check-model-update'),
@@ -56,9 +64,9 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 
   banner.addEventListener('click', () => {
-    if (banner.dataset.install === '1' && window.chessDesktop) {
+    if (banner.dataset.install === '1') {
       banner.dataset.install = '0';
-      window.chessDesktop.installUpdate();
+      ipcRenderer.send('desktop:install-update');
     }
   });
 

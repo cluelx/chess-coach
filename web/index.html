@@ -6,7 +6,8 @@
 <title>象棋教练 · 国际象棋练习与复盘</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="/static/styles.css?v=20261211-resgroup5" />
-<link rel="stylesheet" href="/static/coach-sidebar.css?v=20261211-resgroup5" />
+<link rel="stylesheet" href="/static/coach-sidebar.css?v=20261214-research" />
+<link rel="stylesheet" href="/static/first-game/player.css?v=1" />
 </head>
 <body>
 <header class="topbar">
@@ -18,12 +19,13 @@
   <nav class="nav" id="nav">
     <a href="#/home" data-nav="home">首页</a>
     <a href="#/agent" data-nav="agent">AI 教练</a>
+      <a href="#/video" data-nav="video" id="desktop-video-nav" hidden>视频工作台</a>
     <a href="#/library" data-nav="library">题库</a>
     <a href="#/analysis" data-nav="analysis" data-more="1">分析棋盘</a>
     <a href="#/review" data-nav="review">复盘</a>
     <a href="#/profile" data-nav="profile" data-more="1">画像与记忆</a>
     <a href="#/training" data-nav="training" data-more="1">训练计划</a>
-    <a href="#/favorites" data-nav="favorites" data-more="1">我的收藏</a>
+    <a href="#/favorites" data-nav="favorites">收藏与课程</a>
     <a href="#/settings" data-nav="settings" data-more="1">设置</a>
     <details class="nav-more" id="nav-more">
       <summary aria-label="更多导航项">更多</summary>
@@ -31,7 +33,7 @@
         <a href="#/analysis" data-nav="analysis">分析棋盘</a>
         <a href="#/profile" data-nav="profile">画像与记忆</a>
         <a href="#/training" data-nav="training">训练计划</a>
-        <a href="#/favorites" data-nav="favorites">我的收藏</a>
+        <a href="#/favorites" data-nav="favorites">收藏与课程</a>
         <a href="#/settings" data-nav="settings">设置</a>
       </div>
     </details>
@@ -49,7 +51,8 @@
 <div class="toast" id="toast"></div>
 
 <script src="/static/vendor/chess.min.js"></script>
-<script src="/static/js/board.js"></script>
+<script src="/static/js/board.js?v=fg1"></script>
+<script src="/static/first-game/player.js?v=1"></script>
 <script src="/static/js/variation-tree.js?v=20261126"></script>
 <script src="/static/js/concept-timeline.js"></script>
 <script src="/static/js/coach-analysis.js?v=20261126"></script>
@@ -57,10 +60,13 @@
 <script src="/static/js/coach-profile.js"></script>
 <script src="/static/js/game-import.js"></script>
 <script src="/static/js/training.js"></script>
-<script src="/static/js/learning-system.js?v=20261211-resgroup5"></script>
-<script src="/static/js/coach-sidebar.js"></script>
+<script src="/static/js/learning-system.js?v=20261214-research"></script>
+<script src="/static/js/coach-research.js"></script>
+<script src="/static/js/coach-library.js?v=1.1.3"></script>
+<script src="/static/js/coach-sidebar.js?v=1.1.3"></script>
 <script src="/static/js/live-analysis.js"></script>
 <script src="/static/js/analysis-board.js?v=20261210"></script>
-<script src="/static/js/app.js?v=20261211-resgroup5"></script>
+<script src="/static/js/desktop-media.js?v=1.1.3"></script>
+<script src="/static/js/app.js?v=1.1.3-fg1"></script>
 </body>
 </html>

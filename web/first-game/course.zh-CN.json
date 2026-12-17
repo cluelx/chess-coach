@@ -1,0 +1,2178 @@
+{
+  "schema": 1,
+  "id": "first-game",
+  "title": "国际象棋入门：只吃一个兵，怎么就赢了？",
+  "description": "从走子到将死，跟着一盘四回合的棋认识国际象棋。",
+  "orientation": "white",
+  "speaker": {
+    "name": "Kokoro v1.1-zh",
+    "sid": 76,
+    "speed": 1.105
+  },
+  "fps": 30,
+  "chapters": [
+    {
+      "id": "hook",
+      "title": "只吃一个兵，怎么就赢了？",
+      "tag": "开场",
+      "label": "先看最后一步",
+      "position": "e2e4 e7e5 f1c4 b8c6 d1h5 g8f6",
+      "note": "轮到白方。先别数还剩多少棋子，注意左下方的白象和右上方的黑王。",
+      "moves": [
+        {
+          "uci": "h5f7",
+          "comment": "白后斜着吃掉 f7 的黑兵，将死黑王。白象从 c4 保护 f7，黑王不能去吃白后。",
+          "san": "Qxf7#",
+          "side": "white",
+          "moveNumber": 4,
+          "capture": true,
+          "castle": false,
+          "ep": false,
+          "piece": "Q",
+          "fen": "r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4",
+          "check": true,
+          "mate": true,
+          "stalemate": false,
+          "cue": "hook-01",
+          "start": 1.033333,
+          "end": 1.766667,
+          "startFrame": 31,
+          "endFrame": 53,
+          "arrows": [
+            {
+              "from": "c4",
+              "to": "f7",
+              "color": "green"
+            }
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "text": "你看，白棋只吃了一个兵，怎么就赢了呢？",
+          "step": 1,
+          "effect": "hookMove",
+          "callout": "只吃了一个兵？",
+          "id": "hook-01",
+          "speed": 1.03,
+          "frame": 0,
+          "voiceFrame": 14,
+          "start": 0.466667,
+          "end": 4.240709,
+          "samples": 90577,
+          "untilFrame": 131
+        },
+        {
+          "text": "黑王就在旁边，为什么不能把白后吃掉？",
+          "step": 1,
+          "effect": "kingNo",
+          "callout": "黑王为什么不能吃？",
+          "id": "hook-02",
+          "speed": 1.03,
+          "frame": 131,
+          "voiceFrame": 136,
+          "start": 4.533333,
+          "end": 8.548541,
+          "samples": 96365,
+          "untilFrame": 260
+        },
+        {
+          "text": "先记住这条斜线。等你认识了六种棋子，答案就出来了。",
+          "step": 1,
+          "effect": "bishopRay",
+          "callout": "看这条斜线",
+          "id": "hook-03",
+          "frame": 260,
+          "voiceFrame": 265,
+          "start": 8.833333,
+          "end": 14.299666,
+          "samples": 131192,
+          "untilFrame": 437
+        }
+      ],
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+      "pgn": "[Event \"Chess Coach 1\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"1\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1-0\"]\n[FEN \"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4\"]\n[SetUp \"1\"]\n\n{ 轮到白方。先别数还剩多少棋子，注意左下方的白象和右上方的黑王。 } 4. Qxf7# { 白后斜着吃掉 f7 的黑兵，将死黑王。白象从 c4 保护 f7，黑王不能去吃白后。 } 1-0",
+      "start": 0.0,
+      "frame": 0,
+      "end": 14.566667,
+      "marks": [
+        "c4",
+        "e8"
+      ]
+    },
+    {
+      "id": "setup",
+      "title": "先把棋盘摆对",
+      "tag": "棋盘",
+      "label": "八行，八列",
+      "position": "start",
+      "note": "浅色角格放在自己的右手边。后站在和自己同色的格子里，王站在后旁边。白棋先走，双方轮流走子。",
+      "moves": [
+        {
+          "uci": "d2d4",
+          "comment": "白兵第一步从 d2 向前走两格，到 d4。轮到黑方。",
+          "san": "d4",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "P",
+          "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "setup-06",
+          "start": 36.733333,
+          "end": 37.2,
+          "startFrame": 1102,
+          "endFrame": 1116
+        },
+        {
+          "uci": "d7d5",
+          "comment": "黑兵从 d7 向下走两格。双方的兵都在向对面前进。",
+          "san": "d5",
+          "side": "black",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq d6 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "setup-07",
+          "start": 38.233333,
+          "end": 38.866667,
+          "startFrame": 1147,
+          "endFrame": 1166
+        },
+        {
+          "uci": "c2c4",
+          "comment": "白方把另一只兵推进到 c4，放到黑兵斜前方。",
+          "san": "c4",
+          "side": "white",
+          "moveNumber": 2,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "P",
+          "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq c3 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "setup-08",
+          "start": 42.2,
+          "end": 42.8,
+          "startFrame": 1266,
+          "endFrame": 1284
+        },
+        {
+          "uci": "d5c4",
+          "comment": "黑兵把白兵吃掉，自己占住 c4。被吃的棋子从棋盘上拿走。",
+          "san": "dxc4",
+          "side": "black",
+          "moveNumber": 2,
+          "capture": true,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "rnbqkbnr/ppp1pppp/8/8/2pP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "setup-09",
+          "start": 46.1,
+          "end": 46.766667,
+          "startFrame": 1383,
+          "endFrame": 1403
+        }
+      ],
+      "cues": [
+        {
+          "text": "国际象棋，两个人下。棋盘横竖各八格。",
+          "step": 0,
+          "effect": "grid",
+          "callout": "8 × 8",
+          "id": "setup-01",
+          "frame": 437,
+          "voiceFrame": 449,
+          "start": 14.966667,
+          "end": 18.945292,
+          "samples": 95487,
+          "untilFrame": 572
+        },
+        {
+          "text": "摆好棋盘，右下角应该是浅色格。",
+          "step": 0,
+          "effect": "corner",
+          "callout": "右下角是浅格",
+          "id": "setup-02",
+          "frame": 572,
+          "voiceFrame": 577,
+          "start": 19.233333,
+          "end": 22.062875,
+          "samples": 67909,
+          "untilFrame": 665
+        },
+        {
+          "text": "开局时，双方各有两排棋子。前面一排是八个兵。",
+          "step": 0,
+          "effect": "pawns",
+          "callout": "兵 × 8",
+          "id": "setup-03",
+          "frame": 665,
+          "voiceFrame": 670,
+          "start": 22.333333,
+          "end": 26.892458,
+          "samples": 109419,
+          "untilFrame": 810
+        },
+        {
+          "text": "后排两角放车，往里是马，再往里是象。",
+          "step": 0,
+          "effect": "flanks",
+          "callout": "车 · 马 · 象",
+          "id": "setup-04",
+          "frame": 810,
+          "voiceFrame": 815,
+          "start": 27.166667,
+          "end": 30.960875,
+          "samples": 91061,
+          "untilFrame": 932
+        },
+        {
+          "text": "中间是王和后。记住，白后站浅格，黑后站深格。",
+          "step": 0,
+          "effect": "royals",
+          "callout": "后站同色格",
+          "id": "setup-05",
+          "frame": 932,
+          "voiceFrame": 937,
+          "start": 31.233333,
+          "end": 36.3165,
+          "samples": 121996,
+          "untilFrame": 1093
+        },
+        {
+          "text": "白棋先走。",
+          "step": 1,
+          "effect": "push",
+          "callout": "白方先走",
+          "id": "setup-06",
+          "frame": 1093,
+          "voiceFrame": 1098,
+          "start": 36.6,
+          "end": 37.754208,
+          "samples": 27701,
+          "untilFrame": 1136
+        },
+        {
+          "text": "接着是黑棋，双方轮流，一人一步。",
+          "step": 2,
+          "effect": "push",
+          "callout": "轮到黑方",
+          "id": "setup-07",
+          "frame": 1136,
+          "voiceFrame": 1141,
+          "start": 38.033333,
+          "end": 41.512125,
+          "samples": 83491,
+          "untilFrame": 1249
+        },
+        {
+          "text": "这颗白兵一上来，就送到了黑兵嘴边。",
+          "step": 3,
+          "effect": "push",
+          "callout": "白兵走到 c4",
+          "id": "setup-08",
+          "frame": 1249,
+          "voiceFrame": 1254,
+          "start": 41.8,
+          "end": 45.51375,
+          "samples": 89130,
+          "untilFrame": 1369
+        },
+        {
+          "text": "看！黑兵占住它的格子，白兵就退场了。这叫吃子。",
+          "step": 4,
+          "effect": "take",
+          "callout": "占住对方的格子",
+          "id": "setup-09",
+          "frame": 1369,
+          "voiceFrame": 1374,
+          "start": 45.8,
+          "end": 50.799542,
+          "samples": 119989,
+          "untilFrame": 1532
+        }
+      ],
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "pgn": "[Event \"Chess Coach 2\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"2\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n{ 浅色角格放在自己的右手边。后站在和自己同色的格子里，王站在后旁边。白棋先走，双方轮流走子。 } 1. d4 { 白兵第一步从 d2 向前走两格，到 d4。轮到黑方。 } 1... d5 { 黑兵从 d7 向下走两格。双方的兵都在向对面前进。 } 2. c4 { 白方把另一只兵推进到 c4，放到黑兵斜前方。 } 2... dxc4 { 黑兵把白兵吃掉，自己占住 c4。被吃的棋子从棋盘上拿走。 } *",
+      "start": 14.566667,
+      "frame": 437,
+      "end": 51.066667,
+      "marks": [
+        "h1",
+        "d1",
+        "d8"
+      ]
+    },
+    {
+      "id": "king",
+      "title": "王",
+      "tag": "第 1 种",
+      "label": "一步一格",
+      "position": "8/6k1/4p3/8/3K4/2P5/8/8 w - - 0 1",
+      "note": "王通常每次只走一格。横、竖、斜都行，但不能落在己方棋子或敌人攻击的格子上。",
+      "moves": [
+        {
+          "uci": "d4e4",
+          "comment": "白王走到右边一格。黑兵在 e6，攻击 d5 和 f5，但没有攻击 e4。",
+          "san": "Ke4",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "K",
+          "fen": "8/6k1/4p3/8/4K3/2P5/8/8 b - - 1 1",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "king-03",
+          "start": 59.5,
+          "end": 59.966667,
+          "startFrame": 1785,
+          "endFrame": 1799,
+          "arrows": [
+            {
+              "from": "e6",
+              "to": "d5",
+              "color": "red"
+            },
+            {
+              "from": "e6",
+              "to": "f5",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "uci": "e6e5",
+          "comment": "黑兵前进一步，守住的是 d4 和 f4，而不是正前方的 e4。",
+          "san": "e5",
+          "side": "black",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "8/6k1/8/4p3/4K3/2P5/8/8 w - - 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "king-04",
+          "start": 61.366667,
+          "end": 62.033333,
+          "startFrame": 1841,
+          "endFrame": 1861,
+          "arrows": [
+            {
+              "from": "e5",
+              "to": "d4",
+              "color": "red"
+            },
+            {
+              "from": "e5",
+              "to": "f4",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "uci": "e4e5",
+          "comment": "黑方没有棋子保护 e5，白王可以吃掉黑兵。王吃子以后也必须停在安全格。",
+          "san": "Kxe5",
+          "side": "white",
+          "moveNumber": 2,
+          "capture": true,
+          "castle": false,
+          "ep": false,
+          "piece": "K",
+          "fen": "8/6k1/8/4K3/8/2P5/8/8 b - - 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "king-05",
+          "start": 65.133333,
+          "end": 65.8,
+          "startFrame": 1954,
+          "endFrame": 1974
+        }
+      ],
+      "cues": [
+        {
+          "text": "王最重要，平常每步只走一格。",
+          "step": 0,
+          "effect": "kingSteps",
+          "callout": "一步一格",
+          "id": "king-01",
+          "frame": 1532,
+          "voiceFrame": 1544,
+          "start": 51.466667,
+          "end": 53.982834,
+          "samples": 60388,
+          "untilFrame": 1623
+        },
+        {
+          "text": "横、竖、斜，都能走。可这格不行，黑兵正盯着呢。",
+          "step": 0,
+          "effect": "danger",
+          "callout": "不能走进攻击区",
+          "id": "king-02",
+          "frame": 1623,
+          "voiceFrame": 1628,
+          "start": 54.266667,
+          "end": 58.900417,
+          "samples": 111210,
+          "untilFrame": 1771
+        },
+        {
+          "text": "白王改走右边。",
+          "step": 1,
+          "effect": "move",
+          "callout": "只能走安全格",
+          "id": "king-03",
+          "frame": 1771,
+          "voiceFrame": 1776,
+          "start": 59.2,
+          "end": 60.784333,
+          "samples": 38024,
+          "untilFrame": 1827
+        },
+        {
+          "text": "黑兵也往前挪了一格。谁能保护它？",
+          "step": 2,
+          "effect": "push",
+          "callout": "谁在保护黑兵？",
+          "id": "king-04",
+          "frame": 1827,
+          "voiceFrame": 1832,
+          "start": 61.066667,
+          "end": 64.553292,
+          "samples": 83679,
+          "untilFrame": 1940
+        },
+        {
+          "text": "没人保护它，白王可以把它吃掉。",
+          "step": 3,
+          "effect": "take",
+          "callout": "能安全落脚，就能吃",
+          "id": "king-05",
+          "frame": 1940,
+          "voiceFrame": 1945,
+          "start": 64.833333,
+          "end": 68.040083,
+          "samples": 76962,
+          "untilFrame": 2050
+        }
+      ],
+      "fen": "8/6k1/4p3/8/3K4/2P5/8/8 w - - 0 1",
+      "pgn": "[Event \"Chess Coach 3\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"3\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[FEN \"8/6k1/4p3/8/3K4/2P5/8/8 w - - 0 1\"]\n[SetUp \"1\"]\n\n{ 王通常每次只走一格。横、竖、斜都行，但不能落在己方棋子或敌人攻击的格子上。 } 1. Ke4 { 白王走到右边一格。黑兵在 e6，攻击 d5 和 f5，但没有攻击 e4。 } 1... e5 { 黑兵前进一步，守住的是 d4 和 f4，而不是正前方的 e4。 } 2. Kxe5 { 黑方没有棋子保护 e5，白王可以吃掉黑兵。王吃子以后也必须停在安全格。 } *",
+      "start": 51.066667,
+      "frame": 1532,
+      "end": 68.333333,
+      "arrows": [
+        {
+          "from": "e6",
+          "to": "d5",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "id": "queen",
+      "title": "后",
+      "tag": "第 2 种",
+      "label": "横、竖、斜",
+      "position": "8/p2r4/7k/8/3Q4/8/8/1K6 w - - 0 1",
+      "note": "后能沿横线、直线或斜线移动任意格，直到遇见棋子。每一步只能选择一条直线，不能拐弯。",
+      "moves": [
+        {
+          "uci": "d4g4",
+          "comment": "沿横线平移三格。后可以在空格上提前停下。",
+          "san": "Qg4",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "Q",
+          "fen": "8/p2r4/7k/8/6Q1/8/8/1K6 b - - 1 1",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "queen-02",
+          "start": 73.0,
+          "end": 73.666667,
+          "startFrame": 2190,
+          "endFrame": 2210
+        },
+        {
+          "uci": "a7a6",
+          "comment": "黑兵走一步，轮到白后换方向。",
+          "san": "a6",
+          "side": "black",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "8/3r4/p6k/8/6Q1/8/8/1K6 w - - 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "queen-03",
+          "start": 76.766667,
+          "end": 77.233333,
+          "startFrame": 2303,
+          "endFrame": 2317
+        },
+        {
+          "uci": "g4d7",
+          "comment": "白后另走一步，沿斜线穿过 f5 和 e6，吃掉 d7 的黑车。",
+          "san": "Qxd7",
+          "side": "white",
+          "moveNumber": 2,
+          "capture": true,
+          "castle": false,
+          "ep": false,
+          "piece": "Q",
+          "fen": "8/3Q4/p6k/8/8/8/8/1K6 b - - 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "queen-04",
+          "start": 78.466667,
+          "end": 79.133333,
+          "startFrame": 2354,
+          "endFrame": 2374
+        }
+      ],
+      "cues": [
+        {
+          "text": "后能走的方向跟王一样，步子却大得多。",
+          "step": 0,
+          "effect": "queenRay",
+          "callout": "八个方向",
+          "id": "queen-01",
+          "frame": 2050,
+          "voiceFrame": 2062,
+          "start": 68.733333,
+          "end": 72.412583,
+          "samples": 88302,
+          "untilFrame": 2176
+        },
+        {
+          "text": "一条线上，前面空着，想走几格都行。",
+          "step": 1,
+          "effect": "slide",
+          "callout": "沿直线走三格",
+          "id": "queen-02",
+          "frame": 2176,
+          "voiceFrame": 2181,
+          "start": 72.7,
+          "end": 76.418125,
+          "samples": 89235,
+          "untilFrame": 2296
+        },
+        {
+          "text": "等黑棋走完，",
+          "step": 2,
+          "effect": "quiet",
+          "callout": "轮到白棋",
+          "id": "queen-03",
+          "frame": 2296,
+          "voiceFrame": 2301,
+          "start": 76.7,
+          "end": 78.043,
+          "samples": 32232,
+          "untilFrame": 2342
+        },
+        {
+          "text": "白后再斜着吃掉黑车。一步里可不能拐弯。",
+          "step": 3,
+          "effect": "take",
+          "callout": "下一步才换方向",
+          "id": "queen-04",
+          "frame": 2342,
+          "voiceFrame": 2345,
+          "start": 78.166667,
+          "end": 82.310875,
+          "samples": 99461,
+          "untilFrame": 2478
+        }
+      ],
+      "fen": "8/p2r4/7k/8/3Q4/8/8/1K6 w - - 0 1",
+      "pgn": "[Event \"Chess Coach 4\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"4\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[FEN \"8/p2r4/7k/8/3Q4/8/8/1K6 w - - 0 1\"]\n[SetUp \"1\"]\n\n{ 后能沿横线、直线或斜线移动任意格，直到遇见棋子。每一步只能选择一条直线，不能拐弯。 } 1. Qg4 { 沿横线平移三格。后可以在空格上提前停下。 } 1... a6 { 黑兵走一步，轮到白后换方向。 } 2. Qxd7 { 白后另走一步，沿斜线穿过 f5 和 e6，吃掉 d7 的黑车。 } *",
+      "start": 68.333333,
+      "frame": 2050,
+      "end": 82.6,
+      "marks": [
+        "d4"
+      ],
+      "arrows": [
+        {
+          "from": "d4",
+          "to": "g4",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "a4",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "d7",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "d1",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "a7",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "h8",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "g1",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "a1",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "id": "rook",
+      "title": "车",
+      "tag": "第 3 种",
+      "label": "只走横竖",
+      "position": "1k6/3b4/3P4/8/3R2n1/8/8/6K1 w - - 0 1",
+      "note": "车可以沿横线或直线走任意距离，不能斜走，也不能隔着棋子吃子。",
+      "moves": [
+        {
+          "uci": "d4g4",
+          "comment": "白车沿横线吃掉黑马，停在 g4，不能继续穿过马走到 h4。",
+          "san": "Rxg4",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": true,
+          "castle": false,
+          "ep": false,
+          "piece": "R",
+          "fen": "1k6/3b4/3P4/8/6R1/8/8/6K1 b - - 0 1",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "rook-03",
+          "start": 92.1,
+          "end": 92.766667,
+          "startFrame": 2763,
+          "endFrame": 2783
+        }
+      ],
+      "cues": [
+        {
+          "text": "车的路线，像一个十字。只能横走，或者竖走。",
+          "step": 0,
+          "effect": "rookRay",
+          "callout": "横线 + 直线",
+          "id": "rook-01",
+          "frame": 2478,
+          "voiceFrame": 2490,
+          "start": 83.0,
+          "end": 87.162458,
+          "samples": 99899,
+          "untilFrame": 2618
+        },
+        {
+          "text": "往上有自己的兵挡路，车不能越过去吃象。",
+          "step": 0,
+          "effect": "rookBlock",
+          "callout": "不能穿过棋子",
+          "id": "rook-02",
+          "frame": 2618,
+          "voiceFrame": 2623,
+          "start": 87.433333,
+          "end": 91.520666,
+          "samples": 98096,
+          "untilFrame": 2749
+        },
+        {
+          "text": "向右呢？碰到对方的马，可以吃，但就停在这儿。",
+          "step": 1,
+          "effect": "take",
+          "callout": "吃到哪里，停在哪里",
+          "id": "rook-03",
+          "frame": 2749,
+          "voiceFrame": 2754,
+          "start": 91.8,
+          "end": 95.864208,
+          "samples": 97541,
+          "untilFrame": 2884
+        }
+      ],
+      "fen": "1k6/3b4/3P4/8/3R2n1/8/8/6K1 w - - 0 1",
+      "pgn": "[Event \"Chess Coach 5\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"5\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[FEN \"1k6/3b4/3P4/8/3R2n1/8/8/6K1 w - - 0 1\"]\n[SetUp \"1\"]\n\n{ 车可以沿横线或直线走任意距离，不能斜走，也不能隔着棋子吃子。 } 1. Rxg4 { 白车沿横线吃掉黑马，停在 g4，不能继续穿过马走到 h4。 } *",
+      "start": 82.6,
+      "frame": 2478,
+      "end": 96.133333,
+      "marks": [
+        "d6"
+      ],
+      "arrows": [
+        {
+          "from": "d4",
+          "to": "d5",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "a4",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "g4",
+          "color": "green"
+        },
+        {
+          "from": "d4",
+          "to": "d1",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "id": "bishop",
+      "title": "象",
+      "tag": "第 4 种",
+      "label": "沿斜线走",
+      "position": "7k/p1r5/8/8/8/8/8/2B3K1 w - - 0 1",
+      "note": "象只沿斜线走。因为每一步都留在同样颜色的格子里，所以开局时的两只象各负责一种颜色。",
+      "moves": [
+        {
+          "uci": "c1f4",
+          "comment": "白象从 c1 到 f4，一直走深色格。",
+          "san": "Bf4",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "B",
+          "fen": "7k/p1r5/8/8/5B2/8/8/6K1 b - - 1 1",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "bishop-02",
+          "start": 99.8,
+          "end": 100.466667,
+          "startFrame": 2994,
+          "endFrame": 3014
+        },
+        {
+          "uci": "a7a6",
+          "comment": "黑兵挪到 a6。白象可以改走另一条斜线。",
+          "san": "a6",
+          "side": "black",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "7k/2r5/p7/8/5B2/8/8/6K1 w - - 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "bishop-03",
+          "start": 104.1,
+          "end": 104.6,
+          "startFrame": 3123,
+          "endFrame": 3138
+        },
+        {
+          "uci": "f4c7",
+          "comment": "白象沿深色斜线吃掉 c7 的黑车，不能拐弯或跳过其他棋子。",
+          "san": "Bxc7",
+          "side": "white",
+          "moveNumber": 2,
+          "capture": true,
+          "castle": false,
+          "ep": false,
+          "piece": "B",
+          "fen": "7k/2B5/p7/8/8/8/8/6K1 b - - 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "bishop-04",
+          "start": 105.966667,
+          "end": 106.633333,
+          "startFrame": 3179,
+          "endFrame": 3199
+        }
+      ],
+      "cues": [
+        {
+          "text": "象正好相反，只走斜线。",
+          "step": 0,
+          "effect": "bishopRays",
+          "callout": "只走斜线",
+          "id": "bishop-01",
+          "frame": 2884,
+          "voiceFrame": 2896,
+          "start": 96.533333,
+          "end": 99.205666,
+          "samples": 64136,
+          "untilFrame": 2980
+        },
+        {
+          "text": "看脚下，从深色格出发，落点还是深色格。",
+          "step": 1,
+          "effect": "slide",
+          "callout": "从深格到深格",
+          "id": "bishop-02",
+          "frame": 2980,
+          "voiceFrame": 2985,
+          "start": 99.5,
+          "end": 103.732292,
+          "samples": 101575,
+          "untilFrame": 3115
+        },
+        {
+          "text": "黑兵往前走。",
+          "step": 2,
+          "effect": "quiet",
+          "callout": "看另一条斜线",
+          "id": "bishop-03",
+          "frame": 3115,
+          "voiceFrame": 3120,
+          "start": 104.0,
+          "end": 105.369333,
+          "samples": 32864,
+          "untilFrame": 3165
+        },
+        {
+          "text": "白象换条斜线吃车。这只象始终走在深色格上。",
+          "step": 3,
+          "effect": "bishopTake",
+          "callout": "永远走同色格",
+          "id": "bishop-04",
+          "frame": 3165,
+          "voiceFrame": 3170,
+          "start": 105.666667,
+          "end": 110.46,
+          "samples": 115040,
+          "untilFrame": 3322
+        }
+      ],
+      "fen": "7k/p1r5/8/8/8/8/8/2B3K1 w - - 0 1",
+      "pgn": "[Event \"Chess Coach 6\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"6\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[FEN \"7k/p1r5/8/8/8/8/8/2B3K1 w - - 0 1\"]\n[SetUp \"1\"]\n\n{ 象只沿斜线走。因为每一步都留在同样颜色的格子里，所以开局时的两只象各负责一种颜色。 } 1. Bf4 { 白象从 c1 到 f4，一直走深色格。 } 1... a6 { 黑兵挪到 a6。白象可以改走另一条斜线。 } 2. Bxc7 { 白象沿深色斜线吃掉 c7 的黑车，不能拐弯或跳过其他棋子。 } *",
+      "start": 96.133333,
+      "frame": 2884,
+      "end": 110.733333,
+      "marks": [
+        "c1"
+      ],
+      "arrows": [
+        {
+          "from": "c1",
+          "to": "a3",
+          "color": "green"
+        },
+        {
+          "from": "c1",
+          "to": "h6",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "id": "knight",
+      "title": "马",
+      "tag": "第 5 种",
+      "label": "两格，再拐一格",
+      "position": "start",
+      "note": "马走的形状像一个 L：沿一个方向两格，再垂直转一格。中途可以越过棋子，是否吃子只看落点。",
+      "moves": [
+        {
+          "uci": "g1f3",
+          "comment": "白马从 g1 跳到 f3，前面的兵不用先挪开。",
+          "san": "Nf3",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "N",
+          "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "knight-02",
+          "start": 116.4,
+          "end": 117.266667,
+          "startFrame": 3492,
+          "endFrame": 3518,
+          "marks": [
+            "g2"
+          ]
+        },
+        {
+          "uci": "e7e5",
+          "comment": "黑兵挺进 e5，落在白马能跳到的格子上。",
+          "san": "e5",
+          "side": "black",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "rnbqkbnr/pppp1ppp/8/4p3/8/5N2/PPPPPPPP/RNBQKB1R w KQkq e6 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "knight-04",
+          "start": 125.266667,
+          "end": 125.933333,
+          "startFrame": 3758,
+          "endFrame": 3778,
+          "marks": [
+            "e5"
+          ]
+        },
+        {
+          "uci": "f3e5",
+          "comment": "白马跳到 e5，吃掉黑兵。马不会吃掉被它越过的棋子。",
+          "san": "Nxe5",
+          "side": "white",
+          "moveNumber": 2,
+          "capture": true,
+          "castle": false,
+          "ep": false,
+          "piece": "N",
+          "fen": "rnbqkbnr/pppp1ppp/8/4N3/8/8/PPPPPPPP/RNBQKB1R b KQkq - 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "knight-05",
+          "start": 129.033333,
+          "end": 129.9,
+          "startFrame": 3871,
+          "endFrame": 3897
+        }
+      ],
+      "cues": [
+        {
+          "text": "回到开局。后排挤成这样，谁能先出来？",
+          "step": 0,
+          "effect": "horseLine",
+          "callout": "前面堵住了？",
+          "id": "knight-01",
+          "frame": 3322,
+          "voiceFrame": 3334,
+          "start": 111.133333,
+          "end": 115.384833,
+          "samples": 102036,
+          "untilFrame": 3465
+        },
+        {
+          "text": "马就能！先横走或者竖走两格，再拐个直角走一格。",
+          "step": 1,
+          "effect": "jump",
+          "callout": "两格，再转一格",
+          "id": "knight-02",
+          "frame": 3465,
+          "voiceFrame": 3470,
+          "start": 115.666667,
+          "end": 120.502625,
+          "samples": 116063,
+          "untilFrame": 3619
+        },
+        {
+          "text": "合起来才是一步。马可以越过挡路的棋子。",
+          "step": 1,
+          "effect": "horseTrace",
+          "callout": "中间有棋子也能跳",
+          "id": "knight-03",
+          "frame": 3619,
+          "voiceFrame": 3624,
+          "start": 120.8,
+          "end": 124.691667,
+          "samples": 93400,
+          "untilFrame": 3744
+        },
+        {
+          "text": "黑兵一上来，正好到了马的落点。",
+          "step": 2,
+          "effect": "push",
+          "callout": "只看落点",
+          "id": "knight-04",
+          "frame": 3744,
+          "voiceFrame": 3749,
+          "start": 124.966667,
+          "end": 128.229542,
+          "samples": 78309,
+          "untilFrame": 3850
+        },
+        {
+          "text": "马再跳一次，只吃落点上的棋子。",
+          "step": 3,
+          "effect": "jumpTake",
+          "callout": "跳到哪，吃到哪",
+          "id": "knight-05",
+          "frame": 3850,
+          "voiceFrame": 3855,
+          "start": 128.5,
+          "end": 131.813917,
+          "samples": 79534,
+          "untilFrame": 3963
+        }
+      ],
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "pgn": "[Event \"Chess Coach 7\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"7\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n\n{ 马走的形状像一个 L：沿一个方向两格，再垂直转一格。中途可以越过棋子，是否吃子只看落点。 } 1. Nf3 { 白马从 g1 跳到 f3，前面的兵不用先挪开。 } 1... e5 { 黑兵挺进 e5，落在白马能跳到的格子上。 } 2. Nxe5 { 白马跳到 e5，吃掉黑兵。马不会吃掉被它越过的棋子。 } *",
+      "start": 110.733333,
+      "frame": 3322,
+      "end": 132.1,
+      "marks": [
+        "g1",
+        "f3"
+      ]
+    },
+    {
+      "id": "pawn",
+      "title": "兵",
+      "tag": "第 6 种",
+      "label": "直走，斜吃",
+      "position": "6k1/3p4/8/4p3/8/8/4P3/6K1 w - - 0 1",
+      "note": "白兵向上，黑兵向下。兵只能向前。没动过的兵可以在前方两格都空着时一次走两格；吃子要往斜前方一格。",
+      "moves": [
+        {
+          "uci": "e2e4",
+          "comment": "白兵第一次移动，经过 e3 到达 e4。正前方的 e5 已有黑兵，不能再向前，也不能直接吃它。",
+          "san": "e4",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "P",
+          "fen": "6k1/3p4/8/4p3/4P3/8/8/6K1 b - e3 0 1",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "pawn-02",
+          "start": 140.7,
+          "end": 141.433333,
+          "startFrame": 4221,
+          "endFrame": 4243,
+          "marks": [
+            "e5"
+          ]
+        },
+        {
+          "uci": "d7d5",
+          "comment": "另一颗黑兵从 d7 往下走到 d5，正处在白兵的左斜前方。",
+          "san": "d5",
+          "side": "black",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "6k1/8/8/3pp3/4P3/8/8/6K1 w - d6 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "pawn-04",
+          "start": 148.266667,
+          "end": 148.9,
+          "startFrame": 4448,
+          "endFrame": 4467,
+          "arrows": [
+            {
+              "from": "e4",
+              "to": "d5",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "uci": "e4d5",
+          "comment": "白兵斜走一格吃掉 d5 的黑兵。这是普通吃子，不是吃过路兵。",
+          "san": "exd5",
+          "side": "white",
+          "moveNumber": 2,
+          "capture": true,
+          "castle": false,
+          "ep": false,
+          "piece": "P",
+          "fen": "6k1/8/8/3Pp3/8/8/8/6K1 b - - 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "pawn-05",
+          "start": 151.833333,
+          "end": 152.466667,
+          "startFrame": 4555,
+          "endFrame": 4574
+        },
+        {
+          "uci": "e5e4",
+          "comment": "黑兵沿相反方向走一步。无论白兵还是黑兵，都不能后退。",
+          "san": "e4",
+          "side": "black",
+          "moveNumber": 2,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "6k1/8/8/3P4/4p3/8/8/6K1 w - - 0 3",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "pawn-06",
+          "start": 154.466667,
+          "end": 155.133333,
+          "startFrame": 4634,
+          "endFrame": 4654
+        }
+      ],
+      "cues": [
+        {
+          "text": "最容易弄反的是兵。它走路和吃子，方向不一样。",
+          "step": 0,
+          "effect": "pawnPath",
+          "callout": "走和吃，分开记",
+          "id": "pawn-01",
+          "frame": 3963,
+          "voiceFrame": 3975,
+          "start": 132.5,
+          "end": 137.390875,
+          "samples": 117381,
+          "untilFrame": 4125
+        },
+        {
+          "text": "平时前进一步。第一次动，前面两格都空，也能走两格。",
+          "step": 1,
+          "effect": "double",
+          "callout": "初次可走两格",
+          "id": "pawn-02",
+          "frame": 4125,
+          "voiceFrame": 4130,
+          "start": 137.666667,
+          "end": 143.011209,
+          "samples": 128269,
+          "untilFrame": 4294
+        },
+        {
+          "text": "正前方要是堵上了，就过不去，也不能直着吃。",
+          "step": 1,
+          "effect": "pawnBlock",
+          "callout": "正面堵住，不能吃",
+          "id": "pawn-03",
+          "frame": 4294,
+          "voiceFrame": 4299,
+          "start": 143.3,
+          "end": 147.609875,
+          "samples": 103437,
+          "untilFrame": 4432
+        },
+        {
+          "text": "要是对手走到斜前方呢？",
+          "step": 2,
+          "effect": "double",
+          "callout": "看看斜前方",
+          "id": "pawn-04",
+          "frame": 4432,
+          "voiceFrame": 4437,
+          "start": 147.9,
+          "end": 150.052333,
+          "samples": 51656,
+          "untilFrame": 4505
+        },
+        {
+          "text": "这才轮到兵出手。斜着一步，吃掉它。",
+          "step": 3,
+          "effect": "pawnCapture",
+          "callout": "斜前方一格",
+          "id": "pawn-05",
+          "frame": 4505,
+          "voiceFrame": 4510,
+          "start": 150.333333,
+          "end": 153.896041,
+          "samples": 85505,
+          "untilFrame": 4620
+        },
+        {
+          "text": "白兵朝上，黑兵朝下。谁也不能后退。",
+          "step": 4,
+          "effect": "opposite",
+          "callout": "都不回头",
+          "id": "pawn-06",
+          "frame": 4620,
+          "voiceFrame": 4625,
+          "start": 154.166667,
+          "end": 157.798334,
+          "samples": 87160,
+          "untilFrame": 4742
+        }
+      ],
+      "fen": "6k1/3p4/8/4p3/8/8/4P3/6K1 w - - 0 1",
+      "pgn": "[Event \"Chess Coach 8\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"8\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[FEN \"6k1/3p4/8/4p3/8/8/4P3/6K1 w - - 0 1\"]\n[SetUp \"1\"]\n\n{ 白兵向上，黑兵向下。兵只能向前。没动过的兵可以在前方两格都空着时一次走两格；吃子要往斜前方一格。 } 1. e4 { 白兵第一次移动，经过 e3 到达 e4。正前方的 e5 已有黑兵，不能再向前，也不能直接吃它。 } 1... d5 { 另一颗黑兵从 d7 往下走到 d5，正处在白兵的左斜前方。 } 2. exd5 { 白兵斜走一格吃掉 d5 的黑兵。这是普通吃子，不是吃过路兵。 } 2... e4 { 黑兵沿相反方向走一步。无论白兵还是黑兵，都不能后退。 } *",
+      "start": 132.1,
+      "frame": 3963,
+      "end": 158.066667,
+      "marks": [
+        "e3",
+        "e4"
+      ],
+      "arrows": [
+        {
+          "from": "e2",
+          "to": "d3",
+          "color": "red"
+        },
+        {
+          "from": "e2",
+          "to": "f3",
+          "color": "red"
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "将军，还不一定能赢",
+      "tag": "攻王",
+      "label": "先保住王",
+      "position": "2b1k3/8/8/8/1K6/8/8/R6r w - - 0 1",
+      "note": "白车挪到 e1，就能沿直线攻击黑王。王正被攻击叫作将军，被将军的一方必须立即解除威胁。",
+      "moves": [
+        {
+          "uci": "a1e1",
+          "comment": "白车将军。黑方有三种选择：王走到安全格；黑车吃掉白车；或者把黑象挡在两者之间。",
+          "san": "Re1+",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "R",
+          "fen": "2b1k3/8/8/8/1K6/8/8/4R2r b - - 1 1",
+          "check": true,
+          "mate": false,
+          "stalemate": false,
+          "cue": "check-01",
+          "start": 159.3,
+          "end": 160.066667,
+          "startFrame": 4779,
+          "endFrame": 4802,
+          "arrows": [
+            {
+              "from": "e1",
+              "to": "e8",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "uci": "c8e6",
+          "comment": "黑象挡住车的路线，将军解除了。注意马的攻击无法被挡住，面对不同的将军，应对方法也不同。",
+          "san": "Be6",
+          "side": "black",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "b",
+          "fen": "4k3/8/4b3/8/1K6/8/8/4R2r w - - 2 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "check-05",
+          "start": 173.9,
+          "end": 174.766667,
+          "startFrame": 5217,
+          "endFrame": 5243,
+          "arrows": [
+            {
+              "from": "e1",
+              "to": "e6",
+              "color": "green"
+            }
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "text": "现在，白车横着一走，瞄准了黑王。",
+          "step": 1,
+          "effect": "checkLine",
+          "callout": "车瞄准了王",
+          "id": "check-01",
+          "frame": 4742,
+          "voiceFrame": 4754,
+          "start": 158.466667,
+          "end": 161.979917,
+          "samples": 84318,
+          "untilFrame": 4863
+        },
+        {
+          "text": "这就叫将军。黑棋这一手，必须先救王。",
+          "step": 1,
+          "effect": "checkTarget",
+          "callout": "将军 ≠ 将死",
+          "id": "check-02",
+          "frame": 4863,
+          "voiceFrame": 4868,
+          "start": 162.266667,
+          "end": 166.350875,
+          "samples": 98021,
+          "untilFrame": 4994
+        },
+        {
+          "text": "可以躲，把王挪到安全的格子。",
+          "step": 1,
+          "effect": "runKing",
+          "callout": "躲 · 王走开",
+          "id": "check-03",
+          "frame": 4994,
+          "voiceFrame": 4999,
+          "start": 166.633333,
+          "end": 169.218,
+          "samples": 62032,
+          "untilFrame": 5080
+        },
+        {
+          "text": "也可以吃，让黑车吃掉白车。",
+          "step": 1,
+          "effect": "eatRook",
+          "callout": "吃 · 拿掉进攻者",
+          "id": "check-04",
+          "frame": 5080,
+          "voiceFrame": 5085,
+          "start": 169.5,
+          "end": 171.96025,
+          "samples": 59046,
+          "untilFrame": 5162
+        },
+        {
+          "text": "这一局，黑方选择挡。黑象封住路线，王就安全了。",
+          "step": 2,
+          "effect": "defend",
+          "callout": "挡 · 隔断路线",
+          "id": "check-05",
+          "frame": 5162,
+          "voiceFrame": 5167,
+          "start": 172.233333,
+          "end": 177.083708,
+          "samples": 116409,
+          "untilFrame": 5321
+        }
+      ],
+      "fen": "2b1k3/8/8/8/1K6/8/8/R6r w - - 0 1",
+      "pgn": "[Event \"Chess Coach 9\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"9\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[FEN \"2b1k3/8/8/8/1K6/8/8/R6r w - - 0 1\"]\n[SetUp \"1\"]\n\n{ 白车挪到 e1，就能沿直线攻击黑王。王正被攻击叫作将军，被将军的一方必须立即解除威胁。 } 1. Re1+ { 白车将军。黑方有三种选择：王走到安全格；黑车吃掉白车；或者把黑象挡在两者之间。 } 1... Be6 { 黑象挡住车的路线，将军解除了。注意马的攻击无法被挡住，面对不同的将军，应对方法也不同。 } *",
+      "start": 158.066667,
+      "frame": 4742,
+      "end": 177.366667
+    },
+    {
+      "id": "mate",
+      "title": "将死，棋局结束",
+      "tag": "攻王",
+      "label": "退路全被封住",
+      "position": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "note": "白后和白王相互配合。注意王身边的三个格子，走一步就能将死。",
+      "moves": [
+        {
+          "uci": "e7g7",
+          "comment": "后贴身将军，白王从 f6 保护 g7。黑王不能吃后，不能躲到 g8 或 h7，也没有棋子可以解围。将死，白方获胜。",
+          "san": "Qg7#",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "Q",
+          "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+          "check": true,
+          "mate": true,
+          "stalemate": false,
+          "cue": "mate-01",
+          "start": 178.866667,
+          "end": 179.566667,
+          "startFrame": 5366,
+          "endFrame": 5387,
+          "marks": [
+            "h7",
+            "g8"
+          ],
+          "arrows": [
+            {
+              "from": "f6",
+              "to": "g7",
+              "color": "green"
+            }
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "text": "再看这里。白后将军，黑王往哪儿躲？",
+          "step": 1,
+          "effect": "mate",
+          "callout": "还有退路吗？",
+          "id": "mate-01",
+          "frame": 5321,
+          "voiceFrame": 5333,
+          "start": 177.766667,
+          "end": 181.096209,
+          "samples": 79909,
+          "untilFrame": 5436
+        },
+        {
+          "text": "退路都被白后封住。黑王也不能吃白后，因为白王在保护她。",
+          "step": 1,
+          "effect": "mateCover",
+          "callout": "王在保护后",
+          "id": "mate-02",
+          "frame": 5436,
+          "voiceFrame": 5441,
+          "start": 181.366667,
+          "end": 187.247209,
+          "samples": 141133,
+          "untilFrame": 5621
+        },
+        {
+          "text": "王被将军，又没有办法解围，这叫将死。棋局就此结束。",
+          "step": 1,
+          "effect": "mateWin",
+          "callout": "将死 · 白方胜",
+          "id": "mate-03",
+          "speed": 1.03,
+          "frame": 5621,
+          "voiceFrame": 5626,
+          "start": 187.533333,
+          "end": 193.079833,
+          "samples": 133116,
+          "untilFrame": 5801
+        }
+      ],
+      "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "pgn": "[Event \"Chess Coach 10\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"10\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1-0\"]\n[FEN \"7k/4Q3/5K2/8/8/8/8/8 w - - 0 1\"]\n[SetUp \"1\"]\n\n{ 白后和白王相互配合。注意王身边的三个格子，走一步就能将死。 } 1. Qg7# { 后贴身将军，白王从 f6 保护 g7。黑王不能吃后，不能躲到 g8 或 h7，也没有棋子可以解围。将死，白方获胜。 } 1-0",
+      "start": 177.366667,
+      "frame": 5321,
+      "end": 193.366667
+    },
+    {
+      "id": "stalemate",
+      "title": "没棋可走，也可能是和棋",
+      "tag": "和棋",
+      "label": "只差一格",
+      "position": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "note": "还是刚才的局面。这次让白后少走一格，比较黑王有没有被攻击。",
+      "moves": [
+        {
+          "uci": "e7f7",
+          "comment": "白后封住出口，却没有攻击黑王。黑方没有任何合法走法，又没被将军，叫作逼和。 除了将死、逼和，实战中也可以认输，或由双方按规则商定和棋。",
+          "san": "Qf7",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "Q",
+          "fen": "7k/5Q2/5K2/8/8/8/8/8 b - - 1 1",
+          "check": false,
+          "mate": false,
+          "stalemate": true,
+          "cue": "stalemate-01",
+          "start": 194.233333,
+          "end": 194.833333,
+          "startFrame": 5827,
+          "endFrame": 5845,
+          "marks": [
+            "h7",
+            "g8",
+            "g7"
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "text": "可白后要是少走一格呢？",
+          "step": 1,
+          "effect": "draw",
+          "callout": "只差一格",
+          "id": "stalemate-01",
+          "speed": 1.03,
+          "frame": 5801,
+          "voiceFrame": 5813,
+          "start": 193.766667,
+          "end": 196.0515,
+          "samples": 54836,
+          "untilFrame": 5885
+        },
+        {
+          "text": "黑棋没棋可走，王却没被攻击。这叫逼和，双方打平。",
+          "step": 1,
+          "effect": "drawCover",
+          "callout": "逼和 · 双方和棋",
+          "talk": "黑棋没棋可走，王却没被攻击。这叫逼和，双方打平。",
+          "id": "stalemate-02",
+          "frame": 5885,
+          "voiceFrame": 5890,
+          "start": 196.333333,
+          "end": 201.792708,
+          "samples": 131025,
+          "untilFrame": 6057
+        },
+        {
+          "text": "实战中，也有人会认输，或者和对手商量和棋。",
+          "step": 1,
+          "effect": "otherEnds",
+          "callout": "认输或协议和棋",
+          "id": "stalemate-03",
+          "frame": 6057,
+          "voiceFrame": 6062,
+          "start": 202.066667,
+          "end": 206.507084,
+          "samples": 106570,
+          "untilFrame": 6204
+        }
+      ],
+      "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "pgn": "[Event \"Chess Coach 11\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"11\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1/2-1/2\"]\n[FEN \"7k/4Q3/5K2/8/8/8/8/8 w - - 0 1\"]\n[SetUp \"1\"]\n\n{ 还是刚才的局面。这次让白后少走一格，比较黑王有没有被攻击。 } 1. Qf7 { 白后封住出口，却没有攻击黑王。黑方没有任何合法走法，又没被将军，叫作逼和。 除了将死、逼和，实战中也可以认输，或由双方按规则商定和棋。 } 1/2-1/2",
+      "start": 193.366667,
+      "frame": 5801,
+      "end": 206.8
+    },
+    {
+      "id": "castle",
+      "title": "王车易位",
+      "tag": "特别走法",
+      "label": "一手动两子",
+      "position": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5",
+      "note": "王和参与易位的车都没动过，它们之间没有棋子。王不能在将军中易位，也不能经过或停在受攻击的格子。",
+      "moves": [
+        {
+          "uci": "e1g1",
+          "comment": "白王从 e1 到 g1，白车从 h1 到 f1，合为一步。这是短易位，棋谱记为 O-O；另一侧的长易位记为 O-O-O。",
+          "san": "O-O",
+          "side": "white",
+          "moveNumber": 4,
+          "capture": false,
+          "castle": true,
+          "ep": false,
+          "piece": "K",
+          "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "castle-03",
+          "start": 217.466667,
+          "end": 220.3,
+          "startFrame": 6524,
+          "endFrame": 6609,
+          "marks": [
+            "f1",
+            "h1"
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "text": "还有三招特别的。第一招，王车易位。",
+          "step": 0,
+          "effect": "castlePrep",
+          "callout": "一 · 王车易位",
+          "id": "castle-01",
+          "frame": 6204,
+          "voiceFrame": 6216,
+          "start": 207.2,
+          "end": 210.637083,
+          "samples": 82490,
+          "untilFrame": 6323
+        },
+        {
+          "text": "王和车都没动过，中间没有棋子。王沿途的三个格子都安全。",
+          "step": 0,
+          "effect": "castleSafe",
+          "callout": "起点、途经、终点都安全",
+          "id": "castle-02",
+          "frame": 6323,
+          "voiceFrame": 6328,
+          "start": 210.933333,
+          "end": 216.877625,
+          "samples": 142663,
+          "untilFrame": 6510
+        },
+        {
+          "text": "王向车走两格，车放到王刚跨过的格子。合起来算一步。",
+          "step": 1,
+          "effect": "castleMove",
+          "callout": "王走两格，车到内侧",
+          "id": "castle-03",
+          "frame": 6510,
+          "voiceFrame": 6515,
+          "start": 217.166667,
+          "end": 222.928542,
+          "samples": 138285,
+          "untilFrame": 6696
+        }
+      ],
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "pgn": "[Event \"Chess Coach 12\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"12\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[FEN \"r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4\"]\n[SetUp \"1\"]\n\n{ 王和参与易位的车都没动过，它们之间没有棋子。王不能在将军中易位，也不能经过或停在受攻击的格子。 } 4. O-O { 白王从 e1 到 g1，白车从 h1 到 f1，合为一步。这是短易位，棋谱记为 O-O；另一侧的长易位记为 O-O-O。 } *",
+      "start": 206.8,
+      "frame": 6204,
+      "end": 223.2,
+      "marks": [
+        "e1",
+        "f1",
+        "g1",
+        "h1"
+      ]
+    },
+    {
+      "id": "ep",
+      "title": "吃过路兵",
+      "tag": "特别走法",
+      "label": "只有一次机会",
+      "position": "e2e4 a7a6 e4e5",
+      "note": "白兵已经前进到第五横线。如果旁边的黑兵从原位前进两步，恰好落到白兵身边，就有机会吃过路兵。",
+      "moves": [
+        {
+          "uci": "d7d5",
+          "comment": "黑兵从 d7 走到 d5，经过白兵攻击的 d6。白方可以在紧接着的这一步吃过路兵。",
+          "san": "d5",
+          "side": "black",
+          "moveNumber": 2,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "ep-01",
+          "start": 225.966667,
+          "end": 226.7,
+          "startFrame": 6779,
+          "endFrame": 6801,
+          "marks": [
+            "d6"
+          ],
+          "arrows": [
+            {
+              "from": "e5",
+              "to": "d6",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "uci": "e5d6",
+          "comment": "白兵走到黑兵刚经过的 d6，把 d5 的黑兵拿掉。如果白方先走了别的棋，这次机会就消失了。",
+          "san": "exd6",
+          "side": "white",
+          "moveNumber": 3,
+          "capture": true,
+          "castle": false,
+          "ep": true,
+          "piece": "P",
+          "fen": "rnbqkbnr/1pp1pppp/p2P4/8/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "ep-02",
+          "start": 229.933333,
+          "end": 230.666667,
+          "startFrame": 6898,
+          "endFrame": 6920,
+          "marks": [
+            "d5"
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "text": "第二招，吃过路兵。黑兵一下走两格，停在白兵身旁。",
+          "step": 1,
+          "effect": "enPassPrep",
+          "callout": "二 · 吃过路兵",
+          "id": "ep-01",
+          "frame": 6696,
+          "voiceFrame": 6708,
+          "start": 223.6,
+          "end": 228.918833,
+          "samples": 127652,
+          "untilFrame": 6871
+        },
+        {
+          "text": "白兵斜着走到黑兵经过的空格，就能把它吃掉。",
+          "step": 2,
+          "effect": "enPassTake",
+          "callout": "落在它经过的格子",
+          "id": "ep-02",
+          "frame": 6871,
+          "voiceFrame": 6876,
+          "start": 229.2,
+          "end": 233.489708,
+          "samples": 102953,
+          "untilFrame": 7008
+        },
+        {
+          "text": "只有紧接着的这一步能吃。错过就没了。",
+          "step": 2,
+          "effect": "enPassAfter",
+          "callout": "仅限紧接着的一步",
+          "id": "ep-03",
+          "frame": 7008,
+          "voiceFrame": 7013,
+          "start": 233.766667,
+          "end": 237.39425,
+          "samples": 87062,
+          "untilFrame": 7130
+        }
+      ],
+      "fen": "rnbqkbnr/1ppppppp/p7/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+      "pgn": "[Event \"Chess Coach 13\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"13\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[FEN \"rnbqkbnr/1ppppppp/p7/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2\"]\n[SetUp \"1\"]\n\n{ 白兵已经前进到第五横线。如果旁边的黑兵从原位前进两步，恰好落到白兵身边，就有机会吃过路兵。 } 2... d5 { 黑兵从 d7 走到 d5，经过白兵攻击的 d6。白方可以在紧接着的这一步吃过路兵。 } 3. exd6 { 白兵走到黑兵刚经过的 d6，把 d5 的黑兵拿掉。如果白方先走了别的棋，这次机会就消失了。 } *",
+      "start": 223.2,
+      "frame": 6696,
+      "end": 237.666667,
+      "marks": [
+        "d7",
+        "e5"
+      ]
+    },
+    {
+      "id": "promote",
+      "title": "兵升变",
+      "tag": "特别走法",
+      "label": "小兵到底，换新身份",
+      "position": "8/1P6/7k/8/8/8/6K1/Q7 w - - 0 1",
+      "note": "兵一旦走到底线，就必须立刻换成己方的后、车、象或马之一，不要求这种棋子曾经被吃。",
+      "moves": [
+        {
+          "uci": "b7b8q",
+          "comment": "白兵在 b8 升变成后。白方现在有两个后；不能把兵升变成王。",
+          "san": "b8=Q",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "P",
+          "fen": "1Q6/8/7k/8/8/8/6K1/Q7 b - - 0 1",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "promote-01",
+          "start": 239.433333,
+          "end": 240.166667,
+          "startFrame": 7183,
+          "endFrame": 7205,
+          "marks": [
+            "a1",
+            "b8"
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "text": "第三招，兵走到最远那一排，就必须升变。",
+          "step": 1,
+          "effect": "promotion",
+          "callout": "三 · 兵升变",
+          "id": "promote-01",
+          "frame": 7130,
+          "voiceFrame": 7142,
+          "start": 238.066667,
+          "end": 242.0395,
+          "samples": 95348,
+          "untilFrame": 7265
+        },
+        {
+          "text": "后、车、象、马，任选一个。场上有两个后，也没问题。",
+          "step": 1,
+          "effect": "promotionChoice",
+          "callout": "选后、车、象或马",
+          "id": "promote-02",
+          "frame": 7265,
+          "voiceFrame": 7270,
+          "start": 242.333333,
+          "end": 247.293291,
+          "samples": 119039,
+          "untilFrame": 7427
+        }
+      ],
+      "fen": "8/1P6/7k/8/8/8/6K1/Q7 w - - 0 1",
+      "pgn": "[Event \"Chess Coach 14\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"14\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"*\"]\n[FEN \"8/1P6/7k/8/8/8/6K1/Q7 w - - 0 1\"]\n[SetUp \"1\"]\n\n{ 兵一旦走到底线，就必须立刻换成己方的后、车、象或马之一，不要求这种棋子曾经被吃。 } 1. b8=Q { 白兵在 b8 升变成后。白方现在有两个后；不能把兵升变成王。 } *",
+      "start": 237.666667,
+      "frame": 7130,
+      "end": 247.566667,
+      "marks": [
+        "b8"
+      ]
+    },
+    {
+      "id": "game",
+      "title": "从第一步，看懂最后一步",
+      "tag": "完整对局",
+      "label": "四回合将死",
+      "position": "start",
+      "note": "从初始局面开始。白棋和黑棋各走一步，算一个回合。这是一个演示局，黑方有很多防守办法，并非强制将死。",
+      "moves": [
+        {
+          "uci": "e2e4",
+          "comment": "白方先走王前兵，打开白后和白象的两条斜线。",
+          "san": "e4",
+          "side": "white",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "P",
+          "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "game-01",
+          "start": 249.733333,
+          "end": 250.5,
+          "startFrame": 7492,
+          "endFrame": 7515
+        },
+        {
+          "uci": "e7e5",
+          "comment": "黑方也用王前兵占据中心。",
+          "san": "e5",
+          "side": "black",
+          "moveNumber": 1,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "p",
+          "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6 0 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "game-02",
+          "start": 253.133333,
+          "end": 253.8,
+          "startFrame": 7594,
+          "endFrame": 7614
+        },
+        {
+          "uci": "f1c4",
+          "comment": "白象走到 c4，隔着 d5、e6，瞄准 f7 的黑兵。",
+          "san": "Bc4",
+          "side": "white",
+          "moveNumber": 2,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "B",
+          "fen": "rnbqkbnr/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "game-03",
+          "start": 256.3,
+          "end": 257.066667,
+          "startFrame": 7689,
+          "endFrame": 7712,
+          "arrows": [
+            {
+              "from": "c4",
+              "to": "f7",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "uci": "b8c6",
+          "comment": "黑马跳到 c6，保护 e5 的兵。",
+          "san": "Nc6",
+          "side": "black",
+          "moveNumber": 2,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "n",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "game-04",
+          "start": 260.2,
+          "end": 260.966667,
+          "startFrame": 7806,
+          "endFrame": 7829,
+          "arrows": [
+            {
+              "from": "c6",
+              "to": "e5",
+              "color": "green"
+            }
+          ]
+        },
+        {
+          "uci": "d1h5",
+          "comment": "白后走到 h5，与白象一起盯上 f7。黑方此时仍可以防守，例如用 g 兵走到 g6 挡住白后。",
+          "san": "Qh5",
+          "side": "white",
+          "moveNumber": 3,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "Q",
+          "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "game-05",
+          "start": 263.366667,
+          "end": 264.1,
+          "startFrame": 7901,
+          "endFrame": 7923,
+          "arrows": [
+            {
+              "from": "c4",
+              "to": "f7",
+              "color": "red"
+            },
+            {
+              "from": "h5",
+              "to": "f7",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "uci": "g8f6",
+          "comment": "黑马来到 f6，攻击 h5 的白后，却没挡住白后通往 f7 的斜线。这是演示局里的关键失误。",
+          "san": "Nf6",
+          "side": "black",
+          "moveNumber": 3,
+          "capture": false,
+          "castle": false,
+          "ep": false,
+          "piece": "n",
+          "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+          "check": false,
+          "mate": false,
+          "stalemate": false,
+          "cue": "game-06",
+          "start": 267.3,
+          "end": 268.1,
+          "startFrame": 8019,
+          "endFrame": 8043,
+          "marks": [
+            "f7"
+          ],
+          "arrows": [
+            {
+              "from": "f6",
+              "to": "h5",
+              "color": "red"
+            }
+          ]
+        },
+        {
+          "uci": "h5f7",
+          "comment": "白后吃掉 f7 的兵，将死。黑王不能吃白后，因为 c4 的象保护着它；四周也没有合法的退路。",
+          "san": "Qxf7#",
+          "side": "white",
+          "moveNumber": 4,
+          "capture": true,
+          "castle": false,
+          "ep": false,
+          "piece": "Q",
+          "fen": "r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4",
+          "check": true,
+          "mate": true,
+          "stalemate": false,
+          "cue": "game-07",
+          "start": 271.033333,
+          "end": 271.766667,
+          "startFrame": 8131,
+          "endFrame": 8153,
+          "arrows": [
+            {
+              "from": "c4",
+              "to": "f7",
+              "color": "green"
+            }
+          ]
+        }
+      ],
+      "cues": [
+        {
+          "text": "现在从头走一遍。白棋先把王前面的兵推出去。",
+          "step": 1,
+          "effect": "game",
+          "callout": "白兵开路",
+          "id": "game-01",
+          "frame": 7427,
+          "voiceFrame": 7439,
+          "start": 247.966667,
+          "end": 252.559167,
+          "samples": 110220,
+          "untilFrame": 7580
+        },
+        {
+          "text": "黑方也走兵，双方争夺中心。",
+          "step": 2,
+          "effect": "game",
+          "callout": "黑兵回应",
+          "id": "game-02",
+          "frame": 7580,
+          "voiceFrame": 7585,
+          "start": 252.833333,
+          "end": 255.864541,
+          "samples": 72749,
+          "untilFrame": 7679
+        },
+        {
+          "text": "白象出来了。还记得开场那条斜线吗？",
+          "step": 3,
+          "effect": "gameBishop",
+          "callout": "白象瞄准 f7",
+          "id": "game-03",
+          "frame": 7679,
+          "voiceFrame": 7684,
+          "start": 256.133333,
+          "end": 259.731666,
+          "samples": 86360,
+          "untilFrame": 7795
+        },
+        {
+          "text": "黑马跳出来，保护中间的兵。",
+          "step": 4,
+          "effect": "gameKnight",
+          "callout": "黑马护兵",
+          "id": "game-04",
+          "frame": 7795,
+          "voiceFrame": 7800,
+          "start": 260.0,
+          "end": 262.857833,
+          "samples": 68588,
+          "untilFrame": 7889
+        },
+        {
+          "text": "白后也来了。看，后和象盯上了同一个兵。",
+          "step": 5,
+          "effect": "gameQueen",
+          "callout": "两个棋子，一个目标",
+          "id": "game-05",
+          "frame": 7889,
+          "voiceFrame": 7894,
+          "start": 263.133333,
+          "end": 266.894041,
+          "samples": 90257,
+          "untilFrame": 8010
+        },
+        {
+          "text": "黑马来赶白后，却没防住这个兵。",
+          "step": 6,
+          "effect": "gameAttack",
+          "callout": "黑马攻击白后",
+          "id": "game-06",
+          "frame": 8010,
+          "voiceFrame": 8015,
+          "start": 267.166667,
+          "end": 270.648709,
+          "samples": 83569,
+          "untilFrame": 8123
+        },
+        {
+          "text": "白后吃兵，将军！黑王能把它吃掉吗？",
+          "step": 7,
+          "effect": "gameMate",
+          "callout": "黑王能吃吗？",
+          "id": "game-07",
+          "speed": 1.03,
+          "frame": 8123,
+          "voiceFrame": 8128,
+          "start": 270.933333,
+          "end": 274.648333,
+          "samples": 89160,
+          "untilFrame": 8259
+        },
+        {
+          "text": "不能！白象一直在远处保护着白后。黑王无路可走。",
+          "step": 7,
+          "effect": "gameFinish",
+          "callout": "白象在保护白后",
+          "id": "game-08",
+          "speed": 1.03,
+          "frame": 8259,
+          "voiceFrame": 8264,
+          "start": 275.466667,
+          "end": 280.279584,
+          "samples": 115510,
+          "untilFrame": 8412
+        },
+        {
+          "text": "这就是为什么，只吃一个兵也能赢。",
+          "step": 7,
+          "effect": "gameGoal",
+          "callout": "只吃了一个兵",
+          "id": "game-09",
+          "frame": 8412,
+          "voiceFrame": 8417,
+          "start": 280.566667,
+          "end": 283.83475,
+          "samples": 78434,
+          "untilFrame": 8526
+        },
+        {
+          "text": "国际象棋比的不是谁吃得多，而是谁能将死对方的王。",
+          "step": 7,
+          "effect": "end",
+          "callout": "目标是将死对方的王",
+          "id": "game-10",
+          "frame": 8526,
+          "voiceFrame": 8531,
+          "start": 284.366667,
+          "end": 289.314459,
+          "samples": 118747,
+          "untilFrame": 8736
+        }
+      ],
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "pgn": "[Event \"Chess Coach 15\"]\n[Site \"?\"]\n[Date \"????.??.??\"]\n[Round \"15\"]\n[White \"White\"]\n[Black \"Black\"]\n[Result \"1-0\"]\n\n{ 从初始局面开始。白棋和黑棋各走一步，算一个回合。这是一个演示局，黑方有很多防守办法，并非强制将死。 } 1. e4 { 白方先走王前兵，打开白后和白象的两条斜线。 } 1... e5 { 黑方也用王前兵占据中心。 } 2. Bc4 { 白象走到 c4，隔着 d5、e6，瞄准 f7 的黑兵。 } 2... Nc6 { 黑马跳到 c6，保护 e5 的兵。 } 3. Qh5 { 白后走到 h5，与白象一起盯上 f7。黑方此时仍可以防守，例如用 g 兵走到 g6 挡住白后。 } 3... Nf6 { 黑马来到 f6，攻击 h5 的白后，却没挡住白后通往 f7 的斜线。这是演示局里的关键失误。 } 4. Qxf7# { 白后吃掉 f7 的兵，将死。黑王不能吃白后，因为 c4 的象保护着它；四周也没有合法的退路。 } 1-0",
+      "start": 247.566667,
+      "frame": 7427,
+      "end": 291.2
+    }
+  ],
+  "duration": 291.2,
+  "totalFrames": 8736
+}

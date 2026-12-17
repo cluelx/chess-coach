@@ -46,8 +46,10 @@ def migrate():
         c.executescript(SCHEMA)
         c.execute('INSERT OR IGNORE INTO learning_schema VALUES(1,?)',(time.time(),))
     from . import knowledge_store
+    # Startup migrations must be non-destructive. New imports still exclude
+    # old built-in project content, but an existing library (including links
+    # and saved courses) is never purged implicitly when the app starts.
     knowledge_store.migrate()
-    knowledge_store.purge_project_content()
 
 
 def page(items,total,limit,offset,**extra):
@@ -74,27 +76,40 @@ def append_event(run_id,event):
     return seq
 
 
-def context_history(cid,max_chars=18000):
-    """Keep full history on disk; bounded extract retains exact message/source IDs."""
-    rows=db.query('SELECT id,role,content,context,created_at FROM coach_message WHERE conversation_id=? ORDER BY created_at DESC,id DESC LIMIT 12',(cid,))
-    recent=[];used=0
-    for r in rows:
-        text=r['content'];remaining=max_chars-used
-        if remaining<=0:break
-        kept=text[:min(4000,remaining)];used+=len(kept)
-        ctx=json.loads(r['context'] or '{}')
-        recent.append({'message_id':r['id'],'role':r['role'],'content':kept,'shortened':len(kept)<len(text),
-                       'source':{k:ctx.get(k) for k in ('review_id','ply','node_id','source_hash','route') if ctx.get(k) is not None}})
-    latest=[x['id'] for x in rows[:len(recent)]]
-    params=[cid,*latest]
-    where=' AND id NOT IN ('+','.join('?' for _ in latest)+')' if latest else ''
-    older=db.query('SELECT id,role,context,substr(content,1,160) excerpt FROM coach_message WHERE conversation_id=?'+where+' ORDER BY created_at DESC,id DESC LIMIT 20',params)
-    extracts=[]
-    for row in reversed(older):
-        ctx=json.loads(row['context'] or '{}');extracts.append({'id':row['id'],'role':row['role'],'excerpt':row['excerpt'],
-            'source':{k:ctx.get(k) for k in ('review_id','ply','node_id','source_hash','route') if ctx.get(k) is not None}})
-    return {'recent':list(reversed(recent)),'earlier_extracts':extracts,
-            'compression':'bounded_verbatim_extracts_full_history_available_by_message_id'}
+def context_history(cid,max_chars=9000):
+    from .coach_context import clean,excerpt
+    from .coach_research import archived_memory
+    rows=db.query("SELECT id,role,content,context FROM coach_message WHERE conversation_id=? ORDER BY created_at DESC,id DESC LIMIT 32",(cid,))
+    recent=[]; older=[]; pinned=[]; seen=set()
+    for row in rows:
+        text=clean(row['role'],row['content'])
+        if not text:continue
+        ctx=json.loads(row['context'] or '{}')
+        if archived_memory(ctx,db.local_learner_id()):continue
+        source={k:ctx[k] for k in ('review_id','ply','node_id','source_hash','route','line_role','decision_ply') if ctx.get(k) is not None}
+        item={'role':row['role'],'source':source}
+        if ctx.get('research_plan'):item['confirmed_plan']=excerpt(ctx['research_plan'],500)
+        if ctx.get('answer_status'):item['answer_status']=ctx['answer_status']
+        if len(recent)<12 and max_chars>0:
+            kept=excerpt(text,min(1800,max_chars))
+            max_chars-=len(kept)
+            item.update(message_id=row['id'],content=kept,shortened=len(kept)<len(text))
+            if ctx.get('resources'):
+                item['recommendations']=[{'id':r['id'],'title':r.get('title','')[:90],'kind':r.get('kind'),'tier':r.get('tier')} for r in ctx['resources'][:12]]
+            recent.append(item)
+        else:
+            if ctx.get('digest'):item['digest']=ctx['digest']
+            kept=excerpt(text,160)
+            key=(row['role'],kept,json.dumps(source,sort_keys=True))
+            if key not in seen:
+                older.append(dict(item,id=row['id'],excerpt=kept))
+                seen.add(key)
+        if row['role']=='user' and kept!=text:
+            for line in re.split(r'[。！？\n]',text):
+                if len(pinned)<6 and line not in kept and re.search('纠正|以后|不要|我的目标|我每天|我不是|我希望',line):
+                    pinned.append({'message_id':row['id'],'excerpt':excerpt(line,220)})
+    return {'recent':recent[::-1],'earlier_extracts':older[::-1],'constraints_to_verify':pinned[::-1],
+            'compression':'head_tail_with_source_ids'}
 
 
 def preferences(lid):
@@ -114,7 +129,7 @@ def save_preferences(lid,answers,revision,status):
     return preferences(lid)
 
 
-def resource(lid,kind,title,url=None,**payload):
+def resource(lid,kind,title,url=None,*,persist=True,**payload):
     if url:
         parsed=urlsplit(url)
         if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password:
@@ -122,8 +137,25 @@ def resource(lid,kind,title,url=None,**payload):
     identity=[lid,kind,url,payload.get('source_id')]
     if payload.get('segment_id') is not None or payload.get('start_s') is not None:
         identity.extend([payload.get('segment_id'),payload.get('start_s')])
+    if kind=='game':identity.append(payload.get('ply'))
     identifier=hashlib.sha256(encode(identity).encode()).hexdigest()[:32]
     data={'id':identifier,'kind':kind,'title':str(title)[:300],'url':url,**payload}
+    return save_resource(lid,data) if persist else data
+
+
+def save_candidates(lid,rows):
+    # Per-answer labels live in message context, never overwrite another answer's ranking.
+    values=[]
+    for row in rows:
+        data={k:v for k,v in row.items() if k not in ('tier','topic','reason','order','mentioned')}
+        values.append((data['id'],lid,data['kind'],data['title'],data.get('url'),encode(data),time.time()))
+    if values:
+        with db.db() as c:
+            c.executemany('INSERT INTO learning_resource VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,payload=excluded.payload',values)
+
+
+def save_resource(lid,data):
+    identifier,kind,url=data['id'],data['kind'],data.get('url')
     with db.db() as c:
         c.execute('INSERT INTO learning_resource VALUES(?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,payload=excluded.payload',
                   (identifier,lid,kind,data['title'],url,encode(data),time.time()))
@@ -206,7 +238,7 @@ def opening_summary(lid,*,color=None,opening=None,eco=None,since=None,until=None
         g['analysed_games'].add(row['game_id']);g['loss_samples']+=1;g['loss_sum']+=e['loss_cp']
         version=row['analysis_version'] or 'legacy_unknown'
         g['analysis_versions'][version]=g['analysis_versions'].get(version,0)+1
-        if e.get('classification') in ('mistake','blunder') or e['loss_cp']>=120:
+        if e['loss_cp']>=120:
             g['error_moves']+=1
             g['error_games'].add(row['game_id'])
             g['evidence'].append({'position_id':row['id'],'game_id':row['game_id'],'ply':row['ply']+1,'loss_cp':e['loss_cp'],'analysis_version':row['analysis_version']})
@@ -225,12 +257,18 @@ def opening_summary(lid,*,color=None,opening=None,eco=None,since=None,until=None
                  evidence_total=len(g['evidence']),game_ids_total=len(g['game_ids']))
         g['evidence']=sorted(g['evidence'],key=lambda x:-x['loss_cp'])[:2];g['game_ids']=g['game_ids'][:3];out.append(g)
     out.sort(key=lambda x:(-x['games'],x['opening'],x['color']))
-    return page(out[offset:offset+limit],len(out),limit,offset,total_games=total_games,
+    coverage={side:{k:sum(g[k] for g in out if g['color']==side)
+                    for k in ('games','wins','draws','losses','unknown_results','analysed_games')}
+              for side in ('white','black')}
+    return page(out[offset:offset+limit],len(out),limit,offset,total_games=total_games,coverage_by_side=coverage,
                 metric_scope='现有阶段划分：非残局且 fullmove_number<=12；只统计用户着，非开局库结束位置。不同分析版本尚未校准，平均损失仅作观察。',
                 limitations=['开局样例库不是完整理论库；歧义、短棋谱和非标准初始局面不强行归类。','比赛结果和开局阶段表现分开解释；样本不足不能排序断言最弱。'])
 
 
-def evidence(lid,*,phase=None,game_id=None,limit=10,offset=0,position_id=None):
+def evidence(lid,*,phase=None,game_id=None,limit=10,offset=0,position_id=None,
+             losses_only=False,last_games=None,since=None,until=None):
+    scoped=losses_only or last_games is not None or since or until
+    if position_id and scoped:raise ValueError('单个局面详情与全局筛选不能混用')
     if position_id:
         row=db.one('SELECT p.* FROM personal_position p JOIN personal_game g ON g.id=p.game_id WHERE p.id=? AND g.learner_id=?',(position_id,lid))
         if not row:return page([],0,limit,offset)
@@ -239,24 +277,69 @@ def evidence(lid,*,phase=None,game_id=None,limit=10,offset=0,position_id=None):
     if phase:where+=' AND p.phase=?';args.append(phase)
     if game_id:where+=' AND g.id=?';args.append(game_id)
     where+=" AND json_extract(p.evidence,'$.is_player')=1 AND json_extract(p.evidence,'$.loss_cp') IS NOT NULL"
-    total=db.one('SELECT COUNT(*) n FROM personal_position p JOIN personal_game g ON g.id=p.game_id WHERE '+where,args)['n']
+    coverage={}
+    if scoped:
+        from datetime import date
+        for bound in (since,until):
+            if bound is not None and date.fromisoformat(bound).isoformat()!=bound:raise ValueError('日期需为 YYYY-MM-DD')
+        if since and until and since>until:raise ValueError('日期范围无效')
+        rows=db.query("SELECT id,headers,player,analysis IS NOT NULL analysed FROM personal_game WHERE learner_id=?",(lid,))
+        eligible=[]
+        missing=0
+        for row in rows:
+            if game_id and row['id']!=game_id:continue
+            headers=json.loads(row['headers'])
+            if losses_only and headers.get('Result')!=('0-1' if row['player']=='white' else '1-0'):continue
+            day=(headers.get('UTCDate') or headers.get('Date') or '').replace('.','-')
+            try:day=date.fromisoformat(day).isoformat()
+            except ValueError:
+                if since or until or last_games:
+                    missing+=1
+                    continue
+                day=''
+            if (since and day<since) or (until and day>until):continue
+            eligible.append((day,headers.get('UTCTime') or '',row['id'],row['analysed']))
+        eligible.sort(reverse=True)
+        chosen=eligible[:last_games]
+        coverage={'eligible_games':len(eligible),'selected_games':len(chosen),
+                  'analysed_games':sum(x[3] for x in chosen),'excluded_unknown_date':missing,
+                  'unanalysed_games':sum(not x[3] for x in chosen),'unanalysed_ids':[x[2] for x in chosen if not x[3]][:20],
+                  'losses_only':losses_only,'ordering':'先按结果过滤，按对局日期、UTC时间、ID倒序；缺时间时同日顺序不确定'}
+        where+=' AND p.game_id IN (SELECT value FROM json_each(?))'
+        args.append(encode([x[2] for x in chosen]))
+    aggregate=db.one("""SELECT count(*) n, count(distinct p.game_id) games,
+        count(CASE WHEN json_extract(p.evidence,'$.loss_cp')>=120 THEN 1 END) errors
+        FROM personal_position p JOIN personal_game g ON g.id=p.game_id WHERE """+where,args)
+    total=aggregate['n']
+    coverage.update(decision_samples=total,games_with_samples=aggregate['games'],loss_cp_ge_120=aggregate['errors'])
+    if scoped:
+        coverage['by_phase']=[dict(row) for row in db.query("""
+            SELECT p.phase,COUNT(*) decisions,COUNT(DISTINCT p.game_id) games,
+                COUNT(CASE WHEN json_extract(p.evidence,'$.loss_cp')>=120 THEN 1 END) errors_ge120,
+                COUNT(DISTINCT CASE WHEN json_extract(p.evidence,'$.loss_cp')>=120 THEN p.game_id END) games_ge120
+            FROM personal_position p JOIN personal_game g ON g.id=p.game_id WHERE """+where+
+            ' GROUP BY p.phase ORDER BY p.phase',args)]
     rows=db.query('SELECT p.id,p.game_id,p.ply,p.fen,p.phase,p.opening,p.evidence FROM personal_position p JOIN personal_game g ON g.id=p.game_id WHERE '+where+' ORDER BY CAST(json_extract(p.evidence,\'$.loss_cp\') AS REAL) DESC,p.id LIMIT ? OFFSET ?',(*args,limit,offset))
     items=[]
     for r in rows:
         e=json.loads(r['evidence']);findings=e.get('findings',[])
         compact=[{k:f[k] for k in ('motif','kp_id','ply','severity','classification','confidence') if k in f} for f in findings[:5]]
         items.append({k:r[k] for k in ('id','game_id','ply','fen','phase','opening')}|{'loss_cp':e.get('loss_cp'),'classification':e.get('classification'),
+            'played_uci':e.get('played'),'best_uci':e.get('best'),'cp_before':e.get('cp_before'),'cp_after':e.get('cp_after'),
             'findings':compact,'findings_total':len(findings),'detail_position_id':r['id']})
-    return page(items,total,limit,offset)
+    return page(items,total,limit,offset,coverage=coverage)
 
 
 def category_stats(lid):
     rows=db.query("""SELECT p.phase,COUNT(*) samples,COUNT(DISTINCT p.game_id) games,
         AVG(CAST(json_extract(p.evidence,'$.loss_cp') AS REAL)) mean_loss_cp,
-        SUM(CASE WHEN CAST(json_extract(p.evidence,'$.loss_cp') AS REAL)>=120 THEN 1 ELSE 0 END) error_moves
+        SUM(CASE WHEN CAST(json_extract(p.evidence,'$.loss_cp') AS REAL)>=120 THEN 1 ELSE 0 END) error_moves,
+        SUM(CASE WHEN json_extract(p.evidence,'$.classification') IN ('mistake','blunder') THEN 1 ELSE 0 END) classified_errors,
+        COUNT(json_extract(p.evidence,'$.classification')) classified_samples,
+        COUNT(DISTINCT COALESCE(g.analysis_version,'legacy_unknown')) analysis_versions
         FROM personal_position p JOIN personal_game g ON g.id=p.game_id WHERE g.learner_id=?
         AND json_extract(p.evidence,'$.is_player')=1 AND json_extract(p.evidence,'$.loss_cp') IS NOT NULL GROUP BY p.phase""",(lid,))
-    return {'items':[dict(r) for r in rows],'scope':'all_saved_analyses_player_only','limitations':['跨分析版本统计为描述性观察；不是能力评级。']}
+    return {'items':[dict(r) for r in rows],'scope':'all_saved_analyses_player_only','error_metric':'loss_cp>=120','classified_metric':'mistake_or_blunder','limitations':['跨分析版本统计为描述性观察；不是能力评级。']}
 
 
 def update_game_opening(conn,game_id,pgn):
@@ -283,11 +366,66 @@ def backfill_openings(lid,after='',limit=100):
     return {'status':'ok','updated':updated,'errors':errors,'next_cursor':rows[-1]['id'] if rows else after,'has_more':len(rows)==limit,'engine_analysis_started':False}
 
 
-def kb_search(query,limit=5,offset=0,expansion=None):
-    # FTS syntax is generated from lexical tokens, never accept raw MATCH expressions.
+def kb_search(query,limit=5,offset=0,expansion=None,*,kind=None,motif=None,fen=None):
     from .learning_adapters import fts_rows
     rows_sql,args=fts_rows('kb_fts',query,expansion)
-    total=db.one('SELECT COUNT(*) n FROM kb_fts WHERE rowid IN ('+rows_sql+')',args)['n']
-    rows=db.query("""SELECT d.id,d.title,d.kind,d.source,d.metadata,snippet(kb_fts,2,'','', ' … ',40) excerpt
-        FROM kb_fts JOIN kb_document d ON d.id=kb_fts.id WHERE kb_fts.rowid IN ("""+rows_sql+") ORDER BY d.id LIMIT ? OFFSET ?",(*args,limit,offset))
-    return page([{**dict(r),'metadata':json.loads(r['metadata'])} for r in rows],total,limit,offset)
+    filters=['1=1']
+    if kind:
+        filters.append('d.kind=?')
+        args.append(kind)
+    if motif:
+        filters.append("EXISTS(SELECT 1 FROM kb_structured s WHERE s.document_id=d.id AND json_extract(s.payload,'$.rules.motif')=?)")
+        args.append(motif)
+    if fen:
+        import chess
+        board=chess.Board(fen)
+        if not board.is_valid():raise ValueError("检索局面非法")
+        filters.append("EXISTS(SELECT 1 FROM kb_position p WHERE p.document_id=d.id AND p.position_key=?)")
+        args.append(" ".join(board.fen().split()[:4]))
+    joined=" FROM ("+rows_sql+") r JOIN kb_fts f ON f.rowid=r.rid JOIN kb_document d ON d.id=f.id WHERE "+" AND ".join(filters)
+    total=db.one("SELECT COUNT(*) n"+joined,args)['n']
+    rows=db.query("""SELECT d.id,d.title,d.kind,d.source,d.metadata,r.rid,substr(d.body,1,240) excerpt"""
+                  +joined+" ORDER BY r.relevance,d.id LIMIT ? OFFSET ?",(*args,limit,offset))
+    # Only render snippets for the visible page, never for the entire hit set.
+    snippets={}
+    if rows and args and rows_sql.find(' MATCH ?')>=0:
+        ids=[r['rid'] for r in rows]
+        sql="SELECT rowid AS rid,snippet(kb_fts,2,'','', ' … ',40) AS snippet FROM kb_fts WHERE kb_fts MATCH ? AND rowid IN ("+','.join('?' for _ in ids)+")"
+        snippets={r['rid']:r['snippet'] for r in db.query(sql,[args[0],*ids])}
+    items=[]
+    for row in rows:
+        item=dict(row)
+        item['excerpt']=snippets.get(item.pop('rid'),item['excerpt'])
+        item['metadata']=json.loads(item['metadata'])
+        items.append(item)
+    return page(items,total,limit,offset)
+
+
+def study_review(lid,today):
+    """Comparable periods, confirmed study states and matching opening evidence."""
+    from datetime import date,timedelta
+    end=date.fromisoformat(str(today)[:10])
+    windows=[]
+    for n in (0,1):
+        stop=end-timedelta(days=28*n)
+        start=stop-timedelta(days=27)
+        result=evidence(lid,since=start.isoformat(),until=stop.isoformat(),limit=1)
+        coverage=result['coverage']
+        for phase in coverage['by_phase']:
+            phase['error_rate']=phase['errors_ge120']/phase['decisions']
+        windows.append(dict(since=str(start),until=str(stop),coverage=coverage))
+    courses=[]
+    for row in db.query("SELECT id,title,payload FROM learning_resource WHERE learner_id=? AND kind='course' ORDER BY created_at DESC LIMIT 10",(lid,)):
+        rows=json.loads(row['payload']).get('materials',[])
+        marks={x['resource_id']:x['event'] for x in db.query("""SELECT event,resource_id FROM learning_activity
+            WHERE learner_id=? AND resource_id IN (SELECT value FROM json_each(?))
+            AND event IN ('unseen','later','learning','learned','review','understood','unclear') ORDER BY created_at,rowid""",
+            (lid,encode([r['id'] for r in rows])))}
+        names={r.get('line_name','').split(':')[0] for r in rows if r.get('line_name')}
+        hints=[]
+        for name in sorted(names)[:4]:
+            found=opening_summary(lid,opening=name,since=windows[0]['since'],until=windows[0]['until'])
+            if found.get('total_games'):hints.append({'opening':name,'games':found['total_games']})
+        courses.append(dict(title=row['title'],materials=len(rows),marked_learned=sum(x in ('learned','understood') for x in marks.values()),
+                            recent_matching_openings=hints))
+    return dict(periods=windows,courses=courses,scope='连续两个28天窗口，仅已分析本人着。无样本不能推断进步。课程关联按开局名称匹配，学习状态仅取用户标注。')

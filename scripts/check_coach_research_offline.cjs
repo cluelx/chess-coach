@@ -1,0 +1,82 @@
+// All requests are fulfilled from fixtures. Does not start a server or contact a model.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {chromium}=require('../.tmp/test-deps/playwright/driver/package');
+(async()=>{
+  const browser=await chromium.launch({headless:true,executablePath:process.env.COACH_BROWSER||'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'});
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:960}});
+    page.setDefaultTimeout(4000);
+    const errors=[],requests=[];
+    const materials=Array.from({length:8},(_,i)=>({id:'r'+i,title:'教学 '+i,kind:'web',url:'https://example.org/'+i,tier:i?'candidate':'priority',topic:i?'':'主线'}));
+    Object.assign(materials[5],{kind:'opening',tier:'line',pgn:'1. e4 d5'});
+    for(const i of [6,7])Object.assign(materials[i],{kind:'tutorial',title:'同一视频',source_id:'t1',start_s:60+i});
+    let messages=[],course=null;
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route('**/*',async route=>{
+      const req=route.request(),p=new URL(req.url()).pathname;
+      if(p==='/')return route.fulfill({contentType:'text/html',body:'<!doctype html><main id="app"></main>'});
+      if(p.endsWith('/agent')){
+        const q=req.postDataJSON();requests.push(q);
+        messages=[{id:'1',role:'user',content:q.message,context:{research_plan:q.research_plan}},{id:'2',role:'assistant',content:'整理完成',context:{revision:'1',resources:materials,ui_proposals:[{action:'open_analysis_board'}]}}];
+        return route.fulfill({body:'{"type":"answer","text":"整理完成"}\n{"type":"done"}\n'});
+      }
+      if(p.endsWith('/conversations'))return route.fulfill({json:req.method()==='POST'?{id:'c'}:{items:[{id:'c',title:'研究'}]}});
+      if(p.endsWith('/conversations/c'))return route.fulfill({json:{messages,total:messages.length,jobs:[]}});
+      if(p.endsWith('/library')&&req.method()==='POST')course=req.postDataJSON();
+      if(p.endsWith('/library'))return route.fulfill({json:{items:[],states:{}}});
+      return route.fulfill({json:{status:'verified'}});
+    });
+    await page.goto('http://offline.invalid/');
+    await page.addStyleTag({content:fs.readFileSync('web/coach-sidebar.css','utf8')});
+    await page.evaluate(()=>{window.CoachBridge={snapshot:()=>({revision:'1'})};});
+    for(const file of ['learning-system','coach-research','coach-sidebar'])await page.addScriptTag({path:'web/js/'+file+'.js'});
+    await page.evaluate(()=>window.CoachChat.mount(document.querySelector('#app')));
+    const input=page.locator('.coach-composer textarea');
+    await input.fill('我想系统学习西西里防御');await input.press('Enter');
+    await page.locator('dialog select').waitFor();
+    await page.getByText('取消',{exact:true}).click();
+    await page.locator('dialog.coach-plan').waitFor({state:'detached'});
+    assert.equal(requests.length,0);
+    await input.fill('帮我找一些 B 站伦敦体系的视频');await input.press('Enter');
+    await page.locator('dialog input[type=checkbox]').uncheck();
+    await page.getByText('确认并开始').click();
+    await page.getByText('收藏回答',{exact:true}).waitFor();
+    assert.equal(requests[0].resource_scope,'local');
+    assert.equal(await page.locator('.coach-res-item').count(),8);
+    assert.equal(await page.locator('[data-title="棋谱与推演"]').evaluate(el=>el.open),false);
+    const clips=page.locator('[data-clip-source="t1"]');
+    assert.equal(await clips.count(),1);
+    assert.match(await clips.textContent(),/2 个时间点.*1:06.*1:07/s);
+    assert.match(await page.locator('.coach-res-count').first().textContent(),/^7 项/);
+    assert.equal(new URL(page.url()).hash,'');
+    await page.evaluate(()=>{window.CoachBridge.snapshot=()=>({revision:'2'});});
+    await page.getByText('打开分析棋盘',{exact:true}).click();
+    assert.match(await page.locator('.coach-status').textContent(),/已变化/);
+    assert.equal(new URL(page.url()).hash,'');
+    page.once('dialog',d=>d.accept('专题课'));
+    await page.getByText('生成课程',{exact:true}).click();
+    await page.locator('dialog input[type=number]').nth(1).fill('1');
+    await Promise.all([page.waitForResponse(r=>r.url().endsWith('/library')&&r.request().method()==='POST'),page.getByText('确认生成',{exact:true}).click()]);
+    assert.deepEqual(course.lesson_numbers,[1,1]);
+    await page.locator('.coach-browse').first().click();
+    const filter=page.getByLabel('筛选标题、主题、作者');
+    await filter.fill('同一视频');
+    assert.equal(await page.locator('.coach-results .coach-res-row').count(),2);
+    await filter.fill('');
+    await page.getByLabel('资源类型').selectOption('opening');
+    assert.equal(await page.locator('.coach-results .coach-res-row').count(),1);
+    await page.getByLabel('资源类型').selectOption('');
+    await page.locator('.coach-results .coach-res-row').first().click();
+    await page.locator('.coach-results .coach-star').click();
+    await page.locator('.coach-results').getByText('取消收藏').waitFor();
+    await page.locator('.coach-results').getByText('询问教练').click();
+    assert.match(await input.inputValue(),/example.org\/0/);
+    await page.setViewportSize({width:390,height:840});
+    await page.evaluate(()=>window.CoachChat.mount(null));
+    await page.locator('.coach-toggle').click();
+    assert.equal(await page.locator('.coach-res-row').count(),8);
+    assert.deepEqual(errors,[]);
+    console.log('Offline browser OK: cancel, local-only, restoration, eight candidates, panel, favorite, follow-up, sidebar');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

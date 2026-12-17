@@ -1,0 +1,15 @@
+[project]
+name = "chess-video-parser-stage1"
+version = "0.1.0"
+description = "Original Stage1 video parser, maintained together with Chess Coach"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "opencv-python>=4.8",
+    "numpy>=1.24",
+    "requests>=2.31",
+    "onnxruntime>=1.24.4",
+    "python-chess>=1.999",
+]
+
+[tool.uv]
+package = false

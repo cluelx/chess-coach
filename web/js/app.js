@@ -122,13 +122,16 @@
       `<span>今日 <b>${state.boot.stats.today_attempts}</b> 题</span>`;
   }
 
+  document.getElementById('desktop-video-nav').hidden = false;
   const routes = [
+    [/^#\/video$/, () => window.DesktopMedia.render(app)],
     [/^#\/home$/, viewHome],
+    [/^#\/first-game$/, () => window.FirstGame.mount(app)],
     [/^#\/learning$/, () => {location.hash='#/agent';}],
     [/^#\/agent$/, () => window.CoachChat.mount(app)],
     [/^#\/learning-plan$/, () => window.LearningSystem.renderTasks(app)],
     [/^#\/settings$/, viewLearningSettings],
-    [/^#\/favorites$/, viewFavorites],
+    [/^#\/favorites(?:\/([a-f0-9]{32}))?$/, viewFavorites],
     [/^#\/material\/([\w-]+)$/, viewMaterial],
     [/^#\/coach(?:\?.*)?$/, () => { sessionStorage.setItem("coach-merged-notice", "1"); location.hash = "#/agent"; }],
     [/^#\/library(?:\?.*)?$/, viewLibrary],
@@ -144,6 +147,9 @@
 
   let previousRoute='#/home';
   async function route() {
+    // A quick link/hash change can arrive while /api/bootstrap is pending.
+    // Startup replays the current hash once the actual bootstrap data is ready.
+    if (!state.boot) return;
     if(location.hash==='#/agent'||location.hash==='#/learning')window.CoachChat?.captureContext(previousRoute);
     previousRoute=location.hash||'#/home';
     window.CoachChat?.mount(null);
@@ -553,7 +559,8 @@
     await fetchPage(true);
   }
 
-  function learningItems() {
+  async function learningItems() {
+    if (window.chessDesktop?.isDesktop) return api("/api/learning/favorites");
     try {
       return JSON.parse(localStorage.getItem("chess-coach-learning-v1") || "{}");
     } catch {
@@ -561,8 +568,9 @@
     }
   }
 
-  function saveLearningItem(item) {
-    const items = learningItems();
+  async function saveLearningItem(item) {
+    if (window.chessDesktop?.isDesktop) return apiPost("/api/learning/favorites", item);
+    const items = await learningItems();
     items[item.id] = item;
     localStorage.setItem("chess-coach-learning-v1", JSON.stringify(items));
   }
@@ -773,7 +781,7 @@
       activeRequest = new AbortController();
       status.textContent = "正在理解需求…";
       try {
-        const catalog = new Map(Object.values(learningItems()).map(item => [item.id, item]));
+        const catalog = new Map(Object.values(await learningItems()).map(item => [item.id, item]));
         for (const [topic, topics] of SOURCE_TOPICS) {
           for (const [title, url, theme, source] of topics) {
             const id = "topic-" + encodeURIComponent(title).replaceAll("%", "");
@@ -848,11 +856,115 @@
     app.append(page);
     const config = await api("/api/learning/settings");
     const form = el("form", "card learning-settings");
+    if (config.desktop) {
+      // No API fields are constructed in a desktop webContents.
+      const state = label("p", "", "正在检查本机组件…");
+      state.setAttribute("role", "status");
+      const pathRow = label("p", "muted", "");
+      pathRow.style.overflowWrap = "anywhere";
+      const downloads = label("p", "muted", "");
+      downloads.style.overflowWrap = "anywhere";
+      const alerts = el("ul", "muted");
+      const download = label("button", "btn primary", "下载并安装 CodeBuddy");
+      const choose = label("button", "btn", "选择已下载的 .whl 文件");
+      const discover = label("button", "btn", "重新检测本机 SDK");
+      const chooseDir = label("button", "btn", "选择已安装的 SDK 文件夹");
+      const useAuto = label("button", "btn", "恢复自动选择");
+      const openFolder = label("button", "btn", "打开 SDK 文件夹");
+      const login = link("去 AI 教练登录", "#/agent");
+      login.className = "btn primary";
+      const area = label("label", "", "CodeBuddy 登录地区 ");
+      const region = el("select");
+      region.setAttribute("aria-label", "CodeBuddy 登录地区");
+      region.add(new Option("国内版（默认）", "cn"));
+      region.add(new Option("国际版", "intl"));
+      area.append(region);
+      const official = label("a", "", "官方下载");
+      const terms = label("a", "", "腾讯服务协议");
+      terms.href = "https://www.codebuddy.cn/agreement/";
+      for (const a of [official, terms]) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      const details = el("details");
+      details.append(label("summary", "", "离线安装与校验信息"));
+      const digest = label("p", "muted", "");
+      digest.style.overflowWrap = "anywhere";
+      details.append(official, digest, choose);
+      form.append(label("h2", "", "CodeBuddy Agent SDK"),
+        label("p", "muted", "检测并复用已校验的本机 SDK；若找不到，可选择现有 Python 环境或下载官方组件。教练只使用 CodeBuddy，不需要 API Key。"),
+        label("p", "muted", "发送问题时，所需的对话、局面和工具结果会交给 CodeBuddy 处理，可能消耗账号额度。离线复盘与练习无需登录。"),
+        terms, area, label("p", "muted", "国内版和国际版的登录分开保存。旧版默认升级到国内版，可能需要重新登录；切换到国际版不会删除原授权。"),
+        state, pathRow, downloads, alerts, discover, chooseDir, useAuto, openFolder, download, login, details);
+      page.append(form);
+      login.hidden = download.hidden = openFolder.hidden = useAuto.hidden = true;
+      form.onsubmit = e => e.preventDefault();
+      const buttons = [download, choose, discover, chooseDir, useAuto, openFolder];
+      for (const button of buttons) button.type = "button";
+      let busy = false, pollTimer = null, request = 0;
+      let observed = [];
+      function render(data) {
+        region.value = data.region;
+        official.href = data.url;
+        digest.textContent = "SDK " + data.version + " · SHA256 " + data.sha256;
+        login.hidden = !data.ready;
+        download.hidden = data.ready;
+        useAuto.hidden = data.selection === "auto";
+        openFolder.hidden = !data.ready;
+        for (const button of [...buttons, region]) button.disabled = !!(busy || data.installing);
+        pathRow.textContent = data.ready
+          ? (data.source === "local" ? "来源：本机 Python SDK　" : "来源：棋课安装的官方 SDK　")
+            + "当前 SDK 文件夹：" + data.install_dir
+          : "";
+        pathRow.hidden = !data.ready;
+        downloads.textContent = data.source === "managed" ? "" : "如果下载安装，将保存到：" + data.download_dir;
+        downloads.hidden = !downloads.textContent;
+        if (data.detected.length || !data.ready) observed = data.detected;
+        alerts.replaceChildren(...observed.filter(item => item.path !== data.install_dir).map(item => label("li", "", item.message + " 路径：" + item.path)));
+        state.textContent = data.installing && data.bytes
+          ? "正在安装… " + Math.min(100, Math.floor(100 * data.received / data.bytes)) + "%"
+          : "SDK " + data.version + " · " + data.message;
+      }
+      async function refresh(rescan = false) {
+        clearTimeout(pollTimer);
+        if (!page.isConnected) return;
+        const sequence = ++request;
+        const data = await api("/api/desktop/codebuddy/status" + (rescan ? "?refresh=true" : ""));
+        if (!page.isConnected || sequence !== request) return;
+        if (rescan) observed = data.detected;
+        render(data);
+        if (data.installing || busy) pollTimer = setTimeout(() => refresh().catch(() => {}), 1000);
+        return data;
+      }
+      async function act(action, withProgress = false) {
+        if (busy) return;
+        busy = true;
+        for (const button of [...buttons, region]) button.disabled = true;
+        let failure = "";
+        if (withProgress) {
+          state.textContent = "请在弹窗中确认…";
+          pollTimer = setTimeout(() => refresh().catch(() => {}), 1000);
+        }
+        try {
+          const result = await action();
+          if (result?.ready) window.dispatchEvent(new Event("coach-sdk-ready"));
+        } catch (error) { failure = error.message; }
+        finally {
+          busy = false;
+          await refresh().catch(() => { for (const button of [...buttons, region]) button.disabled = false; });
+          if (failure) state.textContent = failure;
+        }
+      }
+      download.onclick = () => act(() => window.chessDesktop.installCodeBuddy(false), true);
+      choose.onclick = () => act(() => window.chessDesktop.installCodeBuddy(true), true);
+      discover.onclick = () => act(() => refresh(true));
+      chooseDir.onclick = () => act(() => window.chessDesktop.configureCodeBuddy("choose"));
+      useAuto.onclick = () => act(() => window.chessDesktop.configureCodeBuddy("auto"));
+      openFolder.onclick = () => act(() => window.chessDesktop.openCodeBuddyLocation());
+      region.onchange = () => act(() => window.chessDesktop.configureCodeBuddy(region.value));
+      await refresh();
+    } else {
     const provider = el("select");
     provider.add(new Option("CodeBuddy CLI", "codebuddy"));
     provider.add(new Option("自定义 API", "api"));
-    if (config.desktop) provider.querySelector('option[value="codebuddy"]')?.remove();
-    provider.value = config.desktop && config.provider === "codebuddy" ? "api" : config.provider;
+    provider.value = config.provider;
     function field(parent, title, value = "", password = false, placeholder = "") {
       const wrapper = label("label", "", title);
       const input = el("input");
@@ -894,16 +1006,11 @@
     async function save() {
       const typedApiKey = apiKey.value || null;
       const typedBrave = brave.value || null;
-      await apiPost("/api/learning/settings", {provider: provider.value, cli_model: cliModel.value.trim(),
-        cli_effort: cliEffort.value,
-        api_base: base.value.trim(), api_model: model.value.trim(),
-        api_key: typedApiKey, brave_key: typedBrave});
-      // 桌面版：密钥由 Electron safeStorage 加密保存在用户数据目录，不写入 SQLite
-      if (window.chessDesktop?.storeSecrets && (typedApiKey || typedBrave)) {
-        await window.chessDesktop.storeSecrets({api_key: typedApiKey || undefined, brave_key: typedBrave || undefined});
-      }
-      if (apiKey.value) apiKey.placeholder = "已配置，留空保留";
-      if (brave.value) brave.placeholder = "已配置，留空保留";
+      const settings = { provider: provider.value, cli_model: cliModel.value.trim(),
+        cli_effort: cliEffort.value, api_base: base.value.trim(), api_model: model.value.trim() };
+      const saved = await apiPost("/api/learning/settings", {...settings, api_key: typedApiKey, brave_key: typedBrave});
+      apiKey.placeholder = saved.has_api_key ? "已配置，留空保留" : "请输入密钥";
+      brave.placeholder = saved.has_brave_key ? "已配置，留空保留" : "需要联网时填写";
       apiKey.value = brave.value = "";
     }
     const saveButton = label("button", "btn primary", "保存设置");
@@ -927,6 +1034,7 @@
     }
     form.append(status);
     page.append(form);
+    }
 
     const identityCard = el("section", "card");
     identityCard.append(label("h2", "", "棋谱平台用户名"),
@@ -987,17 +1095,25 @@
     loadIdentities();
   }
 
-  function viewFavorites() {
-    app.append(label("h1", "", "我的收藏"));
-    const items = Object.values(learningItems());
-    const grid = el("div", "learning-grid");
-    if (!items.length) grid.append(label("p", "muted", "在资料页收藏内容后，可以在这里重新打开。"));
-    learningCards(grid, items);
-    app.append(grid);
+  async function viewFavorites(focusId) {
+    await window.CoachLibrary.render(app,focusId);
+    if (!focusId && location.hash === "#/favorites") {
+      app.querySelector(".coach-library h1")?.after(link("入门棋谱课：只吃一个兵，怎么就赢了？", "#/first-game"));
+    }
+    // Retain previous web and desktop bookmarks without conflating those
+    // independent stores with the Agent's transactional collection.
+    if(focusId)return;
+    try{
+      const items=Object.values(await learningItems());
+      if(!items.length||location.hash!=='#/favorites')return;
+      const old=el("details","card"),grid=el("div","learning-grid");
+      old.append(label("summary","","旧版资料收藏"),grid);
+      learningCards(grid,items);app.append(old);
+    }catch(e){toast('旧版资料收藏暂不可读：'+e.message);}
   }
 
-  function viewMaterial(id) {
-    const saved = learningItems()[id];
+  async function viewMaterial(id) {
+    const saved = (await learningItems())[id];
     const item = state.material?.id === id ? {...saved, ...state.material} : saved;
     if (!item) {
       app.append(label("p", "empty", "这份资料目前无法打开。"), link("返回学习助手", "#/learning"));
@@ -1006,8 +1122,9 @@
     const page = el("section");
     const header = el("div", "board-tools");
     const bookmark = label("button", "btn sm", saved ? "已收藏" : "收藏资料");
-    bookmark.onclick = () => {
-      saveLearningItem({...item, original: undefined});
+    bookmark.onclick = async () => {
+      try { await saveLearningItem({...item, original: undefined}); }
+      catch (error) { toast(error.message); return; }
       bookmark.textContent = "已收藏";
     };
     header.append(link("学习助手", "#/learning"), link("我的收藏", "#/favorites"), bookmark);
@@ -1054,9 +1171,12 @@
         item.placement = rows.join("/");
         viewMaterialRefresh();
       };
-      function viewMaterialRefresh() {
+      async function viewMaterialRefresh() {
         state.material = item;
-        if (learningItems()[id]) saveLearningItem({...item, original: undefined});
+        if (saved) {
+          try { await saveLearningItem({...item, original: undefined}); }
+          catch (error) { toast(error.message); return; }
+        }
         page.remove();
         viewMaterial(id);
       }
@@ -1165,11 +1285,11 @@
           generate.disabled = false;
         }
       };
-      saveDraft.onclick = () => {
+      saveDraft.onclick = async () => {
         if (!draft.value.trim()) return;
         item.draft = draft.value.trim();
         item.evidence = evidence.textContent;
-        saveLearningItem(item);
+        try { await saveLearningItem(item); } catch (error) { toast(error.message); return; }
         bookmark.textContent = "已收藏";
         toast("文案已保存到收藏");
       };
@@ -1193,7 +1313,7 @@
     const result=el("div","learning-coach");
     form.append(input,send,mode); page.append(form,result); app.append(page);
     const data=await api("/api/coach");
-    mode.textContent=data.ai_available?(data.ai_provider==="codebuddy"?"WorkBuddy / CodeBuddy · DeepSeek":"已配置 AI 教练"):"本地规划模式 · 可在服务端配置 AI 教练";
+    mode.textContent=data.ai_available?(data.ai_provider==="codebuddy"?(window.chessDesktop?.isDesktop ? "CodeBuddy SDK · DeepSeek" : "WorkBuddy / CodeBuddy · DeepSeek"):"已配置 AI 教练"):(window.chessDesktop?.isDesktop ? "本地规划模式 · 可在设置中获取 CodeBuddy" : "本地规划模式 · 可在服务端配置 AI 教练");
     function render(data) {
       result.replaceChildren();
       const memory=el("details","card learning-card");
@@ -1266,6 +1386,7 @@
       <p class="lead">用 Lichess 题库练习，或导入自己的棋谱查看本地 Stockfish 分析。</p>
       <div class="hero-actions">
         <a class="btn primary" href="#/agent">打开 AI 教练</a>
+        <a class="btn" href="#/first-game">国际象棋入门</a>
         <a class="btn" href="#/review">导入棋谱复盘</a>
         <a class="btn hero-cta-extra" href="#/library">去题库练题</a>
       </div>
@@ -1373,6 +1494,7 @@
   async function viewCourses(levelArg) {
     const topics = el("section");
     topics.append(label("h1", "", "国际象棋教程"));
+    topics.append(link("国际象棋入门", "#/first-game"));
     const availableThemes = new Set(state.boot.practice_themes);
     function sourceLink(title, url) {
       const source = link(title, url);
@@ -3541,7 +3663,7 @@
     app.innerHTML = `<div class="empty"><span class="spin" style="display:inline-block;vertical-align:-2px"></span> 正在加载题库…</div>`;
     try {
       await boot();
-      if (!location.hash) location.hash = "#/home";
+      if (!location.hash) history.replaceState(null, "", "#/home");
       await route();
     } catch (e) {
       app.innerHTML = `<div class="empty">启动失败：${e.message}<br><span class="muted">确认后端已启动（python run.py）且题库已建好。</span></div>`;

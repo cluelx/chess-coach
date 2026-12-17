@@ -212,7 +212,7 @@ def test_video_job_deduplicates_and_notifies_multiple_conversations(database,mon
     from src import learning_tasks,material_tools,tutorial_page,coach_api
     class Process:
         returncode=0
-        async def communicate(self):return b'{"decision":"compatible"}',b''
+        async def communicate(self):return b'{"status":"completed","decision":"compatible"}',b''
     async def spawn(*args,**kwargs):return Process()
     async def acquire(url,record,progress):
         await asyncio.sleep(.02)
@@ -238,7 +238,7 @@ def test_video_incompatible_does_not_download(database,monkeypatch):
     from src import learning_tasks,material_tools,coach_api
     class Process:
         returncode=0
-        async def communicate(self):return b'{"decision":"uncertain"}',b''
+        async def communicate(self):return b'{"status":"completed","decision":"uncertain","reasons":["insufficient_decoded_frames"]}',b''
     async def spawn(*a,**k):return Process()
     monkeypatch.setattr(asyncio,'create_subprocess_exec',spawn)
     monkeypatch.setattr(material_tools,'acquire_materials',lambda *a:pytest.fail('must not download'))

@@ -53,12 +53,26 @@ def load_inputs(intake_id):
     intake = INTAKE_DIR / intake_id
     media = json.loads((intake / "media.json").read_text(encoding="utf-8"))
     transcript = json.loads((intake / "transcript.json").read_text(encoding="utf-8"))
+    corrected = INTAKE_DIR.parent / "term-fixes" / intake_id / "transcript.corrected.json"
+    if transcript.get('source')=='faster-whisper' and corrected.is_file():
+        try:
+            reviewed=json.loads(corrected.read_text(encoding='utf-8'))
+            old=transcript['segments']
+            new=reviewed['segments']
+            if (transcript.get('media_sha256')==media['sha256']==reviewed.get('media_sha256')
+                    and len(old)==len(new) and all(a['id']==b['id'] and a['text']==b.get('text_original',b['text'])
+                    and isinstance(b['text'],str) for a,b in zip(old,new))):
+                for a,b in zip(old,new):a['text']=b['text']
+                transcript['term_review']=True
+        except (OSError,ValueError,KeyError,TypeError,AttributeError):
+            pass
     graph_path = PARSE_DIR / media["sha256"] / "result" / "graph.json"
     if not graph_path.is_file():
         raise FileNotFoundError(
             f"缺少该视频的棋谱识别结果：{graph_path}；请先调用 parse_chess_video 或 acquire_video_transcript(include_pgn=true)")
     graph = json.loads(graph_path.read_text(encoding="utf-8"))
     meta = {k: transcript.get(k) for k in ("source", "model", "language", "language_probability")}
+    if transcript.get('term_review'):meta['term_review']=True
     return media, transcript["segments"], graph["nodes"], sha256_file(graph_path), graph_path, meta
 
 

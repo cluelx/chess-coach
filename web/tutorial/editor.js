@@ -259,8 +259,8 @@
           img.alt = piece;
           sq.append(img);
         }
-        const showFile = flipped ? row === 0 : row === 7;
-        const showRank = flipped ? col === 7 : col === 0;
+        const showFile = row === 7;
+        const showRank = col === 0;
         if (showFile) sq.append(el('span', 'coord f', sq.dataset.sq[0]));
         if (showRank) sq.append(el('span', 'coord r', sq.dataset.sq[1]));
       }

@@ -1,6 +1,7 @@
 """Dedicated login process; stdout carries URLs/status only, never account data."""
 import asyncio
 import json
+import sys
 
 
 def emit(**data):
@@ -8,16 +9,21 @@ def emit(**data):
 
 
 async def authorize():
+    from . import desktop_sdk, paths
+    if paths.is_desktop():
+        desktop_sdk.scrub_environment()
+    region = next((arg.partition("=")[2] for arg in sys.argv if arg.startswith("--region=")), None)
+    options = desktop_sdk.auth_options(region)
     from codebuddy_agent_sdk import authenticate, logout
     flow = None
     try:
         # Only launched after the user explicitly confirms reauthorization.
         # authenticate() alone short-circuits on stale local credentials.
-        await logout()
-        flow = await authenticate(timeout=300)
-        if not flow.auth_url:
-            raise RuntimeError("No new authorization URL")
-        emit(type="url", url=flow.auth_url)
+        if "--reset" in sys.argv or not paths.is_desktop():
+            await logout(**options)
+        flow = await authenticate(timeout=300, **options)
+        if flow.auth_url:
+            emit(type="url", url=flow.auth_url)
         await flow
         emit(type="done")
     finally:

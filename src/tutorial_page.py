@@ -153,6 +153,7 @@ def cache_key(alignment):
         "page_schema": PAGE_SCHEMA,
         "build_version": BUILD_VERSION,
         "alignment_schema": ALIGNMENT_SCHEMA,
+        "subtitles":alignment.get("segments",[]),
         "graph_revision": alignment["graph_revision"],
         "media_sha256": alignment["inputs"]["media"].get("sha256"),
         "params": PARAMS,
@@ -288,7 +289,11 @@ def render_page(intake_id):
         raise RuntimeError("教程页模板缺少数据占位符")
     payload = data_path.read_text(encoding="utf-8").replace("</", "<\\/")
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    html = template.replace(DATA_TOKEN, payload).replace(
-        "__TUTORIAL_META__", json.dumps({"intake_id":str(intake_id),**{k: meta.get(k) for k in ("built_at", "cache_key")}},
-                                        ensure_ascii=False))
+    from .tutorial_routes import media_path
+    available = media_path(str(intake_id)) is not None
+    metadata = json.dumps({"intake_id": str(intake_id), "local_media": available,
+                           **{k: meta.get(k) for k in ("built_at", "cache_key")}}, ensure_ascii=False)
+    values = {DATA_TOKEN: payload, "__TUTORIAL_META__": metadata}
+    html = re.sub(r"__TUTORIAL_(?:DATA|META)__",
+                  lambda match: values[match[0]].replace("<", r"\u003c"), template)
     return html

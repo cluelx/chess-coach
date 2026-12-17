@@ -11,20 +11,15 @@
 - 导入 PGN 后**逐步回放**：棋盘可点、评估曲线、转折点标出「你走的」与「引擎认为更好的」两条箭头，
   同时把失误映射到知识点并给出对应练习题
 
-## 桌面版（Windows / macOS）
+## Windows 免安装包
 
-仓库已包含 Electron 桌面封装（`desktop/`）与 PyInstaller 后端构建配置，可生成
-Windows NSIS 安装包与 macOS DMG：
+直接从本仓库构建。请在 Windows x64 上安装 PowerShell 7、Node.js 与 uv，然后在仓库根目录运行：
 
-- 结构与本地运行/构建步骤见 [desktop/README.md](desktop/README.md)。
-- 安装版把后端、FENShot 识图模型（ONNX，内置 Python 推理，不依赖 Node 或外部项目）、
-  Stockfish 与干净题库种子打包为只读资源；SQLite、知识库、日志、模型与 API Key 密文
-  （Electron `safeStorage`，不写入 SQLite）都在用户数据目录。
-- 软件更新与模型更新相互独立：软件走 `v*` Release + `electron-updater`；FENShot 模型走
-  `fenshot-v*` Release（标记为 prerelease，不干扰软件最新版），应用内可检查、安装与回滚。
-- CI 工作流见 `.github/workflows/`：`build-desktop.yml`、`release-app.yml`、
-  `release-model.yml`。第三方组件许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-- 桌面版暂不含视频识谱/转写组件与 `web/tutorials/` 旧课程；浏览器方式运行不受影响。
+```powershell
+pwsh -NoProfile -File scripts/build-windows.ps1
+```
+
+成品 ZIP 和 SHA-256 位于 `desktop/dist/`。完整解压后打开 `Chess Coach.exe`。FFmpeg、Stockfish、视频识谱、Whisper 转写、FENShot 和干净的题库种子随包交付。AI 教练由测试者在设置中获取 CodeBuddy 并登录。桌面构建与测试数据说明见 [desktop/README.md](desktop/README.md)。
 
 ## 跑起来
 
@@ -147,6 +142,12 @@ Stockfish 默认按两层对方应对3×2采样；BinProp 的30个概念区分�
 | Stockfish | official-stockfish | GPLv3 |
 
 完整的逐课题目编号、每条规则、每处引用的核对方法：见 [`docs/SOURCES.md`](docs/SOURCES.md)。
+
+## 视频识谱及 Windows 免安装包
+
+探测和转 PGN 共用仓库内的 [Stage1 解析器](vendor/video-parser/README.md)。默认无需仓库外的 Python 环境；开发者可显式覆盖解析器目录或模型。兼容性检测会区分访问受限、分集不符、抽帧与识别故障，不下载付费或试看内容。见 [集成与验收](docs/video_parser_integration_20261216.md)。
+
+在项目根目录运行 PowerShell 命令 pwsh -NoProfile -File scripts/build-windows.ps1，可生成 Windows x64 免安装 ZIP。见 [桌面版构建文档](desktop/README.md)。
 
 ## 教学教练与变化分析
 

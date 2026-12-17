@@ -14,19 +14,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: ${{ matrix.platform }}-${{ matrix.arch }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: windows-latest
-            platform: win
-            arch: x64
-          - os: macos-14
-            platform: mac
-            arch: arm64
-    runs-on: ${{ matrix.os }}
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: astral-sh/setup-uv@v6
+      - name: Build Windows portable ZIP from the repository
+        shell: pwsh
+        run: pwsh -NoProfile -File scripts/build-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chess-coach-win-x64
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            desktop/dist/*-windows-x64-portable.zip
+            desktop/dist/*-windows-x64-portable.zip.sha256
+
+  macos:
+    runs-on: macos-14
     env:
       PYTHONUTF8: "1"
       PYTHONIOENCODING: "utf-8"
@@ -55,7 +64,7 @@ jobs:
 
       - name: Fetch Stockfish engine
         shell: bash
-        run: python scripts/fetch_engine.py --platform "${{ matrix.platform }}" --arch "${{ matrix.arch }}" --output desktop-resources/engine
+        run: python scripts/fetch_engine.py --platform mac --arch arm64 --version sf_18 --sha256 4d77c4aa3ad9bd1ea8111f2ac5a4620fe7ebf998d6893bf828d49ccd579c8cb0 --output desktop-resources/engine
 
       - name: Fetch optional knowledge archive
         if: ${{ vars.CHESS_COACH_KB_URL != '' }}
@@ -73,47 +82,17 @@ jobs:
         run: |
           set -euo pipefail
           BIN="dist-backend/chess-coach-backend/chess-coach-backend"
-          if [ -f "$BIN.exe" ]; then BIN="$BIN.exe"; fi
-          echo "version: $("$BIN" --version)"
-          test "$("$BIN" --version)" = "$(tr -d '\r\n' < VERSION)"
-          python scripts/smoke_desktop_backend.py --binary "$BIN"
-
-      - name: Install Electron dependencies
-        working-directory: desktop
-        run: npm ci --no-audit --no-fund
-
-      - name: Build Windows installer (NSIS)
-        if: ${{ matrix.platform == 'win' }}
-        working-directory: desktop
-        run: npx electron-builder --win nsis --x64 --publish never
-
-      - name: Build macOS installer (DMG + ZIP)
-        if: ${{ matrix.platform == 'mac' }}
-        working-directory: desktop
-        run: npx electron-builder --mac --${{ matrix.arch }} --publish never
-
-      - name: Verify installer artifacts
-        shell: bash
-        run: |
-          set -euo pipefail
-          ls -lh desktop/dist
-          if [ "${{ matrix.platform }}" = "win" ]; then
-            test -f desktop/dist/latest.yml
-            ls desktop/dist/*setup.exe
-          else
-            test -f desktop/dist/latest-mac.yml
-            ls desktop/dist/*.dmg
-            ls desktop/dist/*.zip
-          fi
+          test -f desktop/dist/latest-mac.yml
+          ls desktop/dist/*.dmg
+          ls desktop/dist/*.zip
 
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
-          name: chess-coach-${{ matrix.platform }}-${{ matrix.arch }}
+          name: chess-coach-mac-arm64
           if-no-files-found: error
           retention-days: 14
           path: |
-            desktop/dist/*.exe
             desktop/dist/*.dmg
             desktop/dist/*.zip
             desktop/dist/*.blockmap

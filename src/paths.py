@@ -135,6 +135,21 @@ def engine_dirs() -> list[Path]:
     return seen
 
 
+def edition() -> str:
+    if not is_desktop():
+        return "web"
+    selected = os.environ.get("CHESS_COACH_EDITION", "lite")
+    return "full" if selected == "full" else "lite"
+
+
+def has_video_pipeline() -> bool:
+    if is_desktop() and edition() != "full":
+        return False
+    if not is_frozen() and os.environ.get("CHESS_COACH_PARSER_ROOT"):
+        return True  # The worker reports an actionable error if the explicit root is invalid.
+    return resource_path("vendor", "video-parser", "chess_video_parser", "__main__.py").is_file()
+
+
 def app_version() -> str:
     env = os.environ.get("CHESS_COACH_VERSION")
     if env:

@@ -50,15 +50,19 @@ experiments/**/*.db
 desktop/node_modules/
 desktop/dist/
 dist-backend/
+.build/
+
 build/
 !desktop/build/
 desktop/build/*
 !desktop/build/entitlements.mac.plist
+!desktop/build/icon.ico
 # 根规则的 engine/ 会连同 desktop-resources/engine 一起忽略，这里只保留说明与 GPLv3 全文
 !desktop-resources/engine/
 desktop-resources/engine/*
 !desktop-resources/engine/README.txt
 !desktop-resources/engine/GPLv3.txt
+desktop-resources/notices/
 desktop-resources/seed/*.db-wal
 desktop-resources/seed/*.db-shm
 .trae-html-share-packages/

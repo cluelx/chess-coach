@@ -33,10 +33,12 @@ def recognize_image(data: bytes, model_file: str | os.PathLike | None = None) ->
         raise ValueError("Unsupported image")
     image = ImageOps.exif_transpose(image).convert("RGB")
     image.thumbnail((1600, 1600))
-    resolved = Path(model_file) if model_file else model_path()
-    if resolved is None or not Path(resolved).is_file():
-        raise FileNotFoundError("未找到 FENShot 模型，请先安装模型或运行模型更新")
-    predict = get_predictor(resolved).predict
+    from .. import model_manager, paths
+
+    override = None if paths.is_desktop() else os.getenv("CHESS_COACH_MODEL_PATH")
+    explicit = model_file or override
+    predictor = get_predictor(explicit) if explicit else model_manager.active_predictor()
+    predict = predictor.predict
     padded = ImageOps.expand(image, border=24, fill="black")
     located = locate_boards([image, padded])
     results = read_boards(image, located[0], predict) or read_boards(

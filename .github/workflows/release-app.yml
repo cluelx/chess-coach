@@ -74,9 +74,8 @@ jobs:
         run: |
           set -euo pipefail
           ls -lh release-assets
-          test -f release-assets/latest.yml
           test -f release-assets/latest-mac.yml
-          ls release-assets/chess-coach-*-setup.exe >/dev/null
+          (cd release-assets && sha256sum -c chess-coach-*-windows-x64-portable.zip.sha256)
           ls release-assets/chess-coach-*.dmg >/dev/null
 
       - name: Prepare release notes
@@ -91,11 +90,11 @@ jobs:
               echo "## Chess Coach ${TAG}"
               echo
               echo "### 安装包"
-              echo "- Windows x64：\`chess-coach-${TAG#v}-x64-setup.exe\`（NSIS，可自选安装目录）"
+              echo "- Windows x64：\`chess-coach-${TAG#v}-windows-x64-portable.zip\`（解压运行）"
               echo "- macOS arm64：\`chess-coach-${TAG#v}-arm64.dmg\`（Apple Silicon）"
               echo
               echo "### 更新说明"
-              echo "- 软件更新由应用内 \`electron-updater\` 检查本 Release 的 \`latest.yml\` / \`latest-mac.yml\`。"
+              echo "- macOS 软件更新由应用内 \`electron-updater\` 检查本 Release 的 \`latest-mac.yml\`。"
               echo "- FENShot 模型独立发布为 \`fenshot-v*\` Release，不随软件版本绑定。"
               echo
               echo "### 已知说明"

@@ -8,7 +8,7 @@ The script boots the backend with a throwaway desktop data directory, a random p
 a random local token, then verifies:
   * /health answers without a token and reports the VERSION file's version
   * /api/health is 401 without a token and works with x-chess-coach-token
-  * GET /?token=... sets the HttpOnly session cookie and serves index.html
+  * GET / requires an authenticated header; credentials never appear in URLs
   * /api/desktop/info reports an installed, compatible bundled FENShot model
   * /api/learning/settings never persists API keys to SQLite in desktop mode
   * /api/bootstrap works even when no knowledge archive is present
@@ -16,8 +16,9 @@ a random local token, then verifies:
 from __future__ import annotations
 
 import argparse
-import http.cookiejar
 import json
+import hmac
+import contextlib
 import os
 import shutil
 import socket
@@ -39,14 +40,16 @@ def free_port() -> int:
         return int(sock.getsockname()[1])
 
 
-def request(url: str, *, token: str | None = None, body: dict | None = None, opener=None, timeout: float = 120):
-    headers = {}
+def request(url: str, *, token: str | None = None, body: dict | None = None, opener=None, timeout: float = 120, extra_headers=None):
+    headers = dict(extra_headers or {})
     data = None
     if body is not None:
         data = json.dumps(body).encode("utf-8")
         headers["Content-Type"] = "application/json"
     if token:
         headers["x-chess-coach-token"] = token
+        if "/api/desktop/" in url:
+            headers["x-chess-coach-control"] = hmac.new(token.encode(), b"desktop-control", "sha256").hexdigest()
     req = urllib.request.Request(url, data=data, headers=headers, method="POST" if body is not None else "GET")
     try:
         if opener is not None:
@@ -73,6 +76,49 @@ def wait_health(base: str, child: subprocess.Popen, timeout: float = 90) -> None
     raise RuntimeError("backend health check timed out")
 
 
+def check_coach(base, token, wheel):
+    """Desktop must fail closed until the tester installs the official component."""
+    def call(path, payload=None):
+        return request(base + path, token=token, body=payload, timeout=60)
+
+    assert call("/api/learning/settings", {"provider": "api"})[0] == 400
+    assert call("/api/learning/settings", {"provider": "codebuddy", "api_base": "https://example.invalid"})[0] == 400
+    assert call("/api/learning/settings", {"provider": "codebuddy", "api_key": "smoke-alpha"})[0] == 400
+    assert call("/api/desktop/secrets", {"api_key": "smoke-beta"})[0] in (404, 405)
+    assert call("/api/sdk/chat", {"message": "test"})[0] in (404, 405)
+    assert call("/api/coach-v1/agent", {"message": "test"})[0] == 503
+    assert call("/api/coach-v1/auth/start", {"confirmed": True})[0] == 503
+    assert json.loads(call("/api/coach-v1/auth")[1])["status"] == "sdk_required"
+    config = json.loads(call("/api/learning/settings", {"provider": "codebuddy"})[1])
+    assert config["provider"] == "codebuddy" and not config["has_api_key"] and not config["cli_detected"]
+    endpoint = "/api/desktop/codebuddy/install"
+    assert request(base + endpoint, body={}, extra_headers={"x-chess-coach-token": token})[0] == 403
+    assert call(endpoint, {"source": "bad.whl"})[0] == 400
+    if wheel:
+        with tempfile.TemporaryDirectory(prefix="wrong-digest-") as bad_dir:
+            bad = Path(bad_dir) / "other.whl"
+            with bad.open("wb") as f:
+                f.truncate(wheel.stat().st_size)
+            assert call(endpoint, {"source": str(bad.resolve())})[0] == 400
+            assert not json.loads(call("/api/desktop/codebuddy/status")[1])["ready"]
+        status, data, _ = call(endpoint, {"source": str(wheel.resolve())})
+        assert status == 200 and json.loads(data)["ready"], (status, data[:250])
+        assert json.loads(call("/api/learning/settings")[1])["cli_detected"]
+        assert json.loads(call("/api/coach-v1/auth")[1])["status"] == "unknown"
+        assert call("/api/coach-v1/auth/start", {"confirmed": False})[0] == 400
+        assert call("/api/coach-v1/agent", {"message": "不要联网"})[0] == 400
+
+
+def check_binprop(command, env):
+    payload = {"groups": {"positive": [], "negative": []}, "start_limit": 1, "followup": 1,
+               "before_fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"}
+    process = subprocess.run([*command, "--worker", "binprop-review"], input=json.dumps(payload),
+                             capture_output=True, text=True, encoding="utf-8", timeout=270, env=env, check=True)
+    result = json.loads(process.stdout)
+    assert result["evaluated"] == result["expected"] == 30 and not result["errors"], result["errors"][:2]
+    assert all(row["available"] for row in result["analysis"])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -83,8 +129,9 @@ def main() -> int:
         "--workdir",
         type=Path,
         default=None,
-        help="optional data directory for the backend (created by the backend; default: fresh temp dir)",
+        help="parent directory for a new disposable child; existing files are never removed",
     )
+    parser.add_argument("--sdk-wheel", type=Path, help="Pinned official wheel for isolated offline SDK diagnostics")
     args = parser.parse_args()
 
     binary = args.binary
@@ -99,16 +146,26 @@ def main() -> int:
         print(f"bundled model manifest not found under {models}", file=sys.stderr)
         return 2
 
-    temp = args.workdir.resolve() if args.workdir else Path(tempfile.mkdtemp(prefix="chess-coach-smoke-"))
-    log_dir = Path(tempfile.mkdtemp(prefix="chess-coach-smoke-log-"))
+    parent = args.workdir.resolve() if args.workdir else None
+    if parent:
+        parent.mkdir(parents=True, exist_ok=True)
+    temp = Path(tempfile.mkdtemp(prefix="chess-coach-smoke-", dir=parent))
+    log_dir = temp
+    # Malformed optional content must not prevent startup.
+    (temp / "knowledge").mkdir()
+    (temp / "knowledge/chess_kb_collection.zip").write_bytes(b"invalid fixture")
     port = free_port()
     token = "smoke-" + os.urandom(16).hex()
-    env = {**os.environ}
-    for key in ("CHESS_COACH_API_KEY", "CHESS_COACH_BRAVE_KEY", "CHESS_COACH_TOKEN"):
-        env.pop(key, None)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("CHESS_COACH_")}
     env.update(
         {
             "CHESS_COACH_DESKTOP": "1",
+            "CHESS_COACH_API_KEY": "smoke-gamma",
+            "CHESS_COACH_DEFAULT_PROVIDER": "api",
+            "CODEBUDDY_CODE_PATH": str(temp / "not-a-cli.exe"),
+            "USERPROFILE": str(temp), "HOME": str(temp),
+            "APPDATA": str(temp), "LOCALAPPDATA": str(temp),
+            "CHESS_COACH_MODEL_RELEASES_URL": "http://127.0.0.1/disabled",
             "CHESS_COACH_HOST": "127.0.0.1",
             "CHESS_COACH_PORT": str(port),
             "CHESS_COACH_TOKEN": token,
@@ -130,6 +187,7 @@ def main() -> int:
         if args.entry
         else [str(binary)]
     )
+    worker_command = list(command)
     command += ["--desktop", "--host", "127.0.0.1", "--port", str(port)]
     log_path = log_dir / "backend.log"
     log_handle = log_path.open("w", encoding="utf-8")
@@ -155,6 +213,18 @@ def main() -> int:
         if status != 200 or health.get("version") != expected_version:
             failures.append(f"/health version mismatch: {status} {health}")
 
+        nonce = os.urandom(32).hex()
+        status, raw, _ = request(base + "/health?challenge=" + nonce)
+        proof = hmac.new(token.encode(), b"health:" + nonce.encode(), "sha256").hexdigest()
+        assert status == 200 and json.loads(raw)["proof"] == proof
+        assert request(base + "/health", extra_headers={"Host": "example.invalid"})[0] == 400
+        assert request(base + "/api/health", token=token, extra_headers={"Origin": "http://127.0.0.1:1"})[0] == 403
+        assert request(base + "/api/desktop/model/rollback", body={},
+                       extra_headers={"x-chess-coach-token": token})[0] == 403
+        assert request(base + "/api/health", token="wrong")[0] == 401
+        favorite = {"id": "mock-opening", "title": "开局收藏"}
+        assert request(base + "/api/learning/favorites", token=token, body=favorite)[0] == 200
+        assert json.loads(request(base + "/api/learning/favorites", token=token)[1])[favorite["id"]] == favorite
         status, _, _ = request(base + "/api/health")
         if status != 401:
             failures.append(f"/api/health without token expected 401, got {status}")
@@ -163,19 +233,14 @@ def main() -> int:
         if status != 200 or "puzzles" not in json.loads(raw):
             failures.append(f"/api/health with token failed: {status} {raw[:200]!r}")
 
-        jar = http.cookiejar.CookieJar()
-        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
-        status, raw, headers = request(base + f"/?token={token}", opener=opener)
-        if status != 200 or b"<html" not in raw.lower():
-            failures.append(f"/?token= expected index.html, got {status}")
-        cookie = next((c for c in jar if c.name == "chess_coach_session"), None)
-        set_cookie = str(headers.get("set-cookie", "")).lower()
-        if cookie is None or "httponly" not in set_cookie:
-            failures.append("session cookie missing or not HttpOnly")
-        # The protected page itself must work with the cookie.
-        status, raw, _ = request(base + "/", opener=opener)
-        if status != 200:
-            failures.append(f"/ with session cookie expected 200, got {status}")
+        status, _, _ = request(base + "/?token=not-a-credential")
+        if status != 401:
+            failures.append("URL authentication must be disabled")
+        status, raw, headers = request(base + "/", token=token)
+        if status != 200 or b"<html" not in raw.lower() or not headers.get("content-security-policy"):
+            failures.append(f"authenticated index with CSP expected, got {status}")
+        if headers.get("set-cookie"):
+            failures.append("localhost cookies cross port boundaries; use per-origin headers")
 
         status, raw, _ = request(base + "/api/desktop/info", token=token)
         info = json.loads(raw) if status == 200 else {}
@@ -190,37 +255,47 @@ def main() -> int:
             token=token,
             body={"provider": "api", "api_key": "sk-smoke-secret", "brave_key": "brave-smoke-secret"},
         )
-        settings = json.loads(raw) if status == 200 else {}
-        if status != 200 or not settings.get("has_api_key") or not settings.get("desktop"):
-            failures.append(f"settings save failed in desktop mode: {status} {raw[:200]!r}")
-        status, raw, _ = request(base + "/api/desktop/secrets", token=token, body={"api_key": "sk-smoke-2"})
-        if status != 200 or not json.loads(raw).get("has_api_key"):
-            failures.append(f"desktop secrets update failed: {status} {raw[:200]!r}")
-
+        if status != 400:
+            failures.append(f"desktop must reject raw credentials via settings: {status}")
+        check_coach(base, token, args.sdk_wheel)
+        if args.sdk_wheel:
+            diag = subprocess.run([*worker_command, "--worker", "codebuddy-smoke"],
+                                  text=True, encoding="utf-8", stdout=subprocess.PIPE, timeout=60, env=env, check=True)
+            result = json.loads(diag.stdout)
+            assert result["tools"] >= 20 and result["mcp_get_current_position"] and result["model_calls"] == 0
+            print("[ok] official SDK + CLI + real MCP, no remote model call:", result)
+        check_binprop(worker_command, env)
+        print("[ok] CodeBuddy SDK only, API path rejected, BinProp 30/30")
         db_path = temp / "database" / "chess_coach.db"
-        with sqlite3.connect(db_path) as conn:
+        with contextlib.closing(sqlite3.connect(db_path)) as conn:
             rows = conn.execute("SELECT payload FROM learning_settings").fetchall()
         stored = json.dumps(rows)
+        if any(marker in db_path.read_bytes() for marker in (b"smoke-alpha", b"smoke-beta", b"smoke-gamma")):
+            failures.append("mock API key in database")
         if "sk-smoke-secret" in stored or "brave-smoke-secret" in stored or "sk-smoke-2" in stored:
             failures.append("plaintext secret found in SQLite learning_settings")
 
         status, raw, _ = request(base + "/api/bootstrap", token=token)
         if status != 200 or "learner" not in json.loads(raw):
-            failures.append(f"/api/bootstrap failed without knowledge archive: {status} {raw[:200]!r}")
+            failures.append(f"/api/bootstrap failed with invalid optional knowledge archive: {status} {raw[:200]!r}")
 
         status, raw, _ = request(base + "/api/desktop/model/rollback", token=token, body={})
         if status != 400:
             failures.append(f"rollback without previous expected 400, got {status} {raw[:200]!r}")
 
-        # Model check must not crash offline; with no release it stays usable.
+        # The test source is deliberately invalid HTTP: fail closed without network access.
         status, raw, _ = request(base + "/api/desktop/model/check", token=token, body={}, timeout=45)
-        if status != 200:
+        if status != 200 or json.loads(raw).get("ok") is not False:
             failures.append(f"model check failed: {status} {raw[:200]!r}")
 
         # Malformed image data should return a validation error, not 500.
         status, raw, _ = request(base + "/api/learning/image", token=token, body={"data": "%%%"})
         if status not in (400, 422):
             failures.append(f"invalid image expected 400/422, got {status} {raw[:200]!r}")
+    except Exception as exc:
+        failures.append(f"unexpected smoke failure: {type(exc).__name__} {exc}")
+        import traceback
+        traceback.print_exc()
     finally:
         if child.poll() is None:
             child.terminate()
@@ -231,7 +306,11 @@ def main() -> int:
                     subprocess.run(["taskkill", "/pid", str(child.pid), "/T", "/F"], capture_output=True)
                 else:
                     child.kill()
+        child.wait(timeout=10)
         log_handle.close()
+        for log in [log_path, *(temp / "logs").glob("*.log")]:
+            if any(marker in log.read_bytes() for marker in (b"smoke-alpha", b"smoke-beta", b"smoke-gamma")):
+                failures.append("mock API key in logs")
         if failures:
             print("---- backend log (tail) ----")
             try:
@@ -243,9 +322,8 @@ def main() -> int:
             print(f"temp dir kept for inspection: {temp}")
             return 1
         shutil.rmtree(temp, ignore_errors=True)
-        shutil.rmtree(log_dir, ignore_errors=True)
 
-    print("[ok] health, auth token, session cookie, model info, secrets policy, bootstrap")
+    print("[ok] health, auth token, URL rejection, CSP, model info, secrets policy, bootstrap")
     print("desktop backend smoke PASSED")
     return 0
 

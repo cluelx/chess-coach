@@ -1,15 +1,34 @@
 /* Shared resource rendering and user-confirmed learning actions. No model HTML. */
 (function(){
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
-  async function api(url,body,method){const r=await fetch(url,body===undefined?{}:{method:method||'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail||d));return d;}
+  async function api(url,body,method){const r=await fetch(url,body===undefined?{}:{method:method||'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});let d;try{d=await r.json();}catch{throw Error('本地服务未确认操作完成，请稍后再试（HTTP '+r.status+'）。');}if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail||d));return d;}
   const note=(host,e)=>host.textContent=e.message||String(e);
   function safeLink(value){try{const u=new URL(value,location.origin);if(['http:','https:'].includes(u.protocol)&&!u.username&&!u.password)return u.href;}catch{}return null;}
   function resourceCard(r,{conversationId,proposal}={}){
     const card=el('section',null,'card learning-resource');card.dataset.resourceId=r.id;
-    const kindLabel={article:'本地知识',web:'在线网页',video:'在线视频',tutorial:'交互教程',puzzle:'战术练习',game:'历史棋局',opening:'开局参考线路'};
+    const kindLabel={engine:'Stockfish 推演',article:'本地知识',web:'在线网页',video:'在线视频',tutorial:'交互教程',puzzle:'战术练习',game:'历史棋局',opening:'开局参考线路'};
     card.append(el('small',r.content_type==='praxis'?'Praxis 引擎证据':kindLabel[r.kind]||'学习资源','muted'),el('h4',r.title||'资源'),el('p',r.excerpt||r.summary||''));
+    if(r.match_scores){
+      const m=r.match_scores;
+      card.append(el('p',m.exact===10?'完全相同的局面':'相似局面 · 兵形重合 '+Math.round(m.pawn_structure*50)+'% · 布局重合 '+Math.round(m.layout*100)+'% · 子力重合 '+Math.round(m.material*100)+'%','muted'));
+    }
+    if(r.source?.startsWith('catalog_')||r.source==='previous_search')card.append(el('p',(r.source==='previous_search'?'历史检索':'视频目录 · '+r.source.slice(8))+' · 仅按标题初筛，未验证当前可用性','muted'));
+    if(r.reason)card.append(el('p','推荐理由 · '+r.reason));
+    if(r.merged)card.append(el('p','打开棋盘后，从起点选择各条变化。相同前缀已合并，分支末端有开局名称。'));
+    else if(r.pgn)card.append(el('p',r.pgn));
+    const metadata=[r.platform,r.author,r.duration&&('时长 '+r.duration),r.view_count&&('播放 '+r.view_count)].filter(Boolean);
+    if(metadata.length)card.append(el('small',metadata.join(' · '),'muted'));
+    if(r.thumbnail&&safeLink(r.thumbnail)?.startsWith('https://')){
+      const cover=el('button','加载封面','btn sm');
+      cover.onclick=()=>{const img=el('img');img.referrerPolicy='no-referrer';img.alt=r.title;img.style.maxWidth='100%';img.src=safeLink(r.thumbnail);cover.replaceWith(img);};
+      card.append(cover);
+    }
+    if(r.response_chars)card.append(el('small','网页工具返回约 '+r.response_chars+' 字符，含元数据，不能确认全文覆盖。','muted'));
+    if(r.fetch_status)card.append(el('p',r.fetch_status==='returned'?'已取回内容，引用以实际片段为准':'已取得详情索引，正文较长未直接返回','muted'));
+    else if(r.source==='WebSearch')card.append(el('p','依据搜索结果的标题和摘要，未核验完整内容。','muted'));
     const status=el('p','','muted'),actions=el('div',null,'learning-actions');
     let url=r.local_url||r.url;
+    if(r.kind==='tutorial'&&r.local_url&&r.start_s==null&&r.positions?.[0]?.node_id){const u=new URL(r.local_url,location.origin);u.searchParams.set('tree',r.positions[0].tree_id);u.searchParams.set('node',r.positions[0].node_id);url=u.href;}
     if(r.kind==='tutorial'&&r.local_url&&r.start_s!=null){const u=new URL(r.local_url,location.origin);u.searchParams.set('t',String(r.start_s));const position=r.positions?.[0];if(position){u.searchParams.set('tree',position.tree_id);u.searchParams.set('node',position.node_id);}url=u.href;card.append(el('p',`片段 ${Math.floor(r.start_s/60)}:${String(Math.floor(r.start_s%60)).padStart(2,'0')} 起`,'muted'));}
     const href=safeLink(url||'');
     if(url&&href){const open=el('a',r.kind==='tutorial'?'打开交互教程':'打开资源','btn sm');open.href=href;
@@ -19,7 +38,9 @@
     if(r.kind==='game'||r.kind==='puzzle'||r.kind==='tutorial'||r.has_board){
       const board=el('button','进入分析棋盘','btn sm');board.onclick=async()=>{try{
         const data=await api('/api/learning-v5/resources/'+r.id+'/board',{});
-        sessionStorage.setItem('cc-analysis-source',JSON.stringify({session:data,source:data.source}));location.hash='#/analysis';
+        window.AnalysisBoard?.captureReturn?.();
+        sessionStorage.setItem('cc-analysis-source',JSON.stringify({session:data,source:data.source}));
+        if(location.hash==='#/analysis')window.AnalysisBoard.render(document.querySelector('#app'));else location.hash='#/analysis';
       }catch(e){note(status,e);}};actions.append(board);
     }
     if(r.kind==='puzzle'){const practice=el('a','开始练习','btn sm');practice.href='#/training?resource_id='+encodeURIComponent(r.id);actions.append(practice);}
@@ -30,16 +51,31 @@
       await api('/api/learning-v5/tasks',{resource_id:r.id,goal,reason,minutes:proposal?.minutes||15,confirmed:true});status.textContent='已加入学习计划。';
     }catch(e){note(status,e);}};actions.append(add);
     if(r.kind==='video'&&r.url&&safeLink(r.url)&&['bilibili.com','www.bilibili.com'].includes(new URL(safeLink(r.url)).hostname)){
+      if(window.chessDesktop?.isDesktop && window.chessDesktop.edition !== "full"){
+        card.append(el('p','当前桌面环境仍可打开原视频。','muted'));
+      }else{
+      const probe=el('button','检测可转化性','btn sm');
+      probe.onclick=async()=>{
+        if(!confirm('允许获取少量视频画面检测棋盘？本次不会生成教程。'))return;
+        probe.disabled=true;status.textContent='检测中…';
+        try{
+          const x=await api('/api/learning-v5/resources/'+r.id+'/probe?confirmed=true',{});
+          status.textContent=x.decision==='compatible'?'初步检测通过，完整识谱仍可能需要校正。':'暂未通过检测，可以直接观看原视频。';
+        }catch(e){note(status,e);}finally{probe.disabled=false;}
+      };
+      actions.append(probe);
       const generate=el('button','生成交互教程','btn sm');generate.onclick=async()=>{try{
         const cid=typeof conversationId==='function'?conversationId():conversationId;
         if(!cid)throw Error('请先新建或选择会话。');
-        if(!confirm('生成教程会检测兼容性，下载并处理此视频。请确认你有权获取和处理该内容；任务可取消，期间可以继续聊天。'))return;
-        const j=await api('/api/learning-v5/video-jobs',{resource_id:r.id,conversation_id:cid,confirmed:true});status.textContent=j.reused?'已复用已有任务或结果。':'任务已启动，可继续聊天。';window.dispatchEvent(new Event('learning-jobs-changed'));
+        const retention=window.chessDesktop?.isDesktop?'桌面端保留本地播放副本。':'生成成功后清理本次下载的视频副本。';
+        if(!confirm('生成教程会检测、下载、提取字幕并识谱。'+retention+'请确认你有权处理该内容。任务可取消。'))return;
+        const j=await api('/api/learning-v5/video-jobs',{resource_id:r.id,conversation_id:cid,confirmed:true,keep_video:!!window.chessDesktop?.isDesktop});status.textContent=j.reused?'已复用已有任务或结果。':'任务已启动，可继续聊天。';window.dispatchEvent(new Event('learning-jobs-changed'));
       }catch(e){note(status,e);}};actions.append(generate);
+      }
     }
     if(r.compatibility==='unknown')card.append(el('p','识谱兼容性未知；链接可访问性尚未核验。','muted'));
     for(const w of r.warnings||[])card.append(el('p',typeof w==='string'?w:JSON.stringify(w),'muted'));
-    if(r.kind==='tutorial'){const remove=el('button','删除本地教程','btn sm');remove.onclick=async()=>{if(!confirm('删除此教程？相关任务会归档，生成页面移入备份目录，原始媒体和识谱产物保留。'))return;try{await api('/api/learning-v5/resources/'+r.id+'?confirmed=true',{},'DELETE');card.replaceChildren(el('p','教程已删除，关联学习记录保留。'));}catch(e){note(status,e);}};actions.append(remove);}
+    if(r.kind==='tutorial'){const remove=el('button','删除本地教程','btn sm');remove.onclick=async()=>{if(!confirm('删除此教程？相关任务会归档，生成页面移入备份目录，保留已有识谱产物。'))return;try{await api('/api/learning-v5/resources/'+r.id+'?confirmed=true',{},'DELETE');card.replaceChildren(el('p','教程已删除，关联学习记录保留。'));}catch(e){note(status,e);}};actions.append(remove);}
     card.append(actions,status);return card;
   }
   async function renderTasks(host){

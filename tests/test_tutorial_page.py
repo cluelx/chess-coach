@@ -5,10 +5,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 from src import tutorial_page as tp
+from src.tutorial_align import PARSE_DIR
 from src.sdk_tools import register_tools
 
 SAMPLE = "7a5d6ac1eb6e1a585f7ae43e"   # London sample kept in data/ for regression
-PARSE = Path("data") / "video-parses" / "83b7a1219157f01b2a608f320e66860a296767868c82ff0d6c4e1523da5bf212"
+PARSE = PARSE_DIR / "83b7a1219157f01b2a608f320e66860a296767868c82ff0d6c4e1523da5bf212"
 
 
 def fake_intake(root, artifact_id, media_extra=None, with_transcript=True, with_graph=False):
@@ -54,7 +55,7 @@ class TutorialPageBuildTests(unittest.TestCase):
                 with self.assertRaisesRegex(FileNotFoundError, "parse_chess_video"):
                     tp.ensure_page("b" * 24)
 
-    @unittest.skipUnless((Path("data") / "video-intake" / SAMPLE / "media.json").is_file()
+    @unittest.skipUnless((tp.INTAKE_DIR / SAMPLE / "media.json").is_file()
                          and PARSE.joinpath("result", "graph.json").is_file(),
                          "real sample artifacts are not present")
     def test_real_sample_statistics_and_cache(self):
@@ -73,7 +74,7 @@ class TutorialPageBuildTests(unittest.TestCase):
         self.assertEqual(meta["params"], tp.PARAMS)
         self.assertTrue((tp.PAGES / SAMPLE / "alignment.json").is_file())
 
-    @unittest.skipUnless((Path("data") / "video-intake" / SAMPLE / "media.json").is_file()
+    @unittest.skipUnless((tp.INTAKE_DIR / SAMPLE / "media.json").is_file()
                          and PARSE.joinpath("result", "graph.json").is_file(),
                          "real sample artifacts are not present")
     def test_render_inlines_data_without_leaking_token(self):
