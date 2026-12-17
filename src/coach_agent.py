@@ -591,14 +591,14 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
     async def study_sources(args):
         data=study.overview(lid)
         tasks=(data['draft'] or data['active'] or {}).get('tasks',[])
-        return {'revision':data['revision'],'sources':study.catalog(lid),'current_tasks':[{k:x[k] for k in ('id','day','goal','minutes','key')} for x in tasks],'preferences':learning_store.preferences(lid).get('answers',{})}
+        return {'revision':data['revision'],'sources':study.catalog(lid),'current_tasks':[{k:x.get(k) for k in ('id','day','stage','goal','minutes','key')} for x in tasks],'preferences':learning_store.preferences(lid).get('answers',{})}
     add('get_study_materials','读取学习档案、已有混合计划与真实材料键。制定、调整前先调用；不执行学习任务。',{},[],study_sources)
     async def study_draft(args):
         v=study.make_draft(lid,args['title'],args['tasks'],args['base_revision'])
         emit_ui({'action':'propose_curriculum','ref':v['id'],'title':v['title']})
         return {'status':'draft_only','id':v['id'],'days':max(x['day'] for x in v['tasks']),'task_count':len(v['tasks']),'message':'已保存完整草稿，等待用户整份确认。'}
-    add('draft_study_plan','根据用户意图创建完整混合计划草稿。仅使用已查到的 key，局部调整沿用未变任务 id；不采用。',
-        {'title':{'type':'string','maxLength':180},'base_revision':{'type':'integer','minimum':0},'tasks':{'type':'array','minItems':1,'maxItems':160,'items':{'type':'object','properties':{'id':{'type':'string'},'day':{'type':'integer','minimum':1,'maximum':90},'key':{'type':'string'},'goal':{'type':'string','maxLength':350},'minutes':{'type':'integer','minimum':1,'maximum':480}},'required':['day','key','goal','minutes'],'additionalProperties':False}}},['title','base_revision','tasks'],study_draft)
+    add('draft_study_plan','根据用户意图创建完整混合计划草稿。可按 stage 指定阶段目标，每日任务使用已查到的 key，局部调整沿用未变任务 id；不采用。',
+        {'title':{'type':'string','maxLength':180},'base_revision':{'type':'integer','minimum':0},'tasks':{'type':'array','minItems':1,'maxItems':160,'items':{'type':'object','properties':{'id':{'type':'string'},'stage':{'type':'string','maxLength':100},'day':{'type':'integer','minimum':1,'maximum':90},'key':{'type':'string'},'goal':{'type':'string','maxLength':350},'minutes':{'type':'integer','minimum':1,'maximum':480}},'required':['day','key','goal','minutes'],'additionalProperties':False}}},['title','base_revision','tasks'],study_draft)
     async def ui(args):
         action=args["action"]
         # A model may express "jump within this PV" using jump_ply + role.

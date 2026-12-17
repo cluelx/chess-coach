@@ -29,20 +29,21 @@ async function diagnostics(root){
  const base=await LearningSystem.api('/api/learning-v5/summary');const amount=base.categories?.items?.reduce((s,x)=>s+(x.samples||0),0)||0;
  out.append(n('p','自评：'+(base.preferences.answers.level||'尚未填写')+'；已有阶段统计样本：'+amount+'。可先看实战记录，也可直接尝试。'),link('跳过诊断，返回首页','#/home'));
  const holder=n('section',null,'card');const buttons=n('nav');out.append(buttons,holder);
- async function show(type){
-  holder.replaceChildren();const old=await read('diagnosis',type);if(old)holder.append(n('p','上次结果：'+old.summary));
+ let diagnosticGeneration=0;async function show(type){
+  const gen=++diagnosticGeneration;holder.replaceChildren();const old=await read('diagnosis',type);if(gen!==diagnosticGeneration)return;if(old)holder.append(n('p','上次结果：'+old.summary));
   if(type==='openings'){const recent=await read('diagnosis','style'),pref=recent?.summary||'',closed=pref.includes('稳健占中');holder.append(n('h3','开局建议'),n('p',closed?'你的短测选择了稳健占中，建议先试伦敦体系；也可以改选意大利开局。':pref?'短测有开放中心或主动出子的线索，可先试意大利开局；这只是可调整的建议。':'暂无偏好诊断，以下是易上手的起点，并非根据你棋谱推断。'),link('进入执白推荐',closed?'#/repertoire?line=london':'#/repertoire?line=italian'),link('执黑应对 1.e4','#/repertoire?line=classical'),link('执黑应对 1.d4','#/repertoire?line=queens'),n('p','执白可从意大利开局学习出子和中心，替代选择是伦敦体系。执黑应对 1.e4 可用 1...e5；应对 1.d4 可用 1...d5。不是对你棋力的测量。'),link('看典型局面','#/repertoire'));return;}
   const style=type==='style',initial=new Chess().fen(),fens=style?[initial,'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2']:['7k/8/5KQ1/8/8/8/8/8 w - - 0 1','6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1'];
-  let i=0,correct=0,hints=0,themes=[];const start=performance.now(),h=n('h3'),board=n('div'),status=n('p'),controls=n('div',null,'academy-actions');holder.append(h,board,status,controls);
+  let decision=null;if(!style){try{decision=await LearningSystem.api('/api/training/exercise?key=lichess:009wR');const g=new Chess(decision.fen);if(decision.pre){const m=decision.pre;g.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]})}if(decision.solution?.length>=3)fens.push(g.fen());else decision=null;}catch{decision=null}}
+  if(gen!==diagnosticGeneration)return;let i=0,correct=0,hints=0,themes=[];const start=performance.now(),h=n('h3'),board=n('div'),status=n('p'),controls=n('div',null,'academy-actions');holder.append(h,board,status,controls);
   function turn(){
    h.textContent=(style?'棋风选择':'棋力小测')+' '+(i+1)+'/'+fens.length;status.textContent=style?'两种选择都合理，只记录偏好。':'请试着一步将死黑王。';controls.replaceChildren();
    async function accept(value){
     if(style)themes.push(value);else if(value)correct++;
-    i++;if(i<fens.length){turn();return}const summary=style?'选择记录：'+themes.join('、')+'（2 个局面，不能据此定型）':'正确 '+correct+'/2，提示 '+hints+' 次，仅作初步线索';await save('diagnosis',type,{summary,samples:i,correct:style?null:correct,hints,seconds:Math.round((performance.now()-start)/1000),source:'optional-diagnostic'});holder.replaceChildren(n('h3','已保存诊断'),n('p',summary),link('返回首页','#/home'));
+    i++;if(i<fens.length){turn();return}const summary=style?'选择记录：'+themes.join('、')+'（2 个局面，不能据此定型）':'正确 '+correct+'/'+fens.length+'，提示 '+hints+' 次，仅作初步线索';await save('diagnosis',type,{summary,samples:i,correct:style?null:correct,hints,seconds:Math.round((performance.now()-start)/1000),source:'optional-diagnostic'});holder.replaceChildren(n('h3','已保存诊断'),n('p',summary),link('返回首页','#/home'));
    }
-   const b=new Board(board,{fen:fens[i],interactive:!style,onMove:()=>{let ok=b.chess.in_checkmate();b.setInteractive(false);accept(ok).catch(e=>err(holder,e));}});
+   const calc=!style&&i===2&&decision,solution=calc?decision.solution:[];let cursor=0;if(calc)status.textContent='计算题：找出连续的强制着法，完成将死。';const b=new Board(board,{fen:fens[i],orientation:fens[i].split(' ')[1]==='b'?'black':'white',interactive:!style,onMove:mv=>{if(calc&&mv.from+mv.to+(mv.promotion||'')===solution[cursor]&&cursor+1<solution.length){const reply=solution[++cursor];b.chess.move({from:reply.slice(0,2),to:reply.slice(2,4),promotion:reply[4]});cursor++;b.render();if(cursor<solution.length){status.textContent='对方已应对。再找你的一步。';return}}const ok=b.chess.in_checkmate();b.setInteractive(false);accept(ok).catch(e=>err(holder,e));}});
    if(style){for(const [key,u] of (i===0?[['开放中心','e2e4'],['稳健占中','d2d4']]:[['主动出子','g1f3'],['先巩固中心','d2d3']]))controls.append(button(key,async()=>{await accept(key)}));}
-   else controls.append(button('提示',()=>{hints++;status.textContent=i===0?'用后贴近底线，白王保护后。':'借助车控制底线。'}));
+   else controls.append(button('提示',()=>{hints++;status.textContent=i===0?'用后贴近底线，白王保护后。':i===1?'借助车控制底线。':'检查将军、吃子以及对方的强制应手。'}));
    controls.append(link('暂时跳过','#/home'));
   }turn();
  }

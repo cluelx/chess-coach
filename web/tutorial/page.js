@@ -634,6 +634,7 @@
     }
   }
 
+  let recordStudyPlace=()=>{};
   function selectPosition(i) {
     if (i < 0 || i >= allPositions.length) return;
     const p = allPositions[i];
@@ -642,6 +643,7 @@
     activeTree = p.tree;
     activeNode = p.node_id;
     activePos = p;
+    recordStudyPlace();
     showNode(p.node_id, p);
     renderTree();
     highlight(i);
@@ -816,6 +818,13 @@
     const hint=document.createElement('p');hint.className='muted';hint.textContent='按时间联动棋盘与字幕，待复核标记保留。';
     let mediaFailed=false;media.onerror=()=>{mediaFailed=true;hint.textContent=DATA.video.source_url?'浏览器无法播放此媒体格式，请使用上方原视频链接。':'浏览器无法播放此格式。可在原播放器查看视频，或继续阅读棋谱与字幕。';};
     $('player').append(media,hint);
+    const noteUrl='/api/academy/notes/position/video:'+intakeId;let ready=false,timer=0,last='',lastTime=0;
+    const saveHere=(keepalive=false)=>{if(!ready||mediaFailed)return;const value={seconds:Math.round(media.currentTime*10)/10,node:String(activeNode??''),tree:String(activeTree??''),title:String(DATA.video?.title||'视频棋谱').slice(0,120)},key=JSON.stringify(value);
+      if(key===last)return;last=key;lastTime=performance.now();fetch(noteUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({value}),keepalive}).then(r=>{if(!r.ok)throw Error()}).catch(()=>{if(last===key)last='';hint.textContent='当前进度未保存，可继续播放或暂停后重试。'})};
+    recordStudyPlace=()=>{if(!ready)return;clearTimeout(timer);timer=setTimeout(saveHere,450)};
+    const restore=async()=>{try{if(!deepLink.has('t')&&!deepLink.has('node')&&!deepLink.has('tree')){const r=await fetch(noteUrl,{cache:'no-store'});if(r.ok){const value=(await r.json()).value;if(value&&Number.isFinite(value.seconds)&&value.seconds>=0&&media.paused&&media.currentTime<.1){const i=allPositions.findIndex(x=>String(x.node_id)===value.node&&String(x.tree)===value.tree&&positionVisible(x));if(i>=0)selectPosition(i);media.currentTime=Math.min(value.seconds,media.duration||value.seconds);hint.textContent='已恢复上次视频时间与可用分支；可从这里继续。';}}}}finally{ready=true}};
+    media.addEventListener('loadedmetadata',()=>restore().catch(()=>{ready=true}),{once:true});media.addEventListener('pause',()=>saveHere());media.addEventListener('seeked',recordStudyPlace);media.addEventListener('timeupdate',()=>{if(!media.paused&&performance.now()-lastTime>5000)saveHere()});window.addEventListener('pagehide',()=>{clearTimeout(timer);saveHere(true)});
+    const askHere=document.createElement('button');askHere.type='button';askHere.textContent='询问这一段';askHere.onclick=()=>{const n=DATA.trees?.[activeTree]?.nodes?.[activeNode];const fen=String(n?.fen||'');saveHere(true);const question='请解释这段视频约 '+Math.round(media.currentTime)+' 秒的局面'+(fen?'，FEN：'+fen:'')+'。';try{sessionStorage.setItem('academy-media-question',JSON.stringify({question,route:'/tutorial/'+intakeId}))}catch{}location.assign('/#/agent')};$('player').append(askHere);
     if(deepLink.has('t')&&Number.isFinite(requestedTime)&&requestedTime>=0)media.addEventListener('loadedmetadata',()=>{media.currentTime=Math.min(requestedTime,Number.isFinite(media.duration)?media.duration:requestedTime);},{once:true});
     let previous=-1;
     media.addEventListener('timeupdate',()=>{

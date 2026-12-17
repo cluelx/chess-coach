@@ -1,0 +1,8 @@
+const {run,assert,output}=require('./fixture.cjs');
+run('learning-details',async(s,p)=>{
+ const btn=(name,h=p)=>h.getByRole('button',{name,exact:true}).first();await s.route('diagnostics');await btn('棋力小测').click();const host=p.locator('.academy-work .card'),board=host.locator('.board');const move=async u=>{for(const sq of [u.slice(0,2),u.slice(2,4)])await board.locator('[data-sq="'+sq+'"]').click();if(u[4])await board.locator('.promo button').nth('qrbn'.indexOf(u[4])).click()};
+ await host.getByText(/棋力小测 1\/3/).waitFor();await move('g6g7');await host.getByText(/棋力小测 2\/3/).waitFor();await move('a1a8');const q=await s.call('/api/training/exercise?key=lichess:009wR');await host.getByText(/棋力小测 3\/3/).waitFor();await btn('提示',host).click();for(let i=0;i<q.solution.length;i+=2)await move(q.solution[i]);await p.getByText('已保存诊断').waitFor();const r=(await s.call('/api/academy/notes/diagnosis/strength')).value;assert.equal(r.samples,3);assert.equal(r.correct,3);assert.equal(r.hints,1);
+ await s.route('repertoire');const launch=btn('回放示范棋谱');await p.getByText('陷阱、常见误区与示范棋谱',{exact:true}).click();await launch.click();await p.locator('.analysis-board-layout').waitFor();assert.ok((await s.call('/api/academy/repertoire')).lines.filter(x=>x.example).every(x=>x.example.plies>=12&&x.example.pgn.includes('[Result')));
+ await s.route('training');await p.getByText('筛选错题：主题、来源、时间、错误次数',{exact:true}).click();await p.getByLabel('错题来源').selectOption('personal');await p.getByLabel('至少错误次数').fill('2');await p.getByText('0 道匹配').waitFor();
+ output('learning-details-'+(s.native?'desktop':'source'),{diagnosis:r,openingPGN:true,wrongFilters:true});
+},{native:process.argv.includes('--native')}).catch(e=>{console.error(e.stack);process.exitCode=1});

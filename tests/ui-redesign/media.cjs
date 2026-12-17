@@ -137,6 +137,7 @@ suite('media',async({s,p,pass,capture,observe,native,metrics})=>{
  // Pause long enough for Chromium's transient seek spinner to leave the actual video.
  await delay(1350);assert.equal(await p.locator('video').evaluate(v=>!v.seeking&&v.readyState>=3),true);
  await p.locator('#board').scrollIntoViewIfNeeded();await capture('tutorial-seek');
+ const returnPoint=await p.locator('video').evaluate(v=>v.currentTime);await btn('询问这一段').click();await p.getByLabel('教练问题',{exact:true}).waitFor();assert.match(await p.getByLabel('教练问题',{exact:true}).inputValue(),/视频约/);await p.getByRole('link',{name:'返回视频原段'}).click();await p.waitForFunction(t=>{const v=document.querySelector('video');return v&&Math.abs(v.currentTime-t)<.8},returnPoint);pass('视频到教练只草拟问题，按原时间返回，未发模型请求');
  await btn('在公共分析棋盘探索').click();
  await p.locator('.analysis-board-layout').waitFor();
  await observe('six-node analysis tree',async()=>await p.locator('.variation-tree-node').count()===6);

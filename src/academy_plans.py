@@ -60,7 +60,9 @@ def make_draft(lid,title,rows,base_revision,source='coach'):
             seen.add(tid)
             day,mins=item['day'],item['minutes'];goal=item['goal']
             if type(day)!=int or not 1<=day<=90 or type(mins)!=int or not 1<=mins<=480 or not isinstance(goal,str) or not 1<=len(goal.strip())<=350:raise ValueError('请填写合理的天数、分钟和任务目标')
-            tasks.append(dict(id=tid,key=ref,material=material,day=day,minutes=mins,goal=goal.strip()))
+            stage=item.get('stage') or (old.get(tid) or {}).get('stage') or '第 '+str((day-1)//7+1)+' 周'
+            if not isinstance(stage,str) or len(stage)>100:raise ValueError('阶段目标最多 100 字')
+            tasks.append(dict(id=tid,key=ref,material=material,day=day,minutes=mins,goal=goal.strip(),stage=stage))
         ref=tok();v=dict(id=ref,title=title.strip(),revision=idx['revision']+1,source=source,tasks=tasks,created=time.time(),start=prior.get('start') or training.today())
         save(c,lid,'curriculum-version',ref,v);idx.update(draft=ref,revision=v['revision']);save(c,lid,'curriculum','index',idx);return v
 class Draft(BaseModel):
@@ -111,8 +113,15 @@ def resolve(ref:str,tid:str):
     if not versioned:return {'ready':False,'reason':'原资料暂不可用，可替换或重查；学习记录保留。'}
     if m.get('requires')=='saved-game':
         with db.db() as c:
-            game=get(c,lid,'play','last-finished')
-            if not game:return {'ready':False,'reason':'先完成并保存电脑对局，再回到这里复盘。'}
+            version=get(c,lid,'curriculum-version',ref,{})
+            prior=list(sorted(version.get('tasks',[]),key=lambda x:x['day']))
+            k=next((i for i,row in enumerate(prior) if row['id']==tid),0)
+            depends=next((row for row in reversed(prior[:k]) if row['material']['kind']=='play'),None)
+            if depends:
+                state=get(c,lid,'task-status',depends['id'],{})
+                game={'id':state['receipt']} if state.get('value')=='completed' and state.get('receipt') else None
+            else:game=get(c,lid,'play','last-finished')
+            if not game:return {'ready':False,'reason':'先完成并保存本计划对应的电脑对局，再回到这里复盘。'}
             return {'ready':True,'route':'#/play?game='+game['id']}
     return {'ready':True,**versioned}
 @router.post('/plans/{ref}/tasks/{tid}')
@@ -128,9 +137,15 @@ def outcome(ref:str,tid:str,body:Outcome):
         if body.value=='completed' and t['material']['kind'] in ('puzzle','personal'):
             row=c.execute("SELECT puzzle_key,status,correct,errors,hints FROM training_session WHERE learner_id=? AND id=?",(lid,body.receipt)).fetchone()
             if not row or row['puzzle_key']!=t['material']['puzzle_key'] or row['status']!='completed':raise HTTPException(409,'须实际做完此题，只看解答不计完成')
+        if body.value=='completed' and t['material']['kind']=='assessment' and not get(c,lid,'diagnosis','strength'):
+            raise HTTPException(409,'请先做完可选棋力小测，再确认阶段验收；也可以跳过。')
         if body.value=='completed' and t['material']['kind']=='play':
             game=get(c,lid,'game',body.receipt)
             if not game or not game.get('saved') or not game.get('moves'):raise HTTPException(409,'先完成并保存有效对局')
+        if body.value=='completed' and t['material']['kind'] in ('play','puzzle','personal'):
+            used=get(c,lid,'task-receipt',body.receipt)
+            if used and used.get('tid')!=tid:raise HTTPException(409,'这次练习或棋局已计入另一项任务，请重新完成本次任务')
+            save(c,lid,'task-receipt',body.receipt,{'tid':tid})
         state={'value':body.value,'when':time.time(),'receipt':body.receipt};save(c,lid,'task-status',tid,state)
         event(c,lid,'task:'+tid+':'+body.value,'task',tid,state);return state
 

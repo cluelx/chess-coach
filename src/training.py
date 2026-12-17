@@ -473,10 +473,11 @@ def history(learner_id,limit=50):
 
 def reviews(learner_id):
     items=[]
+    evidence={r['puzzle_key']:r for r in db.query('SELECT puzzle_key,MAX(started_at) AS last_practice,SUM(errors) AS error_count FROM training_session WHERE learner_id=? GROUP BY puzzle_key',(learner_id,))}
     for row in db.query('SELECT * FROM training_review WHERE learner_id=? ORDER BY due_at,puzzle_key',(learner_id,)):
         try:puzzle=exercise(learner_id,row['puzzle_key']);available=True
         except ValueError:puzzle=None;available=False
-        items.append({**dict(row),'puzzle':puzzle,'available':available,'due':row['due_at']<=time.time() and row['state']!='archived'})
+        items.append({**dict(row),**evidence.get(row['puzzle_key'],{}),'puzzle':puzzle,'available':available,'due':row['due_at']<=time.time() and row['state']!='archived'})
     return items
 
 

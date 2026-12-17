@@ -13,6 +13,12 @@ LINES={
  'london':('伦敦体系','white','d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3','先让黑格象出兵链，再稳固 d4。注意对手用 ...c5 冲击中心。','d4/e3/c3 兵链，先确认象的退路。'),
  'queens':('后兵开局的执黑应对','black','d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7','保住 d5 支点，准备易位；不要把暂时吃到的弃兵当作稳赢一兵。','d5/e6 支点；...c5 可挑战白方中心。'),
  'classical':('开放性开局的执黑应对','black','e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6','发展轻子并准备易位；白方威胁并不总是立刻吃 e5。','对称王兵，...b5 的时间影响中心安全。')}
+EXAMPLES={
+ 'italian':('开放局的诱后陷阱','示例从王兵开局进入菲利多防御：不要为了吃后而忽略王的安全。这不是所有意大利局面都能套用的强制线。','e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#'),
+ 'london':('伦敦体系：象先出兵链','黑方以 ...c5 压 d4，白方不能只顾摆阵；检查 b2 兵是否被后攻击。','d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nf3 Qb6 Qb3 c4 Qc2'),
+ 'queens':('后兵弃兵：支持中心','守住 d5 不等于必须保住 c4 弃兵；过早 ...b5 可能让后翼结构受冲。','d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4'),
+ 'classical':('西班牙开局：换象并非白赚一兵','若白方立刻吃 e5，黑后可出 d4，反攻白马和 e4 兵。','e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3 Qxe4+')
+}
 def valid(fen):
     try:b=chess.Board(fen)
     except (ValueError,TypeError):raise HTTPException(400,'FEN 格式错误') from None
@@ -48,7 +54,13 @@ def book():
     values=[dict(id=k,title=v[0],side=v[1],sans=v[2],idea=v[3],structure=v[4],editable=False) for k,v in LINES.items()]
     with db.db() as c:
         init(c);values.extend({**x['value'],'editable':True} for x in entries(c,lid,'line',120))
-    for v in values:v['moves'],v['positions']=line_data(v['sans'])
+    for v in values:
+        v['moves'],v['positions']=line_data(v['sans'])
+        if v['id'] in EXAMPLES:
+            name,warning,notation=EXAMPLES[v['id']];moves,positions=line_data(notation)
+            game=chess.pgn.Game();game.headers.update(Event=name,White='教学示例 · 白',Black='教学示例 · 黑',Result=chess.Board(positions[-1]).result());node=game
+            for move in moves:node=node.add_variation(chess.Move.from_uci(move['uci']))
+            v['example']={'name':name,'warning':warning,'pgn':str(game),'plies':len(moves),'finished':chess.Board(positions[-1]).is_game_over()}
     return {'lines':values}
 @router.put('/repertoire/{ref}')
 def put_line(ref:str,x:Line):

@@ -239,6 +239,7 @@
       else host.replaceChildren(root); // standalone assistant, no board modules mounted
       refreshAuth();
     }else{root.hidden=!returnAsSidebar;returnAsSidebar=false;root.style.height='';if(root.parentElement!==document.body)document.body.append(root);}expand.textContent=full?'返回':'全屏';expand.setAttribute('aria-label',full?'返回原页面':'展开页面');expand.title=full?'回到进入前的页面':'在整页打开教练';visible();refreshContext();
+    if(host){let origin;try{origin=JSON.parse(sessionStorage.getItem('academy-media-question')||'null')}catch{}if(origin&&typeof origin.question==='string'&&/^\/tutorial\/[a-f0-9]{24}$/.test(origin.route)){sessionStorage.removeItem('academy-media-question');input.value=origin.question.slice(0,6000);autosize();contextRemoved=true;refreshContext();const backToMedia=make('a','返回视频原段','btn sm');backToMedia.href=origin.route;const previous=headText.querySelector('.academy-video-return');if(previous)previous.remove();backToMedia.classList.add('academy-video-return');headText.append(backToMedia);input.focus();}}
     if(host&&sessionStorage.getItem('coach-merged-notice')==='1'){sessionStorage.removeItem('coach-merged-notice');showNotice('「AI 推荐」已经并入这里：以前的推荐、计划和对话记忆都还在，直接问我下一步练什么就行。');}}
   expand.onclick=()=>{if(full){returnAsSidebar=true;location.hash=returnRoute;}else{captureContext();location.hash='#/agent';}};
   function dismissSide(){
