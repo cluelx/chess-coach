@@ -33,3 +33,19 @@ node tests/ui-redesign/real-coach.cjs --native --authorized-live --learning-inte
 历史升级测试仅接收本次 P0 旧版基线生成的 `p0-multi-*/独立 测试配置/qa.db`（必须有旧训练、无错误抵扣）；把 `ACADEMY_OLD_SYNTHETIC_QA` 和 `ACADEMY_OLD_SYNTHETIC_DB` 指向它。执行 `node tests/ui-redesign/historical-upgrade.cjs`，再加 `--native` 重跑。内部仅打开只读基线、复制到独立档案并实际启动两次，校验内容摘要、完整性、外键和原件不变。
 
 旧评测与最终发布候选的证据分开。完整测试并不代替真实长期使用的教学有效性评价；模型推荐也不是稳定的同一篇文本。未获得桌面授权时不能用 mock 或源码账户冒充打包版真实对话。
+
+### 针对发布候选的补充检查
+
+正式成绩以 REPORT.md 记录的**运行提交**为准；全部日志或修改报告有可能是之后的文档提交。复现新一次构建请用自己的空 QA 目录，避免覆盖历史证据。源码/原生 `verify.cjs` 已包含 `--verify-pause` 媒体测试，无需重复下载或专门轮询。
+
+```powershell
+node tests/ui-redesign/study-calendar.cjs
+node tests/ui-redesign/study-calendar.cjs --native
+node tests/ui-redesign/restart-learning.cjs
+node tests/ui-redesign/restart-learning.cjs --native
+python -B scripts/smoke_desktop_backend.py --entry
+python -B scripts/smoke_desktop_backend.py --binary (Join-Path $env:ACADEMY_DESKTOP 'resources/backend/chess-coach-backend.exe')
+python -B tests/ui-redesign/archive-learning-evidence.py <本轮的report目录> <完整运行提交> <新证据ZIP路径>
+```
+
+`study-calendar` 只调整本次新建的合成计划起始日期；`restart-learning` 会在同一独立档案中实际退出并重新启动；`historical-upgrade` 在拷贝件上做逐表内容校验。证据打包器仅白名单收取合成页面 PNG 和挑选过的数值/状态，拒绝覆盖输出包，不包含浏览器缓存、数据库、模型会话全文、凭据及日志。若需要在线教练，须在正确隔离账号中授权；其他功能不以此为前置。
