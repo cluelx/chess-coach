@@ -35,6 +35,11 @@
   }
 
   async function confirmPlan(question,scope){
+    // A concrete plan/tutorial can be drafted from the learner's local catalogue.
+    // Do not open a general research wizard or silently expand the requested scope.
+    const direct=/制定.{0,12}计划|制订.{0,12}计划|调整计划|计划.{0,8}为什么|创建分章节|创建.{0,8}教程|只改写成果|我想学伦敦体系/.test(question);
+    const localVideos=scope==='local'&&/找.{0,12}视频/.test(question)&&!/(上网|联网查|深入研究|系统性)/.test(question);
+    if((direct||localVideos)&&!/(深入研究|系统学习|联网搜|搜集资料)/.test(question))return {scope:'local',plan:''};
     const plan=preview(question,scope);
     if(!plan)return {scope,plan:''};
     const dialog=document.createElement('dialog');

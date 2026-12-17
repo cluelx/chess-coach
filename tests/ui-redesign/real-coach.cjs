@@ -122,7 +122,7 @@ async function test(){
  });
  let number=0,conversation;
  async function ask(id,message,{answer,fen}={}){
-  const index=number++;
+  receipt.pending=id;write();const index=number++;
   await input.fill(message);
   await button('发送').click();
   await p.waitForFunction(i=>window.academyLive[i]?.finished,index,{timeout:150000});
@@ -150,7 +150,7 @@ async function test(){
   const answerCard=coach.locator('.coach-msg.assistant .coach-markdown').last();
   await answerCard.waitFor();
   assert.ok((await answerCard.innerText()).trim().length>0);
-  test.passed=true;test.answerChars=saved.content.length;write();
+  delete receipt.pending;test.passed=true;test.answerChars=saved.content.length;write();
   console.log(scope,id,'PASS',seen.elapsedMs+' ms,',seen.deltas,'deltas');
  }
  await ask('first','这是新会话。请只答测试代号：象轮七。',{answer:/象轮七/});
@@ -191,7 +191,7 @@ async function test(){
    // Only selected safe diagnostics. Strings from the provider are never copied.
    receipt.pass=false;
    receipt.failureType=e.name;
-   receipt.failedStage=receipt.cases.at(-1)?.id||'setup-or-authorization';
+   receipt.failedStage=receipt.pending||receipt.cases.at(-1)?.id||'setup-or-authorization';
    write();
    console.error(scope,'live verification incomplete:',receipt.failedStage,receipt.cases.at(-1)?.errorCode||receipt.failureType);
    process.exitCode=1;
