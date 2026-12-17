@@ -1,0 +1,94 @@
+/* Real Stockfish review and analysis. Isolated, self-authored demonstration positions. */
+const {suite,assert,delay}=require('./suite.cjs');
+suite('review',async({s,p,pass,capture,metrics,observe,native})=>{
+ p.on('dialog',d=>d.accept());
+ if(native)await s.electron.evaluate(({dialog})=>{dialog.showMessageBoxSync=()=>0});
+ const btn=(name,host=p)=>host.getByRole('button',{name,exact:true}).first();
+ const snapshot=()=>p.evaluate(()=>{const c=CoachBridge.snapshot();return {id:c.review_id,ply:c.ply,fen:c.fen,history:c.history,orientation:c.orientation}});
+ const label=name=>p.getByLabel(name,{exact:true}).first();
+ const review=p.locator('.rv-workbench'),game=p.locator('.rv-toolbar select');
+ const pgn='[Event "双象与后"]\n[White "白方"]\n[Black "黑方"]\n[Result "1-0"]\n\n1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0';
+ const miss='[Event "个人漏杀练习"]\n[SetUp "1"]\n[FEN "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1"]\n\n1. Qg8+ Kxg8 1/2-1/2';
+ async function create(text,side){
+    const host=p.locator('.rv-paste');
+    if(!await host.isVisible())await btn('导入新棋谱').click();
+    await host.locator('textarea').fill(text);await host.locator('select').nth(0).selectOption(side);
+    await host.locator('select').nth(1).selectOption('10');
+    const done=p.waitForResponse(r=>r.url().endsWith('/api/review'),{timeout:90000});
+    await btn('开始复盘').click();const r=await done;assert.ok(r.ok());const res=await r.json();
+    assert.ok(res.engine.used);await review.waitFor();await observe('review ready',async()=>(await snapshot()).id===res.id);
+    return res;
+ }
+ assert.ok(s.health.engine);await s.route('review','.rv-paste');
+ const res=await create(pgn,'black');
+ metrics.review={moves:res.moves.length,curve:res.eval_curve.length,points:await p.locator('.rv-moment').count(),engine:res.engine.used};
+ assert.ok(metrics.review.points>=1);assert.equal(metrics.review.curve,8);await capture('summary');
+ const steps=p.locator('.rv-board-card > .rv-steps');
+ const expected=await p.evaluate(txt=>{const c=new Chess();c.load_pgn(txt);const h=c.history();c.reset();const a=[c.fen()];for(const move of h){c.move(move);a.push(c.fen())}return a},pgn);
+ const at=async n=>{await observe('board sync '+n,async()=>{const x=await snapshot();return x.ply===n&&x.fen===expected[n]},4000);assert.equal((await snapshot()).history.length,n)};
+ await btn('最后一步',steps).click();await at(7);await btn('上一步',steps).click();await at(6);
+ await p.keyboard.press('ArrowLeft');await at(5);await p.keyboard.press('ArrowRight');await at(6);
+ await p.locator('.rv-moves [data-ply="2"]').first().click();await at(2);
+ const chart=p.locator('.rv-chart svg'),bounds=await chart.boundingBox();
+ await chart.click({position:{x:bounds.width*4/7,y:bounds.height/2}});await at(4);
+ await label('按执子视角筛选转折点').selectOption('opponent');assert.match(await p.locator('.rv-chart .cap').innerText(),/白方/);
+ await label('按执子视角筛选转折点').selectOption('all');await p.locator('.rv-moment').first().click();
+ const moment=(await snapshot()).ply;
+ assert.ok(moment>0);
+ assert.ok((await game.locator('option:checked').innerText()).endsWith('第 '+moment+' 半步'));
+ const arrows=await review.locator('.rv-board-card .arrow-layer').evaluate(svg=>
+   [...svg.querySelectorAll('polygon')].map((head,i)=>{
+     const shaft=svg.querySelectorAll('line')[i], [a,b,c]=Array.from(head.points);
+     return { overlap:Math.hypot(a.x-(b.x+c.x)/2,a.y-(b.y+c.y)/2)-
+       Math.hypot(a.x-shaft.x2.baseVal.value,a.y-shaft.y2.baseVal.value), span:Math.hypot(b.x-c.x,b.y-c.y) };
+   }));
+ assert.ok(arrows.length>0&&arrows.every(x=>x.overlap>.4&&x.span>4));metrics.arrows=arrows;
+ await capture('moment');assert.ok(await p.locator('.rv-turn-body').innerText());
+ pass('全盘 PGN、Stockfish 深度 10、转折点、曲线直达、键盘/按钮和棋谱同步');
+ const first=await snapshot();
+ await label('实时目标深度').fill('8');await btn('启动引擎',review).click();
+ const pv=review.locator('.analysis-pv button').first();await pv.waitFor({timeout:30000});
+ assert.equal(await p.locator('.review-live-eval').getAttribute('data-fen'),first.fen);
+ await btn('停止',review).click();await pv.click();await btn('返回主线',review).click();
+ await btn('第一步',steps).click();await at(0);
+ for(const square of ['d2','d4'])await p.locator('.rv-left .board [data-sq="'+square+'"]').click();
+ await observe('local variation',async()=>(await snapshot()).history.at(-1)==='d2d4',4000);
+ await btn('引擎应手',review).click();await observe('reply',async()=>(await snapshot()).history.length===2);
+ await btn('撤回变化一步',review).click();assert.deepEqual((await snapshot()).history,['d2d4']);
+ await btn('返回主线',review).click();await at(0);await btn('下一步',steps).click();await at(1);
+ await btn('在分析棋盘打开整盘（源只读）').click();await p.locator('.analysis-board-layout').waitFor();
+ // python-chess writes an ep square only for an available capture; Chess.js always writes one. No adjacent pawn after e4 or e4 e5 here.
+ const server=expected.map(x=>x.replace(/ (e3|e6) /,' - '));
+ assert.equal((await snapshot()).fen,server[1]);
+ pass('实时推荐与试走、引擎应手、撤回与主线、送入分析棋盘不改原始对局');
+ const page=p.locator('.analysis-board-page'),live=p.locator('.analysis-eval-text');
+ await btn('前进',page).click();assert.equal((await snapshot()).fen,server[2]);
+ await btn('后退',page).click();assert.equal((await snapshot()).fen,server[1]);
+ const prev=(await snapshot()).orientation;await btn('翻转棋盘',page).click();assert.notEqual((await snapshot()).orientation,prev);
+ await label('实时目标深度').fill('9');await btn('启动引擎',page).click();
+ const hasLatest=()=>observe('latest analysis',async()=>(await live.getAttribute('data-fen'))===(await snapshot()).fen);
+ await hasLatest();
+ for(const i of [1,2,3,4,5])await btn('前进',page).click();
+ for(const i of [1,2])await btn('后退',page).click();
+ await hasLatest();await btn('停止',page).click();assert.equal((await snapshot()).fen,server[4]);
+ await btn('继续',page).click();await hasLatest();await btn('停止',page).click();await capture('latest');
+ await btn('在树上预览引擎假设线').click();await observe('engine branch',async()=>(await snapshot()).history.length>4);
+ await btn('清空自建分支').click();assert.equal((await snapshot()).fen,server[0]);
+ await btn('回到源局面').click();assert.equal((await snapshot()).fen,server[1]);
+ await btn('返回打开位置').click();await review.waitFor();await at(1);
+ await btn('查看已保存棋谱').click();assert.equal((await p.locator('.rv-paste textarea').inputValue()).trim(),pgn);await p.locator('.rv-import summary').click();
+ pass('变化树、翻转、快速连续选步防串线、停止/继续与来源回跳；原文完整');
+ const second=await create(miss,'white');assert.ok(second.findings.some(f=>f.motif==='missed_mate'));
+ const practice=p.locator('.rv-practice');await btn('复习个人漏杀',practice).click();
+ const dialog=p.getByRole('dialog',{name:'战术练习'});await dialog.waitFor();await observe('exercise ready',()=>btn('提示',dialog).isEnabled());
+ const u=await p.evaluate(()=>__cc.expect());
+ for(const square of [u.slice(0,2),u.slice(2,4)])await dialog.locator('[data-sq="'+square+'"]').click();
+ await dialog.getByText(/独立完成/).waitFor();await btn('关闭',dialog).click();assert.equal((await s.call('/api/training/history')).items[0].correct,1);
+ await p.locator('.rv-practice a').first().click();await p.locator('.training-page').waitFor();assert.ok(p.url().includes('review_id='+second.id));
+ await s.route('review?review_id='+second.id+'&ply=1','.rv-workbench');
+ await p.locator('#theme-toggle').click();await capture('missed-mate');assert.equal((await snapshot()).ply,1);
+ await game.selectOption(String(res.id));await observe('saved first',async()=>(await snapshot()).id===res.id);
+ await game.selectOption(String(second.id));await observe('saved second',async()=>(await snapshot()).id===second.id);
+ await btn('删除所选复盘').click();await observe('remove one',async()=>(await s.call('/api/review/saved')).items.length===1);
+ pass('识别漏杀并生成真实个人练习、答题、筛选计划、重开、删除隔离副本');
+});

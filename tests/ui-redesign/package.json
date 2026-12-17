@@ -1,0 +1,8 @@
+{
+  "name": "chess-coach-ui-regression",
+  "private": true,
+  "dependencies": {
+    "axe-core": "4.10.3",
+    "playwright-core": "1.56.1"
+  }
+}
