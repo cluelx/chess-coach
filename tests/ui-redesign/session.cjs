@@ -87,7 +87,10 @@ suite('session',async({s,p,pass,capture,observe,metrics})=>{
  let round=0;
  do{
     round++;
-    for(const route of routes){await s.route(route,'',round===1?140:450);if(route==='library')assert.ok(await p.locator('.puzzle-row').count()>0);}
+    for(const route of routes){
+      await s.route(route,route==='library'?'.puzzle-row':'',round===1?140:450);
+      if(route==='library')assert.ok(await p.locator('.puzzle-row').count()>0);
+    }
     const grip=p.locator('.studio-grip');await grip.focus();await p.keyboard.press('ArrowLeft');await p.keyboard.press('ArrowRight');
     await p.locator('#nav-toggle').click();await p.locator('#theme-toggle').click();
     if(round===1||round%4===0){await snapshot(round);console.log('soak',round,Date.now()-begin);}

@@ -1,4 +1,5 @@
 """Evaluate root and every half-move, independently for both colors."""
+from concurrent.futures import ThreadPoolExecutor
 import json
 import sys
 from pathlib import Path
@@ -49,14 +50,25 @@ def analyse(data):
         if rows and rows[0].get("ply_fens"):
             observations[side] = {c: register(rows[0]["ply_fens"][0], c) for c in ("white", "black")}
 
-    before, analyses, candidates, errors = {}, [], [], []
-    for motif in library.motifs if positions else ():
-        semantics = policy(motif.name)
+    # Each rule still runs in its own filtered and deadline-bounded worker.
+    # Small fan-out reduces the process-start bottleneck in the parameter grid;
+    # evaluation results are assembled in the original library order.
+    motifs = tuple(library.motifs) if positions else ()
+
+    def measure(motif):
         try:
-            values = evaluate_source("chess", motif.source, positions, timeout=8.0).values
+            return evaluate_source("chess", motif.source, positions, timeout=8.0).values, None
         except Exception as exc:
-            errors.append({"name": motif.name, "error": type(exc).__name__})
-            values = [None] * len(positions)
+            return [None] * len(positions), type(exc).__name__
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        measured = list(pool.map(measure, motifs))
+
+    before, analyses, candidates, errors = {}, [], [], []
+    for motif, (values, error) in zip(motifs, measured, strict=True):
+        semantics = policy(motif.name)
+        if error:
+            errors.append({"name": motif.name, "error": error})
         observed = {key: {color: values[index] for color, index in sides.items()} for key, sides in observations.items()}
         mover = groups["positive"][0]["color"] if groups.get("positive") else "white"
         if "before" in observed:

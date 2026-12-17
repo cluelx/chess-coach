@@ -823,13 +823,13 @@ async function rollbackModel() {
 /* ------------------------------------------------------------------ */
 
 function setupIpc() {
-  function trusted(event, allowedPaths = ['/']) {
+  function trusted(event, allowsPath = name => name === '/') {
     const contents = mainWindow?.webContents;
     if (!backendInfo || !contents || event.sender !== contents || !event.senderFrame ||
         event.senderFrame !== contents.mainFrame) return false;
     try {
       const url = new URL(event.senderFrame.url);
-      return url.origin === origin() && allowedPaths.includes(url.pathname);
+      return url.origin === origin() && allowsPath(url.pathname);
     } catch (_) {
       return false;
     }
@@ -842,7 +842,9 @@ function setupIpc() {
   }
   ipcMain.handle('desktop:appearance', (event, value) => {
     const pages = ['/', '/static/coach-analysis.html', '/static/review-lab/index.html', '/static/tutorial/index.html'];
-    if (!trusted(event, pages)) throw new Error('非受信任窗口');
+    if (!trusted(event, name => pages.includes(name) || /^\/tutorial\/[a-f0-9]{24}$/.test(name))) {
+      throw new Error('非受信任窗口');
+    }
     return saveAppearance(value);
   });
   handle('desktop:media', (_event, action, arg) => mediaCommand(action, arg));

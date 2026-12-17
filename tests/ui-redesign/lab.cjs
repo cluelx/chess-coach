@@ -29,7 +29,7 @@ suite('lab',async({s,p,pass,capture,metrics,observe,native})=>{
  await p.locator('#theme-toggle').click();
  if(!await edit.evaluate(el=>el.open))await edit.locator('summary').click();
  await p.locator('.coach-experiment summary').click();
- const response=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/analysis/concept-stability'),{timeout:220000});
+ const response=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/analysis/concept-stability'),{timeout:490000});
  await p.locator('#stability').click();
  const received=await response;
  assert.equal(received.status(),200,'stability endpoint must return HTTP 200');

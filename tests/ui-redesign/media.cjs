@@ -172,6 +172,24 @@ suite('media',async({s,p,pass,capture,observe,native,metrics})=>{
    pass('本机离线 Whisper 生成非空字幕及教程，不评估文字准确率');
  }
  assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'dark');
+ if(native){
+   // The last document is the real /tutorial/<id> page, not the SPA root.
+   const restored=await p.evaluate(async()=>{
+     const key='academy:appearance-stored';
+     const changed=new Promise(resolve=>document.addEventListener(key,e=>resolve(e.detail),{once:true}));
+     document.getElementById('theme-toggle').click();
+     return await Promise.race([changed,new Promise(resolve=>setTimeout(()=>resolve(false),3000))]);
+   });
+   assert.equal(restored,true,'trusted generated tutorial can persist changes');
+   const dark=await p.evaluate(async()=>{
+     const changed=new Promise(resolve=>document.addEventListener('academy:appearance-stored',e=>resolve(e.detail),{once:true}));
+     document.getElementById('theme-toggle').click();
+     return await Promise.race([changed,new Promise(resolve=>setTimeout(()=>resolve(false),3000))]);
+   });
+   assert.equal(dark,true);
+   assert.equal(await p.evaluate(()=>document.documentElement.dataset.theme),'dark');
+   pass('独立交互教程页真实外观切换写入当前桌面档案');
+ }
  const report=await s.call('/api/coach-v1/conversations');metrics.actualThreads=report.items.length;
  await s.stop();await s.launch();
  const recovered=await s.call('/api/learning-v5/library');

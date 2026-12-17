@@ -47,6 +47,9 @@ async function waitCount(n) {
 async function playback(url) {
  assert.match(url,/^\/tutorial\/[0-9a-f]{24}$/);
  await page.goto(origin+url,{timeout:45000});
+ await page.locator('#lecture-meta').waitFor({state:'visible'});
+ assert.match(await page.locator('#lecture-meta').innerText(),/\d+ 段字幕/);
+ await page.locator('.lecture-details > summary').click();
  await page.locator('#subtitle').waitFor({state:'visible'});
  assert.ok(await page.locator('#subtitle').innerText());
  await page.waitForFunction(()=>!!document.querySelector('video'),null,{timeout:25000});
@@ -76,7 +79,7 @@ async function launch(profileDir){
 async function main(){
  await launch(profile);
  const actual=await app.evaluate(({app,BrowserWindow})=>{
-   BrowserWindow.getAllWindows().forEach(w=>w.showInactive());
+   BrowserWindow.getAllWindows().forEach(w=>w.hide());
    return [app.isPackaged,app.getName(),app.getVersion(),app.getPath('userData')];
  });
  assert.deepEqual(actual,[true,'chess-coach-portable',version,profile]);

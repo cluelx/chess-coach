@@ -32,7 +32,7 @@
     if(!response.ok||!result){
       if(typeof result?.detail==="string")throw Error(result.detail);
       if(url.endsWith("/concept-stability")&&response.status>=500)
-        throw Error("当前服务无法运行参数对照（HTTP "+response.status+"）。可在源码版重试；已生成的棋局证据仍可回放。");
+        throw Error("当前服务无法运行参数对照（HTTP "+response.status+"）。请检查引擎后重试；已生成的棋局证据仍可回放。");
       throw Error("请求未完成（HTTP "+response.status+"），请检查输入或稍后重试。");
     }
     return result;
@@ -89,7 +89,7 @@
     $("recommended").value = result.uci; status.textContent = "引擎推荐：" + result.san;
   });
   $("stability").onclick = () => run(async () => {
-    const data = payload(); status.textContent = "正在对照多组参数；完成后可下载完整实验记录…";
+    const data = payload(); status.textContent = "正在对照四组参数。深度较高或候选分支较多时可能用时数分钟；完成后可下载实验记录。";
     const report = await post("/api/analysis/concept-stability", {...data,
       depths: [...new Set([data.depth, Math.min(19, data.depth + 2)])], reply_profiles: [[1, 1], [3, 2]]});
     CoachAnalysis.renderStability($("stability-result"), report);

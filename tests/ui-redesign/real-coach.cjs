@@ -8,7 +8,8 @@ const native=process.argv.includes('--native');
 assert.ok(process.argv.includes('--authorized-live'),'This test sends three real SDK requests. Requires direct approval.');
 const scope=native?'desktop':'source', model='deepseek-v4.1-flash';
 const s=new Run('live-'+scope,{native});
-const profile=path.join(temp,'live-approved-'+scope);
+const standardProfile=path.join(temp,'live-approved-'+scope);
+const profile=path.resolve(process.env.ACADEMY_LIVE_PROFILE||standardProfile);
 const config=process.env.ACADEMY_SDK_LOCAL;
 assert.ok(config&&path.isAbsolute(config),'Set ACADEMY_SDK_LOCAL to the official matching codebuddy_agent_sdk package folder');
 s.profile=profile;
@@ -17,8 +18,12 @@ const receipt={scope,model,transport:'real CodeBuddy Agent SDK; no mocks',profil
 const write=()=>output('live-deepseek-'+scope,receipt);
 
 function prepare(){
- fs.mkdirSync(profile,{recursive:true});
  const stamp=path.join(profile,'.academy-live-fixture');
+ if(profile!==standardProfile){
+  assert.equal(path.basename(profile),'live-approved-'+scope);
+  assert.equal(fs.readFileSync(stamp,'utf8'),'private-academy live QA\n');
+ }
+ fs.mkdirSync(profile,{recursive:true});
  if(!fs.existsSync(stamp)){
   assert.deepEqual(fs.readdirSync(profile),[],'Refuse to use a preexisting unmarked profile');
   fs.writeFileSync(stamp,'private-academy live QA\n',{flag:'wx'});
@@ -30,10 +35,21 @@ function prepare(){
   const prefs=path.join(profile,'data','codebuddy-preferences.json');
   if(!fs.existsSync(prefs))fs.writeFileSync(prefs,JSON.stringify({source:'local',local_path:config,region:'cn'}),{flag:'wx'});
  }else{
-  s.env.CODEBUDDY_CONFIG_DIR=path.join(profile,'codebuddy-cn');
-  s.env.CODEBUDDY_INTERNET_ENVIRONMENT='internal';
+  if(process.argv.includes('--source-existing-login')){
+   // Explicitly approved use of the project's normal SDK account is separate
+   // from the application database; keep APPDATA and HOME only for the SDK.
+   for(const k of ['USERPROFILE','APPDATA','LOCALAPPDATA']){
+    assert.ok(path.isAbsolute(process.env[k]||''),'Windows account location not available: '+k);
+    s.env[k]=process.env[k];
+   }
+   s.env.HOME=process.env.HOME||s.env.USERPROFILE;
+   receipt.authorization='ordinary source SDK login lookup; no credentials copied';
+  }else{
+   s.env.CODEBUDDY_CONFIG_DIR=path.join(profile,'codebuddy-cn');
+   s.env.CODEBUDDY_INTERNET_ENVIRONMENT='internal';
+   fs.mkdirSync(s.env.CODEBUDDY_CONFIG_DIR,{recursive:true});
+  }
   s.env.CODEBUDDY_DISABLE_AUTO_MEMORY='1';
-  fs.mkdirSync(s.env.CODEBUDDY_CONFIG_DIR,{recursive:true});
  }
  receipt.commit=execFileSync('git',['rev-parse','HEAD'],{cwd:require('./fixture.cjs').root,encoding:'utf8',windowsHide:true}).trim();
  write();

@@ -88,7 +88,7 @@ suite('navigation',async({s,p,pass,capture,metrics,native})=>{
  assert.equal(await dataset('pieces'),'classic');assert.equal(await dataset('coords'),'hide');
  if(native){
   assert.equal((await s.page.evaluate(()=>chessDesktop.saveAppearance('file:///bad'))).ok,false);
-  const valid=await s.page.evaluate(()=>chessDesktop.saveAppearance('CC2-111211-57'));
+  const valid=await s.page.evaluate(()=>chessDesktop.saveAppearance('CC2-112211-57'));
   assert.equal(valid.ok,true);
   await s.stop();await s.launch();
   assert.deepEqual(await s.page.evaluate(()=>[Academy.prefs.split,Academy.prefs.focus]),[57,'chat']);

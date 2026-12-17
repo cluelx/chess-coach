@@ -151,6 +151,10 @@ def main() -> int:
         parent.mkdir(parents=True, exist_ok=True)
     temp = Path(tempfile.mkdtemp(prefix="chess-coach-smoke-", dir=parent))
     log_dir = temp
+    # Force an empty, managed SDK selection for this negative check, even when
+    # the local development machine has an approved SDK near the checkout.
+    (temp / 'data').mkdir()
+    (temp / 'data' / 'codebuddy-preferences.json').write_text('{"source":"managed"}', encoding='utf-8')
     # Malformed optional content must not prevent startup.
     (temp / "knowledge").mkdir()
     (temp / "knowledge/chess_kb_collection.zip").write_bytes(b"invalid fixture")

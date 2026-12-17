@@ -24,8 +24,8 @@ These commands send up to three real synthetic prompts per runtime to the accoun
 
 ```powershell
 $env:ACADEMY_SDK_LOCAL = '<verified CodeBuddy SDK package directory>'
-node tests/ui-redesign/real-coach.cjs --authorized-live
+node tests/ui-redesign/real-coach.cjs --authorized-live --source-existing-login
 node tests/ui-redesign/real-coach.cjs --native --authorized-live
 ```
 
-The script retains no credential in its result. It verifies actual response model, answer content on synthetic fixtures, NDJSON delta timing, same conversation, and FEN received from the analysis board. Do not commit or share the isolated login profile or raw developer logs. This application uses streamed NDJSON, not the text/event-stream transport.
+The source option reuses the normal SDK account only; application data still goes to a dedicated QA profile. The native build may need its own login. To reuse a QA login after a rebuild, set `ACADEMY_LIVE_PROFILE` to the existing test profile carrying the harness marker, never a regular learner's profile. The script retains no credential in its result. It verifies actual response model, answer content on synthetic fixtures, NDJSON delta timing, same conversation, and FEN received from the analysis board. Do not commit or share the isolated login profile or raw developer logs. This application uses streamed NDJSON, not the text/event-stream transport.

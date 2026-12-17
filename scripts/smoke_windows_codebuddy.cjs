@@ -5,8 +5,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const args = process.argv.slice(2);
+const version=fs.readFileSync(path.join(__dirname,'..','VERSION'),'utf8').trim();
 const executablePath = path.resolve(args[0]);
-const qa = fs.mkdtempSync(path.join(path.resolve(args[1]), 'codebuddy-101-'));
+const qa = fs.mkdtempSync(path.join(path.resolve(args[1]), 'codebuddy-smoke-'));
 const known = path.resolve(args[2]); // disposable verified Python environment
 const expected = path.join(known, 'Lib', 'site-packages', 'codebuddy_agent_sdk');
 const profile = path.join(qa, '用户 数据');
@@ -38,7 +39,7 @@ async function boot() {
     BrowserWindow.getAllWindows().forEach(w=>w.hide());
     return [app.isPackaged,app.getVersion(),app.getPath('userData')];
   });
-  assert.deepEqual(actual,[true,'1.0.1',profile]);
+  assert.deepEqual(actual,[true,version,profile]);
   await page.waitForFunction(()=>window.chessDesktop?.isDesktop && document.querySelector('#app')?.textContent?.length>15,
     null,{timeout:50000});
 }
@@ -78,7 +79,7 @@ async function main() {
   assert.equal(await page.getByText('下载并安装 CodeBuddy',{exact:true}).isVisible(),false);
   assert.ok((await page.locator('.learning-settings').innerText()).includes(expected));
   assert.ok(!fs.existsSync(path.join(profile,'data','codebuddy-runtime','0.3.303','sdk.whl')));
-  log('actual packaged 1.0.1 detects and reuses installed Python SDK without downloading; domestic migration default');
+  log('actual packaged app detects and reuses installed Python SDK without downloading; domestic migration default');
   await app.evaluate(({shell})=>{shell.openPath=async value=>{globalThis.__qaOpened=value;return '';};});
   await page.getByText('打开 SDK 文件夹',{exact:true}).click();
   const opened = await app.evaluate(async()=>{
@@ -116,7 +117,7 @@ async function main() {
   assert.equal(unauthorized,403);
   assert.deepEqual(errors,[]);
   log('local source and explicit international choice persist across restart; old profile untouched and unprivileged write blocked');
-  console.log('WINDOWS 1.0.1 CODEBUDDY UI PASSED');
+  console.log('WINDOWS',version,'CODEBUDDY UI PASSED');
 }
 main().catch(async e=>{
   console.error(e.stack);
