@@ -110,7 +110,7 @@ class Run {
   return ms;
  }
  async shot(group,name,fullPage=false){
-  const dir=path.join(docs,'screenshots',group); fs.mkdirSync(dir,{recursive:true});
+  const dir=path.join(docs,'screenshots',this.native&&['p0','experience'].includes(group)?group+'-desktop':group); fs.mkdirSync(dir,{recursive:true});
   await this.page.evaluate(()=>document.fonts.ready);
   await this.page.screenshot({path:path.join(dir,name+'.png'),fullPage,animations:'disabled',timeout:18000});
  }

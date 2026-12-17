@@ -9,7 +9,7 @@ const browser=[...shared,'coach','session'],args=process.argv.slice(2);
 const target=(args.find(x=>x.startsWith('--only='))||'').slice(7).split(',').filter(Boolean);
 assert.ok(target.every(x=>[...browser,'matrix','performance'].includes(x)));
 assert.ok(!args.includes('--native')||!args.includes('--web'));
-const name=target.length||args.length?'run-selection':'run-log',log=[];
+const name=target.length||args.length?'run-selection-'+(args.includes('--native')?'desktop':args.includes('--web')?'source':'both'):'run-log',log=[];
 function execute(task,argv=[]){
  const nameTag=task+(argv.includes('--native')?'-electron':''),t=Date.now();
  console.log('>>>',nameTag);
@@ -51,7 +51,7 @@ for(const native of [false,true]){
  const extra=native?['--native']:[];
  if(allow('matrix'))execute('matrix',['after',...extra]);
  // Slow session goes last, after the native runs.
- for(const n of (native?shared:browser))if(n!=='session'&&allow(n))execute(n,extra);
+ for(const n of (native?shared:browser))if(n!=='session'&&allow(n))execute(n,n==='media'?[...extra,'--verify-pause']:extra);
 }
 if(!args.includes('--native')&&allow('session'))execute('session');
 console.log('Finished',log.length,'runs. Issues:',log.filter(x=>x.issues.length));
