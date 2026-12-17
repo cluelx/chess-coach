@@ -103,7 +103,7 @@
     host.append(node("p", report.limitations, "muted"));
     const labels = {stable: "本次网格稳定", sensitive: "参数敏感", incomplete: "证据不全", no_signal: "一致未命中"};
     host.append(table(["参数", "规则完成", "用时"], report.runs.map(r => [
-      `深度 ${r.depth} · ${r.reply_counts.join("×")}`, `${r.quality?.evaluated ?? 0}/${r.quality?.expected ?? 30}`, r.seconds + "s"])));
+      `深度 ${r.depth} · ${r.reply_counts.join("×")}`, r.quality?.evaluated==null?"未返回":`${r.quality.evaluated}/${r.quality.expected??30}`, r.seconds + "s"])));
     host.append(table(["概念", "当前状态", "直接趋势", "后续采样", "综合"], report.comparison.concepts.map(c =>
       [c.text, ...["current", "trend", "opportunity"].map(d => labels[c.dimensions?.[d]] || "未分项"), labels[c.status]])));
     const download = node("button", "下载完整实验 JSON", "btn sm"); download.type = "button";

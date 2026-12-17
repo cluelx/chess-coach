@@ -57,14 +57,15 @@
     window.__analysisDispose?.();
     app.replaceChildren();
     const page = el("section", "analysis-board-page");
-    const head = el("div");
-    head.append(label("div", "eyebrow", "ANALYSIS / SHARED BOARD"),
-      label("h1", "", "共享分析棋盘"),
-      label("p", "lead", "从复盘、题库、历史、训练或教练结果打开。源棋谱只读；你的试走和引擎预览分别标记，不会改动源棋谱。"));
+    const head = el("header","analysis-heading");
+    head.append(label("h1", "", "共享分析棋盘"),
+      label("p", "lead", "导入一段棋谱，或从初始局面开始。试走与引擎变化不会覆盖原谱。"));
     app.append(page);
     page.append(head);
 
-    const form = el("div", "card");
+    const start = el("div", "analysis-entry");
+    const preview = el("div","analysis-sample");
+    const form = el("div", "analysis-form");
     const type = el("select", "btn sm");
     type.add(new Option("FEN 局面", "fen"));
     type.add(new Option("PGN 棋谱", "pgn"));
@@ -88,8 +89,12 @@
     formRow.append(type, orientation, openButton);
     const inputs = el("div");
     inputs.append(fen, pgn, puzzle);
-    form.append(formRow, inputs, formStatus);
-    page.append(form);
+    const launch=label("button","btn primary","从初始局面开始");
+    launch.type="button";launch.append(Academy.icon("arrow"));
+    launch.onclick=()=>{type.value="fen";fen.value=new Chess().fen();syncInputs();openButton.click()};
+    form.append(label("h2","","打开局面"),formRow, inputs, formStatus,launch);
+    for(const [field,name] of [[type,"来源类型"],[orientation,"棋盘朝向"],[fen,"FEN 局面"],[pgn,"PGN 棋谱或棋谱树"],[puzzle,"本地题目 ID"]])field.setAttribute("aria-label",name);
+    start.append(preview,form);page.append(start);
 
     function syncInputs() {
       fen.hidden = type.value !== "fen";
@@ -99,7 +104,7 @@
     type.onchange = syncInputs;
     syncInputs();
 
-    const preset = readPreset();
+    let preset = readPreset();
     if (preset?.source) {
       type.value = preset.source.type || "fen";
       orientation.value = preset.orientation || "white";
@@ -113,7 +118,7 @@
     page.append(workspace);
 
     openButton.onclick = async () => {
-      openButton.disabled = true;
+      openButton.disabled = launch.disabled = true;
       formStatus.textContent = "正在校验源棋谱…";
       try {
         const body = {type: type.value, orientation: orientation.value,
@@ -130,21 +135,34 @@
         if(preset?.orientation)session.orientation=preset.orientation;
         if(preset?.return_context)session.return_context=preset.return_context;
         formStatus.textContent = "源棋谱已加载，只读。";
-        renderSession(session);
+        if(page.isConnected)renderSession(session);
       } catch (e) { formStatus.textContent = e.message; }
-      finally { openButton.disabled = false; }
+      finally { openButton.disabled = launch.disabled = false; preset=null; }
     };
 
     function renderSession(session) {
+      if(!page.isConnected)return;
+      page.classList.add("analysis-ready");preview.replaceChildren();preview.hidden=true;
       window.__analysisDispose?.();
       workspace.replaceChildren();
-      const sourceBar = el("div", "card");
+      const sourceBar = el("div", "analysis-source");
       const sourceText = label("p", "muted",
         `源：${session.source.type} · 哈希 ${session.source.hash.slice(0, 12)}… · 只读 · ${Object.keys(session.nodes).length} 个节点`);
       sourceBar.append(sourceText);
       const original=el('details'), originalSummary=label('summary','','完整来源棋谱');original.append(originalSummary,label('pre','',session.source.pgn || session.source.fen || nodesText(session)));sourceBar.append(original);
       function nodesText(s){return Object.values(s.nodes).filter(n=>n.san).map(n=>n.san).join(' ');}
-      if(session.source.type==='puzzle' && !session.solution){const reveal=label('button','btn sm','查看解法并分析');reveal.onclick=async()=>{if(!confirm('查看解法会结束独立练习状态，继续？'))return;const shown=await post('/api/analysis-board/reveal',{type:'puzzle',puzzle_id:session.source.puzzle_id,confirmed:true});renderSession(shown);};sourceBar.append(reveal);}
+      if(session.source.type==='puzzle'&&!session.solution){
+        const reveal=label('button','btn sm','查看解法并分析');
+        reveal.onclick=async()=>{
+          if(reveal.disabled||!confirm('查看解法会结束独立练习状态，继续？'))return;
+          reveal.disabled=true;
+          try{
+            const shown=await post('/api/analysis-board/reveal',{type:'puzzle',puzzle_id:session.source.puzzle_id,confirmed:true});
+            if(sourceBar.isConnected)renderSession(shown);
+          }catch(e){status.textContent='未能读取解法：'+e.message;reveal.disabled=false;}
+        };
+        sourceBar.append(reveal);
+      }
       if (session.return_context?.route) {
         const back = label("button", "btn sm", "返回打开位置");
         back.onclick = () => {
@@ -169,28 +187,30 @@
       const loadAnother=label("button","btn sm","加载其他棋谱");loadAnother.onclick=()=>{form.hidden=!form.hidden;};sourceBar.append(loadAnother);
       const layout = el("div", "analysis-board-layout");
 
-      const left = el("div");
-      const right = el("div", "card");
+      const left = el("div","analysis-left");
+      const right = el("div","analysis-right");
       layout.append(left, right);
       workspace.append(layout);
 
       const boardHost = el("div");
       const evalBar = el("div", "analysis-eval-bar");
-      evalBar.style.cssText = "height:14px;border-radius:7px;margin:8px 0;background:linear-gradient(90deg,#2f6f4e 0 var(--white-share,50%),#d8d2c4 var(--white-share,50%) 100%);";
       const evalText = label("span", "analysis-eval-text", "待分析");
-      evalBar.append(evalText);
+
       const controls = el("div", "board-tools");
       const flip = label("button", "btn sm", "翻转棋盘");
       const reset = label("button", "btn sm", "回到源局面");
       const clear = label("button", "btn sm", "清空自建分支");
-      const realtime = label("button", "btn sm primary", "实时分析");
-      const stop = label("button", "btn sm", "停止");
-      stop.disabled = true;
-      controls.append(flip, reset, clear);
+      flip.prepend(Academy.icon("flip"));clear.classList.add("danger");
       const status = label("p", "muted", "");
       status.setAttribute("role", "status");
       const pvBox = el("div", "analysis-pv");
-      left.append(boardHost, evalBar, controls, status, pvBox);
+      left.append(boardHost, controls, status);
+      const engine=el("section","analysis-engine");
+      const engineHead=el("div","analysis-engine-head");
+      engineHead.append(label("h2","","引擎评估"),evalText);
+      const track=el("div","analysis-track");track.append(label("span","","白方"),evalBar,label("span","","黑方"));
+      engine.append(engineHead,track);right.append(engine);
+      evalBar.setAttribute("role","img");evalBar.setAttribute("aria-label","等待引擎分析");
 
       const treeBox = el("div");
       const moveBox = el("div", "analysis-move-list");
@@ -217,27 +237,29 @@
         onMove(move) { addUserMove(move); },
       });
 
-      const liveHost = el("div");left.append(liveHost);
+      const liveHost = el("div","analysis-live");engine.append(liveHost,pvBox);
       const live = LiveAnalysis({host:liveHost, position:()=>({initial:nodes[rootId].fen,history:historyOf(selectedId)}),
         onResult:result=>applyAnalysis(result,selectedId)});
       window.__analysisDispose=()=>live.destroy();
-      const previous=label('button','btn sm','◀ 后退'), next=label('button','btn sm','前进 ▶');
+      const previous=label('button','btn sm','后退'), next=label('button','btn sm','前进');
+      previous.prepend(Academy.icon('prev'));next.append(Academy.icon('next'));
       previous.onclick=()=>{if(nodes[selectedId].parent_id)selectNode(nodes[selectedId].parent_id);};
       next.onclick=()=>{if(childrenOf(selectedId)[0])selectNode(childrenOf(selectedId)[0]);};
-      const decode=label('button','btn sm','Decode 当前变化');controls.append(previous,next,decode);
+      const decode=label('button','btn sm','Decode 当前变化');controls.append(previous,next,flip,reset,clear,decode);
       decode.onclick=async()=>{
         decode.disabled=true;status.textContent='计算已有变化的概念…';
         try {
-          const path=pathOf(selectedId);
+          const sourceId=selectedId,path=pathOf(selectedId);
           const result=await post('/api/analysis-board/decode',{initial:nodes[rootId].fen,history:historyOf(selectedId),node_ids:[rootId,...path.map(n=>n.id)]});
           for(const node of result.lines[0].positions)if(nodes[node.source_node_id])nodes[node.source_node_id].decode=node;
+          if(selectedId!==sourceId){status.textContent="上条变化已解析；当前局面已改变。";return;}
           detailBox.replaceChildren(label('p','',`已保存 ${result.lines[0].positions.length} 个局面的完整概念数据 · 搜索 0 次`));
           const details=el('details'), summary=label('summary','','概念及变化');details.append(summary);
           const pre=label('pre','',JSON.stringify(result.lines[0].positions.map(n=>({ply:n.ply,concepts:n.concept_observations,deltas:n.concept_deltas})),null,2));details.append(pre);detailBox.append(details);
           status.textContent='Decode 完成';
         }catch(e){status.textContent=e.message;}finally{decode.disabled=false;}
       };
-      const keyboard=e=>{if(!page.isConnected)return; if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){e.preventDefault();previous.click();}if(e.key==='ArrowRight'){e.preventDefault();next.click();}};
+      const keyboard=e=>{if(!page.isConnected||e.defaultPrevented||e.isComposing||e.target.closest?.(".coach-sidebar")||document.querySelector("dialog[open]"))return; if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){e.preventDefault();previous.click();}if(e.key==='ArrowRight'){e.preventDefault();next.click();}};
       document.addEventListener('keydown',keyboard);
       window.__analysisDispose=()=>{live.destroy();document.removeEventListener('keydown',keyboard);};
 
@@ -259,11 +281,19 @@
         selectedId = id;
         revision++;
         const node = nodes[id];
+        previous.disabled=!node.parent_id;
+        next.disabled=!childrenOf(id).length;
+        evalBar.removeAttribute("title");evalBar.setAttribute("aria-label","等待引擎分析");
         board.setFen(node.fen);
         if (node.uci) board.setLastMove(node.uci.slice(0, 2), node.uci.slice(2, 4));
         board.setArrows([]);
         renderTree();
         renderMoves();
+        const cursor=treeBox.querySelector(".variation-tree .current,.variation-tree [aria-current]");
+        if(cursor){
+          const box=cursor.closest(".variation-tree");
+          if(box)box.scrollLeft=cursor.offsetLeft-box.clientWidth/2+cursor.offsetWidth/2;
+        }
         detailBox.replaceChildren();
         if (node.origin !== "source") detailBox.append(label("p", "muted", `当前节点：${node.origin === "engine" ? "引擎假设" : "用户试走"} ${node.san}`));
         evalText.textContent='待分析';delete evalText.dataset.fen;evalBar.style.setProperty('--white-share','50%');pvBox.replaceChildren();
@@ -295,6 +325,7 @@
           const b = label("button", "btn sm", item.san);
           b.type = "button";
           b.onclick = () => selectNode(item.id);
+          if(item.id===selectedId)b.setAttribute("aria-current","step");
           moveBox.append(b);
         }
         const children = childrenOf(selectedId);
@@ -319,6 +350,7 @@
         const pct = Math.max(2, Math.min(98, result.scores?.win_chance_white ?? 50));
         evalBar.style.setProperty("--white-share", pct + "%");
         evalBar.title = `白方胜率 ${result.scores?.win_chance_white ?? "?"}%`;
+        evalBar.setAttribute("aria-label",evalBar.title);
         pvBox.replaceChildren();
         if (result.best_uci) {
           board.setArrows([{ from: result.best_uci.slice(0, 2), to: result.best_uci.slice(2, 4), color: "green" }]);
@@ -362,7 +394,7 @@
         } catch (e) {
           status.textContent = e.message;
           selectNode(parentId, { analyse: false });
-        }finally{board.interactive=true;}
+        }finally{board.setInteractive(true);}
       }
 
       async function playPv(sans) {
@@ -421,7 +453,13 @@
     }
 
     if (preset?.source || preset?.session) openButton.onclick();
-    else {try {const saved=JSON.parse(sessionStorage.getItem('cc-analysis-active'));if(saved)renderSession(saved);}catch{}}
+    else {
+      try {const saved=JSON.parse(sessionStorage.getItem('cc-analysis-active'));if(saved)renderSession(saved);}catch{}
+      if(!page.classList.contains("analysis-ready")){
+        const sample=new Board(preview,{interactive:false});
+        orientation.onchange=()=>{if(!preview.hidden)sample.setOrientation(orientation.value)};
+      }
+    }
   }
 
   function openLines(fen, lines, selectedIndex=0, ply=0, orientation='white') {

@@ -1,0 +1,78 @@
+/* Chess Coach — shared semantic tokens, native desktop and browser. */
+:root {
+  color-scheme: light;
+  --paper:#f7f6f1; --card:#fffdf8; --subtle:#efeee7; --hover:#e8ece4;
+  --ink:#202822; --ink-2:#404f45; --ink-3:#5c675e; --line:#dfe2d9; --line-2:#bbc5ba;
+  --green:#204d3c; --green-2:#38674f; --green-soft:#dfede3; --on-green:#fffef8;
+  --brass:#95703a; --amber:#794c12; --amber-soft:#f9ecd2;
+  --red:#a4382d; --red-soft:#f8e5df; --blue:#235d8b; --blue-soft:#e2eef7;
+  --surface-selected:#e4eee5; --inverse:#24392e; --inverse-text:#fffef9;
+  --focus:#196599; --scrim:rgb(23 34 28 / .4); --track:#d4d9ce;
+  --sq-light:#f0e8d3; --sq-dark:#769783; --sq-label:#233d30;
+  --move-light:#f0db93; --move-dark:#aebb6b;
+  --best:#126240; --actual:#ad3a24; --select:#2a5984;
+  --radius:10px; --radius-sm:6px; --radius-panel:14px;
+  --shadow:0 1px 2px rgb(28 44 34 / .025);
+  --floating:0 16px 52px rgb(23 34 28 / .15),0 2px 6px rgb(23 34 28 / .08);
+  --font:system-ui,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  --book:ui-serif,Georgia,"Songti SC","STSong","SimSun",serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.25,1); --press:130ms; --motion:180ms;
+  --rail:#f0f0e9; --rail-ink:#425448; --rail-dim:#58695b; --rail-on:#204d3c; --rail-active:#fffef6;
+  --gutter:clamp(22px,3.35vw,64px); --space:clamp(18px,2vw,32px);
+  --sp1:4px; --sp2:8px; --sp3:12px; --sp4:16px; --sp5:20px; --sp6:24px; --sp8:32px;
+}
+:root[data-theme=dark] {
+  color-scheme:dark;
+  --paper:#191b19; --card:#212521; --subtle:#292e29; --hover:#323a32;
+  --ink:#e8ece5; --ink-2:#cad3c7; --ink-3:#aeb9af; --line:#3b443c; --line-2:#546457;
+  --green:#a8c9ad; --green-2:#bcdec0; --green-soft:#304739; --on-green:#15291f;
+  --brass:#c6a66d; --amber:#efc78a; --amber-soft:#43361f;
+  --red:#f8a598; --red-soft:#492e2b; --blue:#a1cff3; --blue-soft:#273d4e;
+  --surface-selected:#2e4234; --inverse:#dde9dd; --inverse-text:#17281e;
+  --focus:#91c8f2; --scrim:rgb(7 13 10 / .6); --track:#525d52;
+  --sq-light:#d6d6bf; --sq-dark:#638372; --sq-label:#233d30;
+  --move-light:#e7ce85; --move-dark:#9fa955;
+  --best:#0b6243; --actual:#ab2b21; --select:#214f82;
+  --rail:#20241f; --rail-ink:#d1d9d0; --rail-dim:#a7b4a6; --rail-on:#375441; --rail-active:#f4fbef;
+  --shadow:0 1px 2px rgb(0 0 0 / .12);
+  --floating:0 18px 52px rgb(0 0 0 / .42),0 2px 6px rgb(0 0 0 / .18);
+}
+:root[data-palette=classic] { --sq-light:#ece4d6; --sq-dark:#8a9a7b }
+:root[data-palette=walnut] { --sq-light:#f2dfbf; --sq-dark:#ac815f; --move-dark:#d4aa4d }
+:where(*, *::before, *::after) { box-sizing:border-box }
+[hidden] { display:none !important }
+html { background:var(--paper); color:var(--ink); accent-color:var(--green); scrollbar-color:var(--line-2) transparent }
+body { min-width:0; font:15px/1.72 var(--font); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased }
+:where(button,input,textarea,select,summary,a) { -webkit-tap-highlight-color:transparent }
+:where(a,button,select,textarea,input,summary,[tabindex]):focus-visible {
+  outline:3px solid var(--focus); outline-offset:3px; scroll-margin:16px;
+}
+:where(a,button,select,textarea,input,summary,[tabindex]) { scroll-margin-block:14px }
+button,select,input,textarea { font:inherit; color:var(--ink); min-width:0 }
+:where(input:not([type=range],[type=checkbox],[type=radio],[type=file],[type=color]),select,textarea) {
+  background:var(--card); border:1px solid var(--line-2); border-radius:var(--radius-sm);
+  padding:8px 11px; min-height:38px; max-width:100%; font-size:14px;
+}
+textarea { resize:vertical; line-height:1.6 }
+:where(input,textarea)::placeholder { color:var(--ink-3); opacity:1 }
+:where(input,select,textarea):user-invalid { border-color:var(--red) }
+:where(input,select,textarea):focus { border-color:var(--green-2) }
+input[type=checkbox],input[type=radio] { width:16px;height:16px;vertical-align:-3px;accent-color:var(--green) }
+:where(select,button,summary,label:has(input[type=checkbox]),input[type=range],input[type=checkbox]) { cursor:pointer }
+button:disabled,select:disabled,input:disabled { cursor:not-allowed; opacity:.56 }
+:where(button,.btn):not(:disabled):active { transform:scale(.985) }
+::selection { color:var(--ink); background:var(--green-soft) }
+:where(code,pre,kbd) { font-family:var(--font-mono); font-size:.93em; overflow-wrap:anywhere }
+:where(progress) { accent-color:var(--green); max-width:100%; height:8px }
+:where(table) { font-variant-numeric:tabular-nums; border-collapse:collapse }
+:where(th,td) { border-bottom:1px solid var(--line); text-align:start; padding:9px 12px }
+:where(th) { background:var(--subtle); color:var(--ink-2) }
+:where(summary) { color:var(--green); font-weight:550 }
+:where(dialog) { color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:var(--radius-panel); box-shadow:var(--floating); max-width:min(640px,92vw); max-height:90dvh; overflow:auto }
+dialog::backdrop { background:var(--scrim) }
+.glyph { flex:none; display:inline-block; vertical-align:middle; pointer-events:none }
+.ui-ready body,.ui-ready .academy-rail { transition:background-color var(--motion) var(--ease),color var(--press) linear }
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; scroll-behavior:auto!important }
+}

@@ -1,0 +1,106 @@
+/* Stable reading rail. No primary page relies on the collapsed state. */
+.academy-app { --rail-w:220px; margin:0; padding-left:var(--rail-w); min-height:100dvh; display:flex; flex-direction:column }
+:root[data-nav=narrow] .academy-app { --rail-w:72px }
+.academy-app:has(.rv-workbench), .academy-app[data-route=agent] { min-height:100dvh }
+.ui-ready .academy-app { transition:padding-left 200ms var(--ease),background-color var(--motion) var(--ease) }
+#skip-navigation { position:fixed; top:6px; left:8px; transform:translateY(-170%); z-index:300; background:var(--card); color:var(--green); padding:9px 18px; border:0; border-radius:6px }
+#skip-navigation:focus { transform:none }
+.academy-rail { display:flex; flex-direction:column; position:fixed; z-index:52; inset:0 auto 0 0; width:var(--rail-w);
+  padding:0 14px 18px; background:var(--rail); border-right:1px solid var(--line); color:var(--rail-ink);
+  overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; white-space:nowrap }
+.ui-ready .academy-rail { transition:width 200ms var(--ease),background-color var(--motion) var(--ease) }
+.academy-brand { display:flex; align-items:center; min-height:94px; padding:0 8px; gap:11px; color:var(--green) }
+.academy-brand img { flex:none }
+.academy-brand span { font:600 21px/1.12 var(--book); letter-spacing:-.6px }
+.academy-brand small { display:block; margin-top:5px; color:var(--rail-dim); font:500 11px/1.35 var(--font); letter-spacing:.2em }
+.rail-group { display:grid; gap:3px }
+.rail-group+.rail-group { margin-top:clamp(14px,2.55vh,30px) }
+.rail-eyebrow { padding:0 14px 6px; color:var(--rail-dim); font-size:12px; letter-spacing:.14em }
+.academy-rail .nav a, .rail-tail button {
+  display:flex; align-items:center; width:100%; min-height:42px; padding:8px 13px; gap:13px;
+  background:transparent; color:inherit; font-size:14px; font-weight:500; line-height:1.3;
+  border:0; border-radius:8px; text-decoration:none; transition:color var(--press),background-color var(--press);
+}
+.academy-rail .nav a:hover,.rail-tail button:hover { color:var(--green); background:color-mix(in srgb,var(--green) 9%,transparent) }
+.academy-rail .nav a.active { color:var(--rail-active); background:var(--rail-on); font-weight:650 }
+.academy-rail :is(a,button):focus-visible { outline-offset:-2px }
+.academy-rail .nav a.active:focus-visible { outline-color:var(--rail-active) }
+.rail-tail { margin-top:auto; padding-top:20px }
+.rail-tail button { font-size:13px; min-height:36px }
+.rail-tail button .glyph { width:18px; margin:0 1px }
+.who { display:flex; align-items:center; justify-content:space-between; gap:6px; margin:0 4px 9px;
+  padding:12px 8px; border-block:1px solid var(--line); font-size:12px; color:var(--rail-dim) }
+.who b,.who .pill { color:var(--green); font-size:13px; font-weight:600; background:none; padding:0 }
+.rail-tooltip { position:fixed; z-index:180; transform:translateY(-50%); color:var(--inverse-text); padding:5px 10px; font-size:13px;
+  background:var(--inverse); border-radius:6px; box-shadow:var(--shadow); pointer-events:none }
+:root[data-nav=narrow] .academy-rail { padding-inline:10px }
+:root[data-nav=narrow] .academy-rail :is(.rail-label,.who,.rail-eyebrow) { display:none }
+:root[data-nav=narrow] .academy-rail :is(a,button) { justify-content:center; padding-inline:0 }
+:root[data-nav=narrow] .rail-group+.rail-group { border-top:1px solid var(--line); padding-top:13px }
+.academy-app>.app { flex:1 0 auto; width:100%; max-width:1240px; min-width:0; padding:clamp(26px,4vh,46px) var(--gutter) 54px; margin-inline:auto }
+.academy-app>.app:focus { outline:none }
+.academy-app>.foot { width:calc(100% - 2 * var(--gutter)); max-width:calc(1240px - 2 * var(--gutter)); margin:0 auto; padding:15px 0 22px }
+.academy-app[data-route=agent] .foot { display:none }
+.academy-app h1 { font-size:clamp(24px,2.25vw,32px); font-weight:650; line-height:1.35; letter-spacing:.01em }
+.academy-app h2 { font-size:19px; line-height:1.45; font-weight:650 }
+.academy-app .app>section>.lead { font-size:15px; max-width:74ch; margin-bottom:22px }
+.academy-app .app>section>h1+ :is(.card,.learning-grid,.board-tools) { margin-top:22px }
+.academy-app .app>section>h1 ~ .card+.card { margin-top:16px }
+.academy-app .app>section>h1 ~ .card > .card { padding:16px 0; border:0; border-top:1px solid var(--line); border-radius:0; background:none; box-shadow:none }
+.academy-app :is(.card,.board-tools,.learning-grid,section,article,.field) { min-width:0 }
+.academy-app .app :where(p,summary,h1,h2,h3,h4,small,.muted) { overflow-wrap:anywhere }
+.btn.icon-only { min-width:34px; width:34px; min-height:34px; padding:0; flex:none; background:transparent; border-color:transparent; color:var(--ink-2) }
+.btn.icon-only:hover { background:var(--hover); color:var(--green) }
+.btn.danger { color:var(--red); border-color:color-mix(in srgb,var(--red) 36%,var(--line)) }
+.btn.danger:hover { background:var(--red-soft); color:var(--red) }
+.btn[aria-pressed=true]:not(.primary) { background:var(--green-soft); color:var(--green); border-color:var(--green-2) }
+.btn[aria-busy=true] { cursor:progress }
+.btn .glyph { width:17px; height:17px }
+.rail-tail .coach-toggle { color:var(--green); font-weight:600 }
+.rail-tail .coach-toggle[aria-expanded=true] { background:var(--green-soft) }
+@media(min-height:826px) and (max-height:900px) {
+  .academy-app:has(.rail-tail .coach-toggle:not([hidden])) .rail-group+.rail-group { margin-top:14px }
+  .academy-app .rail-tail { padding-top:10px }
+}
+.empty { color:var(--ink-2); border-radius:var(--radius); background:var(--subtle); padding:24px }
+.academy-app .app[aria-busy=true]:empty::before { content:"正在载入…"; color:var(--ink-3); display:block; padding:18px 0; border-bottom:1px solid var(--line) }
+.ui-loading { padding:24px; color:var(--ink-3) }
+.ui-loading::after { content:""; display:block; margin-top:14px; width:min(27em,80%); height:11px; border-radius:4px; background:var(--line); animation:breath 1.4s ease-in-out infinite alternate }
+@keyframes breath { from { opacity:.55 } to { opacity:1 } }
+.failure { color:var(--ink); padding:22px 24px; border-left:3px solid var(--red); background:var(--red-soft); border-radius:6px; overflow-wrap:anywhere }
+.failure details { margin:8px 0 16px; color:var(--ink-2) }
+.failure summary { color:var(--red) }
+.failure p { max-width:75ch }
+@media(max-height:825px) {
+  .academy-brand { min-height:74px }
+  .rail-group+.rail-group { margin-top:13px }
+  .rail-eyebrow { padding-bottom:2px; font-size:11px }
+  .academy-rail .nav a { min-height:36px; padding-block:7px }
+  .rail-tail { padding-top:12px }
+  .rail-tail .who { padding-block:8px; margin-bottom:5px }
+  .academy-rail { padding-bottom:10px }
+  .rail-group { gap:2px }
+}
+@media(max-height:720px) {
+  .academy-brand { min-height:63px }
+  .academy-rail .nav a { min-height:32px; padding-block:5px }
+  .rail-tail button { min-height:30px; padding-block:4px }
+  .rail-group+.rail-group { margin-top:8px }
+  .rail-tail { padding-top:8px }
+  .rail-tail .who { padding-block:5px }
+}
+@media(max-width:1190px) {
+  .academy-app { --rail-w:184px; --gutter:24px }
+  .academy-rail { padding-inline:10px }
+  .academy-brand { gap:7px; padding:0 2px }
+  .academy-brand span { font-size:18px }
+  .academy-brand img { width:34px; height:34px }
+  .academy-rail .nav a { gap:10px }
+}
+@media(max-width:910px) {
+  :root .academy-app { --rail-w:64px; --gutter:16px }
+  .academy-rail { padding-inline:9px }
+  .academy-rail :is(.rail-label,.who,.rail-eyebrow,#nav-toggle) { display:none }
+  .academy-rail :is(a,button) { justify-content:center; padding-inline:0 }
+  .rail-group+.rail-group { border-top:1px solid var(--line); padding-top:10px }
+}

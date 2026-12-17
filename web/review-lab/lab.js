@@ -135,15 +135,19 @@ async function loadSelection(preserve=false){
   if(!preserve){state.manual=false;state.chosen.clear();$('note').value='';state.line=null;state.result=null;state.comparisons={};$('preview').textContent='正在读取所选深度的缓存…';$('concepts').textContent='';$('lines').textContent='正在读取…';board.setFen(current().fen);$('fen').textContent=current().fen;$('board-caption').textContent='实战走子之前的局面';}
   $('position-title').textContent=`${current().move_no}${current().side==='white'?'.':'…'} ${current().san} · D${depth}`;
   if(!preserve)ReviewEvidence.update(current().fen,current().side,'实战走子之前的局面');
-  const loaded=await Promise.all(state.game.depths.map(async d=>{try{return [d,await api(`/api/result/${ply}/${d}`)];}catch(e){if(!/尚未计算/.test(e.message))message(e.message);return [d,null];}}));
+  // Only request cache entries the lab actually has; the service signals an
+  // uncomputed depth with a 404. The next poll picks up newer results.
+  const loaded=await Promise.all(state.game.depths.map(async d=>{
+    if(state.available&&!state.available.some(r=>r.ply===ply&&r.depth===d))return [d,null];
+    try{return [d,await api(`/api/result/${ply}/${d}`)];}catch(e){if(!/尚未计算/.test(e.message))message(e.message);return [d,null];}}));
   if(token!==state.token)return;state.comparisons=Object.fromEntries(loaded);state.result=state.comparisons[depth];
   if(!preserve){const note=await api(`/api/notes/${ply}/${depth}`);if(token!==state.token)return;$('note').value=note.text||'';if(note.chosen&&JSON.stringify(note.config)===JSON.stringify(cfg())&&note.policy===$('policy').value){state.manual=true;state.chosen=new Set(note.chosen);}}
   $('raw').textContent=state.result?JSON.stringify(state.result,null,2):'尚未计算';renderBench();renderConcepts();renderLines();
 }
-async function poll(){try{
-  const s=await api('/api/status'),done=s.results.filter(r=>r.complete).length;$('overall').textContent=`${done} / ${s.target} 个局面×深度已完整计算`;
-  $('progress').innerHTML=state.game.depths.map(d=>{const p=s.progress.find(p=>p.depth===d),n=s.results.filter(r=>r.depth===d&&r.complete).length,searches=s.searches.find(x=>x.depth===d)?.count||0;const names={starting:'准备中',running:'计算中',complete:'已完成',paused:'已暂停',error:'发生错误',interrupted:'已中断'};return `<div class="progress-card"><strong>深度 ${d} · ${names[p?.status]||'未启动'}</strong><progress max="70" value="${n}"></progress>${n}/${state.game.moves.length} 局面 · ${searches}个搜索缓存<br>${esc(p?.message||'等待启动')}${p?.ply?` · 第${p.ply}半回合`:''}${p?.search_started&&p.status==='running'?`<br>当前单次搜索 ${Math.max(0,Math.floor(Date.now()/1000-p.search_started))} 秒 · MultiPV ${p.multipv}`:''}</div>`;}).join('');
-  const stamp=JSON.stringify(s.results.filter(r=>r.ply===+$('ply').value));if(state.stamp!==stamp){state.stamp=stamp;await loadSelection(true);}
+async function poll(initial=false){try{
+  const s=await api('/api/status'),done=s.results.filter(r=>r.complete).length;state.available=s.results;$('overall').textContent=`${done} / ${s.target} 个局面×深度已完整计算`;
+  $('progress').innerHTML=state.game.depths.map(d=>{const p=s.progress.find(p=>p.depth===d),n=s.results.filter(r=>r.depth===d&&r.complete).length,searches=s.searches.find(x=>x.depth===d)?.count||0;const names={starting:'准备中',running:'计算中',complete:'已完成',paused:'已暂停',error:'发生错误',interrupted:'已中断'};return `<div class="progress-card"><strong>深度 ${d} · ${names[p?.status]||'未启动'}</strong><progress max="${state.game.moves.length}" value="${n}"></progress>${n}/${state.game.moves.length} 局面 · ${searches}个搜索缓存<br>${esc(p?.message||'等待启动')}${p?.ply?` · 第${p.ply}半回合`:''}${p?.search_started&&p.status==='running'?`<br>当前单次搜索 ${Math.max(0,Math.floor(Date.now()/1000-p.search_started))} 秒 · MultiPV ${p.multipv}`:''}</div>`;}).join('');
+  const stamp=JSON.stringify(s.results.filter(r=>r.ply===+$('ply').value));if(initial||state.stamp!==stamp){state.stamp=stamp;await loadSelection(!initial);}
 }catch(e){message(e.message);}setTimeout(poll,5000);}
 async function boot(){try{
   const featureFen = new URLSearchParams(location.search).get('featureFen');
@@ -166,7 +170,7 @@ async function boot(){try{
   $('turning-point-shows').innerHTML=state.game.moves.filter(m=>m.turning).map(m=>`<div class="turning-show"><span>${m.move_no}${m.side==='white'?'.':'…'} ${esc(m.san)}</span><button data-show-ply="${m.ply}" aria-label="显示 ${m.move_no}.${esc(m.san)} 的静态特征">显示</button></div>`).join('');
   $('turning-point-shows').querySelectorAll('[data-show-ply]').forEach(btn=>btn.onclick=async()=>{$('ply').value=btn.dataset.showPly;await loadSelection();ReviewEvidence.show();});
   $('ply').value=state.game.moves.filter(m=>m.turning).at(-1)?.ply||1;
-  await loadSelection();poll();
+  await poll(true);
 }catch(e){message(e.message);}}
 $('ply').onchange=()=>loadSelection().catch(e=>message(e.message));$('depth').onchange=$('ply').onchange;
 for(const id of ['scheme','rounds','followup','start-round','policy'])$(id).addEventListener('change',()=>{state.manual=false;$('round-value').textContent=$('rounds').value;renderBench();renderConcepts();renderLines();if(state.line)setFrame(state.line,state.frame);});
@@ -176,4 +180,20 @@ $('pause').onclick=async()=>{try{const r=await api('/api/pause',{method:'POST'})
 $('home').onclick=()=>{if(state.line)setFrame(state.line,0);};$('prev').onclick=()=>{if(state.line)setFrame(state.line,state.frame-1);};$('next').onclick=()=>{if(state.line)setFrame(state.line,state.frame+1);};$('flip').onclick=()=>{board.setOrientation(board.orientation==='white'?'black':'white');ReviewEvidence.redraw();};
 $('save-note').onclick=async()=>{try{await api(`/api/notes/${$('ply').value}/${$('depth').value}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({payload:{evidence:ReviewEvidence.snapshot(),text:$('note').value,chosen:[...state.chosen],config:cfg(),policy:$('policy').value,preview:$('preview').textContent,saved:new Date().toISOString()}})});message('勾选、规则和测试记录已保存到独立测试数据库。');}catch(e){message(e.message);}};
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({game:state.game,ply:+$('ply').value,depth:+$('depth').value,config:cfg(),policy:$('policy').value,chosen:[...state.chosen],preview:$('preview').textContent,note:$('note').value,evidence:ReviewEvidence.snapshot(),comparisons:state.comparisons},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`review-lab-ply${$('ply').value}-D${$('depth').value}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
-boot();
+if(location.pathname.startsWith('/static/')&&!new URLSearchParams(location.search).has('featureFen')){
+  // This tool has its own server and cache. Main serves the page for the featureFen viewer only.
+  const main=document.querySelector("main"),notice=document.createElement("section");
+  notice.className='lab-welcome';main.hidden=true;
+  const title=document.createElement('h2'),reason=document.createElement('p'),start=document.createElement('code');
+  title.textContent='实验室需要独立服务';
+  reason.textContent='常规棋局分析请返回对局复盘。源码版如需多深度实验，先保存一盘复盘，再从项目目录启动服务，打开它的首页。';
+  start.textContent='python scripts/review_lab.py --port 8770';
+  const back=document.createElement('a');back.href='/#/review';back.className='btn';back.textContent='返回对局复盘';
+  const connect=document.createElement('button');connect.textContent="连接当前实验室服务";connect.className='secondary';
+  const actions=document.createElement('div');actions.className='actions';actions.append(back,connect);
+  notice.append(title,reason,start,actions);main.before(notice);
+  $('game-title').textContent='独立实验工具';
+  const buttons=[...document.querySelectorAll('header button:not(#theme-toggle)')];
+  buttons.forEach(b=>b.hidden=true);
+  connect.onclick=()=>{notice.remove();main.hidden=false;buttons.forEach(b=>b.hidden=false);boot()};
+}else boot();

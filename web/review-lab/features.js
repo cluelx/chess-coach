@@ -12,13 +12,13 @@ window.createReviewEvidence = (root = document, options = {}) => {
   function accepts(f){return $('feature-type').value==='all'?$('feature-aux').checked||f.highlight:$('feature-type').value===f.type;}
   function visible(){const r=rule();if(!r||r.visualization_status!=='ready')return[];return ['white','black'].filter(s=>$('feature-side').value==='both'||$('feature-side').value===s).flatMap(s=>r[s].features.filter(accepts));}
   function draw(){
-    if(!board || !active())return;board.setMarks([]);board.setArrows([]);
+    if(!board || !active())return;
+    board.inspectSquare=inspectSquare;board.setMarks([]);board.setArrows([]);
     const ns='http://www.w3.org/2000/svg',point=s=>{let f=s.charCodeAt(0)-97,r=+s[1]-1;if(board.orientation!=='white'){f=7-f;r=7-r;}return[(f+.5)*12.5,(7-r+.5)*12.5];};
     const add=(tag,attrs)=>{const n=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);board.arrowSvg.append(n);};
     for(const m of markers){const[x,y]=point(m.square),white=m.side==='white',stroke=white?'#1d66b8':'#bc6d09';add(white?'circle':'rect',white?{cx:x,cy:y,r:5.1,fill:'none',stroke,'stroke-width':.85}:{x:x-5.1,y:y-5.1,width:10.2,height:10.2,rx:1.1,fill:'none',stroke,'stroke-width':.85});}
     if(square){const[x,y]=point(square);add('circle',{cx:x,cy:y,r:3,fill:'none',stroke:'#8d3e98','stroke-width':.7});}
     for(const a of overlay){if(a.source===a.target)continue;const[x1,y1]=point(a.source),[x2,y2]=point(a.target),angle=Math.atan2(y2-y1,x2-x1),protect=a.type==='protect',stroke=protect?'#326cc1':'#bd3e49';add('line',{x1,y1,x2:x2-Math.cos(angle)*2.5,y2:y2-Math.sin(angle)*2.5,stroke,'stroke-width':1,'stroke-dasharray':protect?'2 1':'none'});add('polygon',{points:[[x2,y2],[x2-Math.cos(angle-.45)*2.5,y2-Math.sin(angle-.45)*2.5],[x2-Math.cos(angle+.45)*2.5,y2-Math.sin(angle+.45)*2.5]].map(p=>p.join(',')).join(' '),fill:stroke});}
-    board.squares.forEach(n=>n.onclick=()=>inspectSquare(n.dataset.sq));
   }
   function use(features,allRelations=false){
     square=null;markers=features.flatMap(f=>f.squares.map(square=>({square,side:f.side})));
@@ -72,7 +72,7 @@ $('feature-detail').innerHTML='';
     fen=position;color=perspective;caption=description;const current=++token;payload=null;selected=null;markers=[];overlay=[];square=null;
     board.setFen(position);draw();$('feature-status').textContent='正在读取21项静态特征…';$('feature-items').innerHTML='';$('feature-detail').innerHTML='';$('feature-raw').textContent='';$('feature-text').textContent='';$('feature-square-info').textContent='';$('feature-board-status').textContent=description;
     if(callback)callback(position,description);
-    try{const p=await request(position);if(current!==token||!active())return;payload=p;console.log('[复盘静态特征返回]',p);render();}catch(e){if(current===token&&active())$('feature-status').textContent=e.message;}
+    try{const p=await request(position);if(current!==token||!active())return;payload=p;render();}catch(e){if(current===token&&active())$('feature-status').textContent=e.message;}
   }
   return{
     init(b,library,tr,onShow){board=b;translate=tr;callback=onShow;names=library.map(r=>r.name);$('feature-rule').innerHTML=library.map((r,i)=> options.allowedNames && !options.allowedNames.includes(r.name) ? '' : `<option value="${i+1}">${i+1}. ${esc(labels[i+1]||tr(r.name))}${[8,14,17,18,23,24,25,28,30].includes(i+1)?'〔尚未可视化〕':''}</option>`).join('');$('feature-rule').value=options.allowedNames ? String(library.findIndex(r=>options.allowedNames.includes(r.name))+1) : '3';
@@ -81,7 +81,7 @@ $('feature-detail').innerHTML='';
       $('feature-show').onclick=()=>{if(fen)update(fen,color,caption);};$('feature-show-all').onclick=()=>{if(payload){selected=null;use(visible());$('feature-detail').innerHTML='';}};
       $('feature-show-relations').onclick=()=>{if(payload)use(visible(),true);};
     },update,
-    dispose(){disposed=true;token++;if(board){board.setMarks([]);board.setArrows([]);board.render();}},
+    dispose(){disposed=true;token++;if(board?.inspectSquare===inspectSquare){board.inspectSquare=null;board.setMarks([]);board.setArrows([]);}},
     choose(name,position,perspective,description){const id=names.indexOf(name)+1;if(id)$('feature-rule').value=String(id);update(position,perspective,description);$('evidence-panel').scrollIntoView({block:'start',behavior:'smooth'});},
     show(){ $('evidence-panel').scrollIntoView({block:'start',behavior:'smooth'}); },
     redraw:draw,

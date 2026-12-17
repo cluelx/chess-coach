@@ -1,0 +1,81 @@
+/* The daily spread: real position on the left, action and learning record on the right. */
+.academy-app[data-route=home]>.app { max-width:1330px; padding-bottom:32px }
+.desk-heading { display:flex; align-items:baseline; justify-content:space-between; margin:0 0 clamp(18px,2.8vh,32px); gap:12px }
+.desk-heading h1 { margin:0; font-family:var(--book); font-size:31px; font-weight:700 }
+.desk-date { color:var(--ink-3); font-size:14px; font-weight:500 }
+.desk-spread { display:grid; grid-template-columns:minmax(0,min(49%,max(390px,100dvh - 338px),610px)) minmax(0,1fr); gap:clamp(28px,4.35vw,78px); align-items:center }
+.desk-position { display:grid; place-content:stretch; aspect-ratio:1; min-width:0; position:relative; border-radius:8px }
+.desk-position:not(.board-wrap) { background:var(--subtle); display:flex; flex-direction:column; justify-content:center; align-items:center; color:var(--ink-3); gap:12px; padding:12px }
+.desk-position.pending::after { content:"正在读入棋盘…"; font-size:14px }
+.desk-position .board { box-shadow:0 0 0 1px rgb(30 49 42 / .12),0 5px 14px rgb(32 53 40 / .05) }
+.desk-caption { display:flex; align-items:center; gap:5px; margin-top:10px; color:var(--ink-3); font-size:13px; font-variant-numeric:tabular-nums }
+.desk-caption>span:first-child { flex:auto }
+.desk-caption .icon-only { width:30px; min-width:30px; min-height:30px; border-color:var(--line); background:var(--card) }
+.desk-count { text-align:center; min-width:44px; font-family:var(--font-mono) }
+.desk-notes { display:flex; flex-direction:column; justify-content:space-between; min-width:0; align-self:stretch; padding-block:clamp(2px,1.7vh,22px) 12px }
+.desk-feature { padding-bottom:22px }
+.desk-bookmark { color:var(--green-2); display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; letter-spacing:.045em }
+.desk-bookmark .glyph { width:19px; color:var(--brass) }
+.desk-feature h2 { margin:13px 0 8px; font:700 clamp(31px,2.7vw,44px)/1.35 var(--book); letter-spacing:.02em }
+.desk-detail { font-size:14px; color:var(--ink-3); margin-bottom:8px; white-space:pre-wrap }
+.desk-reason { color:var(--ink-2); margin:0; font-size:15px }
+.desk-actions { display:flex; align-items:center; flex-wrap:wrap; gap:22px; margin-top:21px }
+.desk-start { min-height:46px; padding:10px 22px; gap:18px; font-size:15px; border-radius:8px }
+.desk-start .glyph { width:20px;height:20px }
+.desk-text-link,.desk-plan { color:var(--green); font-size:14px; font-weight:550 }
+.desk-text-link:hover,.desk-plan:hover { text-decoration:underline; text-underline-offset:4px }
+.desk-progress { border-block:1px solid var(--line); padding-block:clamp(14px,2.25vh,25px); margin-bottom:14px }
+.desk-progress-title,.desk-plan { display:flex; align-items:center; justify-content:space-between; gap:4px }
+.desk-progress-title h3 { margin:0;font-size:15px; font-weight:600 }
+.desk-plan { font-size:13px }
+.desk-plan .glyph,.desk-link>.glyph:last-child { width:15px; height:15px }
+.desk-numbers { display:grid; grid-template-columns:repeat(3,1fr); margin-top:15px; gap:10px }
+.desk-numbers span { display:block; color:var(--ink-3); font-size:13px }
+.desk-numbers b { font:600 27px/1.35 var(--font); font-variant-numeric:tabular-nums }
+.desk-numbers small { color:var(--ink-3); font-size:12px }
+.desk-goal:not(:empty) { margin-top:16px; display:flex; gap:12px; color:var(--ink-2); font-size:13px; align-items:center }
+.desk-goal :first-child { max-width:55%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.desk-goal progress { flex:1; min-width:32px }
+.desk-resume { display:grid; gap:3px }
+.desk-link { display:flex; gap:15px; align-items:center; padding:12px 9px; margin-inline:-9px; border-radius:8px; color:var(--green) }
+.desk-link:hover { background:var(--hover) }
+.desk-link>.glyph:first-child { width:23px; height:23px }
+.desk-link span { flex:auto; min-width:0 }
+.desk-link strong { display:block; font-size:15px; color:var(--ink); font-weight:580 }
+.desk-link small { display:block; font-size:13px; color:var(--ink-3); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.desk-link>.glyph:last-child { color:var(--ink-3) }
+.desk-paths { border-top:1px solid var(--line); margin-top:18px; padding-block:14px; display:flex; gap:6px; justify-content:space-between; flex-wrap:wrap }
+.desk-paths a { display:flex; gap:9px; align-items:center; padding:7px 10px; font-size:14px; color:var(--ink-2); border-radius:6px }
+.desk-paths a:hover { background:var(--hover); color:var(--green) }
+.desk-paths .glyph { color:var(--green-2); width:18px; height:18px }
+.desk-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; align-items:start }
+.desk-levels { background:var(--card); border:1px solid var(--line); border-radius:var(--radius) }
+.desk-levels summary { padding:13px 16px; color:var(--ink-2); font-size:13px; display:flex; align-items:center; gap:10px; list-style:none }
+.desk-levels summary span { margin-right:auto; font-weight:400; color:var(--ink-3) }
+.desk-levels .glyph { width:14px; height:14px }
+.desk-levels[open] .glyph { transform:rotate(90deg) }
+.desk-choices { display:grid; gap:5px; padding:0 8px 8px }
+.desk-level { display:grid; text-align:left; grid-template-columns:1fr max-content; gap:2px 10px; border:0; padding:10px 12px; background:none; border-radius:7px; color:var(--ink-2); font-size:13px }
+.desk-level b { color:var(--green); font-size:15px }
+.desk-level small { font-size:12px; color:var(--ink-3) }
+.desk-level span { grid-column:1/-1 }
+.desk-level:hover { background:var(--hover) }
+.desk-level[aria-pressed=true] { background:var(--green-soft); box-shadow:inset 3px 0 var(--green) }
+@media(max-height:800px) {
+  .desk-notes { padding-top:0 }
+  .desk-feature { padding-bottom:12px }
+  .desk-feature h2 { margin-block:8px 4px }
+  .desk-actions { margin-top:12px }
+  .desk-numbers { margin-top:8px }
+  .desk-link { padding-block:8px }
+  .desk-progress { margin-bottom:6px }
+}
+@media(max-width:850px) {
+  .desk-spread { gap:20px }
+  .desk-feature h2 { font-size:25px }
+  .desk-controls { grid-template-columns:minmax(0,1fr) }
+}
+@media(max-width:730px) {
+  .desk-spread { grid-template-columns:minmax(0,1fr) }
+  .desk-board { max-width:420px; width:100%; margin:auto }
+}

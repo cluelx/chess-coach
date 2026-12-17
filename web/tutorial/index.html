@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>教程页 · 字幕与棋谱对齐 | chess-coach</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="/static/tutorial/page.css?v=20261215">
+<link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
+<script src="/static/academy/ui.js?v=2"></script>
+<link rel="stylesheet" href="/static/tutorial/page.css?v=2">
 </head>
-<body>
+<body class="tutorial-view">
 <header>
   <div>
-    <span class="eyebrow">CHESS COACH / 教程页 · 字幕与棋谱确定性对齐</span>
+    <a class="eyebrow return-workbench" href="/#/video"><img src="/static/favicon.svg?v=2" alt="" width="24" height="24"> 视频工作台 <span aria-hidden="true">/</span> 交互教程</a>
     <h1 id="title">教程页</h1>
-    <p id="subtitle" class="muted"></p>
+    <p id="lecture-meta" class="muted"></p>
   </div>
   <div class="actions">
+    <button id="theme-toggle" class="btn secondary" type="button" aria-label="切换主题">切换主题</button>
     <a id="tutorial-library" class="btn secondary" href="/#/favorites">收藏与课程</a>
     <button id="tutorial-favorite" type="button" class="btn secondary" disabled>收藏教程</button>
     <a id="video-link" class="btn" href="#" target="_blank" rel="noopener">打开原视频</a>
@@ -26,7 +28,10 @@
   </div>
 </header>
 
-<section class="panel stats" id="stats"></section>
+<details class="lecture-details">
+  <summary>识谱质量与筛选 <span id="quality-summary" class="muted"></span></summary>
+  <p id="subtitle" class="muted"></p>
+  <section class="panel stats" id="stats" aria-label="识谱统计"></section>
 
 <section class="panel filters">
   <div class="section-head">
@@ -37,6 +42,8 @@
   <div class="filter-row" id="filter-issues"></div>
   <p class="muted" id="filter-note"></p>
 </section>
+
+</details>
 
 <main>
   <section class="panel board-panel">
@@ -51,16 +58,17 @@
   <section class="panel tree-panel">
     <div class="section-head"><h2>棋谱树</h2><span id="tree-meta" class="muted"></span></div>
     <div class="tree-tabs" id="tree-tabs"></div>
-    <div class="tree-scroll" id="tree-scroll"><div id="tree-host"></div></div>
-    <p class="muted legend">蓝色节点＝同一局面在视频里出现多次（点击信息区的出现时刻可跳转）。琥珀色＝带待复核标签。虚线为变例分支。树来自解析产物原样保留，含孤立子树与推断着法。</p>
+    <div class="tree-scroll" id="tree-scroll" tabindex="0" role="region" aria-label="可左右滚动的棋谱树"><div id="tree-host"></div></div>
+    <p class="muted legend">左右滚动浏览棋谱。蓝色节点＝同一局面在视频里出现多次（点击信息区的出现时刻可跳转）。琥珀色＝带待复核标签。虚线为变例分支。树来自解析产物原样保留，含孤立子树与推断着法。</p>
   </section>
 
   <section class="panel narration-panel">
+    <div id="player"></div>
     <div class="section-head">
-      <h2>讲解字幕流</h2>
+      <h2>讲解字幕</h2>
       <label class="chk"><input type="checkbox" id="only-positions">只看有局面的段落</label>
     </div>
-    <p class="muted" id="narration-note"></p>
+    <details class="caption-note"><summary>字幕与局面对齐说明</summary><p class="muted" id="narration-note"></p></details>
     <div class="narration" id="narration"></div>
   </section>
 </main>
@@ -71,13 +79,13 @@
 </details>
 
 <script src="/static/vendor/chess.min.js"></script>
-<script src="/static/js/board.js"></script>
+<script src="/static/js/board.js?v=2"></script>
 <script src="/static/tutorial/variation-tree.js?v=20261215"></script>
-<script src="/static/tutorial/editor.js?v=20261215"></script>
+<script src="/static/tutorial/editor.js?v=2"></script>
 <!-- Page data is inlined by the server (src/tutorial_page.render_page): no client-side fetch,
      no model-generated markup. -->
 <script type="application/json" id="window.TUTORIAL_DATA">__TUTORIAL_DATA__</script>
 <script type="application/json" id="window.TUTORIAL_META">__TUTORIAL_META__</script>
-<script src="/static/tutorial/page.js?v=1.1.3"></script>
+<script src="/static/tutorial/page.js?v=2"></script>
 </body>
 </html>

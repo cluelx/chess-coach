@@ -312,6 +312,7 @@
 
   function syncMasterToggle() {
     const master = $('show-issues');
+    master.disabled = issueTypes.length === 0;
     master.checked = issueTypes.length > 0 && filter.issues.size === issueTypes.length;
     master.indeterminate = filter.issues.size > 0 && filter.issues.size < issueTypes.length;
   }
@@ -327,6 +328,11 @@
     $('title').textContent = DATA.video.title || '教程页';
     const t = DATA.video.transcript || {};
     const scope = DATA.stats.scope || {};
+    const sourceLabel = DATA.video.platform === 'local' ? '本地视频' : (DATA.video.platform || '视频');
+    $('lecture-meta').textContent = [
+      sourceLabel, fmt(DATA.video.duration_s), DATA.video.transcript_segments + ' 段字幕',
+      (scope.trees_total || DATA.tree_order.length) + ' 棵棋谱树',
+    ].join('  ·  ');
     $('subtitle').textContent = `${DATA.video.platform} · ${DATA.video.video_id} · `
       + `原片 ${fmt(DATA.video.duration_s)} · 字幕 ${DATA.video.transcript_segments} 段（${t.source || '?'} ${t.model || '?'}） · `
       + `棋谱树 ${scope.trees_total || DATA.tree_order.length} 棵（入选 ${scope.trees_selected || DATA.selected_trees.length} · `
@@ -342,6 +348,12 @@
     const rs = s.root_sanity || {};
     const fs = s.flip_sanity || {};
     const scope = s.scope || {};
+    $('quality-summary').textContent = [
+      '显示 ' + visiblePositions().length + ' 个局面',
+      '问题节点 ' + (s.nodes_with_issues || 0),
+      '孤立子树局面 ' + (scope.occurrences_excluded || 0),
+      '人工修正 ' + store.size,
+    ].join('  ·  ');
     const items = [
       ['对齐局面', `${visiblePositions().length} 显示 / ${s.accepted} 接受`],
       ['孤立子树局面', `${scope.occurrences_excluded || 0}（待修正）`],
@@ -356,7 +368,7 @@
       ['人工修正', store.size],
     ];
     $('stats').innerHTML = '<dl>' + items.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('') + '</dl>'
-      + `<p class="muted note">方法：${DATA.method}。所有局面均来自解析产物的画面时间戳，页面不新增任何棋步；人工修正只写入覆盖层，不改写解析产物。</p>`;
+      + `<p class="muted note">方法：${safeText(DATA.method)}。所有局面均来自解析产物的画面时间戳，页面不新增任何棋步；人工修正只写入覆盖层，不改写解析产物。</p>`;
   }
 
   function renderNotes() {
@@ -726,7 +738,7 @@
 
   /* ----------------------------------- bootstrap -------------------------------------- */
 
-  board = new Board($('board'), { pieceBase: '/static/vendor/pieces/', interactive: false });
+  board = new Board($('board'), { pieceBase: Board.pieceBase(), interactive: false });
   store = TE.CorrectionStore({
     media_sha256: DATA.video.sha256 || null,
     graph_revision: DATA.graph_revision || null,
@@ -738,7 +750,7 @@
   }catch{/* Export is still available without local storage. */}
   editor = TE.BoardEditor({
     host: $('editor-host'),
-    pieceBase: '/static/vendor/pieces/',
+    pieceBase: Board.pieceBase(),
     orientation: () => board.orientation,
     effectiveFen,
     subtree: subtreeOf,
@@ -766,7 +778,7 @@
     const history=[];for(let id=String(activeNode);nodes[id]?.parent_id;id=nodes[id].parent_id)history.unshift(nodes[id].uci);
     sessionStorage.setItem('cc-analysis-source',JSON.stringify({source:{type:'tree',tree:{root_id:original.root,nodes},selected_history:history},orientation:board.orientation,
       return_context:{route:location.href,label:'返回视频棋谱',source_id:String(activeNode)}}));
-    sessionStorage.setItem('cc-tutorial-return',JSON.stringify({tree:activeTree,node:activeNode,orientation:board.orientation}));
+    sessionStorage.setItem('cc-tutorial-return',JSON.stringify({page:location.pathname,tree:activeTree,node:activeNode,orientation:board.orientation}));
     location.href='/#/analysis';
   };
   $('edit-toggle').onclick = toggleEditor;
@@ -784,7 +796,7 @@
     showNode(activeNode, null);
     updateNav();
   }
-  try{const restore=JSON.parse(sessionStorage.getItem('cc-tutorial-return')||'null');if(restore&&DATA.trees[restore.tree]?.nodes[restore.node]){activeTree=restore.tree;activeNode=restore.node;showNode(activeNode,null);board.setOrientation(restore.orientation);}}catch{}
+  try{const restore=JSON.parse(sessionStorage.getItem('cc-tutorial-return')||'null');if(restore?.page===location.pathname&&DATA.trees[restore.tree]?.nodes[restore.node]){activeTree=restore.tree;activeNode=restore.node;showNode(activeNode,null);board.setOrientation(restore.orientation);}}catch{}
   refreshAll();
   const deepLink=new URLSearchParams(location.search),requestedTime=Number(deepLink.get('t'));
   const requestedTree=deepLink.get('tree'),requestedNode=deepLink.get('node');
@@ -799,11 +811,11 @@
   }
   const intakeId=META?.intake_id;
   if(META?.local_media !== false && /^[a-f0-9]{24}$/.test(intakeId||'')){
-    const media=document.createElement('video');media.controls=true;media.preload='none';media.style.cssText='width:100%;max-height:380px;margin:12px 0;background:#162019';
+    const media=document.createElement('video');media.controls=true;media.preload='metadata';media.setAttribute('aria-label','本地视频');
     media.src='/tutorial/'+intakeId+'/media';
-    const hint=document.createElement('p');hint.textContent='本地视频播放与字幕、棋盘按已有时间锚点联动；待复核状态仍然保留。';
-    let mediaFailed=false;media.onerror=()=>{mediaFailed=true;hint.textContent='浏览器无法播放此媒体格式，请使用上方原视频链接。';};
-    $('subtitle').parentElement.append(media,hint);
+    const hint=document.createElement('p');hint.className='muted';hint.textContent='按时间联动棋盘与字幕，待复核标记保留。';
+    let mediaFailed=false;media.onerror=()=>{mediaFailed=true;hint.textContent=DATA.video.source_url?'浏览器无法播放此媒体格式，请使用上方原视频链接。':'浏览器无法播放此格式。可在原播放器查看视频，或继续阅读棋谱与字幕。';};
+    $('player').append(media,hint);
     if(deepLink.has('t')&&Number.isFinite(requestedTime)&&requestedTime>=0)media.addEventListener('loadedmetadata',()=>{media.currentTime=Math.min(requestedTime,Number.isFinite(media.duration)?media.duration:requestedTime);},{once:true});
     let previous=-1;
     media.addEventListener('timeupdate',()=>{

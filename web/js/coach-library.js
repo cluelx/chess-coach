@@ -10,7 +10,7 @@
   }
   function dialog(title,body,confirmTitle,read) {
     const d=el('dialog',null,'coach-plan study-dialog'),form=el('form');
-    form.method='dialog';
+    form.method='dialog';d.setAttribute('aria-label',title);
     const controls=el('div',null,'learning-actions');
     const ok=el('button',confirmTitle,'btn primary');ok.type='submit';ok.value='save';
     const cancel=button('取消',()=>d.close('cancel'),'btn');
@@ -127,6 +127,7 @@
           onChange(item.id);
         }catch(e){feedback.textContent=e.message;remove.disabled=false;}
       });
+      remove.classList.add('danger');
       if(item.kind!=='tutorial'||favorite)actions.append(remove);
       else actions.append(button('收藏教程',async()=>{
         try{await mark(item.id,'favorite');onChange(item.id);}
@@ -139,30 +140,49 @@
           try{await api('/api/learning-v5/resources/'+encodeURIComponent(item.id)+'?confirmed=true',{},'DELETE');notifyChange(item.id,'deleted');onChange(item.id);}
           catch(e){feedback.textContent=e.message;del.disabled=false;}
         });
-        actions.append(del);
+        del.classList.add('danger');actions.append(del);
       }
       container.append(actions,feedback);
-    }catch(e){status.textContent='资料加载失败：'+e.message;container.dataset.loaded='no';}
+    }catch(e){
+      status.textContent='资料加载失败：'+e.message;container.dataset.loaded='no';
+      container.replaceChildren(status,button('重新读取',()=>{container.replaceChildren();detailsFor(container,entry,states,onChange)}));
+    }
   }
   async function render(host,focusId) {
     const main=el('section',null,'coach-library');host.append(main);
     main.append(el('h1','收藏与课程'),el('p','保存的回答、课程和收藏的交互教程都在这里。','muted'));
     const nav=el('div',null,'learning-actions'),list=el('div'),status=statusNode();
+    const destinations=el('div',null,'reading-links');
+    destinations.append(a('教程目录','#/courses'),a('我的学习资源','#/learning-plan'));
+    main.querySelector('h1').after(destinations);
+    nav.classList.add('reading-tabs');nav.setAttribute('aria-label','资料分类');nav.setAttribute('role','group');
+    list.className='reading-shelf';
     main.append(nav,status,list);
-    let filter='all',all=[],states={},offset=0,more=true;
+    let filter='all',all=[],states={},offset=0,more=true,loading=false;
     const tabs={all:'全部',favorites:'仅收藏',research:'回答',course:'课程',tutorial:'交互教程',other:'其他资料'};
     function show(){
       if(!main.isConnected)return;
       nav.replaceChildren();list.replaceChildren();
       for(const [key,label] of Object.entries(tabs)){
-        const n=button(label,()=>{filter=key;show();});
+        const n=button(label,()=>{
+          filter=key;show();nav.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+        });
         n.setAttribute('aria-pressed',String(key===filter));nav.append(n);
       }
       const items=all.filter(r=>filter==='all'||r.kind===filter||(filter==='favorites'&&(r.kind==='research'||states[r.id]?.favorite))||(filter==='other'&&!['research','course','tutorial'].includes(r.kind)));
-      if(!items.length)list.append(el('p',all.length?'这个分类暂无内容。':'还没有收藏。可以从教练回答下保存，或收藏已生成的交互教程。','muted'));
+      if(!items.length){
+        const box=el('section',null,'reading-empty');
+        box.append(Academy.icon('favorites'),el('h2',all.length?'这个分类暂无内容。':'还没有收藏。'),
+          el('p','可以从教练回答下保存，或收藏已生成的交互教程。','muted'));
+        const actions=el('div',null,'learning-actions');
+        actions.append(a('向教练提问','#/agent'),a('打开视频工作台','#/video'));
+        box.append(actions);list.append(box);
+      }
       for(const item of items){
         const box=el('details',null,'card saved-resource');box.dataset.resourceId=item.id;
-        box.append(el('summary',(states[item.id]?.favorite?'★ ':'')+(kinds[item.kind]||'资料')+' · '+item.title));
+        const summary=el('summary');
+        summary.append(el('span',(states[item.id]?.favorite?'已收藏 · ':'')+(kinds[item.kind]||'资料'),'reading-type'),el('strong',item.title),Academy.icon('next'));
+        box.append(summary);
         const content=el('div');
         const open=()=>detailsFor(content,item,states,async id=>{
           if(location.hash===url(id))history.replaceState(null,'','#/favorites');
@@ -175,9 +195,13 @@
       if(more)list.append(button('加载更多',()=>load(false).catch(e=>status.textContent=e.message)));
     }
     async function load(reset) {
+      if(loading)return;
+      loading=true;
       status.textContent='正在读取收藏与课程…';
       if(reset){offset=0;all=[];}
-      const data=await api('/api/learning-v5/library?limit=50&offset='+offset);
+      let data;
+      try {data=await api('/api/learning-v5/library?limit=50&offset='+offset)}
+      finally { loading=false }
       states=data.states;all.push(...data.items.filter(x=>!all.some(y=>y.id===x.id)));
       offset+=data.returned;more=data.has_more;status.textContent='';show();
     }

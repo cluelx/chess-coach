@@ -1,0 +1,49 @@
+/* Standalone windows retain their original handlers, forms and element IDs. */
+.coach-kicker { display:flex; gap:12px; align-items:center; padding:16px max(26px,3.7vw); border-bottom:1px solid var(--line); background:var(--card) }
+.coach-window .book-logo { font:700 22px var(--book); letter-spacing:-.5px; color:var(--green); display:flex; align-items:center; gap:12px; margin-right:auto; text-decoration:none }
+.coach-window .coach-workspace { width:min(1500px,94vw); max-width:none; margin:24px auto; padding:0 0 40px; grid-template-columns:minmax(340px,39%) minmax(0,1fr); gap:clamp(24px,3.2vw,54px) }
+.coach-window .coach-input { position:sticky; top:12px; border:0; box-shadow:none; padding:0 0 14px; background:none }
+.coach-window #coach-editor { margin:0 0 18px }
+.coach-window #coach-form label { display:block; margin:10px 0 5px; font-size:14px; font-weight:550 }
+.coach-window #coach-form .coach-form-pair label { min-height:0 }
+.coach-window #coach-form :is(input,select,textarea) { width:100%; padding:8px 11px; font-size:14px }
+.coach-window #coach-form textarea { font:14px/1.6 var(--font-mono); resize:vertical; min-height:78px }
+.coach-window #coach-form .btn { margin-block:12px 0 }
+.coach-window .coach-input #coach-board { max-width:min(52dvh,510px) }
+.coach-window .coach-input .board-tools { margin-top:3px }
+.coach-window .coach-pv-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:16px }
+.coach-window .coach-pv-line { min-width:0; border-top:1px solid var(--line-2); padding-top:12px }
+.coach-window .coach-pv-line h4 { font-size:16px; margin:0 0 12px }
+.coach-window .coach-pv-moves { display:flex; gap:5px; flex-wrap:wrap; margin:.8rem 0 }
+.coach-window .coach-pv-moves .on { background:var(--green);color:var(--on-green) }
+.coach-window .coach-key-node { display:block; text-align:left; white-space:normal; max-width:100%; margin-block:6px; line-height:1.6 }
+.coach-window :is(.coach-developer,.coach-pv-line details,#coach-result>details) { margin-block:14px; font-size:14px; overflow-wrap:anywhere }
+.coach-window .coach-developer pre { white-space:pre-wrap; max-height:330px; overflow:auto }
+.coach-window #coach-result table { width:100%; border-collapse:collapse; font-size:14px }
+.coach-window #coach-result :is(th,td) { vertical-align:top; padding:8px; text-align:left; border-bottom:1px solid var(--line) }
+.review-lab { background:var(--paper) }
+.coach-window .coach-input h1 { margin-block:8px; font-family:var(--book) }
+.coach-window .coach-input .coach-form-pair label { min-height:auto; margin:8px 0 5px }
+.coach-window .coach-input :is(input,textarea,select) { font-size:14px }
+.coach-window .coach-output { border:0; box-shadow:none; padding:22px 28px }
+.coach-window #coach-result ol { font-size:16px; line-height:2.1; padding-left:25px; margin:15px 0 18px; color:var(--ink-2) }
+.coach-window .coach-kicker #theme-toggle { font-size:13px; padding:6px 12px }
+.review-lab header { padding:18px 3vw; gap:16px; align-items:center; flex-wrap:wrap }
+.review-lab header h1 { margin:3px 0; font-size:25px }
+.review-lab header button { font-size:14px }
+.review-lab header .eyebrow { color:var(--ink-3) }
+.review-lab .actions { align-items:center }
+.review-lab [hidden] { display:none }
+.review-lab .lab-welcome { max-width:700px; margin:10vh auto; padding:30px; line-height:1.75 }
+.lab-welcome code { display:block; padding:12px 16px; color:var(--ink-2); background:var(--subtle); margin:18px 0 24px; font:14px/1.6 var(--font-mono) }
+.lab-welcome a.btn { background:var(--green); color:var(--on-green) }
+.review-lab .panel { min-width:0; box-shadow:none }
+.review-lab table { font-variant-numeric:tabular-nums }
+.review-lab .results { min-width:0 }
+.review-lab :is(button,.btn) { white-space:normal; max-width:100%; min-width:0 }
+.review-lab .glyph,.coach-kicker .glyph { display:inline-block; vertical-align:middle; width:17px; height:17px; margin-right:5px }
+@media(max-width:920px){
+  .coach-window .coach-workspace { grid-template-columns:1fr }
+  .coach-window .coach-input { position:static }
+  .coach-kicker { padding-inline:14px; flex-wrap:wrap }
+}

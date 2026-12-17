@@ -3,70 +3,79 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>象棋教练 · 国际象棋练习与复盘</title>
-<link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
-<link rel="stylesheet" href="/static/styles.css?v=20261211-resgroup5" />
-<link rel="stylesheet" href="/static/coach-sidebar.css?v=20261214-research" />
+<title>Chess Coach · 学习首页</title>
+<link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml" />
+<script src="/static/academy/ui.js?v=2"></script>
+<link rel="stylesheet" href="/static/styles.css?v=2" />
+<link rel="stylesheet" href="/static/coach-sidebar.css?v=2" />
+<link rel="stylesheet" href="/static/academy/shell.css?v=2" />
+<link rel="stylesheet" href="/static/academy/desk.css?v=2" />
+<link rel="stylesheet" href="/static/academy/studio.css?v=2" />
+<link rel="stylesheet" href="/static/academy/analysis.css?v=2" />
 <link rel="stylesheet" href="/static/first-game/player.css?v=1" />
+<link rel="stylesheet" href="/static/academy/learning.css?v=2" />
+<link rel="stylesheet" href="/static/academy/personal.css?v=2" />
 </head>
-<body>
-<header class="topbar">
-  <div class="brand" id="brand">
-    <span class="brand-mark">♞</span>
-    <span class="brand-text">棋课</span>
-    <span class="brand-sub">题库 · 复盘</span>
-  </div>
-  <nav class="nav" id="nav">
-    <a href="#/home" data-nav="home">首页</a>
-    <a href="#/agent" data-nav="agent">AI 教练</a>
-      <a href="#/video" data-nav="video" id="desktop-video-nav" hidden>视频工作台</a>
-    <a href="#/library" data-nav="library">题库</a>
-    <a href="#/analysis" data-nav="analysis" data-more="1">分析棋盘</a>
-    <a href="#/review" data-nav="review">复盘</a>
-    <a href="#/profile" data-nav="profile" data-more="1">画像与记忆</a>
-    <a href="#/training" data-nav="training" data-more="1">训练计划</a>
-    <a href="#/favorites" data-nav="favorites">收藏与课程</a>
-    <a href="#/settings" data-nav="settings" data-more="1">设置</a>
-    <details class="nav-more" id="nav-more">
-      <summary aria-label="更多导航项">更多</summary>
-      <div class="nav-more-menu">
-        <a href="#/analysis" data-nav="analysis">分析棋盘</a>
-        <a href="#/profile" data-nav="profile">画像与记忆</a>
-        <a href="#/training" data-nav="training">训练计划</a>
-        <a href="#/favorites" data-nav="favorites">收藏与课程</a>
-        <a href="#/settings" data-nav="settings">设置</a>
-      </div>
-    </details>
+<body class="academy-app">
+<button type="button" id="skip-navigation">跳到主要内容</button>
+<aside class="academy-rail" aria-label="棋院">
+  <a class="academy-brand" id="brand" href="#/home" aria-label="Chess Coach 学习首页">
+    <img src="/static/favicon.svg?v=2" width="40" height="40" alt="">
+    <span class="rail-label">Chess Coach<small>私人棋院</small></span>
+  </a>
+  <nav class="nav" id="nav" aria-label="主要导航">
+    <div class="rail-group" role="group" aria-label="学习">
+      <div class="rail-eyebrow" aria-hidden="true">学习</div>
+      <a href="#/home" data-icon="home" data-nav="home" data-tip="学习首页" aria-label="学习首页"><span class="rail-label">学习首页</span></a>
+      <a href="#/agent" data-icon="agent" data-nav="agent" data-tip="AI 教练" aria-label="AI 教练"><span class="rail-label">AI 教练</span></a>
+      <a href="#/training" data-icon="training" data-nav="training" data-tip="训练计划" aria-label="训练计划"><span class="rail-label">训练计划</span></a>
+      <a href="#/library" data-icon="library" data-nav="library" data-tip="练习题库" aria-label="练习题库"><span class="rail-label">练习题库</span></a>
+      <a href="#/favorites" data-icon="favorites" data-nav="favorites" data-tip="收藏与课程" aria-label="收藏与课程"><span class="rail-label">收藏与课程</span></a>
+    </div>
+    <div class="rail-group" role="group" aria-label="研棋">
+      <div class="rail-eyebrow" aria-hidden="true">研棋</div>
+      <a href="#/analysis" data-icon="analysis" data-nav="analysis" data-tip="分析棋盘" aria-label="分析棋盘"><span class="rail-label">分析棋盘</span></a>
+      <a href="#/review" data-icon="review" data-nav="review" data-tip="对局复盘" aria-label="对局复盘"><span class="rail-label">对局复盘</span></a>
+      <a href="#/video" data-icon="video" data-nav="video" data-tip="视频工作台" aria-label="视频工作台" id="desktop-video-nav" hidden><span class="rail-label">视频工作台</span></a>
+    </div>
+    <div class="rail-group" role="group" aria-label="个人">
+      <div class="rail-eyebrow" aria-hidden="true">个人</div>
+      <a href="#/profile" data-icon="profile" data-nav="profile" data-tip="画像与记忆" aria-label="画像与记忆"><span class="rail-label">画像与记忆</span></a>
+      <a href="#/settings" data-icon="settings" data-nav="settings" data-tip="设置" aria-label="设置"><span class="rail-label">设置</span></a>
+    </div>
   </nav>
-  <div class="who" id="who"></div>
-</header>
-
-<main id="app" class="app"></main>
-
+  <div class="rail-tail">
+    <div class="who" id="who"></div>
+    <button id="theme-toggle" type="button" aria-label="切换深浅主题"></button>
+    <button id="nav-toggle" type="button" aria-controls="nav" aria-label="切换导航"></button>
+  </div>
+</aside>
+<main id="app" class="app" tabindex="-1"></main>
 <footer class="foot">
   <span>题库：Lichess Puzzle Database（CC0）· 讲解为本项目原创</span>
   <span id="dbinfo"></span>
 </footer>
-
-<div class="toast" id="toast"></div>
-
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <script src="/static/vendor/chess.min.js"></script>
-<script src="/static/js/board.js?v=fg1"></script>
+<script src="/static/js/board.js?v=2"></script>
 <script src="/static/first-game/player.js?v=1"></script>
-<script src="/static/js/variation-tree.js?v=20261126"></script>
+<script src="/static/js/variation-tree.js?v=2"></script>
 <script src="/static/js/concept-timeline.js"></script>
-<script src="/static/js/coach-analysis.js?v=20261126"></script>
+<script src="/static/js/coach-analysis.js?v=2"></script>
 <script src="/static/js/coach-review.js"></script>
-<script src="/static/js/coach-profile.js"></script>
+<script src="/static/js/coach-profile.js?v=2"></script>
 <script src="/static/js/game-import.js"></script>
-<script src="/static/js/training.js"></script>
-<script src="/static/js/learning-system.js?v=20261214-research"></script>
+<script src="/static/js/training.js?v=2"></script>
+<script src="/static/js/learning-system.js?v=2"></script>
 <script src="/static/js/coach-research.js"></script>
-<script src="/static/js/coach-library.js?v=1.1.3"></script>
-<script src="/static/js/coach-sidebar.js?v=1.1.3"></script>
+<script src="/static/js/coach-library.js?v=2"></script>
+<script src="/static/academy/studio.js?v=2"></script>
+<script src="/static/js/coach-sidebar.js?v=2"></script>
 <script src="/static/js/live-analysis.js"></script>
-<script src="/static/js/analysis-board.js?v=20261210"></script>
-<script src="/static/js/desktop-media.js?v=1.1.3"></script>
-<script src="/static/js/app.js?v=1.1.3-fg1"></script>
+<script src="/static/js/analysis-board.js?v=2"></script>
+<script src="/static/js/desktop-media.js?v=2"></script>
+<script src="/static/academy/home.js?v=2"></script>
+<script src="/static/academy/preferences.js?v=2"></script>
+<script src="/static/js/app.js?v=2"></script>
 </body>
 </html>

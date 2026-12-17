@@ -14,6 +14,17 @@
       const m=t.match(/^(\d+\.{1,3})\s*([\s\S]*)$/);const span=make("span",null,"mv");
       if(m){span.append(make("b",m[1]),document.createTextNode(m[2].trim()));}else span.textContent=t;
       box.appendChild(span);});
+    if (isMoveText(text)) {
+      const tryLine=make('button','棋盘回放','btn sm coach-preview');
+      tryLine.type='button';
+      tryLine.onclick=()=>{
+        try {
+          if(full&&studio)studio.preview(text);
+          else window.AnalysisBoard.open({type:'pgn',pgn:text},'white',{route:location.hash,label:'返回对话'});
+        } catch(e){status.textContent=e.message;}
+      };
+      box.append(tryLine);
+    }
     return box;};
 
   const markdown=(host,text)=>{
@@ -102,8 +113,11 @@
   const expand=make('button','展开页面','btn sm coach-expand'),close=make('button','收起','btn sm coach-close');
   const select=make('select',null,'coach-sessions');select.setAttribute('aria-label','历史教练对话');
   const fresh=make('button','新建对话','btn sm'),rename=make('button','重命名','btn sm'),remove=make('button','删除对话','btn sm');
+  const glyph=name=>window.Academy?.icon(name)||document.createDocumentFragment();
+  fresh.prepend(glyph('plus'));remove.classList.add('danger');
   const menu=make('details',null,'coach-menu'),menuList=make('div',null,'coach-menu-list');
   menu.append(make('summary','更多','btn sm'),menuList);menuList.append(rename,remove);
+  menu.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;e.stopPropagation();menu.querySelector('summary').focus();}});
   menuList.addEventListener('click',e=>{if(e.target.closest('button'))menu.open=false;});
   document.addEventListener('click',e=>{if(menu.open&&!menu.contains(e.target))menu.open=false;});
   const headActions=make('div',null,'coach-head-actions');headActions.append(expand,close,menu);header.append(headText,headActions);
@@ -111,7 +125,7 @@
   const scope=make('select',null,'coach-scope');scope.setAttribute('aria-label','资源范围');for(const [v,t] of [['mixed','本地与互联网'],['local','只使用本地资源'],['online','只搜索在线资源']])scope.add(new Option(t,v));
   // 空对话时给起点，而不是一整片空白。
   const welcome=make('div',null,'coach-welcome');
-  welcome.append(make('p','从一句话开始','coach-welcome-eyebrow'),make('h4','今天想练什么？'),make('p','我会先看你当前的棋盘、最近的复盘和题库进度，再回答。','muted'));
+  welcome.append(make('h4','想从哪一步聊起？'),make('p','可以直接在棋盘上试走，再提问。也可以从复盘、训练或学习计划开始。','muted'));
   const chips=make('div',null,'coach-chips');
   for(const [text,meta] of [['这盘棋我在哪一步开始落后？','复盘 · 找关键转折'],['今天 20 分钟练什么？','训练 · 按时间排'],['残局总输，先补哪一块？','训练 · 补短板'],['把我最近的失误归个类','画像 · 失误分类']]){
     const b=make('button',null,'coach-chip');b.append(make('span',text,'coach-chip-text'),make('span',meta,'coach-chip-meta'));chips.append(b);}
@@ -176,37 +190,81 @@
     }catch(error){status.textContent=error.message;}
     finally{upload.disabled=false;}
   };
+  upload.prepend(glyph('photo'));
+  send.append(glyph('send'));
   foot.prepend(upload);
   form.append(photo,candidates,input,foot);
   chips.querySelectorAll('button').forEach(b=>{b.type='button';b.onclick=()=>{if(inflight.has(conversationId))return;input.value=b.querySelector('.coach-chip-text').textContent;input.focus();autosize();form.requestSubmit();};});
   input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();form.requestSubmit();}});
   input.addEventListener('input',autosize);
   root.append(header,bar,notice,thread,jobsHost,auth,meta,form);document.body.append(root);
-  const toggle=make('button','AI 教练','btn primary coach-toggle');document.body.append(toggle);
+  const rail=document.querySelector('.academy-rail .rail-tail');
+  const toggle=make('button',null,rail?'coach-toggle':'btn primary coach-toggle');
+  const caption=make('span','侧栏提问','rail-label');
+  root.id='coach-panel';toggle.type='button';toggle.setAttribute('aria-controls',root.id);
+  toggle.append(glyph('ask'),caption);
+  // A fixed lower-right button covers move controls when a long PV is scrolled.
+  // Keep the launcher beside theme & layout, reachable in both rail widths.
+  if(rail)rail.insertBefore(toggle,rail.querySelector('#theme-toggle'));else document.body.append(toggle);
   // 窄屏下侧边栏是浮层，遮罩负责点击关闭并把视觉焦点留在抽屉上。
   const backdrop=make('div',null,'coach-backdrop');backdrop.setAttribute('aria-hidden','true');document.body.append(backdrop);
   let conversationId=sessionStorage.getItem('personal-coach-conversation'),runId=null,controller=null,authTimer=null,lastFailedQuestion=null,full=false,returnRoute='#/home',restoreVersion=0;
   let retainedSnapshot=null;try{retainedSnapshot=JSON.parse(sessionStorage.getItem('coach-page-context')||'null');returnRoute=sessionStorage.getItem('coach-return-route')||returnRoute;}catch{}
   function captureContext(routeHint){const snapshot=window.CoachBridge.snapshot();if(snapshot.fen||snapshot.source_pgn){if(routeHint)snapshot.route=routeHint;retainedSnapshot=snapshot;try{sessionStorage.setItem('coach-page-context',JSON.stringify(snapshot));}catch{}}
-    const from=routeHint||location.hash;if(!from.startsWith('#/agent')&&!from.startsWith('#/learning')){returnRoute=from||'#/home';sessionStorage.setItem('coach-return-route',returnRoute);}}
-  const inflight=new Map(),cursors=new Map();let pollBusy=false;
-  function visible(){document.body.classList.toggle('coach-sidebar-open',!root.hidden&&!full);toggle.setAttribute('aria-expanded',String(!root.hidden));toggle.hidden=full;}
-  // 全屏态撑满视口剩余高度：靠 JS 量，比写死 calc 更稳（顶栏在窄屏会换行）。
-  function fit(){if(!full)return;const top=root.getBoundingClientRect().top+window.scrollY;root.style.height=Math.max(420,Math.round(window.innerHeight-top-16))+'px';}
-  window.addEventListener('resize',()=>{if(full)fit();});
+    const from=routeHint||location.hash;if(!/^#\/(agent|coach|learning)(?:[?]|$)/.test(from)){returnRoute=from||'#/home';sessionStorage.setItem('coach-return-route',returnRoute);}}
+  const inflight=new Map(),cursors=new Map();let pollBusy=false,creating=null,sessionSeq=0;
+  function visible(){
+    const open=!root.hidden&&!full;
+    document.body.classList.toggle('coach-sidebar-open',open);
+    toggle.setAttribute('aria-expanded',String(open));toggle.hidden=full;
+    caption.textContent=open?'收起教练':'侧栏提问';
+    toggle.dataset.tip=open?'收起侧栏教练':'打开侧栏提问';
+    toggle.setAttribute('aria-label',toggle.dataset.tip);
+  }
+  let studio=null,returnAsSidebar=false;
+  function retainBoard(value) {
+    retainedSnapshot=value;
+    try{sessionStorage.setItem('coach-page-context',JSON.stringify(value))}catch{}
+    refreshContext();
+  }
   function refreshContext(){const s=(full&&retainedSnapshot)||window.CoachBridge.snapshot();
     context.textContent=s&&s.fen?`正在读：当前局面 · ${s.history?.length||s.ply||0} 半步`:'正在读：当前页面';}
-  function mount(host){full=!!host;root.classList.toggle('coach-full',full);closeResults();if(host){host.append(root);root.hidden=false;fit();refreshAuth();}else{root.hidden=true;root.style.height='';if(root.parentElement!==document.body)document.body.append(root);}expand.textContent=full?'返回':'全屏';expand.title=full?'回到进入前的页面':'在整页打开教练';visible();refreshContext();
+  function mount(host){full=!!host;root.classList.toggle('coach-full',full);closeResults();if(host){
+      if(window.AcademyStudio)studio ||= AcademyStudio.create(root,retainBoard);
+      root.hidden=false;
+      if(studio)studio.mount(host,retainedSnapshot);
+      else host.replaceChildren(root); // standalone assistant, no board modules mounted
+      refreshAuth();
+    }else{root.hidden=!returnAsSidebar;returnAsSidebar=false;root.style.height='';if(root.parentElement!==document.body)document.body.append(root);}expand.textContent=full?'返回':'全屏';expand.setAttribute('aria-label',full?'返回原页面':'展开页面');expand.title=full?'回到进入前的页面':'在整页打开教练';visible();refreshContext();
     if(host&&sessionStorage.getItem('coach-merged-notice')==='1'){sessionStorage.removeItem('coach-merged-notice');showNotice('「AI 推荐」已经并入这里：以前的推荐、计划和对话记忆都还在，直接问我下一步练什么就行。');}}
-  expand.onclick=()=>{if(full)location.hash=returnRoute;else{captureContext();location.hash='#/agent';}};
-  toggle.onclick=()=>{root.hidden=!root.hidden;visible();if(!root.hidden)refreshAuth();};close.onclick=()=>{if(full)location.hash=returnRoute;else{root.hidden=true;visible();}};visible();
-  backdrop.onclick=()=>{if(full)return;root.hidden=true;visible();};
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!root.hidden&&!full){root.hidden=true;visible();}});
-  function busy(){const active=inflight.get(conversationId);controller=active?.controller||null;runId=active?.runId||null;send.disabled=!!active;stop.disabled=!active;stop.hidden=!active;}
+  expand.onclick=()=>{if(full){returnAsSidebar=true;location.hash=returnRoute;}else{captureContext();location.hash='#/agent';}};
+  function dismissSide(){
+    if(full||root.hidden)return;
+    const restore=root.contains(document.activeElement);
+    root.hidden=true;visible();
+    if(restore)toggle.focus({preventScroll:true});
+  }
+  toggle.onclick=()=>{
+    if(!root.hidden){dismissSide();return;}
+    root.hidden=false;visible();refreshAuth();input.focus({preventScroll:true});
+  };
+  close.onclick=()=>{if(full)location.hash=returnRoute;else dismissSide()};visible();
+  backdrop.onclick=dismissSide;
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!event.defaultPrevented&&!event.isComposing&&!document.querySelector('dialog[open]')&&!event.target.closest?.('dialog'))dismissSide();
+  });
+  function busy(){const active=inflight.get(conversationId);controller=active?.controller||null;runId=active?.runId||null;send.disabled=!!active||!!creating||form.dataset.pending==='1';stop.disabled=!active;stop.hidden=!active;}
   // 贴底才跟随：用户向上翻历史时，新内容不该把他拽回底部。
   let stickOn=true;
   thread.addEventListener('scroll',()=>{stickOn=thread.scrollHeight-thread.scrollTop-thread.clientHeight<140;},{passive:true});
-  function stick(){if(!stickOn)return;requestAnimationFrame(()=>{thread.scrollTop=thread.scrollHeight;});}
+  let stickFrame=0;
+  function stick(){
+    if(!stickOn||stickFrame)return;
+    stickFrame=requestAnimationFrame(()=>{stickFrame=0;if(stickOn&&!root.hidden)thread.scrollTop=thread.scrollHeight;});
+  }
+  const jump=make('button','回到最新','btn sm coach-jump');
+  jump.type='button';jump.hidden=true;meta.append(jump);jump.onclick=()=>{stickOn=true;stick()};
+  thread.addEventListener('scroll',()=>{jump.hidden=stickOn},{passive:true});
   let lastBody=null;
   // 回答不带气泡（读起来像正文），提问带气泡（看得出是谁在说）。
   const bubble=(text,role)=>{
@@ -215,7 +273,7 @@
       const body=make('div',null,'coach-body');body.textContent=text;
       msg.appendChild(body);log.appendChild(msg);lastBody=body;stickOn=true;stick();return body;
     }
-    msg.appendChild(make('span','♞','coach-avatar'));
+    const avatar=make('img',null,'coach-avatar');avatar.src='/static/favicon.svg?v=2';avatar.alt='教练';msg.appendChild(avatar);
     const body=make('div',null,'coach-body');
     const md=make('div');markdown(md,text||'');
     const foot=make('div',null,'coach-msg-foot');
@@ -265,14 +323,14 @@
     try{
       const memories=await api('/api/coach-v1/memories');
       const d=make('dialog',null,'coach-plan'),close=make('button','关闭','btn sm');
-      close.onclick=()=>d.close();d.onclose=()=>d.remove();d.append(close);
+      close.onclick=()=>d.close();d.onclose=()=>d.remove();d.setAttribute('aria-label','教练记忆');d.append(close);
       for(const [kind,title] of Object.entries({preference:'学习偏好',goal:'学习目标',important_dialogue:'重要对话'})){
         d.append(make('h3',title));
         for(const m of memories.items.filter(m=>m.kind===kind)){
           const row=make('div'),text=make('p',m.text),change=make('button','修改','btn sm'),del=make('button','删除','btn sm');
           const url='/api/coach-v1/memories/'+m.id;
           change.onclick=async()=>{
-            const value=prompt('更新记忆',text.textContent)?.trim();if(!value)return;
+            const value=(await Academy.ask('更新记忆',text.textContent))?.trim();if(!value)return;
             try{await api(url,{kind,text:value,confirmed:true},'PUT');text.textContent=value;}catch(e){row.append(make('p',e.message));}
           };
           del.onclick=async()=>{
@@ -429,13 +487,24 @@
     if(!timed||container.children.length===2)resRefresh(group,kind);if(host===lastBody)stick();
   }
   // 流式节流：每个 token 重建整段 DOM 会持续抖动，长回答尤其明显。
-  let streamTimer=null,streamText='',streamHost=null;
-  function streamInto(host,text){streamHost=host;streamText=text;if(streamTimer)return;
-    streamTimer=setTimeout(()=>{streamTimer=null;if(streamHost)markdown(streamHost,streamText);stick();},90);}
-  function streamFlush(host,text){clearTimeout(streamTimer);streamTimer=null;streamHost=null;markdown(host,text);stick();}
+  const streams=new WeakMap();
+  function streamInto(host,text){
+    if(!host.isConnected)return;
+    const queued=streams.get(host);
+    if(queued){queued.text=text;return}
+    const next={text};streams.set(host,next);
+    next.timer=setTimeout(()=>{
+      streams.delete(host);if(!host.isConnected)return;
+      markdown(host,next.text);stick();
+    },90);
+  }
+  function streamFlush(host,text){
+    clearTimeout(streams.get(host)?.timer);streams.delete(host);
+    if(host.isConnected){markdown(host,text);stick();}
+  }
   function autosize(){input.style.height='auto';input.style.height=Math.min(200,Math.max(52,input.scrollHeight))+'px';}
   let doneTimer=null;
-  function announce(text){status.textContent=text;clearTimeout(doneTimer);doneTimer=setTimeout(()=>{status.textContent='';},2400);}
+  function announce(text){status.textContent=text;clearTimeout(doneTimer);doneTimer=setTimeout(()=>{if(status.textContent===text)status.textContent='';},2400);}
   let lastAuthStatus = 'unknown', authRegion = 'cn';
   function renderAuth(data){
     clearTimeout(authTimer);
@@ -459,7 +528,33 @@
     try{renderAuth(await api('/api/coach-v1/auth/start',{confirmed:true,reset}));}catch(e){status.textContent=e.message;}
   };
   authCancel.onclick=async()=>{try{renderAuth(await api('/api/coach-v1/auth/cancel',{}));}catch(e){status.textContent=e.message;}};retry.onclick=()=>{input.value=lastFailedQuestion||'';input.focus();};
-  async function sessions(){const d=await api('/api/coach-v1/conversations?limit=100');select.replaceChildren(new Option('选择历史对话',''));for(const c of d.items)select.add(new Option(c.title||'新对话',c.id));select.value=conversationId||'';}
+  // The API caps each list at 100. Never discard the active conversation
+  // just because a long-time learner has reached the second page.
+  const older='__older__';
+  let listed=0,moreBusy=false;
+  async function sessions(append=false){
+    const seq=++sessionSeq;
+    const offset=append?listed:0;
+    const data=await api('/api/coach-v1/conversations?limit=100'+(offset?'&offset='+offset:''));
+    if(seq!==sessionSeq)return;
+    const previous=select.selectedOptions[0];
+    if(!append)select.replaceChildren(new Option('选择历史对话',''));
+    else select.querySelectorAll('[data-continuation]').forEach(n=>n.remove());
+    const known=new Set(Array.from(select.options,o=>o.value));
+    for(const c of data.items)if(!known.has(c.id)){
+      select.add(new Option(c.title||'新对话',c.id));known.add(c.id);
+    }
+    listed=offset+data.items.length;
+    if(conversationId&&!known.has(conversationId)&&data.has_more){
+      const active=new Option(previous?.value===conversationId?previous.text:'当前对话（较早）',conversationId);
+      active.dataset.continuation='active';select.add(active);
+    }
+    if(data.has_more&&data.items.length){
+      const extra=new Option('载入更早对话 · '+listed+' / '+data.total,older);
+      extra.dataset.continuation='older';select.add(extra);
+    }
+    select.value=conversationId||'';
+  }
   async function renderJobs(jobs){jobsHost.replaceChildren();for(const j of jobs.filter(x=>x.kind==='video_tutorial'||['running','queued','interrupted'].includes(x.status)||(x.status==='failed'&&x===jobs[0]))){
     const row=make('div',null,'learning-job');row.append(make('p',`${j.kind==='video_tutorial'?'视频教程':'教练回答'} · ${j.status} · ${j.progress?.stage||''}`));
     if(j.kind==='coach_agent'&&['interrupted','failed'].includes(j.status)){
@@ -482,21 +577,60 @@
     if(!desktop&&j.kind==='video_tutorial'&&['failed','cancelled','interrupted'].includes(j.status)){const retryJob=make('button','重试','btn sm');retryJob.onclick=async()=>{try{if(!confirm('确认重新检测并继续生成教程？'))return;const x=typeof j.input==='string'?JSON.parse(j.input):j.input;await api('/api/learning-v5/video-jobs',{conversation_id:conversationId,resource_id:x.resource_id,confirmed:true});await poll();}catch(e){status.textContent=e.message;}};row.append(retryJob);}
     if(j.result?.resource)row.append(resourceCard(j.result.resource,{conversationId:()=>conversationId}));jobsHost.append(row);
   }}
-  async function restore(){closeResults();const cid=conversationId,version=++restoreVersion;if(!cid){log.replaceChildren();jobsHost.replaceChildren();busy();return;}
+  async function restore(maintain=false){
+    closeResults();
+    const cid=conversationId,version=++restoreVersion;
+    if(!cid){log.replaceChildren();jobsHost.replaceChildren();lastBody=null;status.textContent='';busy();return;}
+    // A history request started by a previous click must not erase live bubbles.
+    const live=inflight.get(cid);
+    if(live?.fragment){
+      log.replaceChildren(...live.fragment);
+      lastBody=live.answer.closest('.coach-body');
+      live.repaint();
+      status.textContent=live.progress||'正在思考…';
+      busy();stick();return;
+    }
     try{let offset=0,all=[],c;do{c=await api('/api/coach-v1/conversations/'+cid+'?limit=100&offset='+offset);all.push(...c.messages);offset+=c.messages.length;}while(c.has_more);
-      if(cid!==conversationId||version!==restoreVersion)return;log.replaceChildren();lastBody=null;for(const m of all){bubble(m.content,m.role);const ctx=typeof m.context==='string'?JSON.parse(m.context):m.context;if(m.role==='assistant')saveActions(m,ctx||{},lastBody);
+      if(cid!==conversationId||version!==restoreVersion||inflight.has(cid))return;
+      const preserve=maintain&&!stickOn, top=thread.scrollTop;
+      log.replaceChildren();lastBody=null;for(const m of all){bubble(m.content,m.role);const ctx=typeof m.context==='string'?JSON.parse(m.context):m.context;if(m.role==='assistant')saveActions(m,ctx||{},lastBody);
       if(ctx?.research_plan){
         const d=make('details',null,'coach-res-group');
         d.append(make('summary','已确认的研究计划','coach-topic'),make('pre',ctx.research_plan));lastBody.append(d);
       }
       if(ctx?.answer_status==='partial'&&!m.content.includes('本轮检索已停止'))log.append(make('p','部分回答 · '+ctx.stop_reason,'muted'));for(const r of ctx?.resources||[])card(r);for(const cmd of ctx?.ui_proposals||[])offerUI(cmd,ctx.revision,ctx);}
-      await renderJobs(c.jobs);const latest=c.jobs.find(j=>j.kind==='coach_agent');if(latest)trace.textContent=JSON.stringify(latest.progress,null,2).slice(-60000);busy();stickOn=true;stick();
+      if(preserve){stickOn=false;thread.scrollTop=top}
+      await renderJobs(c.jobs);const latest=c.jobs.find(x=>x.kind==='coach_agent');if(latest)trace.textContent=JSON.stringify(latest.progress,null,2).slice(-60000);busy();
+      if(!preserve){stickOn=true;stick()}
     }catch(e){status.textContent=e.message;}
   }
-  fresh.onclick=async()=>{try{const d=await api('/api/coach-v1/conversations',{});conversationId=d.id;sessionStorage.setItem('personal-coach-conversation',conversationId);await sessions();await restore();}catch(e){status.textContent=e.message;}};
-  rename.onclick=async()=>{if(!conversationId)return;const title=prompt('会话名称');if(!title?.trim())return;try{await api('/api/coach-v1/conversations/'+conversationId,{title:title.trim()},'PATCH');await sessions();}catch(e){status.textContent=e.message;}};
+  fresh.onclick=async()=>{
+    if(creating||form.dataset.pending==='1')return;
+    const previous=conversationId;
+    fresh.disabled=select.disabled=true;send.disabled=true;
+    creating=(async()=>{
+      try{
+        const d=await api('/api/coach-v1/conversations',{});
+        if(previous!==conversationId)return false;
+        conversationId=d.id;sessionStorage.setItem('personal-coach-conversation',conversationId);
+        status.textContent='';jobsHost.replaceChildren();log.replaceChildren();lastBody=null;
+        await Promise.all([sessions(),restore()]);return true;
+      }catch(e){status.textContent=e.message;return false}
+    })();
+    try{await creating}finally{creating=null;fresh.disabled=select.disabled=false;busy()}
+  };
+  rename.onclick=async()=>{if(!conversationId)return;const title=await Academy.ask('会话名称');if(!title?.trim())return;try{await api('/api/coach-v1/conversations/'+conversationId,{title:title.trim()},'PATCH');await sessions();}catch(e){status.textContent=e.message;}};
   remove.onclick=async()=>{if(!conversationId||!confirm('删除当前会话及其历史？用户画像和长期记忆会保留。'))return;try{await api('/api/coach-v1/conversations/'+conversationId+'?confirmed=true',{},'DELETE');conversationId=null;sessionStorage.removeItem('personal-coach-conversation');await sessions();await restore();}catch(e){status.textContent=e.message;}};
-  select.onchange=()=>{conversationId=select.value||null;if(conversationId)sessionStorage.setItem('personal-coach-conversation',conversationId);else sessionStorage.removeItem('personal-coach-conversation');restore();};
+  select.onchange=async()=>{
+    if(creating||moreBusy)return;
+    if(select.value===older){
+      select.value=conversationId||'';moreBusy=select.disabled=true;
+      try{await sessions(true);announce('已加载更早对话，再次展开即可选择。')}
+      catch(e){status.textContent='未能加载更早对话：'+e.message}
+      finally{moreBusy=false;select.disabled=!!creating;select.focus()}
+      return;
+    }
+    status.textContent='';jobsHost.replaceChildren();conversationId=select.value||null;if(conversationId)sessionStorage.setItem('personal-coach-conversation',conversationId);else sessionStorage.removeItem('personal-coach-conversation');restore();};
   stop.onclick=async()=>{const active=inflight.get(conversationId);try{if(active?.runId)await api('/api/coach-v1/agent/'+active.runId+'/cancel',{});else{const c=await api('/api/coach-v1/conversations/'+conversationId);for(const j of c.jobs.filter(x=>x.kind==='coach_agent'&&['queued','running'].includes(x.status)))await api('/api/coach-v1/agent/'+j.id+'/cancel',{});}}catch(e){status.textContent=e.message;}};
   function offerUI(cmd,expected,source){
     if(cmd.action==='propose_backfill'){
@@ -550,16 +684,26 @@
   form.onsubmit=async event=>{
     event.preventDefault();const question=input.value.trim();if(!question||inflight.has(conversationId))return;
     if(desktop&&lastAuthStatus==='sdk_required'){status.textContent='请先在设置中获取 CodeBuddy。问题会保留在输入框。';return;}
+    if(form.dataset.pending==='1')return;
+    form.dataset.pending='1';send.disabled=true;
+    try {
+    if(creating&&!await creating)return;
     const startCid=conversationId;
     const approval=await window.CoachResearch.confirmPlan(question,scope.value);
     if(startCid!==conversationId)return;
     if(!approval||inflight.has(conversationId))return;
     closeResults();
-    if(!conversationId){const d=await api('/api/coach-v1/conversations',{});conversationId=d.id;sessionStorage.setItem('personal-coach-conversation',conversationId);}
+    if(!conversationId){const d=await api('/api/coach-v1/conversations',{});if(startCid!==conversationId)return;conversationId=d.id;sessionStorage.setItem('personal-coach-conversation',conversationId);}
+    ++restoreVersion;
     const cid=conversationId,snapshot=(full&&retainedSnapshot)||window.CoachBridge.snapshot(),active={controller:new AbortController(),runId:null};let expected=snapshot.revision,partial='';inflight.set(cid,active);busy();
     context.textContent=snapshot.fen?`正在读：当前局面 · ${snapshot.history?.length||snapshot.ply||0} 半步`:'正在读：当前页面（未选棋局）';
+    form.dataset.pending='';
     bubble(question,'user');const answer=bubble('','assistant'),answerMsg=answer.closest('.coach-msg');answerMsg.classList.add('streaming');
     input.value='';autosize();status.textContent='正在思考…';trace.textContent='';stickOn=true;stick();
+    const running=make('details',null,'coach-activity'),summary=make('summary','工具活动'),steps=make('ol');
+    running.hidden=true;running.append(summary,steps);answer.before(running);
+    // Reattach this conversation, not whichever history the user viewed meanwhile.
+    active.answer=answer;active.fragment=[...log.childNodes];active.repaint=()=>{if(partial)streamInto(answer,partial)};
     function handle(item){if(item.type==='run'){active.runId=item.run_id;cursors.set(item.run_id,item.seq||0);busy();}if(item.seq&&active.runId)cursors.set(active.runId,item.seq);
       if(item.type==='delta'){partial+=item.text;streamInto(answer,partial);}
       if(item.type==='answer'){streamFlush(answer,item.text);partial='';answerMsg.classList.remove('streaming');}
@@ -572,6 +716,13 @@
           const phase={search_opening_knowledge:'核对标准变例',search_local_knowledge:'检索本地知识',get_knowledge_record:'阅读资料',search_local_tutorials:'查找已有教程',WebSearch:'搜索互联网',WebFetch:'阅读网页',organize_materials:'按知识点整理资料',get_user_evidence:'核对实战证据'};
           status.textContent=(phase[ev.tool]||ev.tool)+(ev.type.endsWith('completed')?' · 已完成':'…');
         }}
+      if(item.type==='diagnostic'&&(item.event.tool||['planning','study_plan','research_checkpoint'].includes(item.event.type))){
+        const line=status.textContent;active.progress=line;
+        if(line&&line!==steps.lastElementChild?.textContent){
+          running.hidden=false;steps.append(make('li',line));
+          summary.textContent='工具活动 · '+steps.children.length+' 项';
+        }
+      }
       if(item.type==='memory_saved')showNotice('已记住偏好 · '+item.text);
       if(item.type==='resource')card(item.resource);
       if(item.type==='ui'){try{expected=offerUI(item.command,expected,snapshot);}catch(e){status.textContent=e.message;}}
@@ -582,16 +733,24 @@
     try{const response=await fetch('/api/coach-v1/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:question,conversation_id:cid,context:snapshot,resource_scope:approval.scope,interactive:true,research_plan:approval.plan}),signal:active.controller.signal});
       if(!response.ok){const d=await response.json();throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail));}
       const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='';while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let cut;while((cut=buffer.indexOf('\n'))>=0){const line=buffer.slice(0,cut);buffer=buffer.slice(cut+1);if(line.trim())handle(JSON.parse(line));}}buffer+=decoder.decode();if(buffer.trim())handle(JSON.parse(buffer));
-    }catch(e){if(cid===conversationId)status.textContent='连接中断或请求失败：'+e.message+'；服务端状态将自动恢复。';}
-    finally{inflight.delete(cid);busy();sessions().catch(()=>{});if(cid===conversationId)await restore();}
+    }catch(e){if(cid===conversationId){
+        status.textContent='连接中断或请求失败：'+e.message+'；请先检查任务状态。';
+        if(!active.runId&&!input.value){input.value=question;autosize()}
+      }}
+    finally{inflight.delete(cid);if(active.runId)cursors.delete(active.runId);busy();sessions().catch(()=>{});if(cid===conversationId)await restore(true);}
+    } catch(e) {
+      status.textContent='未能开始对话：'+e.message;
+    } finally {
+      if(form.dataset.pending==='1')form.dataset.pending='';busy();
+    }
   };
   async function poll(){if(pollBusy||!conversationId)return;pollBusy=true;const cid=conversationId;try{
     const c=await api('/api/coach-v1/conversations/'+cid+'?limit=1');if(cid!==conversationId)return;await renderJobs(c.jobs);
     const active=c.jobs.find(x=>x.kind==='coach_agent'&&['running','queued'].includes(x.status));
     if(!inflight.has(cid)){
-      if(active){send.disabled=true;stop.disabled=false;runId=active.id;
+      if(active){send.disabled=true;stop.disabled=false;stop.hidden=false;runId=active.id;
         const d=await api('/api/coach-v1/agent/'+active.id+'/events?after='+(cursors.get(active.id)||0));for(const e of d.events){cursors.set(active.id,e.seq);if(e.type==='resource')card(e.resource);if(e.type==='diagnostic')trace.textContent=JSON.stringify(e.event,null,2);}
-      }else{const count=log.querySelectorAll('.coach-msg').length;if(count!==c.total)await restore();busy();}
+      }else{const count=log.querySelectorAll('.coach-msg').length;if(count!==c.total)await restore(true);busy();}
     }
   }catch(e){status.textContent=e.message;}finally{pollBusy=false;}}
   window.CoachChat={mount,restore,captureContext,renderMarkdown:markdown};

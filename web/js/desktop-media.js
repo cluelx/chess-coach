@@ -12,6 +12,26 @@
   }
   const post=(url,body)=>request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
   const isBusy=job=>['queued','running','cancel_requested'].includes(job.status);
+  // Decoder messages may include a whole local path or a signed CDN URL.
+  // Keep details useful while displaying a brief actionable headline in both shells.
+  function readable(value){
+    return String(value||'')
+      .replace(/https?:\/\/[^\s]+/gi,'[媒体地址]')
+      .replace(/\b(?:Cookie|Authorization|Bearer|access_token|token|signature|api[_-]?key)\b\s*[:=\s][^\r\n]*/gi,'[已隐藏凭据]')
+      .replace(/\b[a-z]:(?:[\\/]|users|windows|programfiles)[^\r\n]*/gi,'[本地文件]')
+      .replace(/(?:\/(?:Users|home|tmp|var)\/)[^\r\n]*/g,'[本地文件]')
+      .trim().slice(0,600);
+  }
+  function taskMessage(job){
+    const message=readable(job.message);
+    if(job.status!=='failed')return message;
+    if(/Invalid data found|moov atom|invalid input/i.test(message))
+      return '视频无法解码。请确认文件完整且能正常播放，再选择文件重试。';
+    if(/timeout|timed out/i.test(message))return '视频处理超时。请确认来源可用，稍后重试。';
+    if(!message||!/[\u4e00-\u9fa5]/.test(message.replace(/\[.*?\]/g,'')))
+      return '未能处理这段视频。请检查文件格式或视频来源，并查看下方任务详情。';
+    return message.length>135?message.slice(0,135)+'…':message;
+  }
   function render(host) {
     const desktop=window.chessDesktop?.isDesktop?window.chessDesktop:null;
     const base=desktop?'/api/desktop/media':'/api/video-workbench';
@@ -19,7 +39,7 @@
     host.append(main);main.append(el('h1','视频工作台'));
     const status=el('p','正在读取本机能力…','muted');status.setAttribute('role','status');main.append(status);
     const banner=el('div',null,'card media-progress');banner.setAttribute('aria-live','polite');banner.hidden=true;main.append(banner);
-    const list=el('section',null,'card'),recent=el('div');
+    const list=el('section',null,'media-history'),recent=el('div');
     list.append(el('h2','任务历史与进度'),recent);
     let updatePending=false,mountedTimer,busy=false,tracked=null,serial='',states={};
     const buttons=new Set();
@@ -34,7 +54,7 @@
     }
     function picker(title,fields) {
       return new Promise(resolve=>{
-        const d=el('dialog',null,'coach-plan study-dialog'),form=el('form');form.method='dialog';form.append(el('h2',title));
+        const d=el('dialog',null,'coach-plan study-dialog'),form=el('form');form.method='dialog';d.setAttribute('aria-label',title);form.append(el('h2',title));
         const chosen=fields.map(([label,accept,directory])=>{
           const l=el('label',label),i=el('input');i.type='file';i.setAttribute('aria-label',label);
           if(directory)i.setAttribute('webkitdirectory','');else i.accept=accept;
@@ -88,7 +108,7 @@
         const value=await op();
         if(value?.cancelled){status.textContent='已取消，未更改原文件。';return;}
         if(done)await done(value);
-      } catch(e){status.textContent='未能完成：'+(e.message||String(e));}
+      } catch(e){status.textContent='未能完成：'+readable(e.message||e);}
       finally{busy=false;for(const b of buttons)b.disabled=false;}
     }
     function queued(job){
@@ -135,19 +155,32 @@
       const top=jobs.find(j=>j.id===tracked)||jobs.find(isBusy)||jobs[0];
       banner.replaceChildren();banner.hidden=!top;
       if(top){
-        banner.append(el('strong',(names[top.status]||top.status)+' · '+(top.name||'视频任务')),
-                      el('p',top.message||'正在等待进度。','muted'));
+        banner.dataset.state=top.status;
+        if(isBusy(top))banner.append(el('span',null,'video-pulse'));
+        banner.append(el('strong',(names[top.status]||top.status)+' · '+(readable(top.name)||'视频任务')),
+                      el('p',taskMessage(top)||'正在等待进度。','muted'));
         if(top.status==='completed')link(banner,'打开刚保存的教程',top.tutorial_url);
       }
       recent.replaceChildren();
-      if(!jobs.length)recent.append(el('p','还没有视频任务。','muted'));
+      if(!jobs.length)recent.append(el('p','还没有视频任务。导入本地视频或填写链接后，处理进度会显示在这里。','muted'));
       for(const j of jobs) {
         const row=el('article',null,'learning-job');row.dataset.jobId=j.id;row.dataset.state=j.status;
         recent.append(row);
-        row.append(el('h3',j.name||'视频教程'),el('p',names[j.status]||j.status,'media-state'),el('p',j.message||'','muted'));
-        for(const [k,value] of Object.entries(j.branches||{}))row.append(el('small',k+'：'+value,'muted'));
+        const reason=taskMessage(j),detail=readable(j.message);
+        row.append(el('h3',readable(j.name)||'视频教程'),el('p',names[j.status]||j.status,'media-state'),el('p',reason,'muted'));
+        if(j.status==='failed'&&reason!==detail&&detail){
+          const note=el('details');note.append(el('summary','查看详细原因'),el('p',detail,'muted'));row.append(note);
+        }
+        for(const [k,value] of Object.entries(j.branches||{}))row.append(el('small',k+'：'+readable(value),'muted'));
         const real=Object.entries(j.stages||{}).filter(([k,v])=>stages[k]&&['running','complete','failed'].includes(v));
-        if(real.length)row.append(el('p',real.map(([k,v])=>stages[k]+({running:'进行中',complete:'已完成',failed:'失败'}[v])).join(' · '),'muted'));
+        if(real.length){
+          const stageList=el('ol',null,'media-stages');
+          for(const [k,v] of real){
+            const item=el('li',stages[k]+' · '+({running:'进行中',complete:'已完成',failed:'失败'}[v]));
+            item.dataset.state=v;stageList.append(item);
+          }
+          row.append(stageList);
+        }
         const actions=el('div',null,'learning-actions');row.append(actions);
         if(j.status==='completed') {
           if(j.summary)row.append(el('p','棋谱树 '+j.summary.trees+' 棵，节点 '+j.summary.nodes+' 个；待复核 '+(j.pending??0)+' 项。','muted'));
@@ -177,7 +210,7 @@
         updatePending=false;
         // Completion/history stays durable while away from this page. Poll
         // only while the workbench is actually in the document.
-        mountedTimer=setTimeout(refreshJobs,1400);
+        if(main.isConnected)mountedTimer=setTimeout(refreshJobs,1400);else window.removeEventListener('coach-library-changed',libraryChanged);
       }
     }
     const resources=el('section',null,'card');
@@ -222,7 +255,14 @@
     refs.append(el('summary','找公开视频候选'),keyword,searchButton,matches);
     online.append(el('h2','公开 B 站视频'),ff,el('p','只处理有权处理的公开内容。受限视频会说明原因，不下载。','muted'),refs,input,label,controls);controls.hidden=true;
     local.hidden=true;online.hidden=true;
-    main.append(local,online,resources,list);
+    local.className='media-source local-source';
+    online.className='media-source online-source';
+    resources.className='media-import';
+    local.querySelector('h2').prepend(Academy.icon('folder'));
+    online.querySelector('h2').prepend(Academy.icon('video'));
+    local.querySelector('button').classList.add('primary');
+    const sources=el('div',null,'media-sources');sources.append(local,online);
+    main.append(sources,list,resources);
     request(base+'/status').then(spec=>{
       local.hidden=!spec.local_video;online.hidden=!spec.local_video;
       controls.hidden=!spec.online_video;
@@ -231,8 +271,9 @@
       status.textContent=spec.local_video?'可以开始处理视频；任务会保留在下方历史记录。':'当前环境不具备视频识谱依赖，可导入和阅读已有资料。';
     }).catch(e=>status.textContent=e.message);
     window.addEventListener('coach-library-changed',libraryChanged);
-    window.LearningSystem.api('/api/learning-v5/library?limit=1').then(data=>{states=data.states;refreshJobs();}).catch(()=>{});
-    refreshJobs();
+    // Sync bookmarks once before polling; page exit detaches immediately.
+    main.dispose=()=>{clearTimeout(mountedTimer);window.removeEventListener('coach-library-changed',libraryChanged)};
+    window.LearningSystem.api('/api/learning-v5/library?limit=1').then(data=>{states=data.states}).catch(()=>{}).finally(refreshJobs);
   }
   window.DesktopMedia={render};
 })();

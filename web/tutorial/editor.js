@@ -309,6 +309,7 @@
       fenLine.replaceChildren();
       const fenInput = document.createElement('input');
       fenInput.className = 'fen-text';
+      fenInput.setAttribute('aria-label','手动修正 FEN');
       fenInput.value = serializeFen(st);
       const apply = el('button', 'mini', '应用整串 FEN');
       apply.type = 'button';

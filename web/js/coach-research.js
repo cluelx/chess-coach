@@ -38,7 +38,7 @@
     const plan=preview(question,scope);
     if(!plan)return {scope,plan:''};
     const dialog=document.createElement('dialog');
-    dialog.className='coach-plan';
+    dialog.className='coach-plan';dialog.setAttribute('aria-label','确认研究计划');
     const form=document.createElement('form');
     form.method='dialog';
     const add=(tag,text,parent=form)=>{

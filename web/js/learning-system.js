@@ -45,7 +45,7 @@
     }
     if(r.kind==='puzzle'){const practice=el('a','开始练习','btn sm');practice.href='#/training?resource_id='+encodeURIComponent(r.id);actions.append(practice);}
     const add=el('button','加入学习计划','btn sm');add.onclick=async()=>{try{
-      const goal=proposal?.goal||prompt('本次学习目标','学习并复述关键要点');if(!goal)return;
+      const goal=proposal?.goal||await Academy.ask('本次学习目标','学习并复述关键要点');if(!goal)return;
       const reason=proposal?.reason||'用户主动选择此资源';
       if(!confirm(`加入学习计划：${goal}\n理由：${reason}\n预计 ${proposal?.minutes||15} 分钟？`))return;
       await api('/api/learning-v5/tasks',{resource_id:r.id,goal,reason,minutes:proposal?.minutes||15,confirmed:true});status.textContent='已加入学习计划。';
@@ -79,12 +79,19 @@
     card.append(actions,status);return card;
   }
   async function renderTasks(host){
-    host.replaceChildren(el('h2','我的学习资源'));
+    const standalone=host.id==='app';
+    if(standalone)host.classList.add('study-resources');
+    host.replaceChildren(el(standalone?'h1':'h2','我的学习资源'));
     try{const data=await api('/api/learning-v5/tasks');host.append(el('p',data.completion_policy,'muted'));
-      if(!data.items.length)host.append(el('p','从教练资源卡片加入文章、视频、教程或历史棋局。'));
+      if(!data.items.length){
+        const box=el('div',null,'reading-empty');
+        box.append(Academy.icon('courses'),el('h3','还没有待学资料'),el('p','在教练的文章、视频、教程或棋局卡片上，点击「加入学习计划」。'));
+        const link=el('a','打开 AI 教练','btn sm');link.href='#/agent';
+        box.append(link);host.append(box);
+      }
       for(const t of data.items){const wrap=el('section',null,'card');wrap.append(el('h3',t.goal),el('p',t.reason),el('p',`预计 ${t.minutes} 分钟 · ${t.status}`));
         if(t.resource)wrap.append(resourceCard(t.resource));else wrap.append(el('p','来源已失效；历史学习记录保留。'));
-        const feedback=el('textarea');feedback.value=t.feedback;feedback.placeholder='学习反馈（可选）';feedback.maxLength=1000;
+        const feedback=el('textarea');feedback.setAttribute('aria-label','学习反馈');feedback.value=t.feedback;feedback.placeholder='学习反馈（可选）';feedback.maxLength=1000;
         const done=el('button',t.status==='completed'?'恢复待学习':'标记完成','btn sm');done.onclick=async()=>{if(!confirm('确认更新学习状态？打开链接本身不会记为完成。'))return;try{await api('/api/learning-v5/tasks/'+t.id,{status:t.status==='completed'?'pending':'completed',feedback:feedback.value,confirmed:true},'PUT');await renderTasks(host);}catch(e){alert(e.message);}};
         wrap.append(feedback,done);host.append(wrap);
       }
@@ -101,20 +108,21 @@
         if(key==='minutes_per_day'){field.type='number';field.min=1;field.max=480;}
         field.oninput=()=>state[key]=key==='minutes_per_day'?(field.value?Number(field.value):null):key==='methods'?field.value.split(/[,，]/).map(x=>x.trim()).filter(Boolean):field.value;
         label.append(field);panel.append(label);}
-      const platform=el('a','平台用户名与别名请在画像页管理','btn sm');platform.href='#/profile';panel.append(platform);
+      const platform=el('a','平台用户名与别名请在设置中管理','btn sm');platform.href='#/settings';panel.append(platform);
       const controls=el('div',null,'learning-actions');if(step){const prev=el('button','上一步','btn');prev.onclick=()=>{step--;draw();};controls.append(prev);}
-      const next=el('button',step===2?'保存并查看学习建议':'下一步','btn primary');next.onclick=async()=>{if(step<2){step++;draw();return;}try{
+      const busy=value=>{for(const node of panel.querySelectorAll('input,button'))node.disabled=value};
+      const next=el('button',step===2?'保存并查看学习建议':'下一步','btn primary');next.onclick=async()=>{if(step<2){step++;draw();return;}if(next.disabled)return;busy(true);try{
         const saved=await api('/api/learning-v5/preferences',{...state,revision:current.revision},'PUT');
         panel.replaceChildren(el('h2','学习需求已保存'),el('p',saved.plan_action));
-        const plan=el('button','预览初始训练计划','btn primary');plan.onclick=async()=>{try{
+        const plan=el('button','预览初始训练计划','btn primary');plan.onclick=async()=>{if(plan.disabled)return;plan.disabled=true;try{
           const draft=await api('/api/training/plan/preview',{goal:state.goal||undefined,daily_count:state.minutes_per_day?Math.max(1,Math.min(30,Math.floor(state.minutes_per_day/3))):undefined});panel.append(el('p','每日题数按约每题 3 分钟估算，可在训练页调整；不是能力测量。','muted'),window.TrainingPage.proposalCard(draft,()=>plan.disabled=true));
-        }catch(e){alert(e.message);}};panel.append(plan);
-      }catch(e){alert(e.message);}};controls.append(next);
-      const skip=el('button','暂时跳过','btn');skip.onclick=async()=>{try{await api('/api/learning-v5/preferences',{...current.answers,revision:current.revision,skipped:true},'PUT');panel.replaceChildren(el('p','已跳过，可随时在首页重新填写。'));}catch(e){alert(e.message);}};controls.append(skip);panel.append(controls);
+        }catch(e){plan.disabled=false;alert(e.message);}};panel.append(plan);
+      }catch(e){busy(false);alert(e.message);}};controls.append(next);
+      const skip=el('button','暂时跳过','btn');skip.onclick=async()=>{if(skip.disabled)return;busy(true);try{await api('/api/learning-v5/preferences',{...current.answers,revision:current.revision,skipped:true},'PUT');panel.replaceChildren(el('p','已跳过，可随时在首页重新填写。'));}catch(e){busy(false);alert(e.message);}};controls.append(skip);panel.append(controls);
     }draw();
   }
-  async function home(host){
-    // 首页只留一行摘要，细节收进 details；未填学习需求时自动展开问卷。
+  async function home(host,onSummary){
+    // 新用户问卷在推荐练习下方展开，可跳过或收起。
     const slot=host.querySelector('[data-home-direction]');
     const panel=el('section',null,'home-direction');
     if(slot)slot.replaceWith(panel);else host.prepend(panel);
@@ -125,6 +133,7 @@
     const phase={opening:'开局',middlegame:'中局',endgame:'残局'};
     try{
       const data=await api('/api/learning-v5/summary');if(!panel.isConnected)return;
+      onSummary?.(data);
       const goal=data.preferences.answers.goal,cats=data.categories.items;
       hint.textContent=goal||cats.map(m=>`${phase[m.phase]||m.phase} ${Math.round(m.mean_loss_cp)}`).join(' · ')||'还没设学习目标，展开填写';
       if(goal)body.append(el('p',goal));
@@ -133,7 +142,9 @@
       for(const [text,href] of [['继续训练','#/training'],['学习资源','#/learning-plan'],['与教练讨论','#/agent']]){const a=el('a',text,'btn sm');a.href=href;actions.append(a);}
       body.append(actions);
       for(const m of cats)body.append(el('p',`${phase[m.phase]||m.phase}：${m.games} 盘、${m.samples} 个用户着样本；平均损失 ${Math.round(m.mean_loss_cp)} cp（描述性统计）`,'muted'));
-      if(data.preferences.status==='new'){box.open=true;await questionnaire(body,data.preferences);}
+      if(data.preferences.status==='new'){
+        box.open=true;await questionnaire(body,data.preferences);
+      }
     }catch(e){hint.textContent='学习摘要暂不可用';body.append(el('p',e.message,'muted'));}
   }
   window.LearningSystem={api,resourceCard,renderTasks,home};
