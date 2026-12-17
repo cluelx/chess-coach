@@ -1856,7 +1856,7 @@
     const guide=el("section","exercise-guide"),head=el("header","puzzle-head");
     const turn=el("h2"),meta=el("div","puzzle-meta");
     const difficulty=puzzle.rating===null?'个人复习题 · 难度未标定':'难度 '+puzzle.rating;
-    meta.append(label("span","",difficulty));
+    meta.append(label("span","",'题号 '+puzzle.id),label("span","",difficulty));
     for(const t of puzzle.themes.slice(0,3))meta.append(label("span","",themeCN(t)));
     head.append(label("div","eyebrow","战术练习"),turn,meta);
     const boardHost = el("div","exercise-board");
@@ -1883,6 +1883,9 @@
       answer.hidden=false;
     }
     const btnHint = el("button", "btn sm", "提示");
+    const restart=label('button','btn sm','从头重做'),reveal=label('button','btn sm','查看完整解答'),demo=label('button','btn sm','演示下一步');demo.hidden=true;let demoIdx=0;
+    restart.onclick=async()=>{restart.disabled=true;await trackedPending;if(disposed)return;close();openPuzzleModal(puzzle,{...opts,taskId:trackedDone?null:opts.taskId});};
+    demo.onclick=()=>{if(demoIdx>=puzzle.solution.length)demoIdx=0;if(demoIdx===0)board.setFen(startFen);const u=puzzle.solution[demoIdx++];board.chess.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});board.render();board.setLastMove(u.slice(0,2),u.slice(2,4));fb.textContent='演示 '+demoIdx+' / '+puzzle.solution.length;};
     const btnClose = el("button", "btn sm ghost", "关闭");
     const btnAnalysis = el("button", "btn sm", "在分析棋盘打开");
     btnAnalysis.type = "button";
@@ -1895,7 +1898,7 @@
         {route: location.hash, label: "返回题目"},
       );
     };
-    tools.append(btnNext, btnHint, btnAnalysis, btnClose);
+    tools.append(btnNext, btnHint, restart, reveal, demo, btnAnalysis, btnClose);
     guide.append(head,prompt,fb,answer,tools);
     card.append(boardHost,guide);
 
@@ -2006,11 +2009,12 @@
       const retry=label('button','btn sm','重试保存本步');retry.hidden=true;tools.append(retry);
       const applyUci=uci=>{const move=board.chess.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]});if(!move)throw Error('返回的练习走法无法回放');board.render();board.setLastMove(move.from,move.to);};
       const finished=result=>{
-        trackedDone=true;solved=result.solved;board.setInteractive(false);btnHint.disabled=true;
+        trackedDone=true;solved=result.solved;demo.hidden=false;reveal.disabled=true;board.setInteractive(false);btnHint.disabled=true;
         fb.className='feedback show '+(result.correct?'ok':'tip');
         fb.textContent=result.correct?'独立完成，已记录耗时并更新复习与计划进度。':result.solved?'已完成；本次有错误或使用提示，将安排短间隔复习。':'本题未完成，错误和耗时已记录，可稍后复习。';
         if(result.stats){state.boot.stats=result.stats;state.boot.progress=result.progress;renderWho();}
-        completed();opts.onDone?.(result.solved);opts.onResult?.(result);
+        if(result.status==='viewed')fb.textContent='已查看完整解答，不计解题完成。可逐步演示或从头重做。';
+        completed();answer.open=result.status==='viewed';opts.onDone?.(result.solved);opts.onResult?.(result);
       };
       let busy=false;
       const action=async(kind,uci=null,requestId=window.TrainingTracker.requestId())=>{
@@ -2032,7 +2036,7 @@
       };
       const sendAction=(...args)=>{trackedPending=action(...args);return trackedPending;};
       board.onMove=mv=>{if(busy||trackedDone)return;const uci=mv.from+mv.to+(mv.promotion||'');board.undo();board.render();sendAction('move',uci);};
-      btnHint.onclick=()=>sendAction('hint');
+      btnHint.onclick=()=>sendAction('hint');reveal.onclick=()=>{if(tracker&&!busy&&!trackedDone)sendAction('reveal');};
       const initialize=async()=>{
         try{tracker=await window.TrainingTracker.start(puzzle,opts.taskId);if(disposed){window.TrainingTracker.action(tracker.id,'abandon').catch(()=>{});return;}board.setInteractive(true);btnHint.disabled=false;instruction();retry.hidden=true;
           if(document.activeElement===btnAnalysis||document.activeElement===overlay)boardHost.querySelector('[tabindex="0"]')?.focus({preventScroll:true});}
@@ -3740,6 +3744,7 @@
     host.parentElement?.classList.add("rv-results-container");
     host.append(navigation, leftCol, rightCol);
     rightCol.prepend(chartCard);
+    rightCol.prepend(window.AcademyReviewDecisions.create(res,ply=>renderPly(ply,{noArrows:true})));
 
     applyPerspectiveFilter();
     drawChart();

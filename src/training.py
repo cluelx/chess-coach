@@ -267,6 +267,9 @@ def plan(learner_id):
     row=db.one("SELECT * FROM training_plan WHERE learner_id=? AND status='active'",(learner_id,))
     if not row:return {'plan':None,'tasks':[],'revision':0,'progress':{'completed':0,'target':0},'summary':summary(learner_id)}
     tasks=[dict(r) for r in db.query('SELECT * FROM training_task WHERE plan_id=? ORDER BY day,id',(row['id'],))]
+    for task in tasks:
+        attempts=db.query('SELECT id,puzzle_key,puzzle,status,errors,hints,correct,started_at FROM training_session WHERE task_id=? AND learner_id=? ORDER BY started_at DESC',(task['id'],learner_id))
+        task['attempts']=[{**dict(a),'puzzle':json.loads(a['puzzle'])} for a in attempts]
     return {'plan':{**dict(row),'config':json.loads(row['config'])},'tasks':tasks,'revision':row['revision'],
             'progress':{'completed':sum(t['completed'] for t in tasks),'target':sum(t['target'] for t in tasks),
                         'carried_completed':db.one('SELECT COUNT(*) n FROM training_credit c JOIN training_session s ON s.id=c.session_id WHERE c.plan_id=? AND s.started_at<?',(row['id'],row['created_at']))['n']},'summary':summary(learner_id)}
@@ -348,8 +351,9 @@ def reconcile(learner_id,reason='practice_finished'):
     return suggested
 
 
-def start_session(learner_id,puzzle_key,task_id=None):
+def start_session(learner_id,puzzle_key,task_id=None,learning_v2=False):
     puzzle=exercise(learner_id,puzzle_key)
+    if learning_v2:puzzle={**puzzle,'learning_v2':True}
     if task_id:
         task=db.one("SELECT t.*,p.config FROM training_task t JOIN training_plan p ON p.id=t.plan_id WHERE t.id=? AND p.learner_id=? AND p.status='active'",(task_id,learner_id))
         if not task or task['status']=='completed' or task['day']>today():raise ValueError('训练任务不存在、未到期或已完成')
@@ -388,7 +392,7 @@ def _finish(c,row,puzzle,status):
         kp_ids=sorted({k for t in puzzle['themes'] for k in knowledge.THEME_TO_KPS.get(t,[])})
         attempt_id=db.insert_attempt(c,row['learner_id'],puzzle['id'],clean,ms,kp_ids)
         _schedule(c,row['learner_id'],row['puzzle_key'],clean,row['id'],now)
-        if clean:
+        if clean or (status=='completed' and puzzle.get('learning_v2') and row['task_id']):
             credit=_credit(c,row,puzzle,now)
             # Multi-resource tasks reuse the verified training result, without new attempts.
             if c.execute("SELECT 1 FROM sqlite_master WHERE name='learning_resource'").fetchone():
@@ -404,7 +408,7 @@ def _finish(c,row,puzzle,status):
 
 
 def session_action(learner_id,session_id,request_id,kind,uci=None):
-    if kind not in ('move','hint','abandon') or not isinstance(request_id,str) or not 1<=len(request_id)<=100:raise ValueError('练习操作非法')
+    if kind not in ('move','hint','abandon','reveal') or not isinstance(request_id,str) or not 1<=len(request_id)<=100:raise ValueError('练习操作非法')
     finished=False
     with db.db() as c:
         c.execute('BEGIN IMMEDIATE')
@@ -423,6 +427,9 @@ def session_action(learner_id,session_id,request_id,kind,uci=None):
                 response=_finish(c,row,puzzle,'failed')
             else:response=_finish(c,row,puzzle,'abandoned')
             finished=True
+        elif kind=='reveal':
+            row['error_types']=encode(sorted(set(types+['viewed_solution'])))
+            response=_finish(c,row,puzzle,'viewed');finished=True
         elif kind=='hint':
             row['hints']+=1;types.append('hint_used');response['hint_uci']=puzzle['solution'][row['cursor']]
         else:
@@ -443,9 +450,9 @@ def session_action(learner_id,session_id,request_id,kind,uci=None):
                 row['errors']+=1;types.append('illegal_move' if not legal else 'missed_mate' if 'mateIn1' in puzzle['themes'] else 'wrong_move')
             response.update(move_correct=bool(correct),cursor=row['cursor'])
         row['error_types']=encode(sorted(set(types)))
-        if kind!='abandon':
+        if kind not in ('abandon','reveal'):
             c.execute('UPDATE training_session SET cursor=?,errors=?,hints=?,error_types=? WHERE id=?',(row['cursor'],row['errors'],row['hints'],row['error_types'],session_id))
-            if row['cursor']>=len(puzzle['solution']) or row['errors']>=3:
+            if row['cursor']>=len(puzzle['solution']) or (row['errors']>=3 and not puzzle.get('learning_v2')):
                 response.update(_finish(c,row,puzzle,'completed' if row['cursor']>=len(puzzle['solution']) else 'failed'));finished=True
         response.update(errors=row['errors'],hints=row['hints'])
         c.execute('INSERT INTO training_answer VALUES(?,?,?,?,?,?,?)',(session_id,request_id,kind,uci,int(correct) if correct is not None else None,time.time(),encode(response)))

@@ -21,10 +21,11 @@ def recommendations(themes:str='',rating_min:int|None=None,rating_max:int|None=N
 class StartIn(BaseModel):
     puzzle_key:str=Field(min_length=1,max_length=150)
     task_id:str|None=None
+    learning_v2:bool=False
 
 
 @router.post('/sessions')
-def start(body:StartIn):return run(training.start_session,body.puzzle_key,body.task_id)
+def start(body:StartIn):return run(training.start_session,body.puzzle_key,body.task_id,body.learning_v2)
 
 
 class ActionIn(BaseModel):
@@ -50,6 +51,10 @@ def meta():return {'themes':sorted({r['theme'] for r in db.query('SELECT DISTINC
 
 @router.post('/sessions/{session_id}/hint')
 def hint(session_id:str,body:ActionIn):return run(training.session_action,session_id,body.request_id,'hint')
+
+
+@router.post('/sessions/{session_id}/reveal')
+def reveal(session_id:str,body:ActionIn):return run(training.session_action,session_id,body.request_id,'reveal')
 
 
 @router.post('/sessions/{session_id}/abandon')

@@ -5,7 +5,7 @@
   const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
   async function api(path,body,method='POST',keepalive=false){const r=await fetch('/api/training'+path,body===undefined?{}:{method,headers:{'content-type':'application/json'},body:JSON.stringify(body),keepalive});const j=await r.json();if(!r.ok)throw Error(typeof j.detail==='string'?j.detail:JSON.stringify(j.detail));return j;}
   window.TrainingTracker={
-    start(puzzle,taskId){return api('/sessions',{puzzle_key:puzzle.training_key||'lichess:'+puzzle.id,task_id:taskId||null});},
+    start(puzzle,taskId){return api('/sessions',{puzzle_key:puzzle.training_key||'lichess:'+puzzle.id,task_id:taskId||null,learning_v2:true});},
     action(id,kind,uci=null,requestId=crypto.randomUUID()){return api('/sessions/'+id+'/'+kind,{request_id:requestId,uci},'POST',kind==='abandon');},
     requestId:()=>crypto.randomUUID()
   };
@@ -42,7 +42,7 @@
     let data=null,editing=false,activeTask=null,refreshVersion=0,listVersion=0,previewPending=false;
     const safe=fn=>async()=>{try{await fn();}catch(e){status.textContent=e.message;}};
     async function list(){
-      const version=++listVersion;
+      const version=++listVersion;items.replaceChildren(make('p','正在为当前条件选题…','muted'));
       let query=new URLSearchParams({mode:mode.value,limit:'10'});if(filter.value)query.set('themes',filter.value);if(min.value)query.set('rating_min',min.value);if(max.value)query.set('rating_max',max.value);if(reviewId)query.set('review_id',reviewId);
       const rec=await api('/recommendations?'+query);if(version!==listVersion||!host.isConnected)return;items.replaceChildren();
       if(!rec.items.length)items.append(make('p',rec.empty_reason,'muted'));
@@ -55,7 +55,7 @@
       progress.append(make('p',data.plan.goal),make('p',`${data.progress.completed} / ${data.progress.target} 道独立完成 · 版本 ${data.revision}${data.progress.carried_completed?' · 保留 '+data.progress.carried_completed+' 道已完成进度':''}`));
       const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Shanghai'});
       for(const t of data.tasks){const row=make('div',null,'training-task');row.append(make('span',`${t.day} · ${t.theme||'混合'} · ${t.completed}/${t.target} · ${t.status==='completed'?'已完成':'待完成'}`));
-        if(t.status!=='completed'&&t.day<=today){const b=make('button','练习此任务','btn sm');b.onclick=safe(async()=>{activeTask=t.id;mode.value='mixed';filter.value=t.theme||'';min.value=data.plan.config.rating_min;max.value=data.plan.config.rating_max;await list();practice.scrollIntoView({block:'start'});});row.append(b);}progress.append(row);}
+        if(t.status!=='completed'&&t.day<=today){const b=make('button','练习此任务','btn sm');b.onclick=safe(async()=>{activeTask=t.id;mode.value='mixed';filter.value=t.theme||'';min.value=data.plan.config.rating_min;max.value=data.plan.config.rating_max;await list();practice.scrollIntoView({block:'start'});});row.append(b);}const seen=new Set();for(const a of t.attempts||[]){if(seen.has(a.puzzle_key))continue;seen.add(a.puzzle_key);const revisit=make('button',a.puzzle_key+' · '+(a.status==='viewed'?'已看解答':a.correct?'独立完成':a.status==='completed'?'辅助完成':'有练习记录')+' · 重做','btn sm');revisit.onclick=()=>openPuzzle(a.puzzle,{onResult:()=>refresh()});row.append(revisit);}progress.append(row);}
     }
     async function refresh(){
       if(!host.isConnected){currentRefresh=null;return;}const version=++refreshVersion;
