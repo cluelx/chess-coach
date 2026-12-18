@@ -27,7 +27,12 @@ async def fake_query(**kwargs):
     if '慢速' in prompt['message']:await asyncio.sleep(3)
     await tools['get_user_profile'].handler({})
     await tools['get_user_opening_summary'].handler({})
-    await tools['search_local_knowledge'].handler({'query':'牵制','limit':2})
+    result=await tools['search_local_knowledge'].handler({'query':'牵制','limit':2})
+    if 'organize_materials' in tools:
+        data=json.loads(result['content'][0]['text'])
+        refs=[item['resource_id'] for item in data.get('items',[]) if item.get('resource_id')]
+        if refs:await tools['organize_materials'].handler({'items':[{'ref':ref,'topic':'战术基础','tier':'priority',
+            'reason':'本次教学已核对牵制主题'} for ref in refs]})
     if '计划' in prompt['message']:await tools['propose_plan_update'].handler({'goal':'合成计划草案'})
     if options.tools:
         await options.hooks['PreToolUse'][0].hooks[0]({'tool_name':'WebSearch','tool_input':{'query':'chess fixture'}},None,{})

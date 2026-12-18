@@ -814,7 +814,7 @@ async def ask(body:Ask):
         queue.put_nowait({'seq':seq,**event})
     coverage=cr.Coverage()
     candidates={}
-    ratings={}
+    ratings={};excluded_previous=set()
     if research:budget.coverage=coverage
     archive_only=bool(re.search('仅查收藏|只查收藏|只看收藏|只用收藏',body.message))
     course=research and re.search('课程|学习路线|课程草案',body.message) and not re.search('战术题|训练计划',body.message)
@@ -826,6 +826,7 @@ async def ask(body:Ask):
     quick=body.interactive and not research and cc.quick_opening(body.message)
     losses=research and bool(re.search('输掉|败局|输棋',body.message))
     def collect(r):
+        if r.get('source')!='user_input' and cc.source_key(r) in excluded_previous:return
         if bili_only and not cc.usable_bili_video(r,aliases):return
         if aliases and r.get('source')=='WebSearch' and r['kind']=='video' and not cc.relevant_video(r,aliases):return
         candidates.setdefault(r['id'],r)
@@ -910,13 +911,17 @@ async def ask(body:Ask):
                              'kind':'plan' if art_kind=='curriculum-version' else v.get('kind','lesson'),
                              'created':v.get('created'),'version':v.get('version') or v.get('revision')})
             understood,auxiliary=await aux.interpret(body.message,context,history,artifacts,ref,model_config,sdk_options)
-            interpretation=understood.model_dump(exclude={'title'})
             carry=curate.continuation(body.message)
             previous_picks=[]
-            if carry=='append':
+            if carry:
                 old=db.one("SELECT context FROM coach_message WHERE conversation_id=? AND role='assistant' ORDER BY created_at DESC LIMIT 1",(cid,))
-                for item in (json.loads(old['context']).get('resources',[]) if old else []):
+                earlier=json.loads(old['context']) if old else {}
+                last_intent=(earlier.get('interpretation') or {}).get('intent')
+                if understood.intent in ('answer','resources') and last_intent=='video':understood.intent='video'
+                for item in earlier.get('resources',[]):
                     if item.get('tier') not in ('priority','source') or item.get('merged'):continue
+                    if carry=='replace':
+                        excluded_previous.add(cc.source_key(item));continue
                     if body.resource_scope=='online' and not item.get('url'):continue
                     try:real=learning_store.get_resource(lid,item['id'])
                     except ValueError:continue
@@ -925,6 +930,7 @@ async def ask(body:Ask):
                     collect(real)
                     previous_picks.append(real['id'])
             for item in user_resources:collect(item)
+            interpretation=understood.model_dump(exclude={'title'})
             record('auxiliary',**auxiliary)
             emit('interpretation',value=interpretation,scope=body.resource_scope)
             if understood.clarification and (ref and ref.get('missing') or
@@ -969,7 +975,7 @@ async def ask(body:Ask):
             payload={'history':history,'message':body.message,'resource_scope':body.resource_scope,
                      'user_resources':user_resources,'context':cc.page_snapshot(context),'interpretation':interpretation,
                      'interpretation_rule':'这是辅助解读；若与原请求冲突，优先原请求和工具权限。',
-                     'kept_previous_resources':previous_picks,'recommendation_rule':'普通推荐选 3–10 项证据充分的资料（有明确数量遵照用户）。不足就如实说明。按目的分组，给出依据、适合水平和可靠时长。优先用 organize_materials 标注，不填塞候选。只找视频时不写入任何课程或计划。'}
+                     'kept_previous_resources':previous_picks,'replacement_count':len(excluded_previous),'recommendation_rule':'普通推荐选 3–10 项证据充分的资料（有明确数量遵照用户）。不足就如实说明。按目的分组，给出依据、适合水平和可靠时长。优先用 organize_materials 标注，不填塞候选。只找视频时不写入任何课程或计划。'}
             if re.search('改善|进步|变化趋势|对比.*表现|相比|上周|上个月|最近.*表现|近期.*表现|学习进度|正在学',body.message):
                 payload['study_review']=learning_store.study_review(lid,training.today())
             if body.research_plan:

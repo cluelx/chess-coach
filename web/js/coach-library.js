@@ -146,7 +146,7 @@
       if(isSnapshot)actions.append(button('修改标题',async()=>{
         const field=el('input');field.value=item.title;field.maxLength=160;field.required=true;field.setAttribute('aria-label','新标题');
         const title=await dialog('修改标题',field,'保存标题',()=>{if(!field.value.trim())throw Error('请输入标题。');return field.value.trim();});
-        if(title){await api('/api/learning-v5/library/'+item.id,{title},'PATCH');onChange(item.id);}
+        if(title){await api('/api/learning-v5/library/'+item.id,{title},'PATCH');onChange(item.id,'renamed');}
       }));
       if(item.kind!=='tutorial'||favorite)actions.append(remove);
       else actions.append(button('收藏教程',async()=>{
@@ -204,8 +204,8 @@
         summary.append(el('span',(states[item.id]?.favorite?'已收藏 · ':'')+(kinds[item.kind]||'资料'),'reading-type'),el('strong',item.title),Academy.icon('next'));
         box.append(summary);
         const content=el('div');
-        const open=()=>detailsFor(content,item,states,async id=>{
-          if(location.hash===url(id))history.replaceState(null,'','#/favorites');
+        const open=()=>detailsFor(content,item,states,async (id,change='removed')=>{
+          if(change==='removed'&&location.hash===url(id))history.replaceState(null,'','#/favorites');
           try{await load(true);status.textContent='已更新收藏与课程。';}catch(e){status.textContent=e.message;}
         });
         box.append(content);list.append(box);
