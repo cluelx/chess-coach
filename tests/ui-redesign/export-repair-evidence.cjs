@@ -10,8 +10,9 @@ const rev=cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),s
 const esc=s=>String(s).replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
 const receipts=[],shots=[];
 const journeys=['plan','video','opening','london','basic','position'];
+const attempt=process.argv[3]||'release';assert.ok(/^[a-z0-9-]{1,24}$/.test(attempt),'Invalid run label');
 for(const mode of ['source','desktop'])for(const kind of journeys)for(const round of [1,2]){
- const label='repair-'+mode+'-'+kind+'-'+round+'-release',file=path.join(proof,label+'.json');
+ const label='repair-'+mode+'-'+kind+'-'+round+'-'+attempt,file=path.join(proof,label+'.json');
  if(!fs.existsSync(file)){receipts.push({mode,kind,round,pass:false,reason:'尚无本轮收据'});continue;}
  const r=JSON.parse(fs.readFileSync(file,'utf8'));assert.equal(r.commit,rev,'Candidate mismatch: '+label);
  receipts.push({mode,kind,round,pass:r.pass===true,reason:r.pass?'':r.detail||r.pending||'未通过',receipt_sha256:sha(fs.readFileSync(file)),
@@ -21,7 +22,7 @@ for(const mode of ['source','desktop'])for(const kind of journeys)for(const roun
  if(!folders.length)continue;
  // Inspect all chapters from the external QA directory; share one example per type.
  if(round!==1)continue;
- for(const name of ({plan:['adopted'],video:['shortlist'],opening:['section-1','section-2','saved-and-scheduled'],london:['section-1'],basic:['section-1'],position:['short-answer','research-reviewed']}[kind])){
+ for(const name of ({plan:['adopted'],video:['shortlist'],opening:['lesson-overview','section-1','section-2','saved-and-scheduled'],london:['section-1'],basic:['section-1'],position:['short-answer','research-reviewed']}[kind])){
   const im=path.join(folders[0],name+'.png');if(fs.existsSync(im))shots.push({label:mode+'-'+kind+'-'+name,f:im});
  }
 }

@@ -64,13 +64,13 @@
           if(!pre.can_start){status.textContent=pre.reason;return;}
           status.textContent=pre.reason;
           const description=pre.pipeline+'。第 '+pre.part+' 集，原站标注 '+pre.duration_s+' 秒。'+
-             (window.chessDesktop?.isDesktop?'生成后保留本地播放副本。':'生成后清理本次下载的临时视频副本。')+
              ' 请确认你有权处理该内容；任务可取消。';
-          if(!await window.CoachLibrary.confirm('确认转换为本地棋谱',description,'开始转换'))return;
+          const settings=await window.CoachLibrary.confirmConversion(description);
+          if(!settings)return;
           const cid=(typeof conversationId==='function'?conversationId():conversationId)||'';
           const j=await api('/api/learning-v5/video-jobs',{resource_id:r.id,conversation_id:cid,confirmed:true,
-            keep_video:!!window.chessDesktop?.isDesktop});
-          status.replaceChildren(document.createTextNode(j.reused?'已复用已有任务或结果。':'已在后台开始转换。'));
+            keep_video:settings.keepVideo});
+          status.replaceChildren(document.createTextNode(j.reused?(j.local_playback===false?'已复用旧教程。本地视频未保留，可回放棋谱、阅读字幕或打开原视频；没有重新下载。':'已复用已有任务或结果。'):'已在后台开始转换。'));
           const link=el('a','打开视频工作台','btn sm');link.href='#/video';status.append(link);
           window.dispatchEvent(new Event('learning-jobs-changed'));
         }catch(e){note(status,e);}

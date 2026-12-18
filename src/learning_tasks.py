@@ -24,6 +24,14 @@ async def start(lid,cid,rid,keep_video=False,review_subtitles=False):
         return await _start(lid,cid,rid,keep_video,review_subtitles)
 
 
+def cached_playback(completed):
+    # Never refetch, delete or rewrite a legacy artifact while describing a cache hit.
+    from .tutorial_routes import media_path
+    resource=(completed.get('result') or {}).get('resource') or {}
+    ref=resource.get('source_id')
+    return bool(isinstance(ref,str) and media_path(ref)) if completed.get('status')=='completed' else None
+
+
 async def _start(lid,cid,rid,keep_video=False,review_subtitles=False):
     from .coach_api import JOBS
     from .video_intake import canonical_url
@@ -43,7 +51,7 @@ async def _start(lid,cid,rid,keep_video=False,review_subtitles=False):
             if added and current['status']=='completed':
                 from .coach_agent import message
                 message(cid,'assistant','已复用现有视频教程。',{'resources':[current['result']['resource']],'task_id':row['id']})
-            return {**job(lid,row['id']),'reused':True}
+            return {**job(lid,row['id']),'reused':True,'local_playback':cached_playback(current)}
     from .coach_extensions import extensions
     existing=await asyncio.to_thread(extensions.tutorials.find_by_url,url) if extensions.tutorials else None
     if existing:
@@ -56,7 +64,8 @@ async def _start(lid,cid,rid,keep_video=False,review_subtitles=False):
             c.execute('INSERT INTO coach_job VALUES(?,?,?,?,?,?,?,?,?,?)',(jid,lid,'video_tutorial','completed',store.encode({'url':url,'conversation_id':cid,'resource_id':rid}),store.encode({'stage':'复用已生成教程'}),store.encode(result),None,now,now))
             c.execute('INSERT INTO learning_job_subscription VALUES(?,?)',(jid,cid))
         message(cid,'assistant','已复用已有交互教程，没有重新下载或识谱。',{'resources':[r],'task_id':jid})
-        return {**job(lid,jid),'reused':True}
+        current=job(lid,jid)
+        return {**current,'reused':True,'local_playback':cached_playback(current)}
     jid=uuid.uuid4().hex;now=time.time()
     with db.db() as c:c.execute('INSERT INTO coach_job VALUES(?,?,?,?,?,?,?,?,?,?)',
         (jid,lid,'video_tutorial','queued',store.encode({'url':url,'conversation_id':cid,'resource_id':rid,'keep_video':keep_video,'review_subtitles':review_subtitles}),'{}',None,None,now,now))

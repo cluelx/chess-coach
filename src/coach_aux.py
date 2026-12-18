@@ -35,7 +35,7 @@ INTENT_PROMPT = """你是请求解释器，不是执行者。把会话、页面�
 只输出一个 JSON 对象。intent 取 answer/video/lesson/plan/position/research/resources；deliverable 写具体交付。
 rewritten 保留原要求、否定、时间、水平、数量和平台，不新增授权。references 只能引用 sources 中已有的 id。
 clarification 仅当关键指代/约束无法唯一确定时写一个简短问题；能合理继续就留空。
-resource_focus 是 0–6 个主题或资源类别，不是工具权限。title 是 6–20 字的本次主题，不是回答。"""
+sources 是会话中的已知来源，不是整个本地库；不能从列表为空推断本地没有资料。若用户已确认研究范围且提供棋局，应先检索；不足时说明界限，不再要求许可。\nresource_focus 是 0–6 个主题或资源类别，不是工具权限。title 是 6–20 字的本次主题，不是回答。"""
 
 
 class ModelSettings(BaseModel):
@@ -94,9 +94,21 @@ def draft_denied(message, kind):
         or re.search(noun+r'[^，。；！？,;!?\n]{0,5}'+deny+r'(?:修改|重做|重排|生成|制定|动)',message))
 
 
+def requests_day_change(message):
+    """Explicitly change one day, even when all other days must be preserved."""
+    if not re.search(r'分钟|小时|日程|安排|计划|其[他余].{0,5}天',message):return False
+    for clause in re.split(r'[，。；！？,;!?\n]',message):
+        if re.search(r'别|不要|不许|不必|不用|无需|无法|不需要|为什么|解释',clause):continue
+        day=r'第[一二三四五六七八九十\d]{1,3}天'
+        if re.search(r'(?:调整|修改|缩短|压缩|调换|改动).{0,6}'+day+'|(?:把|将)'+day+r'.{0,10}(?:改|调|缩短|压缩)',clause):
+            return True
+    return False
+
+
 def requests_schedule(message):
     """An explicit request for an actionable schedule, not a mention or explanation."""
     if draft_denied(message,'plan'):return False
+    if requests_day_change(message):return True
     for clause in re.split(r'[，。；！？,;!?\n]',message):
         if re.search(r'解释|为什么|怎么理解|介绍一下|理解一下|是不是合理|如何看待',clause):
             continue
@@ -140,7 +152,8 @@ def source_context(history,context,artifacts):
     for row in artifacts:
         if row.get('id'):sources.append({k:row[k] for k in ('id','title','kind','created','version') if k in row})
     by_id={src['id']:src for src in sources}
-    return {'page':{k:context[k] for k in ('route','fen','review_id','ply','node_id') if context.get(k) is not None},
+    return {'confirmed_research_plan':str(context.get('confirmed_research_plan') or '')[:800],
+        'page':{k:context[k] for k in ('route','fen','review_id','ply','node_id') if context.get(k) is not None},
         'recent':recent,'sources':list(by_id.values())[-20:]}
 
 
@@ -232,6 +245,11 @@ async def interpret(message,context,history,artifacts,reference,config,opts=None
         result.rewritten=message;result.clarification=''
     if result.intent=='position' and asks_for_lesson(message) and not FEN.search(message):
         result.intent='lesson';result.deliverable='可操作的教学课程，不是对首页默认棋盘的一步分析'
+    if context.get('confirmed_research_plan') and context.get('fen') and result.intent=='research' and not (reference and reference.get('missing')):
+        # A concrete game + user-approved plan already authorize this analysis.
+        # An empty initial source list is not an unsuccessful library search.
+        if re.search('这局|本局|这盘|棋盘|当前局面|这份棋谱|导入.{0,6}棋谱',message) and re.search('资料|来源|证据|依据|联网|继续|允许|仅用|是否只',result.clarification):
+            result.clarification=''
     if reference and reference.get('id'):result.clarification=''
     return result,meta
 

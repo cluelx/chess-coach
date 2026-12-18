@@ -46,6 +46,69 @@ def board_notes(san,fen=''):
                       'black_pawns':','.join(chess.square_name(x) for x in board.pieces(chess.PAWN,chess.BLACK))})
     return moves
 
+def exchange_timeline(san,fen=''):
+    """Trace original pawns from a normal starting board through each capture."""
+    b=chess.Board(fen or chess.STARTING_FEN)
+    if b.fen()!=chess.STARTING_FEN:return []
+    pawns={sq:('白' if b.color_at(sq) else '黑')+chess.FILE_NAMES[chess.square_file(sq)]+'兵'
+           for color in (chess.WHITE,chess.BLACK) for sq in b.pieces(chess.PAWN,color)}
+    timeline=[]
+    for word in san.split():
+        move=b.parse_san(word);taking=b.is_capture(move);notation=b.san(move);number=b.fullmove_number
+        mover=pawns.pop(move.from_square,None)
+        square=move.to_square-(8 if b.turn else -8) if b.is_en_passant(move) else move.to_square
+        victim=pawns.pop(square,None)
+        if mover and not move.promotion:pawns[move.to_square]=mover
+        if taking:
+            timeline.append(dict(san=notation,number=number,side='白' if b.turn else '黑',captured_original_pawn=victim,
+                capturing_pawn_now=mover if not move.promotion else None,now_on=chess.square_name(move.to_square),remaining=dict((v,chess.square_name(k)) for k,v in pawns.items())))
+        b.push(move)
+    return timeline
+
+
+def verify_exchange_timing(part,timeline):
+    """Reject an explicit claim that both original pawns disappeared after a specified capture if one remains."""
+    if not timeline:return
+    pattern=r'(?<![A-Za-z])(?:([0-9]+)(\.{1,3})\s*)?([KQRBN]?[a-h1-8]?x[a-h][1-8][+#]?)\s*(?:之后|以后|后)[，,：:\s]*([^。；;？?\n]{1,74})'
+    for value in (part.text,part.check,part.example,part.objective,part.activity):
+        for match in re.finditer(pattern,value):
+            number,dots,san,clause=match.groups()
+            clause=re.split(r'随后|然后|接着|黑方?再|白方?再|[KQRBN]x[a-h][1-8]',clause,maxsplit=1)[0]
+            if re.search(r'不(?:是|能|可|要|应|代表)|并非|尚未|还没|错误|误以为|等到|待到|才会',clause):continue
+            if not re.search(r'(?:均|都|双双|两者|两兵).{0,5}(?:消失|不在|出局|离盘|兑掉|被吃|兑换消失|离开棋盘)',clause):continue
+            names={side+file+'兵' for side,file in re.findall(r'([白黑])方?\s*([a-h])(?:线|路|列)?\s*兵',clause)}
+            if len(names)<2:continue
+            frames=[t for t in timeline if t['san'].rstrip('+#')==san.rstrip('+#') and (not number or int(number)==t['number']) and (not dots or len(dots)<3 or t['side']=='黑')]
+            if frames and all(any(k in t['remaining'] for k in names) for t in frames):
+                remaining='、'.join(k+'在'+v for k,v in frames[0]['remaining'].items() if k in names)
+                raise ValueError(san+' 刚走完时，'+remaining+'。不要把下一步回吃后的材料状态提前。')
+
+
+def verify_move_order(part,positions):
+    """Check explicit order claims against the *actual example*, not alternative variations."""
+    if len(positions)<3:return
+    moves=[]
+    for i,(before,after) in enumerate(zip(positions,positions[1:])):
+        mv=before.parse_san(part.san.split()[i])
+        moves.append((before.san(mv).rstrip('+#'),chess.square_name(mv.from_square),chess.square_name(mv.to_square)))
+    token=r'(?<![a-zA-Z0-9])([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8])(?:[+#])?(?![a-zA-Z0-9])'
+    for text in (part.text,part.example,part.check):
+        for sentence in re.split(r'[。；;\n]',text):
+            if re.search(r'如果|假设|另一种|反例|还没|并非|避免|不(?:要|能|应)|错误|误区',sentence):continue
+            for marker in re.finditer(r'，(?:随后|接着|再(?:把|将|走|出|用|让))',sentence):
+                prev=list(re.finditer(token,sentence[max(0,marker.start()-50):marker.start()]))
+                if not prev:continue
+                a=[i for i,m in enumerate(moves) if m[0]==prev[-1][1]]
+                tail=sentence[marker.start():marker.end()+32]
+                trace=re.search(r'([a-h][1-8])(?:的)?[象马车后王兵].{0,7}(?:到|至)([a-h][1-8])',tail)
+                if trace:b=[i for i,m in enumerate(moves) if m[1:]==trace.groups()]
+                else:
+                    following=re.search(token,tail)
+                    b=[i for i,m in enumerate(moves) if m[0]==following[1]] if following else []
+                if a and b and max(b)<min(a):
+                    raise ValueError('示例的实际顺序是 '+moves[b[0]][0]+' 在 '+moves[a[0]][0]+' 之前。请按棋谱次序解释，不要颠倒出子顺序。')
+
+
 def verify_geometry(part):
     """Reject explicit impossible square-to-square claims; this is not a strategy/quality oracle."""
     if not part.san and not part.fen:return
@@ -54,6 +117,8 @@ def verify_geometry(part):
         for step in part.san.split():
             board.push_san(step);positions.append(board.copy(stack=False))
     except ValueError:raise ValueError('示例棋谱不合法，请更正起点或 SAN') from None
+    verify_exchange_timing(part,exchange_timeline(part.san,part.fen))
+    verify_move_order(part,positions)
     notation=r'(?<![a-zA-Z])([KQRBN])([a-h][1-8])'
     statement=notation+r'[^。；，,;\n]{0,21}?(?:攻击|直接威胁|瞄准|控制|对(?=\s*[a-h][1-8]\s*(?:的)?压力))\s*([a-h][1-8])'
     for text in (part.text,part.example,part.check,part.objective,part.pitfall):
@@ -95,13 +160,13 @@ def instructor_examples(request):
     if re.search(r'斯堪的[纳那]维亚|斯堪的[纳那]维|scandinavian',request,re.I):
         return [
           {'kind':'开局示范','san':'e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5',
-           'observation':'3.Nc3发展马并攻击d5的黑后。3...Qa5是可选退后格之一，不是唯一着；原白e兵和黑d兵都已兑换消失。...c6支持d5格，不是保护一个实际存在的d5黑兵。'},
+           'observation':'3.Nc3发展马并攻击d5的黑后。3...Qa5是可选退后格之一，不是唯一着；2.exd5刚走完：只有黑d兵消失，原白e兵从e4到d5；直到2...Qxd5后白e兵才也被吃。...c6支持d5格，不是保护一个实际存在的d5黑兵。'},
           {'kind':'开局对照','san':'e4 d5 exd5 Nf6 d4 Nxd5 Nf3 g6 Be2 Bg7 O-O O-O',
-           'observation':'黑不立刻用后回吃，先出g8马。一旦...Nxd5，已兑掉白e兵与黑d兵；观察两种回吃方式对子力发展和王翼安全的不同影响。'}]
+           'observation':'黑不立刻用后回吃，先出g8马。2.exd5刚走完，原白e兵仍在d5，黑d兵已消失；2...Nf6还没有回吃，直到...Nxd5才也吃掉白e兵；观察两种回吃方式对子力发展和王翼安全的不同影响。'}]
     if re.search(r'伦敦(?:体系|系统|布局|开局)|london system',request,re.I):
         return [
           {'kind':'开局示范','san':'d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3',
-           'observation':'白先把c1象发展到f4，再走e3。c3兵支持d4，因此b1马可走d2，而不能同时再走Nc3到己兵所在格。'},
+           'observation':'白先把c1象发展到f4，再走e3；若白兵还在e3，会堵住c1-d2-e3-f4斜线，不能描述成先e3再从c1出象至f4。c兵仍在c2本身并不阻挡Nc3。c3兵支持d4，因此b1马可走d2，而不能同时再走Nc3到己兵所在格。'},
           {'kind':'翼兵压力','san':'d4 d5 Nf3 Nf6 Bf4 c5 e3 Qb6 Qc1 Nc6 c3 Bf5 Nbd2',
            'observation':'Qb6瞄准b2，后翼白象离开c1以后，Qc1从c1斜守b2。这是一个合法选择，不能称为唯一选择，也不要凭猜测说吃b2必输。'}]
     if re.search(r'无根|没有保护|没保护|无保护|无人保护|无人防守|漏子|悬子|hanging piece|loose piece',request,re.I):
@@ -145,7 +210,8 @@ async def compose_lesson(lid,request,evidence,config,opts):
             if not board.is_valid():raise ValueError('教案例证局面不合法')
             for move in example['san'].split():board.push_san(move)
             example['verified_final_fen']=board.fen()
-        prompt+=' 已附本地教研核对过的示例和反例，请优先用这些局面编写贴合用户目标的两项不同活动，将讲解落在可核对事实；保留对应起点FEN，不要另造不存在的弱兵、杀棋或唯一着。'
+            example['captures']=[{k:v for k,v in frame.items() if k!='remaining'} for frame in exchange_timeline(example['san'],example.get('fen',''))]
+        prompt+=' 已附本地教研核对过的示例和反例，请优先用这些局面编写贴合用户目标的两项不同活动，将讲解落在可核对事实；走法时序以 SAN 回放为准：不要颠倒哪一手先出子，也不要把回吃后的结论提前到第一次吃子。保留对应起点FEN，不要另造不存在的弱兵、杀棋或唯一着。'
     packet={'request':request,'saved_evidence':summaries,'verified_instructional_examples':manual}
     bundle,meta=await aux.call(writer,prompt,packet,LessonBundle,opts)
     if not bundle:return None,meta

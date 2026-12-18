@@ -122,6 +122,7 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     for(const [i,part] of course.parts.entries()){
       const box=p.locator('#chapter-'+part.id);await box.scrollIntoViewIfNeeded();const text=await box.innerText();
       assert.ok(part.objective&&part.activity&&part.check&&text.includes(part.objective)&&text.includes(part.activity));
+      if(i===0){await box.evaluate(el=>el.scrollIntoView({block:'start'}));await checked('lesson-overview');}
       await box.getByText('展开核对答案',{exact:true}).click();
       if(part.san){const next=box.getByRole('button',{name:'后一步',exact:true});for(const _ of part.san.split(/\s+/).filter(Boolean))await next.click();}
       receipt.sections.push({title:part.title,objective:part.objective,explanation:part.text,example:part.example,san:part.san,fen:part.fen,activity:part.activity,check:part.check});log();await checked('section-'+(i+1));
@@ -135,11 +136,14 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
   }else if(scenario==='plan'){
     await s.route('home','.home-direction');
     const level=p.getByLabel('当前水平',{exact:true});
-    if(!await level.isVisible()){
-      const box=p.locator('.home-direction-box');
-      if(!await box.evaluate(n=>n.open))await box.locator('summary').click();
-      await box.getByRole('button',{name:'设置学习需求'}).click();
-    }
+    // The new-learner panel is loaded after the home shell, while an existing
+    // learner gets an edit button. Wait for an actual control before opening it.
+    await p.waitForFunction(()=>document.querySelector('.home-direction-box [aria-label="当前水平"]')||
+      [...document.querySelectorAll('.home-direction-box button')].some(b=>b.textContent==='设置学习需求'));
+    const box=p.locator('.home-direction-box');
+    if(!await box.evaluate(n=>n.open))await box.locator('summary').click();
+    if(!await level.isVisible())await box.getByRole('button',{name:'设置学习需求'}).click();
+    await level.waitFor();
     await level.selectOption('从零开始');await p.getByLabel('学习目标',{exact:true}).fill('一星期练习辨认威胁');
     await p.getByLabel('每天可投入分钟数').fill('20');await p.getByRole('button',{name:'保存学习档案'}).click();
     await p.getByRole('button',{name:'请教练为我制定计划'}).click();
@@ -188,8 +192,15 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     assert.ok(['position','answer'].includes(out.intent)&&!out.artifacts?.length);
     await checked('short-answer');
     const detailed=await ask('research-from-game','请深入研究这局棋白方的开局发展：只用本地资料，对照一种常见选择，指出哪项是棋盘事实、哪项是判断。不要给我排学习计划。','local',null,'核对当前 PGN 与实存局面，比较一步发展选择；若证据不足说明，不联网。');
-    assert.equal(detailed.fen,out.fen);assert.equal(detailed.native,0);assert.ok((detailed.answer||detailed.stream||'').length>=36);
-    assert.ok(!detailed.artifacts?.some(x=>x.action==='propose_curriculum'));
+    assert.equal(detailed.fen,out.fen);assert.equal(detailed.native,0);
+    const reports=[];for(const w of detailed.artifacts||[])if(w.action==='propose_work'&&w.ref){
+      const v=(await s.call('/api/academy/works/'+w.ref)).doc;
+      reports.push(...v.parts.map(p=>[p.title,p.text,p.example,p.check].filter(Boolean).join(' ')));
+    }
+    const substance=[detailed.answer||detailed.stream||'',...reports].join('\n');
+    assert.ok(substance.length>=60&&/f3|e5|三步马/i.test(substance)&&/对照|比较|相比|另一|改走|选择|替代|Bc4|Nc3|d4|f4/i.test(substance),
+      'no material board-based research and comparison delivered');
+    receipt.researchEvidence=substance.slice(0,5200);assert.ok(!detailed.artifacts?.some(x=>x.action==='propose_curriculum'));
     await checked('research-reviewed');
   }
   receipt.pass=true;log();

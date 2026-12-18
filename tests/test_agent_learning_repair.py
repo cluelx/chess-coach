@@ -188,3 +188,33 @@ def test_historical_action_cards_use_persisted_receipts_not_current_revision():
     assert 'favorite_as' not in read(f)
     saved=ls.resource('local','course','课程',source_id=wid+':1')
     assert read(f)['favorite_as']==saved['id'] and 'favorite_as' not in read(dict(f,version=2))
+
+def test_concrete_capture_timing_distinguishes_capture_from_recapture():
+    part=works.Part(text='2.exd5后，原白e兵与黑d兵均已消失；随后黑后回吃。',title='对照教材',san='e4 d5 exd5 Qxd5 Nc3')
+    with pytest.raises(ValueError,match='白e兵在d5'):works.verify_geometry(part)
+    for body in ('2.exd5后，白e兵还在d5；2...Qxd5后，原白e兵和黑d兵都已消失。',
+                 '2.exd5后，不是说白e兵和黑d兵都已消失；回吃尚未发生。'):
+        works.verify_geometry(part.model_copy(update={'text':body}))
+    tracks=works.exchange_timeline('e4 a6 e5 d5 exd6')
+    assert tracks[-1]['captured_original_pawn']=='黑d兵' and tracks[-1]['remaining']['白e兵']=='d6'
+
+def test_bishop_development_cannot_be_moved_after_own_pawn_blocks_it():
+    p=works.Part(title='伦敦练习',text='白以d4、Nf3、e3稳住中心，再把c1象放到f4。',san='d4 Nf6 Nf3 g6 Bf4 Bg7 e3 d6')
+    with pytest.raises(ValueError,match='Bf4 在 e3 之前'):works.verify_geometry(p)
+    works.verify_geometry(p.model_copy(update={'text':'示范中先走Bf4，再走e3。白兵停在e3后，就会挡住从c1向f4的斜线。'}))
+
+def test_research_confirmation_and_real_position_prevent_spurious_permission_questions(monkeypatch):
+    phrase='请深入研究这局棋，区分棋盘事实与判断'
+    ctx={'route':'analysis','fen':'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2','confirmed_research_plan':'核对当前 PGN，仅限本地证据'}
+    async def premature(*args):
+        return aux.Intent(intent='research',deliverable='局面研究',rewritten=phrase,clarification='当前没有列出本地资料，是否仅依据给定局面继续？'),{'status':'ok'}
+    monkeypatch.setattr(aux,'call',premature)
+    async def run(context,ref):return (await aux.interpret(phrase,context,{},[],ref,aux.ModelSettings()))[0]
+    assert not asyncio.run(run(ctx,None)).clarification
+    assert asyncio.run(run({**ctx,'confirmed_research_plan':''},None)).clarification
+    assert asyncio.run(run(ctx,{'missing':True})).clarification
+    assert aux.source_context({},ctx,[])['confirmed_research_plan']==ctx['confirmed_research_plan']
+
+def test_local_fallback_recognizes_scoped_day_change_but_not_a_prohibition():
+    assert aux.rule('第二天只有十分钟，帮我只调整第二天，别重做其他六天。',{}).intent=='plan'
+    assert not aux.requests_day_change('请不要修改第2天，它已经是10分钟了')

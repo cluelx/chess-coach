@@ -32,6 +32,13 @@
   function confirm(title,text,ok='确认') {
     return dialog(title,el('p',text),ok);
   }
+  function confirmConversion(description){
+    const panel=el('div'),label=el('label'),choice=el('input');
+    choice.type='checkbox';choice.checked=true;
+    label.append(choice,document.createTextNode(' 保留本地视频，可在教程中离线联动播放'));
+    panel.append(el('p',description),label,el('p','取消勾选可节省空间，只保留棋谱、字幕和原视频链接。复用已有教程时不会自动重新下载。','muted'));
+    return dialog('确认转换为本地棋谱',panel,'开始转换',()=>({keepVideo:choice.checked}));
+  }
   function notifyChange(id,event) {
     window.dispatchEvent(new CustomEvent('coach-library-changed',{detail:{id,event}}));
   }
@@ -235,5 +242,5 @@
       }
     }catch(e){status.textContent='无法读取收藏与课程：'+e.message;list.append(button('重新读取',()=>load(true).catch(err=>status.textContent=err.message)));}
   }
-  window.CoachLibrary={render,saveAnswer,confirm,mark,notifyChange,url};
+  window.CoachLibrary={render,saveAnswer,confirm,confirmConversion,mark,notifyChange,url};
 })();

@@ -188,6 +188,7 @@ def test_indexed_generated_tutorial_reuses_without_probe_download_or_parser(data
         result=await learning_tasks.start('local',cid,resource['id'])
         assert result['status']=='completed' and result['reused']
         assert result['result']['cache']=='existing_generated_tutorial' and not coach_api.JOBS
+        assert result['local_playback'] is False, 'an old chapter without retained media must not promise local playback'
         assert coach_agent.conversation(cid)['messages']
     asyncio.run(run())
 

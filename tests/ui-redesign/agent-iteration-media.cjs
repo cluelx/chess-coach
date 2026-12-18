@@ -24,6 +24,7 @@ const result={scope:native?'desktop':'source',episode:'BV1LE411P73j p1',steps:[]
      result.blocker=(await outcome.innerText()).replace(/https?:\/\/\S+/g,'[url]').slice(0,150);
      return;
    }
+   const retain=panel.getByRole('checkbox',{name:/保留本地视频/});assert.ok(await retain.isChecked());await retain.uncheck();
    await panel.getByRole('button',{name:'取消',exact:true}).click();
    assert.equal((await s.call('/api/coach-v1/jobs')).items.filter(x=>x.kind==='video_tutorial').length,0);
    result.steps.push('actual public-fenshot-preflight / cancel creates nothing');
@@ -33,7 +34,7 @@ const result={scope:native?'desktop':'source',episode:'BV1LE411P73j p1',steps:[]
    const visible=s.page.locator('.media-history article[data-job-id]');
    await visible.first().waitFor();
    const jobs=(await s.call('/api/coach-v1/jobs')).items.filter(x=>x.kind==='video_tutorial');
-   assert.equal(jobs.length,1);const id=jobs[0].id;result.steps.push('confirmed one real job visible in desktop workbench');
+   assert.equal(jobs.length,1);const input=typeof jobs[0].input==='string'?JSON.parse(jobs[0].input):jobs[0].input;assert.equal(input.keep_video,true,'the user confirmed retained local playback');const id=jobs[0].id;result.steps.push('confirmed one real job visible in desktop workbench');
    for(let i=0;i<160;i++){
      const row=(await s.call('/api/coach-v1/jobs')).items.find(x=>x.id===id);
      result.lastStatus=row.status;

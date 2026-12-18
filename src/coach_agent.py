@@ -969,7 +969,7 @@ async def ask(body:Ask):
                         v=row['value'];artifacts.append({'id':row['ref'],'title':v.get('title',''),
                              'kind':'plan' if art_kind=='curriculum-version' else v.get('kind','lesson'),
                              'created':v.get('created'),'version':v.get('version') or v.get('revision')})
-            understood,auxiliary=await aux.interpret(body.message,context,history,artifacts,ref,model_config,sdk_options)
+            understood,auxiliary=await aux.interpret(body.message,{**context,'confirmed_research_plan':body.research_plan if research else ''},history,artifacts,ref,model_config,sdk_options)
             carry=curate.continuation(body.message)
             previous_picks=[];subject=body.message;seen_recommendations=set();initial_subject=body.message
             if carry:
