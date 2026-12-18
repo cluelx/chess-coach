@@ -62,7 +62,7 @@
         n.value=i+1;label.append(n);body.append(label);choices.push({n,id:item.id});
       }
     }
-    const saved=await dialog(course?'按这份回答生成课程':'收藏这份回答',body,course?'确认生成':'确认收藏',()=>{
+    const saved=await dialog(course?'整理为资料集合':'收藏这份回答',body,course?'保存资料集合':'确认收藏',()=>{
       const title=input.value.trim();if(!title)throw Error('请输入标题。');
       const order=choices.filter(x=>x.n.value.trim()).map(x=>({id:x.id,lesson:Number(x.n.value)}));
       if(course&&!order.length)throw Error('至少选择一项资料。');
@@ -100,7 +100,7 @@
           byLesson.get(lesson).push(r);
         }
         const done=[...byLesson.values()].filter(rows=>rows.every(r=>['learned','understood'].includes(states[r.id]?.state))).length;
-        container.append(el('p','已学 '+done+' / '+byLesson.size+' 课 · '+materials.length+' 项资料','muted'));
+        if(!item.work_route)container.append(el('p','资料集合 · '+byLesson.size+' 组 · '+materials.length+' 项。分组是学习顺序，不代表完整教学章节。','muted'));
         if(item.work_route)container.append(a('打开固定版本的课程',item.work_route));
         if(byLesson.size){
           const chapters=[...byLesson.keys()].map(i=>({key:'saved-course:'+item.id+':'+i,title:'第 '+i+' 课'}));
@@ -109,7 +109,7 @@
         const linked=new URLSearchParams(location.hash.split('?')[1]||'').get('chapter');
         for(const [lesson,rows] of byLesson){
           const section=el('section');section.id='saved-chapter-'+lesson;
-          section.append(el('h3','第 '+lesson+' 课'));
+          section.append(el('h3','资料组 '+lesson));
           for(const r of rows)section.append(window.LearningSystem.resourceCard(r));
           AcademyAssignments.progress(section,'saved-course:'+item.id+':'+lesson);
           container.append(section);if(String(lesson)===linked)section.scrollIntoView({block:'start'});

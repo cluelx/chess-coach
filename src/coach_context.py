@@ -114,6 +114,12 @@ def relevant_video(row,aliases):
 
 def source_key(r):
     # Keep distinct answers, PGNs, tutorial anchors and different cuts of a video.
+    from .coach_media import video_link
+    address=r.get('url') or r.get('source_url') or ''
+    media=video_link(address)
+    if media and r['kind'] in ('video','tutorial','web','article'):
+        if media['platform']=='哔哩哔哩':return ('bili','/video/'+media['native_id'],str(media['part']),r.get('start_s'))
+        return ('youtube',media['native_id'],r.get('start_s'))
     if r['kind'] in ('video','tutorial') and r.get('url'):
         url=urlsplit(r['url'])
         params=parse_qs(url.query)

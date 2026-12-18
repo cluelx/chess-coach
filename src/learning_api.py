@@ -188,7 +188,7 @@ def save_research(body:SaveResearch):
         items=[dict(by_id[rid],lesson=order[rid]) for rid in sorted(order,key=order.get)]
         for r in items:call(store.get_resource,r['id'])
     kind='course' if body.course else 'research'
-    item=store.resource(lid,kind,title or context.get('auto_title') or row['content'].splitlines()[0][:55],source_id=body.message_id,content=row['content'],materials=items,persist=False)
+    item=store.resource(lid,kind,title or context.get('auto_title') or row['content'].splitlines()[0][:55],source_id=body.message_id,content=row['content'],materials=items,artifact_type='material_collection' if body.course else 'answer',persist=False)
     old=db.one('SELECT id FROM learning_resource WHERE id=? AND learner_id=?',(item['id'],lid))
     saved=store.get_resource(lid,item['id']) if old and body.title is None else store.save_resource(lid,item)
     return {'id':saved['id'],'count':len(items)}
@@ -217,7 +217,9 @@ class VideoIn(BaseModel):
 async def conversion_preflight(rid:str):
     from .coach_media import conversion_preflight as inspect
     r=call(store.get_resource,rid)
-    url=(r.get('url') or r.get('source_url') or '') if r['kind'] in ('video','tutorial') else ''
+    from .coach_media import video_link
+    media=video_link(r.get('url') or r.get('source_url') or '')
+    url=media['url'] if media else ''
     return await asyncio.to_thread(inspect,url,check=True)
 
 
@@ -248,8 +250,10 @@ async def probe_resource(rid:str,confirmed:bool=False):
     from urllib.parse import urlsplit
     r=call(store.get_resource,rid)
     try:
-        if r['kind']!='video':raise ValueError('需要在线视频')
-        url=canonical_url(r.get('url') or '')
+        from .coach_media import video_link
+        media=video_link(r.get('url') or r.get('source_url') or '')
+        if not media:raise ValueError('需要可识别的单视频链接')
+        url=canonical_url(media['url'])
         if urlsplit(url).hostname!='www.bilibili.com':raise ValueError('目前仅支持 B 站检测')
         async with VIDEO_SLOT:
             decision=await probe_video(url)
@@ -271,7 +275,7 @@ async def video(body:VideoIn):
     from .coach_media import video_link
     r=call(store.get_resource,body.resource_id)
     link=video_link(r.get('url') or r.get('source_url') or '')
-    if r['kind'] not in ('video','tutorial') or not link or not link['supported']:
+    if not link or not link['supported']:
         raise HTTPException(422,'当前只能转换 B 站 BV 分集；其他视频可在原站观看。')
     cid=body.conversation_id
     if not cid:

@@ -134,10 +134,10 @@ def resource(lid,kind,title,url=None,*,persist=True,**payload):
         parsed=urlsplit(url)
         if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError('资源链接必须是有效的 HTTP(S) 来源')
-    if kind=='video' and url:
+    if kind in ('video','web','article') and url:
         from .coach_media import video_link
         if link:=video_link(url):
-            url=link['url']
+            kind='video';url=link['url']
             payload={**payload,'platform':link['platform'],'video_id':f"{link['native_id']}:{link['part']}"}
     identity=[lid,kind,url,None if kind=='video' and payload.get('video_id') else payload.get('source_id')]
     if payload.get('segment_id') is not None or payload.get('start_s') is not None:

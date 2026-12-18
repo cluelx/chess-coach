@@ -363,7 +363,7 @@
   }
   function saveActions(message,ctx,host){
     const save=make('button','收藏回答','btn primary');
-    const course=make('button','生成课程','btn primary');
+    const course=make('button','请教练编写完整课程','btn sm');
     host.append(save);
     if(ctx.position_note)host.append(make('p','棋局库核对 · '+ctx.position_note,'coach-topic'));
     const summary=ctx.research_summary;
@@ -390,7 +390,7 @@
     const items=(ctx.resources||[]).filter(r=>r.tier!=='candidate');
     if(items.length){
       if(!ctx.interpretation||['lesson','research'].includes(ctx.interpretation.intent))host.append(course);
-      const edit=make('button','编辑课程安排','btn sm');edit.onclick=()=>store(true,true);host.append(edit);
+      const edit=make('button','整理为资料集合','btn sm');edit.onclick=()=>store(true,true);host.append(edit);
     }
     const feedback=make('div',null,'learning-actions');feedback.setAttribute('role','status');host.append(feedback);
     async function store(courseMode,edit=false){
@@ -398,13 +398,17 @@
       try{
         const result=await window.CoachLibrary.saveAnswer(message,items,courseMode,{edit});
         if(!result)return;
-        const open=make('a',courseMode?'打开已保存课程':'查看收藏回答','btn sm');
+        const open=make('a',courseMode?'打开资料集合':'查看收藏回答','btn sm');
         open.href=window.CoachLibrary.url(result.id);
-        feedback.replaceChildren(make('span',courseMode?'课程已保存。':'回答已收藏。'),open);
+        feedback.replaceChildren(make('span',courseMode?'资料集合已保存，不是教学课程。':'回答已收藏。'),open);
       }catch(e){feedback.textContent='未能保存：'+e.message;}
       finally{save.disabled=course.disabled=false;}
     }
-    save.onclick=()=>store(false);course.onclick=()=>store(true);
+    save.onclick=()=>store(false);course.onclick=()=>{
+      const names=items.filter(r=>r.tier==='priority'||r.tier==='line').slice(0,8).map(r=>r.title);
+      input.value='请据上一份回答编写可回放的完整课程，不要把资料或短线路直接当课。逐节提供目标、讲解、合法示例、活动和检查答案。参考：'+names.join('；');
+      input.focus();autosize();showNotice('已准备课程请求；发送后由教练编写。');
+    };
   }
   const labels={priority:'优先学习',extra:'其他优质资源',line:'棋谱与推演',mentioned:'回答提及',candidate:'其他候选'};
   const panel=make('aside',null,'coach-results');
@@ -720,13 +724,11 @@
         adopt.onclick=async()=>{
           adopt.disabled=true;
           try{
-            const old=await api('/api/academy/plans');
-            if(old.active&&old.active.id!==cmd.ref&&!await CoachLibrary.confirm('替换正在执行的学习计划？','旧版和历史进度会保留。','采用新版'))return;
-            await api('/api/academy/plans/'+cmd.ref+'/adopt',{confirmed:true});note.textContent='已采用，可从首页进入具体任务。';entry.textContent='查看已采用的学习计划';
+            const result=await api('/api/academy/plans/'+cmd.ref+'/adopt',{confirmed:true,merge:true});note.textContent='已采用，可从首页进入具体任务。';entry.href='#/study-plan?version='+result.active;entry.textContent='查看已采用的学习计划';
           }catch(e){note.textContent=e.message;}
           finally{adopt.disabled=false;}
         };
-        h.append(adopt,entry,note);(lastBody||log).append(h);
+        for(const t of (cmd.preview||[]))h.append(make('p','第 '+t.day+' 天 · '+t.goal+' · '+t.minutes+' 分钟'));h.append(adopt,entry,note);(lastBody||log).append(h);
       }return expected;}
     if(cmd.action==='propose_plan_update'){log.append(window.TrainingPage.proposalCard(cmd.proposal,()=>status.textContent='已确认训练计划。'));return expected;}
     if(cmd.action==='propose_resource_task'){log.append(resourceCard(cmd.proposal.resource,{conversationId:()=>conversationId,proposal:cmd.proposal}));return expected;}

@@ -87,10 +87,17 @@ def local_only(text):
     return bool(LOCAL_ONLY.search(text))
 
 
+def draft_denied(message, kind):
+    noun={'plan':'(?:计划|日程|安排)','lesson':'(?:课[程件]|教程|教学成果)','research':'(?:研究|报告)'}[kind]
+    deny=r'(?:不要|别|不需要|不必|不用|无须|无需|暂不|不想|不打算|禁止)'
+    return bool(re.search(deny+r'[^，。；！？,;!?\n]{0,12}'+noun,message)
+        or re.search(noun+r'[^，。；！？,;!?\n]{0,5}'+deny+r'(?:修改|重做|重排|生成|制定|动)',message))
+
+
 def rule(message,context,reference=None):
-    if RESEARCH.search(message):kind='research'
-    elif PLAN.search(message):kind='plan'
-    elif LESSON.search(message):kind='lesson'
+    if RESEARCH.search(message) and not draft_denied(message,'research'):kind='research'
+    elif PLAN.search(message) and not draft_denied(message,'plan'):kind='plan'
+    elif LESSON.search(message) and not draft_denied(message,'lesson'):kind='lesson'
     elif VIDEO.search(message):kind='video'
     elif FEN.search(message) or context.get('fen'):kind='position'
     elif SEARCH.search(message):kind='resources'
@@ -185,7 +192,7 @@ async def interpret(message,context,history,artifacts,reference,config,opts=None
     valid={x['id'] for x in supplied['sources']}
     result.references=list(dict.fromkeys(x for x in result.references if x in valid))
     if fallback.references and not result.references:result.references=fallback.references
-    if fallback.intent in ('video','lesson','plan','research') and result.intent in ('answer','position'):
+    if result.intent in ('plan','lesson','research') and draft_denied(message,result.intent):
         result.intent=fallback.intent
         result.deliverable=fallback.deliverable
     if reference and reference.get('id'):result.clarification=''

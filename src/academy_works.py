@@ -13,12 +13,28 @@ class Part(BaseModel):
     text:str=Field(min_length=1,max_length=6000)
     fen:str=Field(default='',max_length=120)
     san:str=Field(default='',max_length=900)
+    objective:str=Field(default='',max_length=400)
+    activity:str=Field(default='',max_length=600)
+    check:str=Field(default='',max_length=900)
+    example:str=Field(default='',max_length=1400)
+    pitfall:str=Field(default='',max_length=700)
+    prerequisite:str=Field(default='',max_length=400)
 class Proposal(BaseModel):
     work_id:str=Field(default='',max_length=32)
     base:int=Field(default=0,ge=0)
     kind:str=Field(pattern='^(lesson|research|report)$')
     title:str=Field(min_length=1,max_length=160)
     parts:list[Part]=Field(min_length=1,max_length=40)
+def check_lesson(x):
+    """Quality floor for newly generated lessons; existing versions remain readable unmodified."""
+    goals=set();explanations=set()
+    for idx,part in enumerate(x.parts,1):
+        missing=[k for k,minimum in (('objective',4),('text',24),('activity',5),('check',5)) if len(getattr(part,k).strip())<minimum]
+        if not part.san.strip() and len(part.example.strip())<12:missing.append('san 或具体 example')
+        if missing:raise ValueError('第 '+str(idx)+' 节缺少 '+', '.join(missing)+'；棋谱或链接只能当例证，不能当整节课。')
+        goal=''.join(part.objective.split());body=''.join(part.text.split())
+        if goal in goals or body in explanations:raise ValueError('第 '+str(idx)+' 节重复已有目标或讲解；请合并示例并保留不同学习活动。')
+        goals.add(goal);explanations.add(body)
 class Adopt(BaseModel):
     confirmed:bool=False
 def getwork(c,lid,w):

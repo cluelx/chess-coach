@@ -97,6 +97,8 @@ def previous_reference(cid,question):
         data=json.loads(row['context'])
         refs=[r for r in data.get('resources',[]) if not r.get('merged') and r.get('start_s') is None
               and (r['kind'] in kinds if kinds else r['kind'] not in ('opening','game','engine'))]
+        visible=[r for r in refs if r.get('tier') in ('priority','source')]
+        if visible:refs=visible
         if refs:
             if len(refs)<number:return {'missing':True,'available':len(refs)}
             return {k:refs[number-1].get(k) for k in ('kind','title','url','source_id','id')}

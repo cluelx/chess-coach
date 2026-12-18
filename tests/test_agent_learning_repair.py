@@ -1,0 +1,65 @@
+"""Offline fault contracts; not a substitute for real CodeBuddy/UI acceptance."""
+import asyncio
+import pytest
+from src import academy_plans as plans, academy_works as works, coach_curate as curate, coach_context as cc, coach_aux as aux
+from src import db,personal,learning_system as ls
+
+@pytest.fixture(autouse=True)
+def sandbox(tmp_path,monkeypatch):
+    monkeypatch.setattr(db,'DB_PATH',str(tmp_path/'repair.db'));db.init_db();personal.migrate();db.ensure_learner('local')
+
+def test_negations_never_grant_plan_writes():
+    assert aux.rule('不要制定学习计划，只解释这步为什么要出马',{}).intent=='position'
+    assert aux.draft_denied('学习计划先不要修改','plan')
+    assert not aux.draft_denied('不要联网，请制定学习计划','plan')
+
+def test_semantic_answer_not_lexically_replaced(monkeypatch):
+    async def fake(*args):
+        return aux.Intent(intent='answer',deliverable='解释已有安排',rewritten='解释排课理由'),{'status':'ok'}
+    monkeypatch.setattr(aux,'call',fake)
+    value,_=asyncio.run(aux.interpret('为什么学习计划这样排？',{}, {},[],None,aux.ModelSettings()))
+    assert value.intent=='answer'
+
+def test_curator_abstains_and_ignores_unknown_id(monkeypatch):
+    candidates=[dict(kind='article',id='good',title='典型伦敦体系兵形',summary='伦敦体系封闭中心的子力发展'),
+                dict(kind='opening',id='line',title='线路'),dict(kind='web',id='noise',title='配件促销')]
+    async def fake(cfg,prompt,body,schema,opts):
+        assert 'tools' not in body and len(body['candidates'])==3
+        return schema.model_validate({'choices':[dict(id=i,group='兵形',reason='展示中央兵链') for i in ('good','forged','line')]}),{'status':'ok'}
+    monkeypatch.setattr(aux,'call',fake)
+    scores,_=asyncio.run(curate.finalize(candidates,'学习伦敦体系',{},aux.ModelSettings(),{}))
+    assert list(scores)==['good']
+    rows=curate.pick(candidates,'配件促销',scores,intent='resources',original='学习伦敦体系')
+    assert {r['id'] for r in rows if r['tier']=='priority'}=={'good'}
+    assert next(r for r in rows if r['id']=='line')['tier']=='line'
+
+def test_resource_identity_including_old_web_and_tutorial_anchor():
+    url='https://m.bilibili.com/video/BV1Se411D7QD?p=2&tracker=discard';r=ls.resource('local','web','伦敦体系',url)
+    assert r['kind']=='video' and r['id']==ls.resource('local','video','标题不决定身份',url)['id']
+    assert cc.source_key(r)==cc.source_key({'kind':'tutorial','id':'t','source_url':url})
+    assert cc.source_key({**r,'start_s':10})!=cc.source_key(r)
+
+def test_course_has_teaching_not_only_moves():
+    piece=dict(title='开局先争中心',text='只列棋步',san='e4 d5')
+    with pytest.raises(ValueError,match='objective'):works.check_lesson(works.Proposal(kind='lesson',title='测试',parts=[piece]))
+    piece.update(text='白兵推进到中心，为轻子开通路线。黑方立即用后兵挑战中心，白方现在需要比较交换与保持张力。',objective='辨别中心兵争夺的两种处理',activity='分别走出交换和推进，指出哪方获得新的发展节奏。',check='交换引出黑后，白方可以出马同时攻击后。推进则保留黑后的原位。')
+    works.check_lesson(works.Proposal(kind='lesson',title='示例',parts=[piece]))
+    with pytest.raises(ValueError,match='重复'):works.check_lesson(works.Proposal(kind='lesson',title='示例',parts=[piece,piece]))
+    piece['san']='e4 e4'
+    with pytest.raises(works.HTTPException):works.propose('local',works.Proposal(kind='lesson',title='非法例子',parts=[piece]))
+
+def test_append_retains_original_id_and_history_and_is_idempotent():
+    def task(key,goal):return dict(key=key,goal=goal,day=1,minutes=10)
+    a=plans.make_draft('local','旧计划',[task('course:0','熟悉棋盘')],0);plans.adopt(a['id'],plans.Confirm(confirmed=True))
+    b=plans.make_draft('local','新计划',[task('course:8','练习应将')],1)
+    take=plans.adopt(b['id'],plans.Confirm(confirmed=True,merge=True))
+    view=plans.overview('local');assert view['active']['tasks'][0]['id']==a['tasks'][0]['id']
+    assert [t['day'] for t in view['active']['tasks']]==[1,2]
+    assert plans.adopt(b['id'],plans.Confirm(confirmed=True,merge=True))=={'active':take['active'],'reused':True}
+    assert plans.version(a['id'])['tasks']==a['tasks']
+
+def test_enough_checks_distinct_topic_evidence_not_raw_count():
+    items=[{'kind':'article','title':'伦敦体系进阶','id':str(i)} for i in range(6)]
+    assert curate.enough(items,'伦敦体系',(), 'resources')
+    assert not curate.enough(items*10,'西西里防御',(), 'resources')
+    assert not curate.enough(items,'伦敦体系',(), 'video')

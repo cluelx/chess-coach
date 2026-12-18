@@ -71,6 +71,7 @@ class Draft(BaseModel):
     base_revision:int=Field(ge=0)
 class Confirm(BaseModel):
     confirmed:bool=False
+    merge:bool=False
 class Outcome(BaseModel):
     value:str
     receipt:str=''
@@ -95,12 +96,31 @@ def adopt(ref:str,body:Confirm):
     need(body.confirmed);lid=db.local_learner_id()
     with db.db() as c:
         init(c);c.execute('BEGIN IMMEDIATE');idx=current(c,lid)
-        if idx['active']==ref:return {'active':ref,'reused':True}
+        accepted=get(c,lid,'curriculum-receipt',ref,{})
+        if idx['active']==ref or accepted.get('active')==idx['active'] and accepted:
+            return {'active':idx['active'],'reused':True}
         if idx['draft']!=ref:raise HTTPException(409,'只可采用当前完整草稿')
-        idx.update(active=ref,draft=None);save(c,lid,'curriculum','index',idx);event(c,lid,'adopt:'+ref,'adopt',ref,{})
+        draft=get(c,lid,'curriculum-version',ref,{});old=get(c,lid,'curriculum-version',idx['active'] or '',{})
+        active=ref
+        if body.merge and old.get('tasks'):
+            prior=old['tasks'];ids={t['id'] for t in prior}
+            if not any(t['id'] in ids for t in draft['tasks']):
+                def signature(t):return (t['key'],t['goal'].strip(),t['minutes'],t['day'])
+                known={signature(t) for t in prior}
+                extra=[t for t in draft['tasks'] if signature(t) not in known]
+                high=max(t['day'] for t in prior)
+                if extra and max(t['day'] for t in extra)+high>90:
+                    raise HTTPException(409,'追加后超过 90 天，请在草稿中调整日期或明确选择替换。')
+                if extra:
+                    active=tok();idx['revision']+=1
+                    merged={**draft,'id':active,'revision':idx['revision'],'start':old['start'],'tasks':[*prior,*[{**t,'day':t['day']+high} for t in extra]],'source':'append','parent':old['id'],'proposal':ref}
+                    save(c,lid,'curriculum-version',active,merged)
+                else:active=old['id']
+        idx.update(active=active,draft=None);save(c,lid,'curriculum','index',idx)
+        save(c,lid,'curriculum-receipt',ref,{'active':active});event(c,lid,'adopt:'+ref,'adopt',ref,{})
         from .academy_assignments import sync
-        for task in get(c,lid,'curriculum-version',ref,{}).get('tasks',[]):sync(c,lid,task)
-        return {'active':ref}
+        for task in get(c,lid,'curriculum-version',active,{}).get('tasks',[]):sync(c,lid,task)
+        return {'active':active}
 def locate(lid,tid,ref):
     with db.db() as c:
         init(c);v=get(c,lid,'curriculum-version',ref,{})

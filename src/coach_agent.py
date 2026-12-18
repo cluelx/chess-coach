@@ -92,7 +92,7 @@ def validate_context(context):
 def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,resource_scope='mixed',visible=None,candidates=None,ratings=None,study_tools=(),title_for=None):
     from codebuddy_agent_sdk import tool,create_sdk_mcp_server
     registered=[];names=[];comparisons={}
-    cache={}
+    cache={};drafts={};bad_drafts={};draft_locks={}
     def candidate(*args,**kwargs):
         return learning_store.resource(*args,persist=candidates is None,**kwargs)
     def resolve(rid):
@@ -108,9 +108,16 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
         async def wrapped(args):
             call_id=uuid.uuid4().hex;start=time.monotonic()
             record("tool_started",call_id=call_id,tool=name,input=args)
+            mutation=False
             try:
                 if budget.finish_requested:
                     return {'content':[{'type':'text','text':'用户已结束检索。立即根据已有证据回答，不再调用工具。'}]}
+                mutation=name in ('draft_study_plan','draft_teaching_work')
+                signature=json.dumps(args,sort_keys=True,ensure_ascii=False)
+                if mutation and (name in drafts or (name,signature) in bad_drafts):
+                    previous=drafts.get(name) or bad_drafts[(name,signature)]
+                    record('draft_replay',call_id=call_id,tool=name,status=previous.get('status'))
+                    return {'content':[{'type':'text','text':json.dumps(previous,ensure_ascii=False)}]}
                 budget.before(name,args if isinstance(args,dict) else {'invalid_argument_type':type(args).__name__})
                 if not isinstance(args,dict) or set(args)-set(properties) or any(k not in args for k in required):raise ValueError("工具参数不合法")
                 validate_arguments(args,schema)
@@ -121,7 +128,16 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
                 elif cached:
                     result=cache[key]
                 else:
-                    result=await handler(args)
+                    if mutation:
+                        async with draft_locks.setdefault(name,asyncio.Lock()):
+                            if name in drafts:result=drafts[name]
+                            elif (name,signature) in bad_drafts:result=bad_drafts[(name,signature)]
+                            elif sum(k[0]==name for k in bad_drafts)>=3:
+                                result={'status':'validation_exhausted','message':'草稿未生成，请交代哪项资料或安排有缺口，不要继续调用。'}
+                            else:
+                                result=await handler(args)
+                                drafts[name]=result
+                    else:result=await handler(args)
                     if name=='get_knowledge_record' and candidates and result.get('body'):
                         for candidate_row in candidates.values():
                             if candidate_row.get('source_id')==result['id'] and candidate_row['kind']=='article':
@@ -188,6 +204,9 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
             except asyncio.CancelledError:
                 record("tool_cancelled",call_id=call_id,tool=name,elapsed_ms=round((time.monotonic()-start)*1000));raise
             except Exception as exc:
+                if mutation and isinstance(exc,(ValueError,HTTPException)):
+                    diagnostic=str(getattr(exc,'detail',None) or exc)[:360]
+                    bad_drafts[(name,signature)]={'status':'draft_not_saved','message':diagnostic,'next_step':'请使用刚读取的原始材料 key 和 revision，修改报错字段后再提交；勿重复同一参数。'}
                 budget.failures+=1
                 error={"code":"tool_error","message":str(exc)[:500],"retryable":not isinstance(exc,ValueError)}
                 record("tool_failed",call_id=call_id,tool=name,error=error,elapsed_ms=round((time.monotonic()-start)*1000))
@@ -584,18 +603,17 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
         return works.work(args['work_id'],0)
     add('read_teaching_work','读取本地教程、研究或报告；仅用户需要创建或修改时使用。',{'work_id':{'type':'string'}},[],get_work)
     async def write_work(args):
-        if title_for and not args.get('work_id'):
-            sample=' / '.join(p['title']+' '+p['text'][:130] for p in args['parts'][:5])
-            args={**args,'title':await title_for(args['kind'],args['title']+' / '+sample,args['title'])}
-        doc=works.propose(lid,works.Proposal(**args))
+        proposal=works.Proposal(**args)
+        if proposal.kind=='lesson':works.check_lesson(proposal)
+        doc=works.propose(lid,proposal)
         emit_ui({'action':'propose_work','ref':doc['id'],'title':doc['title'],'kind':doc['kind'],'version':doc['version']})
         return {'status':'draft_only','title':doc['title'],'revision':doc['version'],'changed':len(doc['changed']),'sections':len(doc['parts'])}
-    part_fields={k:{'type':'string'} for k in ['id','title','text','san','fen']}
-    add('draft_teaching_work','创建或局部更新可回放的教程、研究或报告草稿。部分需精确保留的旧章节沿用 id。fen 可省略使用初始局面；san 示例用空格分隔合法 SAN，不含回合数。不得为简单问答创建。',{'work_id':{'type':'string'},'base':{'type':'integer'},'kind':{'type':'string','enum':['lesson','research','report']},'title':{'type':'string'},'parts':{'type':'array','items':{'type':'object','properties':part_fields,'required':['title','text'],'additionalProperties':False}}},['kind','title','parts'],write_work)
+    part_fields={k:{'type':'string'} for k in ['id','title','text','san','fen','objective','activity','check','example','pitfall','prerequisite']}
+    add('draft_teaching_work','创建或局部更新可回放的教程、研究或报告草稿。部分需精确保留的旧章节沿用 id。fen 可省略使用初始局面；san 示例用空格分隔合法 SAN，不含回合数。不得为简单问答创建。每课 objective 写清目标，text 解释原因与典型计划，example 或合法 san 演示，activity 给学习者具体操作，check 给可核对的解答。可用 pitfall、prerequisite。禁止把一条线路的前缀分别当课程。',{'work_id':{'type':'string'},'base':{'type':'integer'},'kind':{'type':'string','enum':['lesson','research','report']},'title':{'type':'string'},'parts':{'type':'array','items':{'type':'object','properties':part_fields,'required':['title','text'],'additionalProperties':False}}},['kind','title','parts'],write_work)
     async def study_sources(args):
         data=study.overview(lid)
         tasks=(data['draft'] or data['active'] or {}).get('tasks',[])
-        sources=study.catalog(lid)
+        sources=[r for r in study.catalog(lid) if not r['key'].startswith('resource:') or r['key'] in {t['key'] for t in tasks}]
         if resource_scope=='online':
             sources=[r for r in sources if r.get('route','').startswith('https://') or
                      r['kind'] in ('puzzle','personal','play','review','assessment')]
@@ -609,10 +627,8 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
     async def study_draft(args):
         title=args['title']
         plan=study.overview(lid)
-        if title_for and not plan['active'] and not plan['draft']:
-            title=await title_for('plan',title+' / '+' / '.join(x['goal'] for x in args['tasks'][:5]),title)
         v=study.make_draft(lid,title,args['tasks'],args['base_revision'])
-        emit_ui({'action':'propose_curriculum','ref':v['id'],'title':v['title']})
+        emit_ui({'action':'propose_curriculum','ref':v['id'],'title':v['title'],'preview':[{k:t[k] for k in ('day','stage','minutes','goal')} for t in v['tasks'][:5]]})
         return {'status':'draft_only','id':v['id'],'days':max(x['day'] for x in v['tasks']),'task_count':len(v['tasks']),'message':'已保存完整草稿，等待用户整份确认。'}
     add('draft_study_plan','根据用户意图创建完整混合计划草稿。可按 stage 指定阶段目标，每日任务使用已查到的 key，局部调整沿用未变任务 id；不采用。',
         {'title':{'type':'string','maxLength':180},'base_revision':{'type':'integer','minimum':0},'tasks':{'type':'array','minItems':1,'maxItems':160,'items':{'type':'object','properties':{'id':{'type':'string'},'stage':{'type':'string','maxLength':100},'day':{'type':'integer','minimum':1,'maximum':90},'key':{'type':'string'},'goal':{'type':'string','maxLength':350},'minutes':{'type':'integer','minimum':1,'maximum':480}},'required':['day','key','goal','minutes'],'additionalProperties':False}}},['title','base_revision','tasks'],study_draft)
@@ -852,11 +868,15 @@ async def ask(body:Ask):
         event={'type':kind,'time':time.time(),**data};traces.append(event)
         # Persist bounded diagnostics, while durable event history supports reconnect.
         job_update(run_id,progress=traces[-40:]);emit('diagnostic',event=event)
+    routing={}  # set after semantic interpretation, scoped only to this run
     async def before_native(data,tool_id,hook_context):
         name=data.get('tool_name','')
         if name not in ('WebSearch','WebFetch'):return {}
         if budget.finish_requested:return {'decision':'block','reason':'停止检索，立即整理已有证据回答'}
         if body.resource_scope=='local':return {'decision':'block','reason':'用户选择仅本地资源'}
+        if name=='WebSearch' and not research and curate.enough(candidates.values(),body.message,aliases,routing.get('intent')):
+            record('sufficient_candidates',total=len(candidates))
+            return {'decision':'block','reason':'已有足够不同的相关候选，请停止搜索，使用已有资料排序和交付。'}
         try:budget.before(name,data.get('tool_input') or {})
         except QueryRejected:return {'decision':'block','reason':'重复搜索已跳过，请换条件或来源，整轮任务继续。'}
         except BudgetExceeded:return {'decision':'block','reason':'本轮检索预算耗尽'}
@@ -920,7 +940,7 @@ async def ask(body:Ask):
                 if understood.intent in ('answer','resources') and last_intent=='video':understood.intent='video'
                 for item in earlier.get('resources',[]):
                     if item.get('tier') not in ('priority','source') or item.get('merged'):continue
-                    if carry=='replace':
+                    if carry=='replace' and not (ref and ref.get('id')==item['id'] and re.search('保留|留下|不错|留着|其他|其余',body.message)):
                         excluded_previous.add(cc.source_key(item));continue
                     if body.resource_scope=='online' and not item.get('url'):continue
                     try:real=learning_store.get_resource(lid,item['id'])
@@ -930,10 +950,10 @@ async def ask(body:Ask):
                     collect(real)
                     previous_picks.append(real['id'])
             for item in user_resources:collect(item)
-            interpretation=understood.model_dump(exclude={'title'})
+            interpretation=understood.model_dump(exclude={'title'});routing['intent']=understood.intent
             record('auxiliary',**auxiliary)
             emit('interpretation',value=interpretation,scope=body.resource_scope)
-            if understood.clarification and (ref and ref.get('missing') or
+            if understood.clarification and (auxiliary.get('status')=='ok' or ref and ref.get('missing') or
                 re.search(r'第.{1,4}(?:条|个|份)|上周|上次那|这份|那个|刚才那个|把它',body.message)):
                 text=understood.clarification
                 message(cid,'assistant',text,{**context,'answer_status':'clarification','interpretation':interpretation,'run_id':run_id})
@@ -954,14 +974,16 @@ async def ask(body:Ask):
             if archive_only:
                 visible={'get_conversation_message'}
                 budget.archive_only=True
-            study_intent=bool(re.search('制定|制订|学习计划|混合计划|第二天|周末休息|调整计划|今天学什么|几周计划|本周计划|一周计划',body.message))
             study_tools=set()
-            if study_intent or understood.intent=='plan':
+            if understood.intent=='plan':
                 study_tools.add('get_study_materials')
-                if not re.search('为何|为什么|只.{0,3}解释|今天学什么|不要.{0,6}(?:重做|修改|生成|重排|建新|调整)|不.{0,4}改动',body.message):study_tools.add('draft_study_plan')
-            if understood.intent=='lesson' or re.search('学.{0,5}开局|学.{0,5}伦敦|教程|这[份个]报告|研究成果|只改写成果|研究这个开局',body.message):study_tools.update(['read_teaching_work','draft_teaching_work','get_study_materials'])
+                if not aux.draft_denied(body.message,'plan') and not re.search('为何|为什么|只.{0,3}解释|今天学什么|不要.{0,6}(?:重做|修改|重排)|不.{0,4}改动',body.message):
+                    study_tools.add('draft_study_plan')
+            if understood.intent=='lesson' and not aux.draft_denied(body.message,'lesson'):
+                study_tools.update({'read_teaching_work','draft_teaching_work','get_study_materials'})
             if understood.intent=='video':study_tools={'get_study_materials'}
-            elif understood.intent=='research' and research:study_tools.update({'get_study_materials','read_teaching_work','draft_teaching_work'})
+            elif understood.intent=='research' and research and not aux.draft_denied(body.message,'research'):
+                study_tools.update({'get_study_materials','read_teaching_work','draft_teaching_work'})
             if visible is not None:visible=visible|study_tools
             server,names=register_tools(context,record,emit_ui,lid,budget,collect,body.resource_scope,visible,candidates,ratings,study_tools,title_for)
             native=[] if archive_only or body.resource_scope=='local' else ['WebSearch','WebFetch']
@@ -1131,6 +1153,10 @@ async def ask(body:Ask):
                     text+='暂无可核验的资料，无法给出可靠结论。'
                 budget.reason='user_finish'
                 emit('answer',text=text)
+            if (not budget.finish_requested and candidates and understood.intent in ('resources','video','research','lesson','plan')
+                    and not ui_proposals and not any(r.get('tier')=='priority' for r in ratings.values())):
+                choices,meta=await curate.finalize(list(candidates.values()),body.message,ratings,model_config,sdk_options,aliases,previous_picks)
+                ratings.update(choices);record('curation_finalizer',chosen=len(choices),**meta)
             selected=curate.pick(candidates.values(),text,ratings,intent=understood.intent,aliases=aliases,original=body.message,prior=previous_picks)
             if losses:
                 games=set()
@@ -1142,6 +1168,9 @@ async def ask(body:Ask):
                         games.add(gid)
                     compact.append(item)
                 selected=compact
+            if budget.reason and ui_proposals and not text.strip():
+                valid=[u for u in ui_proposals if u.get('action') in ('propose_curriculum','propose_work') and u.get('ref')]
+                if valid:text='已生成可打开的草稿：'+ '、'.join(u.get('title') or '学习成果' for u in valid)+'。可在下方查看，再决定是否采用。'
             if budget.reason and not text.strip() and selected:
                 picks=[r for r in selected if r.get('tier')=='priority']
                 if picks:
@@ -1164,15 +1193,22 @@ async def ask(body:Ask):
                     'evidence_ids':list(dict.fromkeys(i for r in budget.results for i in r['evidence_ids'] if isinstance(i,str)))[:6],
                     'proposals':[cmd['action'] for cmd in ui_proposals]}
             if budget.reason and budget.reason!='user_finish':
-                text=(text+'\n\n' if text else '')+budget.conclusion();emit('answer',text=text)
+                text=(text+'\n\n' if text else '本次检索尚无可核验的结果。')+'检索已停止（'+budget.reason+'），可稍后补查。';emit('answer',text=text)
             if not text:raise RuntimeError('模型没有返回可用回答')
             if usage_rounds:
                 usage={k:sum(u[k] for u in usage_rounds if isinstance(u.get(k),(int,float))) if any(isinstance(u.get(k),(int,float)) for u in usage_rounds) else None for k in set().union(*(u.keys() for u in usage_rounds))}
                 record('sdk_usage',usage=usage,reported_rounds=len(usage_rounds),attempts=attempt_count,planning_rounds=planning_rounds)
             record('tool_budget',**budget.snapshot())
-            if first_title:
-                aux.save_first_title(cid,understood.title or body.message[:38])
-            message(cid,'assistant',answer_body or text,{'interpretation':interpretation,'resource_scope':body.resource_scope,'original_question':body.message,'auto_title':aux.clean_title(understood.title),**context,'preference_record':pref_record,'digest':digest,'position_note':getattr(coverage,'position_note',None),'research_summary':{'plan':coverage.plan,'searches':coverage.searches,'web_returns':len(coverage.fetched)} if research or coverage.searches else None,'answer_status':answer_status,'stop_reason':budget.reason,'resources':resources,'ui_proposals':ui_proposals,'run_id':run_id})
+            artifact_title=next((u.get('title') for u in ui_proposals if u.get('ref') and u.get('title')),None)
+            delivered=artifact_title or (text.strip() if not budget.reason or any(r.get('tier')=='priority' for r in selected) else '')
+            effective_title=artifact_title or ''
+            if delivered and first_title:
+                if not effective_title:
+                    effective_title=aux.clean_title(understood.title) or aux.clean_title(answer_body.splitlines()[0][:38] if answer_body else '')
+                    if effective_title and len(answer_body)>=100 and model_config.assistant_enabled:
+                        effective_title=await title_for('conversation',delivered[:1000],effective_title)
+                aux.save_first_title(cid,effective_title)
+            if answer_body or selected or ui_proposals:message(cid,'assistant',answer_body or text,{'interpretation':interpretation,'resource_scope':body.resource_scope,'original_question':body.message,'auto_title':aux.clean_title(effective_title),**context,'preference_record':pref_record,'digest':digest,'position_note':getattr(coverage,'position_note',None),'research_summary':{'plan':coverage.plan,'searches':coverage.searches,'web_returns':len(coverage.fetched)} if research or coverage.searches else None,'answer_status':answer_status,'stop_reason':budget.reason,'resources':resources,'ui_proposals':ui_proposals,'run_id':run_id})
             job_update(run_id,status='completed',result={'text':text,'answer_status':answer_status,'candidate_count':len(candidates),'model':model,'conversation_id':cid,'resources':resources,'ui_proposals':ui_proposals,'budget':budget.snapshot(),'usage':usage,'usage_complete':len(usage_rounds)==attempt_count+planning_rounds,'attempts':attempt_count,'planning_rounds':planning_rounds})
             coach_auth.verified();emit('done',model=model)
         except asyncio.CancelledError:
