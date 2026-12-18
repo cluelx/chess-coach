@@ -136,6 +136,7 @@
     [/^#\/video$/, () => window.DesktopMedia.render(app)],
     [/^#\/home$/, viewHome],
     [/^#\/first-game$/, () => window.FirstGame.mount(app)],
+    [/^#\/academy-courses(?:\/([a-z0-9-]+))?$/, id => window.FieldGuide.mount(app,id)],
     [/^#\/learning$/, () => {location.hash='#/agent';}],
     [/^#\/agent$/, () => window.CoachChat.mount(app)],
     [/^#\/learning-plan$/, () => window.LearningSystem.renderTasks(app)],
@@ -167,7 +168,7 @@
     host.replaceChildren(box);
   }
 
-  const parentNav = {"first-game":"favorites",lesson:"favorites", material:"favorites", courses:"favorites",
+  const parentNav = {"first-game":"favorites","academy-courses":"favorites",lesson:"favorites", material:"favorites", courses:"favorites",
     openings:"library", practice:"library", "learning-plan":"training", coach:"agent", learning:"agent"};
   function showNavigation(key) {
     const target = parentNav[key] || key;
@@ -1209,10 +1210,12 @@
     const app = $("#app");
     await window.CoachLibrary.render(app,focusId);
     if(!focusId&&location.hash==="#/favorites") {
+      const academyEntry=link("私人棋院 · 本地课程中心","#/academy-courses");
       const entry=link("入门棋谱课：只吃一个兵，怎么就赢了？","#/first-game");
+      academyEntry.className="reading-link";
       entry.className="reading-link";
       entry.prepend(Academy.icon('note'));entry.append(Academy.icon('next'));
-      app.querySelector(".coach-library .reading-links")?.after(entry);
+      app.querySelector(".coach-library .reading-links")?.after(entry,academyEntry);
     }
     // Retain previous web and desktop bookmarks without conflating those
     // independent stores with the Agent's transactional collection.

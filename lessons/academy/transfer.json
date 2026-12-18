@@ -1,0 +1,58 @@
+{
+  "london": {
+    "start": "d4 Nf6 Nf3 d5 Bf4 c5 e3 Nc6 c3 Qb6",
+    "question": "双方比影片多出一匹马。若要用后挡在 b2 前并让 a 兵保留回吃能力，该怎么走？",
+    "answers": [
+      "Qb3"
+    ],
+    "feedback": "c2 已腾空，白后可走 b3。若 …Qxb3，a2 兵能回吃。它是完成这个指定任务的一手，而非唯一合理防守。"
+  },
+  "italian": {
+    "start": "e4 e5 Bc4 Nc6 Nf3 Nf6 a3 Bc5",
+    "question": "这个意大利局面多走了 a3。黑马已看住 e4；用一步兵棋同时保护 e4、给 c1 象腾路。",
+    "answers": [
+      "d3"
+    ],
+    "feedback": "d3 的兵斜护 e4，并腾空 d2；a 兵的位置没有改变这两个任务。"
+  },
+  "caro": {
+    "start": "e4 c6 d4 d5 Nc3 Nf6 exd5",
+    "question": "双方各多出一匹马。用最早前进一步的黑兵回吃，恢复 d5 据点。",
+    "answers": [
+      "cxd5"
+    ],
+    "feedback": "动过的 c6 兵斜吃 d5；还可考虑其他合法着法，但它们不能完成题目指定的兵形。"
+  },
+  "first-game": {
+    "start": "e4 e5 Bc4 a6 Nc3 Nc6 Qh5 Nf6",
+    "question": "这次多了一匹已出动的白马，黑 a 兵也动过。用白后和白象配合一步将死。",
+    "answers": [
+      "Qxf7#"
+    ],
+    "feedback": "白象仍保护 f7。辨认配合比记住一模一样的开局顺序可靠。"
+  },
+  "movement": {
+    "start": "e4 e5",
+    "question": "中心已有两兵。请把仍在 b1 的白马向中心跳到 c3。",
+    "answers": [
+      "Nc3"
+    ],
+    "feedback": "马直接跳到 c3，不必先移开 b2/c2 的白兵。"
+  },
+  "draw": {
+    "start": "d4 d5 Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1",
+    "question": "历史从 1.d4 d5 后起算。此刻哪步能使当时的相同局面出现第三次？",
+    "answers": [
+      "Ng8"
+    ],
+    "feedback": "黑马返回 g8；三次都是白方走，双方易位权和有效过路兵权相同。前面两个后兵仍在 d4 和 d5。"
+  },
+  "four-knights": {
+    "start": "e4 e5 Nf3 Nc6 Nc3 Nf6 a3 a6",
+    "question": "双方各多走了一步边兵。既然白象再走 b5 会被 a6 兵攻击，用哪一步兵棋立刻挑战 e5？",
+    "answers": [
+      "d4"
+    ],
+    "feedback": "d4 直接挑战 e5。边兵的一格不同，为何不投入同一条象路就更直观了。"
+  }
+}

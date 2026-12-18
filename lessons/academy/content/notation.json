@@ -1,0 +1,51 @@
+{
+ "id": "notation",
+ "num": "",
+ "title": "不看图，怎样读出一步棋？",
+ "sub": "没有字母的是兵",
+ "group": "规则",
+ "goal": "把棋谱中的棋子、吃子符号和目的格对应到棋盘。",
+ "pre": "会辨认棋子和坐标",
+ "keywords": "记谱 坐标 SAN notation 不看图，怎样读出一步棋？",
+ "scenes": [
+  {
+   "title": "观察、走棋与比较",
+   "start": "start",
+   "branch": null,
+   "rows": [
+    {
+     "move": "e4",
+     "marks": [
+      "e2>e4"
+     ],
+     "label": "没有字母的是兵",
+     "text": "e4 是目的格；没有大写棋子字母，说明走的是兵。"
+    },
+    {
+     "move": "d5",
+     "marks": [
+      "d7>d5"
+     ],
+     "label": "换黑方",
+     "text": "黑兵从起点可走两格，但不能穿过棋子。"
+    },
+    {
+     "move": "exd5",
+     "marks": [
+      "e4>d5"
+     ],
+     "label": "x 表示吃子",
+     "text": "小写 e 标明是哪条线上的兵吃过去。"
+    }
+   ]
+  }
+ ],
+ "exercise": {
+  "start": "d4 e5",
+  "question": "按棋谱 dxe5 走出这一步。",
+  "answers": [
+   "dxe5"
+  ],
+  "feedback": "d 线上白兵斜吃到 e5。"
+ }
+}

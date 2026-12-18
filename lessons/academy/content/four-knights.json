@@ -1,0 +1,55 @@
+{
+ "id": "four-knights",
+ "num": "",
+ "title": "四马开局：先把象放在哪里？",
+ "sub": "四匹马已经入场",
+ "group": "开局",
+ "goal": "识别西班牙四马与中央换兵的差异。",
+ "pre": "会辨认棋子和坐标",
+ "keywords": "四马开局 Four Knights Game Scotch Spanish 四马开局：先把象放在哪里？",
+ "scenes": [
+  {
+   "title": "观察、走棋与比较",
+   "start": "e4 e5 Nf3 Nc6 Nc3 Nf6",
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "c3",
+      "f3",
+      "c6",
+      "f6"
+     ],
+     "label": "四匹马已经入场",
+     "text": "名称描述已发生的事实，并不规定后面必须对称。"
+    },
+    {
+     "move": "Bb5",
+     "marks": [
+      "b5>c6",
+      "c6>e5"
+     ],
+     "label": "给防守者施压",
+     "text": "白象指向保护 e5 的马。黑 d7 兵还在，c6 马现在并没有被绝对牵制。"
+    },
+    {
+     "move": "Bb4",
+     "marks": [
+      "b4>c3"
+     ],
+     "label": "黑方也反问",
+     "text": "黑象同样指向白马。白方若改走 d4，则问题转向中心。"
+    }
+   ]
+  }
+ ],
+ "exercise": {
+  "start": "e4 e5 Nf3 Nc6 Nc3 Nf6",
+  "question": "不开西班牙式象路，用后兵走两格立即挑战 e5。",
+  "answers": [
+   "d4"
+  ],
+  "feedback": "这是中心选择，若 …exd4，可以考虑用马回吃。"
+ }
+}

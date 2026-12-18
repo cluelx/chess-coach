@@ -1,0 +1,51 @@
+{
+ "id": "qgd",
+ "num": "",
+ "title": "拒绝后翼弃兵：为什么不急着吃 c4？",
+ "sub": "先保住中心",
+ "group": "开局",
+ "goal": "比较接受与拒绝弃兵的中心决定。",
+ "pre": "会辨认棋子和坐标",
+ "keywords": "拒绝后翼弃兵 Queen’s Gambit Declined QGD 拒绝后翼弃兵：为什么不急着吃 c4？",
+ "scenes": [
+  {
+   "title": "观察、走棋与比较",
+   "start": "d4 d5 c4",
+   "branch": null,
+   "rows": [
+    {
+     "move": "e6",
+     "marks": [
+      "e6>d5"
+     ],
+     "label": "先保住中心",
+     "text": "黑王兵保护 d5，不取 c4 兵。代价是暂时限制 c8 象。"
+    },
+    {
+     "move": "Nc3",
+     "marks": [
+      "c3>d5"
+     ],
+     "label": "白方加压",
+     "text": "白马加入对 d5 的争夺。并非白方一定失去一兵才叫弃兵开局。"
+    },
+    {
+     "move": "Nf6",
+     "marks": [
+      "f6>d5"
+     ],
+     "label": "发展并增援",
+     "text": "黑后兵仍站在中心。下一步还要安排王的安全和浅格象的发展。"
+    }
+   ]
+  }
+ ],
+ "exercise": {
+  "start": "d4 Nf6 c4 e6 Nf3 d5 Nc3",
+  "question": "把黑方深格象走到 e7，打通短易位通道。",
+  "answers": [
+   "Be7"
+  ],
+  "feedback": "g8 马已出，f8 象现在让路。"
+ }
+}

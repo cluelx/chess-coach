@@ -1,0 +1,66 @@
+{
+ "id": "fork",
+ "num": "",
+ "title": "叉击：哪两个目标不能同时逃？",
+ "sub": "对手把车放到叉点",
+ "group": "战术",
+ "goal": "识别带将的双攻，并在应将后兑现第二个目标。",
+ "pre": "会辨认棋子和坐标",
+ "keywords": "叉击 双攻 knight fork 叉击：哪两个目标不能同时逃？",
+ "scenes": [
+  {
+   "title": "观察、走棋与比较",
+   "start": "3r2k1/1B3p1p/6p1/3N4/3p2P1/6r1/5KP1/3R4 b - - 5 35",
+   "branch": null,
+   "rows": [
+    {
+     "move": "Rxg4",
+     "marks": [
+      "g3>g4"
+     ],
+     "label": "对手把车放到叉点",
+     "text": "黑车吃兵后站在 g4。把黑王和车都看作潜在目标，而不是直接去追车。"
+    },
+    {
+     "move": "Nf6+",
+     "marks": [
+      "d5>f6"
+     ],
+     "label": "同时攻击",
+     "text": "白马用 f6 同时攻击 g8 王与 g4 车。轮到黑方时，王的安全优先。"
+    },
+    {
+     "move": "Kg7",
+     "marks": [
+      "g8>g7"
+     ],
+     "label": "强制先应将",
+     "text": "黑王走开，但车还在原地。"
+    },
+    {
+     "move": "Nxg4",
+     "marks": [
+      "f6>g4"
+     ],
+     "label": "再拿第二个目标",
+     "text": "马吃车。叉击不必每次都带将；这个例子利用了应将的优先级。"
+    }
+   ]
+  }
+ ],
+ "exercise": {
+  "start": "2r2rk1/p1p3p1/4q2p/8/5P2/1BP3P1/PP5P/3R3K w - - 0 33",
+  "question": "这次不是马：找白象带将、又瞄准黑车的那一手。",
+  "answers": [
+   "Bxe6+"
+  ],
+  "feedback": "参考续着：Bxe6+ Kh7 Bxc8。识别带将的双攻，并在应将后兑现第二个目标。"
+ },
+ "relatedPuzzle": {
+  "example": "00DPI",
+  "exercise": "01pZn",
+  "setup": "Qxe6",
+  "source": "Lichess puzzles · CC0",
+  "rating": 960
+ }
+}

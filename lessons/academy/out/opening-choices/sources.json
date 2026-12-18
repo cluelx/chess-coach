@@ -1,0 +1,44 @@
+{
+ "checked": "2026-12-18",
+ "sources": [
+  {
+   "title": "FIDE Laws of Chess, in force since 1 January 2023",
+   "author": "FIDE",
+   "urlOrLocalPath": "https://handbook.fide.com/chapter/e012023",
+   "contribution": "Arts 3, 5 and 9: legal moves, game endings and the history required for automatic/claim-based draws. Rules restated, official text not copied."
+  },
+  {
+   "title": "chess-openings.tsv catalogue",
+   "author": "Lichess contributors",
+   "urlOrLocalPath": "https://github.com/lichess-org/chess-openings",
+   "contribution": "ECO names and opening move order; CC0 database, not a source for strategic judgements."
+  },
+  {
+   "title": "First Game original artwork + musical synthesis",
+   "author": "Chess Coach",
+   "urlOrLocalPath": "lessons/first-game/tools/art.py",
+   "contribution": "Project-original SVG and procedurally generated board, music and foley. Source palette/score; no Bilibili image, external audio sample or scanned book."
+  },
+  {
+   "title": "Kokoro-82M-v1.1-zh",
+   "author": "hexgrad",
+   "urlOrLocalPath": "https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh",
+   "contribution": "Apache-2.0 weights; card reports permission for professional Chinese data. Synthetic narration, speaker 76, no voice clone or identity claim."
+  },
+  {
+   "title": "Kokoro multilang v1.1 conversion",
+   "author": "sherpa-onnx",
+   "urlOrLocalPath": "https://k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/kokoro.html",
+   "contribution": "Offline 103-speaker v1.1 archive. Do not reuse the v1.0 speaker-name mapping for this voice. Do not distribute model archive."
+  },
+  {
+   "title": "Windows Font redistribution FAQ",
+   "author": "Microsoft Typography",
+   "urlOrLocalPath": "https://learn.microsoft.com/en-us/typography/fonts/font-faq",
+   "contribution": "Raster captions in videos treated as graphical output, not redistribution of fonts. No TTF/OTF/TTC embedded in site or videos."
+  }
+ ],
+ "puzzle": null,
+ "originalWork": "讲解、问题、分镜、制作均为本项目原创。教学摆例没有实战背景；数据库习题不捏造棋手或比赛。",
+ "unresolved": "未经真实学员测评。静态局面有效不等于存在已复原的实际对局历史。"
+}

@@ -1,0 +1,46 @@
+{
+ "id": "castle",
+ "num": "",
+ "title": "易位：哪三格必须安全？",
+ "sub": "先别动车",
+ "group": "规则",
+ "goal": "检查易位权、空路与王经过的格。",
+ "pre": "会辨认棋子和坐标",
+ "keywords": "易位 王车易位 castling 易位：哪三格必须安全？",
+ "scenes": [
+  {
+   "title": "观察、走棋与比较",
+   "start": "e4 e5 Nf3 Nc6 Bc4 Bc5",
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "e1",
+      "f1",
+      "g1"
+     ],
+     "label": "先别动车",
+     "text": "王和相关车不能动过。即使走回起点，易位权也不能找回。"
+    },
+    {
+     "move": "O-O",
+     "marks": [
+      "e1>g1",
+      "h1>f1"
+     ],
+     "label": "一次落子，两枚移动",
+     "text": "白王从 e1 经 f1 到 g1。不能正在被将、路过受攻击格或停在受攻击格。车自己受攻击不自动禁止易位。"
+    }
+   ]
+  }
+ ],
+ "exercise": {
+  "start": "d4 d5 Nf3 Nf6 g3 g6 Bg2 Bg7",
+  "question": "白方安全地完成短易位。",
+  "answers": [
+   "O-O"
+  ],
+  "feedback": "先检查 e1、f1、g1，再把王和车放到终点。"
+ }
+}

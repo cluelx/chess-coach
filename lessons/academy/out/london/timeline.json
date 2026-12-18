@@ -1,0 +1,814 @@
+{
+ "id": "london",
+ "num": "06",
+ "title": "伦敦体系：什么时候要改变布阵？",
+ "sub": "先看对方的后，再摆自己的阵。",
+ "group": "开局",
+ "goal": "能在基本阵型和后翼受压两种局面，说明下一步先解决什么。",
+ "pre": "会读坐标、理解兵的斜吃",
+ "keywords": "伦敦体系 伦敦系统 London System d4 Bf4",
+ "scenes": [
+  {
+   "title": "一只没有守门的象",
+   "start": 0.0,
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "b6>b2",
+      "b2"
+     ],
+     "label": "先看两格",
+     "text": "这张棋盘上，白方的阵形很整齐，可黑后刚挪了一步。别急着出马，先找一找：哪一颗兵突然暴露了？",
+     "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+     "id": "london.1.1",
+     "parent": null,
+     "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+     "mate": false,
+     "stale": false,
+     "frame": 0,
+     "captions": [
+      [
+       12,
+       5.906375000000001,
+       "这张棋盘上，白方的阵形很整齐，可黑后刚挪了一步。"
+      ],
+      [
+       191,
+       10.381374999999998,
+       "别急着出马，先找一找：哪一颗兵突然暴露了？"
+      ]
+     ],
+     "endFrame": 360
+    },
+    {
+     "move": "-",
+     "marks": [
+      "c1",
+      "b2"
+     ],
+     "label": "谁原本在保护它？",
+     "text": "从黑后往下看，同一条线上没有棋子挡路，目标是白方还没动过的兵。它本来是谁的邻居？原来的黑格象已经出门，老家少了一个门卫。",
+     "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+     "id": "london.1.2",
+     "parent": "london.1.1",
+     "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+     "mate": false,
+     "stale": false,
+     "frame": 360,
+     "captions": [
+      [
+       365,
+       16.344666666666665,
+       "从黑后往下看，同一条线上没有棋子挡路，"
+      ],
+      [
+       500,
+       21.187083333333334,
+       "目标是白方还没动过的兵。它本来是谁的邻居？"
+      ],
+      [
+       649,
+       26.033,
+       "原来的黑格象已经出门，老家少了一个门卫。"
+      ]
+     ],
+     "endFrame": 829
+    },
+    {
+     "move": "Qb3",
+     "marks": [
+      "b3",
+      "b2"
+     ],
+     "label": "用后接班",
+     "text": "一个具体办法，是用自己的后站到兵的前面。这样既挡住进路，也面对面问黑后：要交换吗？",
+     "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+     "id": "london.1.3",
+     "parent": "london.1.2",
+     "uci": "d1b3",
+     "san": "Qb3",
+     "movement": 5,
+     "side": "white",
+     "piece": "Q",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+     "mate": false,
+     "stale": false,
+     "frame": 829,
+     "captions": [
+      [
+       834,
+       32.200916666666664,
+       "一个具体办法，是用自己的后站到兵的前面。"
+      ],
+      [
+       980,
+       37.53241666666666,
+       "这样既挡住进路，也面对面问黑后：要交换吗？"
+      ]
+     ],
+     "motion": 836,
+     "land": 861,
+     "endFrame": 1174
+    },
+    {
+     "move": "Qxb3",
+     "marks": [
+      "b3"
+     ],
+     "label": "换后不是丢后",
+     "text": "别只看眼前黑后吃了白后。白方下一步能不能吃回来？先从落点倒推，看看周围的兵。",
+     "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+     "id": "london.1.4",
+     "parent": "london.1.3",
+     "uci": "b6b3",
+     "san": "Qxb3",
+     "movement": 5,
+     "side": "black",
+     "piece": "q",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "rnb1kb1r/pp2pppp/5n2/2pp4/3P1B2/1qP1P3/PP3PPP/RN2KBNR w KQkq - 0 6",
+     "mate": false,
+     "stale": false,
+     "frame": 1174,
+     "captions": [
+      [
+       1179,
+       44.581041666666664,
+       "别只看眼前黑后吃了白后。白方下一步能不能吃回来？"
+      ],
+      [
+       1351,
+       48.32508333333333,
+       "先从落点倒推，看看周围的兵。"
+      ]
+     ],
+     "motion": 1181,
+     "land": 1206,
+     "endFrame": 1498
+    },
+    {
+     "move": "axb3",
+     "marks": [
+      "a2",
+      "b3"
+     ],
+     "label": "代价是兵形",
+     "text": "靠边的兵斜着收回。物质没有损失，可现在两颗白兵挤在同一路线上。这是防守的代价，不是魔法。",
+     "before": "rnb1kb1r/pp2pppp/5n2/2pp4/3P1B2/1qP1P3/PP3PPP/RN2KBNR w KQkq - 0 6",
+     "id": "london.1.5",
+     "parent": "london.1.4",
+     "uci": "a2b3",
+     "san": "axb3",
+     "movement": 6,
+     "side": "white",
+     "piece": "P",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "rnb1kb1r/pp2pppp/5n2/2pp4/3P1B2/1PP1P3/1P3PPP/RN2KBNR b KQkq - 0 6",
+     "mate": false,
+     "stale": false,
+     "frame": 1498,
+     "captions": [
+      [
+       1503,
+       53.82966666666667,
+       "靠边的兵斜着收回。物质没有损失，"
+      ],
+      [
+       1624,
+       60.514125,
+       "可现在两颗白兵挤在同一路线上。这是防守的代价，不是魔法。"
+      ]
+     ],
+     "motion": 1505,
+     "land": 1530,
+     "endFrame": 1824
+    }
+   ],
+   "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+   "frame": 0,
+   "end": 60.8
+  },
+  {
+   "title": "回放：阵形为何成立",
+   "start": 60.8,
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "d4",
+      "e5"
+     ],
+     "label": "重回出发点",
+     "text": "把盘面拨回开局，这次先不记走法。我们要找的，是一个条件允许时好用的安排，而不是一张每天照抄的菜单。",
+     "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "id": "london.2.1",
+     "parent": null,
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 1824,
+     "captions": [
+      [
+       1836,
+       66.34991666666667,
+       "把盘面拨回开局，这次先不记走法。我们要找的，"
+      ],
+      [
+       2000,
+       72.349875,
+       "是一个条件允许时好用的安排，而不是一张每天照抄的菜单。"
+      ]
+     ],
+     "endFrame": 2179
+    },
+    {
+     "move": "d4",
+     "marks": [
+      "d4",
+      "e5"
+     ],
+     "label": "占住一格，盯住一格",
+     "text": "后前兵向前两步，自己占住中心，又看着斜前方的格子。兵到哪里、控制哪里，这是两件不同的事。",
+     "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "id": "london.2.2",
+     "parent": "london.2.1",
+     "uci": "d2d4",
+     "san": "d4",
+     "movement": 1,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 2179,
+     "captions": [
+      [
+       2184,
+       78.63945833333332,
+       "后前兵向前两步，自己占住中心，又看着斜前方的格子。"
+      ],
+      [
+       2373,
+       83.10870833333333,
+       "兵到哪里、控制哪里，这是两件不同的事。"
+      ]
+     ],
+     "motion": 2186,
+     "land": 2211,
+     "endFrame": 2502
+    },
+    {
+     "move": "d5",
+     "marks": [
+      "d5",
+      "e4"
+     ],
+     "label": "对手也有中心",
+     "text": "黑方也把兵送到中心。两兵正面相对，谁也不能直着吃掉对面。接下来轮到双方的子力争夺这些兵周围的格子。",
+     "before": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+     "id": "london.2.3",
+     "parent": "london.2.2",
+     "uci": "d7d5",
+     "san": "d5",
+     "movement": 1,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 2502,
+     "captions": [
+      [
+       2507,
+       89.84883333333333,
+       "黑方也把兵送到中心。两兵正面相对，谁也不能直着吃掉对面。"
+      ],
+      [
+       2709,
+       94.15720833333333,
+       "接下来轮到双方的子力争夺这些兵周围的格子。"
+      ]
+     ],
+     "motion": 2509,
+     "land": 2534,
+     "endFrame": 2833
+    },
+    {
+     "move": "Bf4",
+     "marks": [
+      "c1>f4"
+     ],
+     "label": "先让象出来",
+     "text": "白方先把后翼的象放出去。想象一下，如果先在自家斜线上摆一颗兵，这只象从家里走到这里就没那么方便。",
+     "before": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+     "id": "london.2.4",
+     "parent": "london.2.3",
+     "uci": "c1f4",
+     "san": "Bf4",
+     "movement": 2,
+     "side": "white",
+     "piece": "B",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+     "mate": false,
+     "stale": false,
+     "frame": 2833,
+     "captions": [
+      [
+       2838,
+       98.56179166666666,
+       "白方先把后翼的象放出去。想象一下，"
+      ],
+      [
+       2966,
+       101.621,
+       "如果先在自家斜线上摆一颗兵，"
+      ],
+      [
+       3058,
+       105.15162500000001,
+       "这只象从家里走到这里就没那么方便。"
+      ]
+     ],
+     "motion": 2840,
+     "land": 2865,
+     "endFrame": 3163
+    },
+    {
+     "move": "Nf6",
+     "marks": [
+      "f6",
+      "e4"
+     ],
+     "label": "发展，不是旁观",
+     "text": "黑马上场，参与中心争夺。这一步没有立刻攻击后翼的弱兵，所以白方还有时间做建设。",
+     "before": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+     "id": "london.2.5",
+     "parent": "london.2.4",
+     "uci": "g8f6",
+     "san": "Nf6",
+     "movement": 2,
+     "side": "black",
+     "piece": "n",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3",
+     "mate": false,
+     "stale": false,
+     "frame": 3163,
+     "captions": [
+      [
+       3168,
+       111.09370833333332,
+       "黑马上场，参与中心争夺。这一步没有立刻攻击后翼的弱兵，"
+      ],
+      [
+       3342,
+       113.80654166666667,
+       "所以白方还有时间做建设。"
+      ]
+     ],
+     "motion": 3170,
+     "land": 3195,
+     "endFrame": 3423
+    },
+    {
+     "move": "e3",
+     "marks": [
+      "e3>d4",
+      "f1"
+     ],
+     "label": "两件事一手做",
+     "text": "另一只兵稳住先前的中心兵，同时给王旁边的象让路。现在前面那只象已经在兵链外，不会被自己的兵墙关起来。",
+     "before": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3",
+     "id": "london.2.6",
+     "parent": "london.2.5",
+     "uci": "e2e3",
+     "san": "e3",
+     "movement": 3,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+     "mate": false,
+     "stale": false,
+     "frame": 3423,
+     "captions": [
+      [
+       3428,
+       119.52541666666667,
+       "另一只兵稳住先前的中心兵，同时给王旁边的象让路。"
+      ],
+      [
+       3599,
+       125.57641666666667,
+       "现在前面那只象已经在兵链外，不会被自己的兵墙关起来。"
+      ]
+     ],
+     "motion": 3430,
+     "land": 3455,
+     "endFrame": 3776
+    }
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "frame": 1824,
+   "end": 125.86666666666666
+  },
+  {
+   "title": "平稳的应对",
+   "start": 125.86666666666666,
+   "branch": null,
+   "rows": [
+    {
+     "move": "e6",
+     "marks": [
+      "e6>d5"
+     ],
+     "label": "黑方先巩固",
+     "text": "第一种应对：黑方先把中心支撑好。看清这和直接把后开出来的区别，现在还没有迫在眉睫的后翼威胁。",
+     "before": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+     "id": "london.3.1",
+     "parent": null,
+     "uci": "e7e6",
+     "san": "e6",
+     "movement": 3,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+     "mate": false,
+     "stale": false,
+     "frame": 3776,
+     "captions": [
+      [
+       3788,
+       129.79795833333333,
+       "第一种应对：黑方先把中心支撑好。"
+      ],
+      [
+       3907,
+       133.41825,
+       "看清这和直接把后开出来的区别，"
+      ],
+      [
+       4012,
+       136.99020833333333,
+       "现在还没有迫在眉睫的后翼威胁。"
+      ]
+     ],
+     "motion": 3783,
+     "land": 3808,
+     "endFrame": 4118
+    },
+    {
+     "move": "Nf3",
+     "marks": [
+      "f3>d4"
+     ],
+     "label": "可以按计划发展",
+     "text": "白方可以从容出马。它既加强中心，也让王和车之间少一个障碍。没有急事的时候，发展不是浪费节奏。",
+     "before": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+     "id": "london.3.2",
+     "parent": "london.3.1",
+     "uci": "g1f3",
+     "san": "Nf3",
+     "movement": 4,
+     "side": "white",
+     "piece": "N",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 1 4",
+     "mate": false,
+     "stale": false,
+     "frame": 4118,
+     "captions": [
+      [
+       4123,
+       143.8655,
+       "白方可以从容出马。它既加强中心，也让王和车之间少一个障碍。"
+      ],
+      [
+       4329,
+       147.99279166666668,
+       "没有急事的时候，发展不是浪费节奏。"
+      ]
+     ],
+     "motion": 4125,
+     "land": 4150,
+     "endFrame": 4448
+    },
+    {
+     "move": "Bd6",
+     "marks": [
+      "d6>f4"
+     ],
+     "label": "同色象碰面",
+     "text": "黑象来到对角线，向外面的白象发出交换邀请。白方就要重新做选择了：是退一步，还是把交换留给对方？",
+     "before": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 1 4",
+     "id": "london.3.3",
+     "parent": "london.3.2",
+     "uci": "f8d6",
+     "san": "Bd6",
+     "movement": 4,
+     "side": "black",
+     "piece": "b",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 2 5",
+     "mate": false,
+     "stale": false,
+     "frame": 4448,
+     "captions": [
+      [
+       4453,
+       153.36725,
+       "黑象来到对角线，向外面的白象发出交换邀请。"
+      ],
+      [
+       4615,
+       159.2585,
+       "白方就要重新做选择了：是退一步，还是把交换留给对方？"
+      ]
+     ],
+     "motion": 4455,
+     "land": 4480,
+     "endFrame": 4826
+    },
+    {
+     "move": "Bg3",
+     "marks": [
+      "g3",
+      "f2"
+     ],
+     "label": "保存选择",
+     "text": "这里演示退到兵保护的格子。若随后被换，白方仍有兵可以回吃。留象、换象各有理由，这条线不是唯一解。",
+     "before": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 2 5",
+     "id": "london.3.4",
+     "parent": "london.3.3",
+     "uci": "f4g3",
+     "san": "Bg3",
+     "movement": 5,
+     "side": "white",
+     "piece": "B",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP2PPP/RN1QKB1R b KQkq - 3 5",
+     "mate": false,
+     "stale": false,
+     "frame": 4826,
+     "captions": [
+      [
+       4831,
+       167.590125,
+       "这里演示退到兵保护的格子。若随后被换，白方仍有兵可以回吃。"
+      ],
+      [
+       5041,
+       172.388375,
+       "留象、换象各有理由，这条线不是唯一解。"
+      ]
+     ],
+     "motion": 4833,
+     "land": 4858,
+     "endFrame": 5180
+    }
+   ],
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+   "frame": 3776,
+   "end": 172.66666666666666
+  },
+  {
+   "title": "主动的应对",
+   "start": 172.66666666666666,
+   "branch": null,
+   "rows": [
+    {
+     "move": "c5",
+     "marks": [
+      "c5>d4"
+     ],
+     "label": "黑兵撞向支点",
+     "text": "换一条路。黑方没有先补中心，而是直接冲击白方最前面的兵。先指出冲突发生在哪里，再决定该由谁保护。",
+     "before": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+     "id": "london.4.1",
+     "parent": null,
+     "uci": "c7c5",
+     "san": "c5",
+     "movement": 3,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+     "mate": false,
+     "stale": false,
+     "frame": 5180,
+     "captions": [
+      [
+       5192,
+       179.54691666666668,
+       "换一条路。黑方没有先补中心，而是直接冲击白方最前面的兵。"
+      ],
+      [
+       5400,
+       184.68883333333332,
+       "先指出冲突发生在哪里，再决定该由谁保护。"
+      ]
+     ],
+     "motion": 5187,
+     "land": 5212,
+     "endFrame": 5549
+    },
+    {
+     "move": "c3",
+     "marks": [
+      "c3>d4"
+     ],
+     "label": "三角形的一边",
+     "text": "白兵补上另一个支点，局面看起来很扎实。注意它还顺便腾开了一条从白后通向后翼的斜线。",
+     "before": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+     "id": "london.4.2",
+     "parent": "london.4.1",
+     "uci": "c2c3",
+     "san": "c3",
+     "movement": 4,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR b KQkq - 0 4",
+     "mate": false,
+     "stale": false,
+     "frame": 5549,
+     "captions": [
+      [
+       5554,
+       189.39541666666665,
+       "白兵补上另一个支点，局面看起来很扎实。"
+      ],
+      [
+       5695,
+       194.29529166666669,
+       "注意它还顺便腾开了一条从白后通向后翼的斜线。"
+      ]
+     ],
+     "motion": 5556,
+     "land": 5581,
+     "endFrame": 5837
+    },
+    {
+     "move": "Qb6",
+     "marks": [
+      "b6>b2"
+     ],
+     "label": "回到片头的问题",
+     "text": "黑后从新打开的斜线来到后翼。这就是片头那一步。请再看三秒：现在是该继续原计划，还是先回答对方的问题？",
+     "before": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR b KQkq - 0 4",
+     "id": "london.4.3",
+     "parent": "london.4.2",
+     "uci": "d8b6",
+     "san": "Qb6",
+     "movement": 4,
+     "side": "black",
+     "piece": "q",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+     "mate": false,
+     "stale": false,
+     "frame": 5837,
+     "captions": [
+      [
+       5842,
+       199.74816666666666,
+       "黑后从新打开的斜线来到后翼。这就是片头那一步。"
+      ],
+      [
+       6006,
+       206.61229166666666,
+       "请再看三秒：现在是该继续原计划，还是先回答对方的问题？"
+      ]
+     ],
+     "motion": 5844,
+     "land": 5869,
+     "endFrame": 6247
+    },
+    {
+     "move": "Qb3",
+     "marks": [
+      "b3",
+      "b2"
+     ],
+     "label": "回答新的问题",
+     "text": "我们选择挡后。与前一个平静局面相比，白棋并没有换一种开局，只是改变了事情的先后顺序。",
+     "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+     "id": "london.4.4",
+     "parent": "london.4.3",
+     "uci": "d1b3",
+     "san": "Qb3",
+     "movement": 5,
+     "side": "white",
+     "piece": "Q",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+     "mate": false,
+     "stale": false,
+     "frame": 6247,
+     "captions": [
+      [
+       6252,
+       214.78308333333334,
+       "我们选择挡后。与前一个平静局面相比，白棋并没有换一种开局，"
+      ],
+      [
+       6453,
+       217.94270833333331,
+       "只是改变了事情的先后顺序。"
+      ]
+     ],
+     "motion": 6254,
+     "land": 6279,
+     "endFrame": 6547
+    },
+    {
+     "move": "-",
+     "marks": [
+      "c3",
+      "d4",
+      "e3"
+     ],
+     "label": "迁移到下一盘",
+     "text": "下次认出熟悉的三角形时，别先问自己还缺哪块拼图。先沿着对手最后一手的射线看过去，再把自己的计划接回来。",
+     "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+     "id": "london.4.5",
+     "parent": "london.4.4",
+     "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+     "mate": false,
+     "stale": false,
+     "frame": 6547,
+     "captions": [
+      [
+       6552,
+       223.93908333333334,
+       "下次认出熟悉的三角形时，别先问自己还缺哪块拼图。"
+      ],
+      [
+       6732,
+       230.18933333333334,
+       "先沿着对手最后一手的射线看过去，再把自己的计划接回来。"
+      ]
+     ],
+     "endFrame": 6940
+    }
+   ],
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+   "frame": 5180,
+   "end": 231.33333333333334
+  }
+ ],
+ "exercise": {
+  "start": "d4 Nf6 Bf4 d5 e3 c5 c3 Qb6",
+  "question": "换了走子次序，怎样用白后挡在 b2 兵前面？",
+  "answers": [
+   "Qb3"
+  ],
+  "feedback": "到达的是同一棋盘：Qb3 挡住进路。若黑后吃它，a2 兵可回吃。这是指定防法，并非唯一可下的棋。",
+  "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+  "uci": [
+   "d1b3"
+  ]
+ },
+ "totalFrames": 6940,
+ "duration": 231.33333333333334
+}

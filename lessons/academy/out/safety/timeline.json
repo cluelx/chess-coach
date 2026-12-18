@@ -1,0 +1,719 @@
+{
+ "id": "safety",
+ "num": "02",
+ "title": "落子前看什么？怎样少送棋子？",
+ "sub": "数完吃子顺序，才轮到数价值。",
+ "group": "实战基础",
+ "goal": "落子前辨认上一手威胁，能复算一次交换。",
+ "pre": "走子与吃子",
+ "keywords": "失子 安全检查 价值 攻击 保护",
+ "scenes": [
+  {
+   "title": "一枚昂贵的诱饵",
+   "start": 0.0,
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "d4",
+      "c3",
+      "g7"
+     ],
+     "label": "白后能吃吗？",
+     "text": "黑兵摆在后面这条直线上，白后能吃，旁边还有白兵接应。两条理由听起来都对。那你愿不愿意下这一步？",
+     "before": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+     "id": "safety.1.1",
+     "parent": null,
+     "fen": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 0,
+     "captions": [
+      [
+       12,
+       5.8176250000000005,
+       "黑兵摆在后面这条直线上，白后能吃，旁边还有白兵接应。"
+      ],
+      [
+       188,
+       10.799291666666667,
+       "两条理由听起来都对。那你愿不愿意下这一步？"
+      ]
+     ],
+     "endFrame": 372
+    },
+    {
+     "move": "Qxd4",
+     "marks": [
+      "c3>d4"
+     ],
+     "label": "受保护，不等于划算",
+     "text": "后真的吃到了兵。现在如果打开一张价格表，这一秒白方赚了一兵。先别急着结账，轮到对手走棋了。",
+     "before": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+     "id": "safety.1.2",
+     "parent": "safety.1.1",
+     "uci": "d1d4",
+     "san": "Qxd4",
+     "movement": 1,
+     "side": "white",
+     "piece": "Q",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "6k1/6b1/8/8/3Q4/2P5/8/6K1 b - - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 372,
+     "captions": [
+      [
+       377,
+       17.0135,
+       "后真的吃到了兵。现在如果打开一张价格表，"
+      ],
+      [
+       520,
+       23.0675,
+       "这一秒白方赚了一兵。先别急着结账，轮到对手走棋了。"
+      ]
+     ],
+     "motion": 379,
+     "land": 404,
+     "endFrame": 701
+    },
+    {
+     "move": "Bxd4",
+     "marks": [
+      "g7>d4"
+     ],
+     "label": "沿斜线找回应",
+     "text": "黑象从远处沿着空斜线过来，把白后吃掉。这只象在片头就在那里，只是离目标比较远，特别容易被漏看。",
+     "before": "6k1/6b1/8/8/3Q4/2P5/8/6K1 b - - 0 1",
+     "id": "safety.1.3",
+     "parent": "safety.1.2",
+     "uci": "g7d4",
+     "san": "Bxd4+",
+     "movement": 1,
+     "side": "black",
+     "piece": "b",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "6k1/8/8/8/3b4/2P5/8/6K1 w - - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 701,
+     "captions": [
+      [
+       706,
+       27.691291666666668,
+       "黑象从远处沿着空斜线过来，把白后吃掉。"
+      ],
+      [
+       844,
+       34.74945833333334,
+       "这只象在片头就在那里，只是离目标比较远，特别容易被漏看。"
+      ]
+     ],
+     "motion": 708,
+     "land": 733,
+     "endFrame": 1051
+    },
+    {
+     "move": "cxd4",
+     "marks": [
+      "d4"
+     ],
+     "label": "算到交换结束",
+     "text": "保护确实发挥了作用，白兵收回了黑象。但白方交出去的是后，拿回来的是象和兵。以常用粗略价值算，这笔交换明显不合算。",
+     "before": "6k1/8/8/8/3b4/2P5/8/6K1 w - - 0 2",
+     "id": "safety.1.4",
+     "parent": "safety.1.3",
+     "uci": "c3d4",
+     "san": "cxd4",
+     "movement": 2,
+     "side": "white",
+     "piece": "P",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "6k1/8/8/8/3P4/8/8/6K1 b - - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 1051,
+     "captions": [
+      [
+       1056,
+       39.08229166666667,
+       "保护确实发挥了作用，白兵收回了黑象。"
+      ],
+      [
+       1186,
+       43.82725,
+       "但白方交出去的是后，拿回来的是象和兵。"
+      ],
+      [
+       1328,
+       48.70366666666666,
+       "以常用粗略价值算，这笔交换明显不合算。"
+      ]
+     ],
+     "motion": 1058,
+     "land": 1083,
+     "endFrame": 1470
+    },
+    {
+     "move": "-",
+     "marks": [
+      "d4",
+      "g1"
+     ],
+     "label": "回想刚才的直觉",
+     "text": "所以“有人保护”回答的是能不能吃回来，却没回答换回来的是不是等价的东西。保护不是免损证书。",
+     "before": "6k1/8/8/8/3P4/8/8/6K1 b - - 0 2",
+     "id": "safety.1.5",
+     "parent": "safety.1.4",
+     "fen": "6k1/8/8/8/3P4/8/8/6K1 b - - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 1470,
+     "captions": [
+      [
+       1475,
+       52.369458333333334,
+       "所以“有人保护”回答的是能不能吃回来，"
+      ],
+      [
+       1581,
+       55.956375,
+       "却没回答换回来的是不是等价的东西。"
+      ],
+      [
+       1692,
+       58.52408333333333,
+       "保护不是免损证书。"
+      ]
+     ],
+     "endFrame": 1764
+    }
+   ],
+   "fen": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+   "frame": 0,
+   "end": 58.8
+  },
+  {
+   "title": "同一局面，换一个执行者",
+   "start": 58.8,
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "c3",
+      "d1"
+     ],
+     "label": "问题换个问法",
+     "text": "回到诱饵还在的时刻。如果一定要考虑吃这个兵，有没有一件便宜得多的工具能先上？用眼睛走一遍，不用动棋盘。",
+     "before": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+     "id": "safety.2.1",
+     "parent": null,
+     "fen": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 1764,
+     "captions": [
+      [
+       1776,
+       63.78929166666667,
+       "回到诱饵还在的时刻。如果一定要考虑吃这个兵，"
+      ],
+      [
+       1923,
+       70.17399999999999,
+       "有没有一件便宜得多的工具能先上？用眼睛走一遍，不用动棋盘。"
+      ]
+     ],
+     "endFrame": 2154
+    },
+    {
+     "move": "cxd4",
+     "marks": [
+      "d1>d4"
+     ],
+     "label": "让低价值子先交换",
+     "text": "兵先吃，后仍在远处照应。这次即使黑象决定拿走白兵，它要停在哪个格子？那是白后看得见的地方。",
+     "before": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+     "id": "safety.2.2",
+     "parent": "safety.2.1",
+     "uci": "c3d4",
+     "san": "cxd4",
+     "movement": 1,
+     "side": "white",
+     "piece": "P",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "6k1/6b1/8/8/3P4/8/8/3Q2K1 b - - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 2154,
+     "captions": [
+      [
+       2159,
+       77.38895833333333,
+       "兵先吃，后仍在远处照应。这次即使黑象决定拿走白兵，"
+      ],
+      [
+       2331,
+       82.40020833333334,
+       "它要停在哪个格子？那是白后看得见的地方。"
+      ]
+     ],
+     "motion": 2161,
+     "land": 2186,
+     "endFrame": 2521
+    },
+    {
+     "move": "Bxd4",
+     "marks": [
+      "d4"
+     ],
+     "label": "黑方只是示范配合",
+     "text": "在这条演示分支，黑象选择回吃。注意，对手完全可以不配合，我们只是检查他如果这样走会怎样。",
+     "before": "6k1/6b1/8/8/3P4/8/8/3Q2K1 b - - 0 1",
+     "id": "safety.2.3",
+     "parent": "safety.2.2",
+     "uci": "g7d4",
+     "san": "Bxd4+",
+     "movement": 1,
+     "side": "black",
+     "piece": "b",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "6k1/8/8/8/3b4/8/8/3Q2K1 w - - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 2521,
+     "captions": [
+      [
+       2526,
+       90.534625,
+       "在这条演示分支，黑象选择回吃。注意，对手完全可以不配合，"
+      ],
+      [
+       2726,
+       94.07770833333333,
+       "我们只是检查他如果这样走会怎样。"
+      ]
+     ],
+     "motion": 2528,
+     "land": 2553,
+     "endFrame": 2831
+    },
+    {
+     "move": "Qxd4",
+     "marks": [
+      "d4"
+     ],
+     "label": "比较谁留在盘上",
+     "text": "结果完全变了。最后站在中心的是白后，而不是把后交给对方。判断交换的最好办法之一，是把最后的棋盘也看一眼。",
+     "before": "6k1/8/8/8/3b4/8/8/3Q2K1 w - - 0 2",
+     "id": "safety.2.4",
+     "parent": "safety.2.3",
+     "uci": "d1d4",
+     "san": "Qxd4",
+     "movement": 2,
+     "side": "white",
+     "piece": "Q",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "6k1/8/8/8/3Q4/8/8/6K1 b - - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 2831,
+     "captions": [
+      [
+       2836,
+       101.23579166666667,
+       "结果完全变了。最后站在中心的是白后，而不是把后交给对方。"
+      ],
+      [
+       3051,
+       106.80170833333334,
+       "判断交换的最好办法之一，是把最后的棋盘也看一眼。"
+      ]
+     ],
+     "motion": 2838,
+     "land": 2863,
+     "endFrame": 3213
+    },
+    {
+     "move": "-",
+     "marks": [
+      "g1",
+      "g8"
+     ],
+     "label": "价值有边界",
+     "text": "粗略的兵值并不预测一切。若吃完以后自己的王被将死，再漂亮的物质账也毫无意义。先过合法性和王的安全这两关。",
+     "before": "6k1/8/8/8/3Q4/8/8/6K1 b - - 0 2",
+     "id": "safety.2.5",
+     "parent": "safety.2.4",
+     "fen": "6k1/8/8/8/3Q4/8/8/6K1 b - - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 3213,
+     "captions": [
+      [
+       3218,
+       112.53875,
+       "粗略的兵值并不预测一切。若吃完以后自己的王被将死，"
+      ],
+      [
+       3386,
+       118.373875,
+       "再漂亮的物质账也毫无意义。先过合法性和王的安全这两关。"
+      ]
+     ],
+     "endFrame": 3560
+    }
+   ],
+   "fen": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+   "frame": 1764,
+   "end": 118.66666666666667
+  },
+  {
+   "title": "上一手把哪里变危险",
+   "start": 118.66666666666667,
+   "branch": null,
+   "rows": [
+    {
+     "move": "d5",
+     "marks": [
+      "d5>c4",
+      "d5>e4"
+     ],
+     "label": "黑兵同时看两边",
+     "text": "回到接近实战的棋盘。黑兵刚迈了两步。请只看它的两个斜前方：一边有白象，另一边是白兵。",
+     "before": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+     "id": "safety.3.1",
+     "parent": null,
+     "uci": "d7d5",
+     "san": "d5",
+     "movement": 4,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+     "mate": false,
+     "stale": false,
+     "frame": 3560,
+     "captions": [
+      [
+       3572,
+       123.12412499999999,
+       "回到接近实战的棋盘。黑兵刚迈了两步。"
+      ],
+      [
+       3707,
+       129.13583333333332,
+       "请只看它的两个斜前方：一边有白象，另一边是白兵。"
+      ]
+     ],
+     "motion": 3567,
+     "land": 3592,
+     "endFrame": 3883
+    },
+    {
+     "move": "O-O",
+     "marks": [
+      "d5>c4"
+     ],
+     "label": "自然的一步也要检查",
+     "text": "假设白方满足于“我要尽早易位”这条原则，先把王搬走。合规、常见、很有原则，可它并没有回答刚才那一手。",
+     "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+     "id": "safety.3.2",
+     "parent": "safety.3.1",
+     "uci": "e1g1",
+     "san": "O-O",
+     "movement": 5,
+     "side": "white",
+     "piece": "K",
+     "capture": false,
+     "castle": true,
+     "ep": false,
+     "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 b kq - 1 5",
+     "mate": false,
+     "stale": false,
+     "frame": 3883,
+     "captions": [
+      [
+       3888,
+       134.41833333333332,
+       "假设白方满足于“我要尽早易位”这条原则，先把王搬走。"
+      ],
+      [
+       4046,
+       139.59925,
+       "合规、常见、很有原则，可它并没有回答刚才那一手。"
+      ]
+     ],
+     "motion": 3890,
+     "land": 3915,
+     "endFrame": 4196
+    },
+    {
+     "move": "dxc4",
+     "marks": [
+      "c4"
+     ],
+     "label": "刚才的威胁成真",
+     "text": "黑兵斜吃白象。即使白方的兵能回吃，也只是一个兵换走了原本更有价值的象。易位本身没错，错的是这个时机。",
+     "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 b kq - 1 5",
+     "id": "safety.3.3",
+     "parent": "safety.3.2",
+     "uci": "d5c4",
+     "san": "dxc4",
+     "movement": 5,
+     "side": "black",
+     "piece": "p",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/ppp2ppp/2n2n2/4p3/2p1P3/3P1N2/PPP2PPP/RNBQ1RK1 w kq - 0 6",
+     "mate": false,
+     "stale": false,
+     "frame": 4196,
+     "captions": [
+      [
+       4201,
+       143.991375,
+       "黑兵斜吃白象。即使白方的兵能回吃，"
+      ],
+      [
+       4329,
+       147.56358333333336,
+       "也只是一个兵换走了原本更有价值的象。"
+      ],
+      [
+       4440,
+       151.39979166666666,
+       "易位本身没错，错的是这个时机。"
+      ]
+     ],
+     "motion": 4203,
+     "land": 4228,
+     "endFrame": 4550
+    },
+    {
+     "move": "dxc4",
+     "marks": [
+      "c4"
+     ],
+     "label": "比一比留下什么",
+     "text": "把吃掉的棋子从脑子里拿走，再清点双方。白方现在的后悔，来自一步之前没有转过视线，而不是不会背开局。",
+     "before": "r1bqkb1r/ppp2ppp/2n2n2/4p3/2p1P3/3P1N2/PPP2PPP/RNBQ1RK1 w kq - 0 6",
+     "id": "safety.3.4",
+     "parent": "safety.3.3",
+     "uci": "d3c4",
+     "san": "dxc4",
+     "movement": 6,
+     "side": "white",
+     "piece": "P",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/ppp2ppp/2n2n2/4p3/2P1P3/5N2/PPP2PPP/RNBQ1RK1 b kq - 0 6",
+     "mate": false,
+     "stale": false,
+     "frame": 4550,
+     "captions": [
+      [
+       4555,
+       156.01600000000002,
+       "把吃掉的棋子从脑子里拿走，再清点双方。"
+      ],
+      [
+       4694,
+       161.013375,
+       "白方现在的后悔，来自一步之前没有转过视线，"
+      ],
+      [
+       4840,
+       163.37758333333335,
+       "而不是不会背开局。"
+      ]
+     ],
+     "motion": 4557,
+     "land": 4582,
+     "endFrame": 4910
+    }
+   ],
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+   "frame": 3560,
+   "end": 163.66666666666666
+  },
+  {
+   "title": "三秒钟的检查顺序",
+   "start": 163.66666666666666,
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "c4",
+      "d5"
+     ],
+     "label": "回到作决定的时刻",
+     "text": "同一局面还有另一条路。先看看对方最后动的棋子，再找受攻击的己子，最后预演对方最有力的一次回应。",
+     "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+     "id": "safety.4.1",
+     "parent": null,
+     "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+     "mate": false,
+     "stale": false,
+     "frame": 4910,
+     "captions": [
+      [
+       4922,
+       169.029875,
+       "同一局面还有另一条路。先看看对方最后动的棋子，"
+      ],
+      [
+       5080,
+       174.31141666666667,
+       "再找受攻击的己子，最后预演对方最有力的一次回应。"
+      ]
+     ],
+     "endFrame": 5238
+    },
+    {
+     "move": "exd5",
+     "marks": [
+      "d5"
+     ],
+     "label": "回应，而不是照抄",
+     "text": "白方可以先吃掉发动攻击的兵。黑方仍然有继续争夺中心的办法；这一手的教学目标，是别把眼前的威胁留着不管。",
+     "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+     "id": "safety.4.2",
+     "parent": "safety.4.1",
+     "uci": "e4d5",
+     "san": "exd5",
+     "movement": 5,
+     "side": "white",
+     "piece": "P",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp3/2B5/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+     "mate": false,
+     "stale": false,
+     "frame": 5238,
+     "captions": [
+      [
+       5243,
+       180.57075,
+       "白方可以先吃掉发动攻击的兵。黑方仍然有继续争夺中心的办法；"
+      ],
+      [
+       5427,
+       185.67329166666667,
+       "这一手的教学目标，是别把眼前的威胁留着不管。"
+      ]
+     ],
+     "motion": 5245,
+     "land": 5270,
+     "endFrame": 5579
+    },
+    {
+     "move": "Nxd5",
+     "marks": [
+      "d5",
+      "c4"
+     ],
+     "label": "再做一次小检查",
+     "text": "黑马回吃之后，又到了新的回合。别把刚才的检查永久打上对勾，每次棋盘改变，受攻击和受保护的格子也可能改变。",
+     "before": "r1bqkb1r/ppp2ppp/2n2n2/3Pp3/2B5/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+     "id": "safety.4.3",
+     "parent": "safety.4.2",
+     "uci": "f6d5",
+     "san": "Nxd5",
+     "movement": 5,
+     "side": "black",
+     "piece": "n",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+     "mate": false,
+     "stale": false,
+     "frame": 5579,
+     "captions": [
+      [
+       5584,
+       192.66370833333332,
+       "黑马回吃之后，又到了新的回合。别把刚才的检查永久打上对勾，"
+      ],
+      [
+       5789,
+       198.09520833333335,
+       "每次棋盘改变，受攻击和受保护的格子也可能改变。"
+      ]
+     ],
+     "motion": 5586,
+     "land": 5611,
+     "endFrame": 5951
+    },
+    {
+     "move": "-",
+     "marks": [
+      "g1",
+      "c4"
+     ],
+     "label": "带走一句提问",
+     "text": "真正要带到下一盘的不是一条定式，而是一个问题：如果现在轮到对方，他最希望我忽略哪一步？",
+     "before": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+     "id": "safety.4.4",
+     "parent": "safety.4.3",
+     "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+     "mate": false,
+     "stale": false,
+     "frame": 5951,
+     "captions": [
+      [
+       5956,
+       203.39754166666665,
+       "真正要带到下一盘的不是一条定式，而是一个问题："
+      ],
+      [
+       6111,
+       208.01904166666665,
+       "如果现在轮到对方，他最希望我忽略哪一步？"
+      ]
+     ],
+     "endFrame": 6315
+    }
+   ],
+   "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+   "frame": 4910,
+   "end": 210.5
+  }
+ ],
+ "exercise": {
+  "start": "6k1/7b/8/8/4p3/3P4/8/4Q1K1 w - - 0 1",
+  "question": "在这个新摆例中，用较低价值的棋子吃下 e4 兵，并让后留作后援。",
+  "answers": [
+   "dxe4"
+  ],
+  "feedback": "d 兵先吃，后仍能沿 e 线照应。一步合法的后吃并不因此就是最划算的交换。",
+  "fen": "6k1/7b/8/8/4p3/3P4/8/4Q1K1 w - - 0 1",
+  "uci": [
+   "d3e4"
+  ]
+ },
+ "totalFrames": 6315,
+ "duration": 210.5
+}

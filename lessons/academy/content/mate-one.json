@@ -1,0 +1,50 @@
+{
+ "id": "mate-one",
+ "num": "",
+ "title": "一步杀：先列将军，再删掉逃生办法",
+ "sub": "先还原对手上一手",
+ "group": "战术",
+ "goal": "列出将军、吃掉将军者、垫子和逃王四项，验证最后答案。",
+ "pre": "会辨认棋子和坐标",
+ "keywords": "一步杀 mate in one 一步杀：先列将军，再删掉逃生办法",
+ "scenes": [
+  {
+   "title": "观察、走棋与比较",
+   "start": "r1bqkbnr/pppppppp/8/2n5/8/2P1P3/PP1P1PPP/RNBQKBNR w KQkq - 1 3",
+   "branch": null,
+   "rows": [
+    {
+     "move": "Ne2",
+     "marks": [
+      "g1>e2"
+     ],
+     "label": "先还原对手上一手",
+     "text": "白马堵到 e2。先看黑马可以从哪里将军，再查白王的格子是不是都被己方棋子占住。"
+    },
+    {
+     "move": "Nd3#",
+     "marks": [
+      "c5>d3"
+     ],
+     "label": "马不怕中间垫子",
+     "text": "黑马从 c5 跳到 d3，将军而不受白兵直接攻击；白王无法逃离，马将也不能挡。"
+    }
+   ]
+  }
+ ],
+ "exercise": {
+  "start": "r2qr1kb/4n2p/pp2bppB/n1p5/P3P3/2NP4/BPPQ2PP/R4RK1 w - - 0 17",
+  "question": "白方走，找一种一步将死。等价的一步杀也接受。",
+  "answers": [
+   "Bxe6#"
+  ],
+  "feedback": "参考续着：Bxe6#。列出将军、吃掉将军者、垫子和逃王四项，验证最后答案。"
+ },
+ "relatedPuzzle": {
+  "example": "0erah",
+  "exercise": "21XO3",
+  "setup": "Bxe6",
+  "source": "Lichess puzzles · CC0",
+  "rating": 960
+ }
+}

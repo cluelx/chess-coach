@@ -1,0 +1,66 @@
+{
+ "id": "discovery",
+ "num": "",
+ "title": "闪击：是谁移开，谁真正发动攻击？",
+ "sub": "先找被遮住的线",
+ "group": "战术",
+ "goal": "区分移走的棋子和原来被它堵住的远程进攻者。",
+ "pre": "会辨认棋子和坐标",
+ "keywords": "闪击 闪将 discovered attack 闪击：是谁移开，谁真正发动攻击？",
+ "scenes": [
+  {
+   "title": "观察、走棋与比较",
+   "start": "r3r1k1/pp3p2/2p3pQ/4n3/8/1P5P/PqB2PP1/3RR1K1 w - - 2 24",
+   "branch": null,
+   "rows": [
+    {
+     "move": "Rd2",
+     "marks": [
+      "d1>d2"
+     ],
+     "label": "先找被遮住的线",
+     "text": "白车来到 d2。黑马挡在 e8 黑车与 e1 白车之间，挪开它有双重用途。"
+    },
+    {
+     "move": "Nf3+",
+     "marks": [
+      "e5>f3"
+     ],
+     "label": "以将军掀开线路",
+     "text": "马到 f3 将军，与此同时 e 线被掀开。真正攻击 e1 的是后面的车，不是刚走的马。"
+    },
+    {
+     "move": "gxf3",
+     "marks": [
+      "g2>f3"
+     ],
+     "label": "应将有代价",
+     "text": "这条参考线由 g 兵吃马来应将。请检查黑车这时还能否通行。"
+    },
+    {
+     "move": "Rxe1+",
+     "marks": [
+      "e8>e1"
+     ],
+     "label": "后方车入侵",
+     "text": "车沿打开的线吃掉 e1 车并将军。其他应法也要看棋盘，不能把题库单线当作所有防守。"
+    }
+   ]
+  }
+ ],
+ "exercise": {
+  "start": "r4rk1/pp4pp/2nq4/5p2/2Ppp3/1Q3NPb/PP3P1P/R1B1R1K1 w - - 0 19",
+  "question": "白方走：挪走挡路的 c 兵，揭开 b3 后通向 g8 的斜线。",
+  "answers": [
+   "c5+"
+  ],
+  "feedback": "参考续着：c5+ Qd5 Qxd5+。区分移走的棋子和原来被它堵住的远程进攻者。"
+ },
+ "relatedPuzzle": {
+  "example": "0CKaK",
+  "exercise": "0EeKQ",
+  "setup": "e4",
+  "source": "Lichess puzzles · CC0",
+  "rating": 960
+ }
+}

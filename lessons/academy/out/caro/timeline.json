@@ -1,0 +1,791 @@
+{
+ "id": "caro",
+ "num": "07",
+ "title": "卡罗康防御：黑方为什么先走 c6？",
+ "sub": "同一个支点，两种兵形。",
+ "group": "开局",
+ "goal": "站在黑方这边，能根据白兵推进或交换，分别选择出象或回吃。",
+ "pre": "认识兵链与中心",
+ "keywords": "卡罗康 卡罗卡恩 Caro-Kann 卡罗康防御 交换 推进 兵链",
+ "scenes": [
+  {
+   "title": "慢一步有何用",
+   "start": 0.0,
+   "branch": null,
+   "rows": [
+    {
+     "move": "e4",
+     "marks": [
+      "e4",
+      "d5"
+     ],
+     "label": "白方先占空间",
+     "text": "白兵两步来到中心。轮到黑方。你会马上占住另一块中心地，还是先给下一步预备一个支点？",
+     "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "id": "caro.1.1",
+     "parent": null,
+     "uci": "e2e4",
+     "san": "e4",
+     "movement": 1,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 0,
+     "captions": [
+      [
+       12,
+       6.790416666666667,
+       "白兵两步来到中心。轮到黑方。你会马上占住另一块中心地，"
+      ],
+      [
+       213,
+       9.954416666666667,
+       "还是先给下一步预备一个支点？"
+      ]
+     ],
+     "motion": 7,
+     "land": 32,
+     "endFrame": 347
+    },
+    {
+     "move": "c6",
+     "marks": [
+      "c6>d5"
+     ],
+     "label": "先备支点",
+     "text": "这个小兵只前进一格，看起来很低调。黑方不是放弃中心，而是想用它撑住下一步的后兵。",
+     "before": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+     "id": "caro.1.2",
+     "parent": "caro.1.1",
+     "uci": "c7c6",
+     "san": "c6",
+     "movement": 1,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 347,
+     "captions": [
+      [
+       352,
+       15.599208333333333,
+       "这个小兵只前进一格，看起来很低调。"
+      ],
+      [
+       481,
+       21.002708333333334,
+       "黑方不是放弃中心，而是想用它撑住下一步的后兵。"
+      ]
+     ],
+     "motion": 354,
+     "land": 379,
+     "endFrame": 639
+    },
+    {
+     "move": "d4",
+     "marks": [
+      "d4",
+      "e4"
+     ],
+     "label": "两兵并肩",
+     "text": "白方当然不必等。两个兵肩并肩，控制了前面好几格。可是棋盘中间不是先到就归谁。",
+     "before": "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "id": "caro.1.3",
+     "parent": "caro.1.2",
+     "uci": "d2d4",
+     "san": "d4",
+     "movement": 2,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 639,
+     "captions": [
+      [
+       644,
+       27.066666666666663,
+       "白方当然不必等。两个兵肩并肩，控制了前面好几格。"
+      ],
+      [
+       825,
+       30.416,
+       "可是棋盘中间不是先到就归谁。"
+      ]
+     ],
+     "motion": 646,
+     "land": 671,
+     "endFrame": 921
+    },
+    {
+     "move": "d5",
+     "marks": [
+      "c6>d5",
+      "d5>e4"
+     ],
+     "label": "提出问题",
+     "text": "第二个黑兵踏上中心，攻击白方的王兵。再看刚才那个小兵，它已经准备好了回吃。白方现在要选，推进，还是交换？",
+     "before": "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+     "id": "caro.1.4",
+     "parent": "caro.1.3",
+     "uci": "d7d5",
+     "san": "d5",
+     "movement": 2,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+     "mate": false,
+     "stale": false,
+     "frame": 921,
+     "captions": [
+      [
+       926,
+       34.888,
+       "第二个黑兵踏上中心，攻击白方的王兵。"
+      ],
+      [
+       1060,
+       39.709833333333336,
+       "再看刚才那个小兵，它已经准备好了回吃。"
+      ],
+      [
+       1205,
+       43.56516666666666,
+       "白方现在要选，推进，还是交换？"
+      ]
+     ],
+     "motion": 928,
+     "land": 953,
+     "endFrame": 1355
+    }
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "frame": 0,
+   "end": 45.166666666666664
+  },
+  {
+   "title": "白兵推进：从链头看到链尾",
+   "start": 45.166666666666664,
+   "branch": null,
+   "rows": [
+    {
+     "move": "e5",
+     "marks": [
+      "d4>e5",
+      "e5>f6"
+     ],
+     "label": "空间也是限制",
+     "text": "白兵向前一步，避开交换，把黑马本来喜欢的落点控制起来。请注意白兵链的根部。前面的兵并不是孤零零守住这里。",
+     "before": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+     "id": "caro.2.1",
+     "parent": null,
+     "uci": "e4e5",
+     "san": "e5",
+     "movement": 3,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+     "mate": false,
+     "stale": false,
+     "frame": 1355,
+     "captions": [
+      [
+       1367,
+       50.88495833333334,
+       "白兵向前一步，避开交换，把黑马本来喜欢的落点控制起来。"
+      ],
+      [
+       1540,
+       56.426,
+       "请注意白兵链的根部。前面的兵并不是孤零零守住这里。"
+      ]
+     ],
+     "motion": 1362,
+     "land": 1387,
+     "endFrame": 1701
+    },
+    {
+     "move": "Bf5",
+     "marks": [
+      "c8>f5"
+     ],
+     "label": "象先出门",
+     "text": "黑方把浅格象放到兵链外面。王兵现在还在原位，没有堵住它的斜线。这是常见办法，但不是推进变化中唯一能走的棋。",
+     "before": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+     "id": "caro.2.2",
+     "parent": "caro.2.1",
+     "uci": "c8f5",
+     "san": "Bf5",
+     "movement": 3,
+     "side": "black",
+     "piece": "b",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+     "mate": false,
+     "stale": false,
+     "frame": 1701,
+     "captions": [
+      [
+       1706,
+       61.710125,
+       "黑方把浅格象放到兵链外面。王兵现在还在原位，"
+      ],
+      [
+       1861,
+       65.73929166666666,
+       "没有堵住它的斜线。这是常见办法，"
+      ],
+      [
+       1982,
+       69.13616666666667,
+       "但不是推进变化中唯一能走的棋。"
+      ]
+     ],
+     "motion": 1708,
+     "land": 1733,
+     "endFrame": 2083
+    },
+    {
+     "move": "Nf3",
+     "marks": [
+      "f3>d4"
+     ],
+     "label": "守根不只靠兵",
+     "text": "白方出马，也增加了对己方后兵的保护。将来黑方想拆兵链，往往不是硬碰最前面的兵，而是挑战支撑它的那一格。",
+     "before": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+     "id": "caro.2.3",
+     "parent": "caro.2.2",
+     "uci": "g1f3",
+     "san": "Nf3",
+     "movement": 4,
+     "side": "white",
+     "piece": "N",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 2 4",
+     "mate": false,
+     "stale": false,
+     "frame": 2083,
+     "captions": [
+      [
+       2088,
+       72.75670833333332,
+       "白方出马，也增加了对己方后兵的保护。"
+      ],
+      [
+       2196,
+       78.00891666666666,
+       "将来黑方想拆兵链，往往不是硬碰最前面的兵，"
+      ],
+      [
+       2350,
+       80.73445833333332,
+       "而是挑战支撑它的那一格。"
+      ]
+     ],
+     "motion": 2090,
+     "land": 2115,
+     "endFrame": 2431
+    },
+    {
+     "move": "e6",
+     "marks": [
+      "e6>d5",
+      "f5"
+     ],
+     "label": "门关在身后",
+     "text": "这时黑方再用王兵保护后兵。象已经走了出来，刚好把门关在身后。记住这个顺序的理由，比只记四个格子的名字容易。",
+     "before": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 2 4",
+     "id": "caro.2.4",
+     "parent": "caro.2.3",
+     "uci": "e7e6",
+     "san": "e6",
+     "movement": 4,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 5",
+     "mate": false,
+     "stale": false,
+     "frame": 2431,
+     "captions": [
+      [
+       2436,
+       85.68950000000001,
+       "这时黑方再用王兵保护后兵。象已经走了出来，"
+      ],
+      [
+       2580,
+       90.36079166666667,
+       "刚好把门关在身后。记住这个顺序的理由，"
+      ],
+      [
+       2720,
+       93.13020833333334,
+       "比只记四个格子的名字容易。"
+      ]
+     ],
+     "motion": 2438,
+     "land": 2463,
+     "endFrame": 2802
+    },
+    {
+     "move": "Be2",
+     "marks": [
+      "e2",
+      "f1"
+     ],
+     "label": "先不急着开战",
+     "text": "看白方这一着，出象给王让路，并没有急着突破。白方手里的优势是空间，不是每一步都必须攻击。",
+     "before": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 5",
+     "id": "caro.2.5",
+     "parent": "caro.2.4",
+     "uci": "f1e2",
+     "san": "Be2",
+     "movement": 5,
+     "side": "white",
+     "piece": "B",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq - 1 5",
+     "mate": false,
+     "stale": false,
+     "frame": 2802,
+     "captions": [
+      [
+       2807,
+       98.58695833333333,
+       "看白方这一着，出象给王让路，并没有急着突破。"
+      ],
+      [
+       2971,
+       103.57829166666667,
+       "白方手里的优势是空间，不是每一步都必须攻击。"
+      ]
+     ],
+     "motion": 2809,
+     "land": 2834,
+     "endFrame": 3116
+    },
+    {
+     "move": "c5",
+     "marks": [
+      "c5>d4"
+     ],
+     "label": "挑战根部",
+     "text": "黑方原来的支点再向前，开始挑战兵链的根部。这个兵走了两次，是为了改变中心结构，不是白白花时间。",
+     "before": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq - 1 5",
+     "id": "caro.2.6",
+     "parent": "caro.2.5",
+     "uci": "c6c5",
+     "san": "c5",
+     "movement": 5,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rn1qkbnr/pp3ppp/4p3/2ppPb2/3P4/5N2/PPP1BPPP/RNBQK2R w KQkq - 0 6",
+     "mate": false,
+     "stale": false,
+     "frame": 3116,
+     "captions": [
+      [
+       3121,
+       108.82016666666667,
+       "黑方原来的支点再向前，开始挑战兵链的根部。"
+      ],
+      [
+       3278,
+       115.172875,
+       "这个兵走了两次，是为了改变中心结构，不是白白花时间。"
+      ]
+     ],
+     "motion": 3123,
+     "land": 3148,
+     "endFrame": 3464
+    }
+   ],
+   "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+   "frame": 1355,
+   "end": 115.46666666666667
+  },
+  {
+   "title": "白兵交换：认清谁来回吃",
+   "start": 115.46666666666667,
+   "branch": null,
+   "rows": [
+    {
+     "move": "exd5",
+     "marks": [
+      "e4>d5",
+      "c6"
+     ],
+     "label": "换一种答案",
+     "text": "回到刚才的岔口。这次白方不想维持那条兵链，而是在中心交换。猜一下轮到黑方时，哪个兵能恢复中心据点？",
+     "before": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+     "id": "caro.3.1",
+     "parent": null,
+     "uci": "e4d5",
+     "san": "exd5",
+     "movement": 3,
+     "side": "white",
+     "piece": "P",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pp2pppp/2p5/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+     "mate": false,
+     "stale": false,
+     "frame": 3464,
+     "captions": [
+      [
+       3476,
+       122.72458333333333,
+       "回到刚才的岔口。这次白方不想维持那条兵链，而是在中心交换。"
+      ],
+      [
+       3695,
+       127.70483333333334,
+       "猜一下轮到黑方时，哪个兵能恢复中心据点？"
+      ]
+     ],
+     "motion": 3471,
+     "land": 3496,
+     "endFrame": 3880
+    },
+    {
+     "move": "cxd5",
+     "marks": [
+      "c6>d5",
+      "c6"
+     ],
+     "label": "原来如此",
+     "text": "答案正是第一步走过的那个兵。它斜着回吃。比较两个局面：黑方占着同一格，但原来的后兵已经换掉，站在这里的是后翼过来的兵。",
+     "before": "rnbqkbnr/pp2pppp/2p5/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+     "id": "caro.3.2",
+     "parent": "caro.3.1",
+     "uci": "c6d5",
+     "san": "cxd5",
+     "movement": 3,
+     "side": "black",
+     "piece": "p",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+     "mate": false,
+     "stale": false,
+     "frame": 3880,
+     "captions": [
+      [
+       3885,
+       133.66845833333332,
+       "答案正是第一步走过的那个兵。它斜着回吃。"
+      ],
+      [
+       4024,
+       139.80295833333332,
+       "比较两个局面：黑方占着同一格，但原来的后兵已经换掉，"
+      ],
+      [
+       4204,
+       142.70179166666665,
+       "站在这里的是后翼过来的兵。"
+      ]
+     ],
+     "motion": 3887,
+     "land": 3912,
+     "endFrame": 4290
+    },
+    {
+     "move": "Bd3",
+     "marks": [
+      "d3>h7"
+     ],
+     "label": "先出子也可以",
+     "text": "白方可以出象，瞄着王翼，再组织发展。现在双方各有一个后兵在同一纵线上顶住，已经不是刚才那条白兵链了。",
+     "before": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+     "id": "caro.3.3",
+     "parent": "caro.3.2",
+     "uci": "f1d3",
+     "san": "Bd3",
+     "movement": 4,
+     "side": "white",
+     "piece": "B",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pp2pppp/8/3p4/3P4/3B4/PPP2PPP/RNBQK1NR b KQkq - 1 4",
+     "mate": false,
+     "stale": false,
+     "frame": 4290,
+     "captions": [
+      [
+       4295,
+       146.94366666666664,
+       "白方可以出象，瞄着王翼，再组织发展。"
+      ],
+      [
+       4422,
+       150.94675,
+       "现在双方各有一个后兵在同一纵线上顶住，"
+      ],
+      [
+       4538,
+       153.94191666666669,
+       "已经不是刚才那条白兵链了。"
+      ]
+     ],
+     "motion": 4297,
+     "land": 4322,
+     "endFrame": 4627
+    },
+    {
+     "move": "Nc6",
+     "marks": [
+      "c6>d4"
+     ],
+     "label": "让出的格子",
+     "text": "注意黑马落在哪里。原来那格被黑兵占住，现在兵去了中心，这格空给马。在这条示范线中，显得拖慢出马的第一步，有了后续解释。",
+     "before": "rnbqkbnr/pp2pppp/8/3p4/3P4/3B4/PPP2PPP/RNBQK1NR b KQkq - 1 4",
+     "id": "caro.3.4",
+     "parent": "caro.3.3",
+     "uci": "b8c6",
+     "san": "Nc6",
+     "movement": 4,
+     "side": "black",
+     "piece": "n",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkbnr/pp2pppp/2n5/3p4/3P4/3B4/PPP2PPP/RNBQK1NR w KQkq - 2 5",
+     "mate": false,
+     "stale": false,
+     "frame": 4627,
+     "captions": [
+      [
+       4632,
+       160.62570833333334,
+       "注意黑马落在哪里。原来那格被黑兵占住，现在兵去了中心，"
+      ],
+      [
+       4828,
+       166.67370833333334,
+       "这格空给马。在这条示范线中，显得拖慢出马的第一步，"
+      ],
+      [
+       5010,
+       168.4955,
+       "有了后续解释。"
+      ]
+     ],
+     "motion": 4634,
+     "land": 4659,
+     "endFrame": 5063
+    }
+   ],
+   "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+   "frame": 3464,
+   "end": 168.76666666666668
+  },
+  {
+   "title": "交换以后一定平静吗",
+   "start": 168.76666666666668,
+   "branch": null,
+   "rows": [
+    {
+     "move": "c4",
+     "marks": [
+      "c4>d5",
+      "d4"
+     ],
+     "label": "也能主动施压",
+     "text": "还是交换后的同一局面，这次白方改为立刻用后翼兵攻击中心。这就是一个反例：兵换掉一对，并不说明接下来一定安静。",
+     "before": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+     "id": "caro.4.1",
+     "parent": null,
+     "uci": "c2c4",
+     "san": "c4",
+     "movement": 4,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pp2pppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4",
+     "mate": false,
+     "stale": false,
+     "frame": 5063,
+     "captions": [
+      [
+       5075,
+       174.83291666666665,
+       "还是交换后的同一局面，这次白方改为立刻用后翼兵攻击中心。"
+      ],
+      [
+       5258,
+       180.88387500000002,
+       "这就是一个反例：兵换掉一对，并不说明接下来一定安静。"
+      ]
+     ],
+     "motion": 5070,
+     "land": 5095,
+     "endFrame": 5435
+    },
+    {
+     "move": "Nf6",
+     "marks": [
+      "f6>d5"
+     ],
+     "label": "发展中加固",
+     "text": "黑方可以先出马，既发展，又给受到攻击的兵增加保护。面对变化不必把前面出过的象机械地搬到同一处。",
+     "before": "rnbqkbnr/pp2pppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4",
+     "id": "caro.4.2",
+     "parent": "caro.4.1",
+     "uci": "g8f6",
+     "san": "Nf6",
+     "movement": 4,
+     "side": "black",
+     "piece": "n",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/8/PP3PPP/RNBQKBNR w KQkq - 1 5",
+     "mate": false,
+     "stale": false,
+     "frame": 5435,
+     "captions": [
+      [
+       5440,
+       186.51712500000002,
+       "黑方可以先出马，既发展，又给受到攻击的兵增加保护。"
+      ],
+      [
+       5609,
+       191.44404166666666,
+       "面对变化不必把前面出过的象机械地搬到同一处。"
+      ]
+     ],
+     "motion": 5442,
+     "land": 5467,
+     "endFrame": 5752
+    },
+    {
+     "move": "Nc3",
+     "marks": [
+      "c3>d5"
+     ],
+     "label": "局面决定任务",
+     "text": "白方也加派一匹马。把双方最后两步连起来看，不是背四个着法，而是在数同一个中心格上的进攻者和防守者。",
+     "before": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/8/PP3PPP/RNBQKBNR w KQkq - 1 5",
+     "id": "caro.4.3",
+     "parent": "caro.4.2",
+     "uci": "b1c3",
+     "san": "Nc3",
+     "movement": 5,
+     "side": "white",
+     "piece": "N",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq - 2 5",
+     "mate": false,
+     "stale": false,
+     "frame": 5752,
+     "captions": [
+      [
+       5757,
+       198.35533333333333,
+       "白方也加派一匹马。把双方最后两步连起来看，不是背四个着法，"
+      ],
+      [
+       5960,
+       202.58541666666665,
+       "而是在数同一个中心格上的进攻者和防守者。"
+      ]
+     ],
+     "motion": 5759,
+     "land": 5784,
+     "endFrame": 6086
+    },
+    {
+     "move": "-",
+     "marks": [
+      "c6",
+      "d5",
+      "e5"
+     ],
+     "label": "轮到你说明",
+     "text": "现在回想开头。先走小兵，是为了让后兵向中心提问。白方推进，就观察兵链和象的出口；白方交换，就看谁回吃，又给谁腾出格子。",
+     "before": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq - 2 5",
+     "id": "caro.4.4",
+     "parent": "caro.4.3",
+     "fen": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq - 2 5",
+     "mate": false,
+     "stale": false,
+     "frame": 6086,
+     "captions": [
+      [
+       6091,
+       207.945,
+       "现在回想开头。先走小兵，是为了让后兵向中心提问。"
+      ],
+      [
+       6252,
+       213.75683333333333,
+       "白方推进，就观察兵链和象的出口；白方交换，就看谁回吃，"
+      ],
+      [
+       6422,
+       215.95325,
+       "又给谁腾出格子。"
+      ]
+     ],
+     "endFrame": 6513
+    }
+   ],
+   "fen": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+   "frame": 5063,
+   "end": 217.1
+  }
+ ],
+ "exercise": {
+  "start": "e4 c6 d4 d5 exd5",
+  "question": "用第一步走过的那枚黑兵回吃，恢复 d5 据点。",
+  "answers": [
+   "cxd5"
+  ],
+  "feedback": "c6 兵斜吃到 d5；原 d 兵已经离盘，c6 随之腾给后翼马。",
+  "fen": "rnbqkbnr/pp2pppp/2p5/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+  "uci": [
+   "c6d5"
+  ]
+ },
+ "totalFrames": 6513,
+ "duration": 217.1
+}

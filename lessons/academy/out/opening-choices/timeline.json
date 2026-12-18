@@ -1,0 +1,712 @@
+{
+ "id": "opening-choices",
+ "num": "04",
+ "title": "开局前几步，为什么这样走？",
+ "sub": "中心、出子、安全：它们帮你提问，不替你走棋。",
+ "group": "开局",
+ "goal": "能说出一手发展着的两项用途，并识别需要打破原则的时机。",
+ "pre": "基本走法、将军",
+ "keywords": "开局原则 中心 出子 王安全",
+ "scenes": [
+  {
+   "title": "先抢交叉口",
+   "start": 0.0,
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "d4",
+      "e4",
+      "d5",
+      "e5"
+     ],
+     "label": "从四个格子开始",
+     "text": "如果棋盘是一座城市，最忙的十字路口在哪里？现在白棋可以随便选一个兵走，可有些兵一动，身后的两扇门一起开了。",
+     "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "id": "opening-choices.1.1",
+     "parent": null,
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 0,
+     "captions": [
+      [
+       12,
+       4.932666666666667,
+       "如果棋盘是一座城市，最忙的十字路口在哪里？"
+      ],
+      [
+       161,
+       9.616583333333333,
+       "现在白棋可以随便选一个兵走，可有些兵一动，"
+      ],
+      [
+       298,
+       12.20875,
+       "身后的两扇门一起开了。"
+      ]
+     ],
+     "endFrame": 415
+    },
+    {
+     "move": "e4",
+     "marks": [
+      "e4",
+      "d5",
+      "f5"
+     ],
+     "label": "占领和影响不同",
+     "text": "把王前兵推进两格。白方占了一格，斜前方还受它影响。这个兵并不攻击正前方的格子，别被箭头的位置骗了。",
+     "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "id": "opening-choices.1.2",
+     "parent": "opening-choices.1.1",
+     "uci": "e2e4",
+     "san": "e4",
+     "movement": 1,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 415,
+     "captions": [
+      [
+       420,
+       19.963583333333332,
+       "把王前兵推进两格。白方占了一格，斜前方还受它影响。"
+      ],
+      [
+       612,
+       25.5045,
+       "这个兵并不攻击正前方的格子，别被箭头的位置骗了。"
+      ]
+     ],
+     "motion": 422,
+     "land": 447,
+     "endFrame": 774
+    },
+    {
+     "move": "e5",
+     "marks": [
+      "e5",
+      "d4",
+      "f4"
+     ],
+     "label": "黑方也有发言权",
+     "text": "黑方马上争同一块地。两边并不是在各自搭积木，你看中的位置，对手同样可以从旁施加影响。",
+     "before": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+     "id": "opening-choices.1.3",
+     "parent": "opening-choices.1.2",
+     "uci": "e7e5",
+     "san": "e5",
+     "movement": 1,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 774,
+     "captions": [
+      [
+       779,
+       32.25520833333333,
+       "黑方马上争同一块地。两边并不是在各自搭积木，你看中的位置，"
+      ],
+      [
+       977,
+       35.36295833333334,
+       "对手同样可以从旁施加影响。"
+      ]
+     ],
+     "motion": 781,
+     "land": 806,
+     "endFrame": 1069
+    },
+    {
+     "move": "Nf3",
+     "marks": [
+      "f3>e5"
+     ],
+     "label": "带问题的发展",
+     "text": "白马第一次出门，就问黑兵一个问题：如果它不受保护，我能不能把它吃掉？这比在角落里闲逛，多办了一件事。",
+     "before": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "id": "opening-choices.1.4",
+     "parent": "opening-choices.1.3",
+     "uci": "g1f3",
+     "san": "Nf3",
+     "movement": 2,
+     "side": "white",
+     "piece": "N",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+     "mate": false,
+     "stale": false,
+     "frame": 1069,
+     "captions": [
+      [
+       1074,
+       41.533208333333334,
+       "白马第一次出门，就问黑兵一个问题：如果它不受保护，"
+      ],
+      [
+       1255,
+       47.502750000000006,
+       "我能不能把它吃掉？这比在角落里闲逛，多办了一件事。"
+      ]
+     ],
+     "motion": 1076,
+     "land": 1101,
+     "endFrame": 1474
+    },
+    {
+     "move": "Nc6",
+     "marks": [
+      "c6>e5"
+     ],
+     "label": "对手如何回答",
+     "text": "黑方不必后退，它也能通过发展来保护兵。一手棋既应对了对手，又请自己的棋子加入比赛，这种回答值得优先考虑。",
+     "before": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+     "id": "opening-choices.1.5",
+     "parent": "opening-choices.1.4",
+     "uci": "b8c6",
+     "san": "Nc6",
+     "movement": 2,
+     "side": "black",
+     "piece": "n",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+     "mate": false,
+     "stale": false,
+     "frame": 1474,
+     "captions": [
+      [
+       1479,
+       53.536874999999995,
+       "黑方不必后退，它也能通过发展来保护兵。"
+      ],
+      [
+       1620,
+       58.607124999999996,
+       "一手棋既应对了对手，又请自己的棋子加入比赛，"
+      ],
+      [
+       1768,
+       61.250125,
+       "这种回答值得优先考虑。"
+      ]
+     ],
+     "motion": 1481,
+     "land": 1506,
+     "endFrame": 1846
+    }
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "frame": 0,
+   "end": 61.53333333333333
+  },
+  {
+   "title": "把王送到安全屋",
+   "start": 61.53333333333333,
+   "branch": null,
+   "rows": [
+    {
+     "move": "Bc4",
+     "marks": [
+      "c4>f7"
+     ],
+     "label": "发现一条新路",
+     "text": "白象走出以后，白王与王翼的车之间空出来了。出子不是单纯把棋子搬离原位，也可能为下一手更大的动作腾地方。",
+     "before": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+     "id": "opening-choices.2.1",
+     "parent": null,
+     "uci": "f1c4",
+     "san": "Bc4",
+     "movement": 3,
+     "side": "white",
+     "piece": "B",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+     "mate": false,
+     "stale": false,
+     "frame": 1846,
+     "captions": [
+      [
+       1858,
+       66.32104166666666,
+       "白象走出以后，白王与王翼的车之间空出来了。"
+      ],
+      [
+       2003,
+       69.59475,
+       "出子不是单纯把棋子搬离原位，"
+      ],
+      [
+       2097,
+       73.14425,
+       "也可能为下一手更大的动作腾地方。"
+      ]
+     ],
+     "motion": 1853,
+     "land": 1878,
+     "endFrame": 2203
+    },
+    {
+     "move": "Bc5",
+     "marks": [
+      "c5>f2"
+     ],
+     "label": "威胁是双向的",
+     "text": "黑象同样对着白方王侧。不要因为一直从白方视角看盘，就把深色棋子当作沉默的背景。现在能完成安全转移吗？",
+     "before": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+     "id": "opening-choices.2.2",
+     "parent": "opening-choices.2.1",
+     "uci": "f8c5",
+     "san": "Bc5",
+     "movement": 3,
+     "side": "black",
+     "piece": "b",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "mate": false,
+     "stale": false,
+     "frame": 2203,
+     "captions": [
+      [
+       2208,
+       79.10591666666666,
+       "黑象同样对着白方王侧。不要因为一直从白方视角看盘，"
+      ],
+      [
+       2383,
+       84.69570833333334,
+       "就把深色棋子当作沉默的背景。现在能完成安全转移吗？"
+      ]
+     ],
+     "motion": 2210,
+     "land": 2235,
+     "endFrame": 2589
+    },
+    {
+     "move": "O-O",
+     "marks": [
+      "g1",
+      "f1"
+     ],
+     "label": "短易位是一步棋",
+     "text": "白王一次走两格，车换到它另一边。王身前还有兵遮护，车离中心更近。这里王没有被将，也没有经过或停在被攻击的格子。",
+     "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "id": "opening-choices.2.3",
+     "parent": "opening-choices.2.2",
+     "uci": "e1g1",
+     "san": "O-O",
+     "movement": 4,
+     "side": "white",
+     "piece": "K",
+     "capture": false,
+     "castle": true,
+     "ep": false,
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
+     "mate": false,
+     "stale": false,
+     "frame": 2589,
+     "captions": [
+      [
+       2594,
+       92.44595833333334,
+       "白王一次走两格，车换到它另一边。王身前还有兵遮护，"
+      ],
+      [
+       2783,
+       96.10725,
+       "车离中心更近。这里王没有被将，"
+      ],
+      [
+       2893,
+       99.53750000000001,
+       "也没有经过或停在被攻击的格子。"
+      ]
+     ],
+     "motion": 2596,
+     "land": 2621,
+     "endFrame": 2995
+    },
+    {
+     "move": "-",
+     "marks": [
+      "f1",
+      "f2"
+     ],
+     "label": "车出来，不等于路已经通了",
+     "text": "易位之后，车前面仍有自己的兵。别把“车参加战斗”理解成车下一手必然要冲出去。好位置常常是为了留出未来的选择。",
+     "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
+     "id": "opening-choices.2.4",
+     "parent": "opening-choices.2.3",
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
+     "mate": false,
+     "stale": false,
+     "frame": 2995,
+     "captions": [
+      [
+       3000,
+       102.81325,
+       "易位之后，车前面仍有自己的兵。"
+      ],
+      [
+       3098,
+       107.64520833333333,
+       "别把“车参加战斗”理解成车下一手必然要冲出去。"
+      ],
+      [
+       3243,
+       111.231375,
+       "好位置常常是为了留出未来的选择。"
+      ]
+     ],
+     "endFrame": 3345
+    }
+   ],
+   "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+   "frame": 1846,
+   "end": 111.5
+  },
+  {
+   "title": "例外：同一个子可以再动",
+   "start": 111.5,
+   "branch": null,
+   "rows": [
+    {
+     "move": "a6",
+     "marks": [
+      "a6>b5"
+     ],
+     "label": "原则遇见具体威胁",
+     "text": "这次换一张图。白象刚刚出动，黑方的边兵就向它发出邀请：你走不走？“别总动同一个棋子”还能原样照搬吗？",
+     "before": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+     "id": "opening-choices.3.1",
+     "parent": null,
+     "uci": "a7a6",
+     "san": "a6",
+     "movement": 3,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+     "mate": false,
+     "stale": false,
+     "frame": 3345,
+     "captions": [
+      [
+       3357,
+       117.91908333333333,
+       "这次换一张图。白象刚刚出动，黑方的边兵就向它发出邀请："
+      ],
+      [
+       3547,
+       122.62225000000001,
+       "你走不走？“别总动同一个棋子”还能原样照搬吗？"
+      ]
+     ],
+     "motion": 3352,
+     "land": 3377,
+     "endFrame": 3727
+    },
+    {
+     "move": "Ba4",
+     "marks": [
+      "a4",
+      "b5"
+     ],
+     "label": "先让棋子安全",
+     "text": "象第二次移动，退到安全处。走第二次不是违背棋理，因为黑方花了一步来追它。双方的节奏必须一起算。",
+     "before": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+     "id": "opening-choices.3.2",
+     "parent": "opening-choices.3.1",
+     "uci": "b5a4",
+     "san": "Ba4",
+     "movement": 4,
+     "side": "white",
+     "piece": "B",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 4",
+     "mate": false,
+     "stale": false,
+     "frame": 3727,
+     "captions": [
+      [
+       3732,
+       129.57487500000002,
+       "象第二次移动，退到安全处。走第二次不是违背棋理，"
+      ],
+      [
+       3897,
+       134.774125,
+       "因为黑方花了一步来追它。双方的节奏必须一起算。"
+      ]
+     ],
+     "motion": 3734,
+     "land": 3759,
+     "endFrame": 4052
+    },
+    {
+     "move": "Nf6",
+     "marks": [
+      "f6>e4"
+     ],
+     "label": "每一回合重新判断",
+     "text": "黑马又对中心施压。刚才我们选择退象，但这不意味着这一盘接下来都要忙着退。上一手解决的问题，要和眼前的新问题分开。",
+     "before": "r1bqkbnr/1ppp1ppp/p1n5/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 4",
+     "id": "opening-choices.3.3",
+     "parent": "opening-choices.3.2",
+     "uci": "g8f6",
+     "san": "Nf6",
+     "movement": 4,
+     "side": "black",
+     "piece": "n",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5",
+     "mate": false,
+     "stale": false,
+     "frame": 4052,
+     "captions": [
+      [
+       4057,
+       139.49358333333333,
+       "黑马又对中心施压。刚才我们选择退象，"
+      ],
+      [
+       4194,
+       143.255875,
+       "但这不意味着这一盘接下来都要忙着退。"
+      ],
+      [
+       4311,
+       148.3405833333333,
+       "上一手解决的问题，要和眼前的新问题分开。"
+      ]
+     ],
+     "motion": 4059,
+     "land": 4084,
+     "endFrame": 4459
+    },
+    {
+     "move": "-",
+     "marks": [
+      "c6",
+      "a4"
+     ],
+     "label": "同题另一解",
+     "text": "白方刚才也可以选择用象换马，棋局会走向不同的结构。记住的是比较代价的习惯，不是一个孤零零的标准答案。",
+     "before": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5",
+     "id": "opening-choices.3.4",
+     "parent": "opening-choices.3.3",
+     "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5",
+     "mate": false,
+     "stale": false,
+     "frame": 4459,
+     "captions": [
+      [
+       4464,
+       154.1825,
+       "白方刚才也可以选择用象换马，棋局会走向不同的结构。"
+      ],
+      [
+       4639,
+       159.63720833333332,
+       "记住的是比较代价的习惯，不是一个孤零零的标准答案。"
+      ]
+     ],
+     "endFrame": 4798
+    }
+   ],
+   "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+   "frame": 3345,
+   "end": 159.93333333333334
+  },
+  {
+   "title": "最后的决定，不看口号",
+   "start": 159.93333333333334,
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "d5>c4"
+     ],
+     "label": "准备易位还是处理威胁",
+     "text": "这个局面看起来也具备短易位条件。可是黑兵刚碰到白象。请停一下：哪件事晚一回合就会出问题？",
+     "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+     "id": "opening-choices.4.1",
+     "parent": null,
+     "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+     "mate": false,
+     "stale": false,
+     "frame": 4798,
+     "captions": [
+      [
+       4810,
+       165.70158333333333,
+       "这个局面看起来也具备短易位条件。可是黑兵刚碰到白象。"
+      ],
+      [
+       4985,
+       169.36445833333332,
+       "请停一下：哪件事晚一回合就会出问题？"
+      ]
+     ],
+     "endFrame": 5129
+    },
+    {
+     "move": "exd5",
+     "marks": [
+      "e4",
+      "d5"
+     ],
+     "label": "先解决迫切问题",
+     "text": "白方选择吃掉这个兵，取消它吃象的可能。这个选择并不等于放弃王的安全，只是把更急迫的任务排在前面。",
+     "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+     "id": "opening-choices.4.2",
+     "parent": "opening-choices.4.1",
+     "uci": "e4d5",
+     "san": "exd5",
+     "movement": 5,
+     "side": "white",
+     "piece": "P",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp3/2B5/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+     "mate": false,
+     "stale": false,
+     "frame": 5129,
+     "captions": [
+      [
+       5134,
+       175.4379583333333,
+       "白方选择吃掉这个兵，取消它吃象的可能。"
+      ],
+      [
+       5277,
+       181.97645833333334,
+       "这个选择并不等于放弃王的安全，只是把更急迫的任务排在前面。"
+      ]
+     ],
+     "motion": 5136,
+     "land": 5161,
+     "endFrame": 5468
+    },
+    {
+     "move": "Nxd5",
+     "marks": [
+      "d5"
+     ],
+     "label": "中心仍在变化",
+     "text": "黑马重新占据中心。棋盘没有被一句原则冻结，双方还在继续争夺。接下来白方才重新考虑出子、换子或者易位。",
+     "before": "r1bqkb1r/ppp2ppp/2n2n2/3Pp3/2B5/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+     "id": "opening-choices.4.3",
+     "parent": "opening-choices.4.2",
+     "uci": "f6d5",
+     "san": "Nxd5",
+     "movement": 5,
+     "side": "black",
+     "piece": "n",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+     "mate": false,
+     "stale": false,
+     "frame": 5468,
+     "captions": [
+      [
+       5473,
+       187.32750000000001,
+       "黑马重新占据中心。棋盘没有被一句原则冻结，"
+      ],
+      [
+       5629,
+       194.48433333333332,
+       "双方还在继续争夺。接下来白方才重新考虑出子、换子或者易位。"
+      ]
+     ],
+     "motion": 5475,
+     "land": 5500,
+     "endFrame": 5843
+    },
+    {
+     "move": "-",
+     "marks": [
+      "d4",
+      "e4",
+      "d5",
+      "e5"
+     ],
+     "label": "用三个问题替代口诀",
+     "text": "回到你自己的对局：谁影响中心？哪个没参加的棋子能带着任务出动？王安全吗？最后再加一道保险，对手刚刚有什么直接威胁？",
+     "before": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+     "id": "opening-choices.4.4",
+     "parent": "opening-choices.4.3",
+     "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+     "mate": false,
+     "stale": false,
+     "frame": 5843,
+     "captions": [
+      [
+       5848,
+       198.40704166666666,
+       "回到你自己的对局：谁影响中心？"
+      ],
+      [
+       5966,
+       203.22708333333335,
+       "哪个没参加的棋子能带着任务出动？王安全吗？"
+      ],
+      [
+       6110,
+       208.57558333333333,
+       "最后再加一道保险，对手刚刚有什么直接威胁？"
+      ]
+     ],
+     "endFrame": 6332
+    }
+   ],
+   "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+   "frame": 4798,
+   "end": 211.06666666666666
+  }
+ ],
+ "exercise": {
+  "start": "d4 d5 Nf3 Nf6 e3 e6 Bd3 Bd6",
+  "question": "在这个新局面，用一手棋完成王翼安全转移并调整车的位置。",
+  "answers": [
+   "O-O"
+  ],
+  "feedback": "易位成立：白王没有被将，路径畅通且不受攻击。黑方有类似的安全安排。",
+  "fen": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P4/3BPN2/PPP2PPP/RNBQK2R w KQkq - 2 5",
+  "uci": [
+   "e1g1"
+  ]
+ },
+ "totalFrames": 6332,
+ "duration": 211.06666666666666
+}

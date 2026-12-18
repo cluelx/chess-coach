@@ -1,0 +1,26 @@
+{
+ "checked": "2026-12-18",
+ "sources": [
+  {
+   "title": "FIDE Laws of Chess, in force since 1 January 2023",
+   "author": "FIDE",
+   "urlOrLocalPath": "https://handbook.fide.com/chapter/e012023",
+   "contribution": "Arts 3, 5 and 9: legal moves, game endings and the history required for automatic/claim-based draws. Rules restated, official text not copied."
+  },
+  {
+   "title": "Lichess open database / puzzles",
+   "author": "Lichess",
+   "urlOrLocalPath": "https://database.lichess.org/",
+   "contribution": "CC0 puzzle data. Initial listed move is the opponent setup, not the solver’s answer. Uses existing shipped puzzle seed; no full DB downloaded."
+  }
+ ],
+ "puzzle": {
+  "example": "00DPI",
+  "exercise": "01pZn",
+  "setup": "Qxe6",
+  "source": "Lichess puzzles · CC0",
+  "rating": 960
+ },
+ "originalWork": "讲解、问题、分镜、制作均为本项目原创。教学摆例没有实战背景；数据库习题不捏造棋手或比赛。",
+ "unresolved": "未经真实学员测评。静态局面有效不等于存在已复原的实际对局历史。"
+}

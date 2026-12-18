@@ -1,0 +1,6 @@
+cache/
+__pycache__/
+out/*/*.partial.mp4
+# Formal video exports stay outside the website and should not be staged with source.
+out/*/*.mp4
+qa/*.log
