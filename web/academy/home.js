@@ -59,7 +59,7 @@
     spread.append(sheet,right);
     const band=n('nav','desk-paths');
     band.setAttribute('aria-label','继续学习');
-    for(const [id,url,t] of [['note','#/first-game','国际象棋入门'],['agent','#/agent','问教练'],['openings','#/openings','经典开局'],['video','#/video','视频识谱'],['training','#/learning-plan','学习资源'],['library','#/library','题库筛选']]){
+    for(const [id,url,t] of [['note','#/first-game','国际象棋入门'],['courses','#/academy-courses','本地课程中心'],['agent','#/agent','问教练'],['openings','#/openings','经典开局'],['video','#/video','视频识谱'],['training','#/learning-plan','学习资源'],['library','#/library','题库筛选']]){
       const a=href(url,t);a.prepend(icon(id));band.append(a);
     }
     const lower=n('section','desk-controls'),levels=n('details','desk-levels'),summary=n('summary');

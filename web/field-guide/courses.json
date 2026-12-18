@@ -1,0 +1,5760 @@
+[
+ {
+  "id": "first-game",
+  "num": "01",
+  "title": "国际象棋入门：只吃一个兵，怎么就赢了？",
+  "sub": "从走子到将死，跟着一盘四回合的棋认识国际象棋。",
+  "group": "规则",
+  "goal": "解释 f7 格上白后与白象为何能够配合将死。",
+  "pre": "无",
+  "keywords": "导论 入门 规则 scholar mate",
+  "exercise": {
+   "start": "e4 e5 Bc4 a6 Nc3 Nc6 Qh5 Nf6",
+   "question": "这次多了一匹已出动的白马，黑 a 兵也动过。用白后和白象配合一步将死。",
+   "answers": [
+    "Qxf7#"
+   ],
+   "feedback": "白象仍保护 f7。辨认配合比记住一模一样的开局顺序可靠。",
+   "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p2Q/2B1P3/2N5/PPPP1PPP/R1B1K1NR w KQkq - 4 5",
+   "uci": [
+    "h5f7"
+   ]
+  },
+  "scenes": [
+   {
+    "title": "只吃一个兵，怎么就赢了？",
+    "start": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "先看最后一步",
+      "text": "轮到白方。先别数还剩多少棋子，注意左下方的白象和右上方的黑王。",
+      "before": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+      "id": "first-game.1.1",
+      "parent": null,
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 0.0
+     },
+     {
+      "move": "Qxf7#",
+      "marks": [
+       "c4>f7"
+      ],
+      "label": "Qxf7#",
+      "text": "白后斜着吃掉 f7 的黑兵，将死黑王。白象从 c4 保护 f7，黑王不能去吃白后。",
+      "before": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+      "id": "first-game.1.2",
+      "parent": "first-game.1.1",
+      "uci": "h5f7",
+      "san": "Qxf7#",
+      "movement": 4,
+      "side": "white",
+      "piece": "Q",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4",
+      "mate": true,
+      "stale": false,
+      "videoSeconds": 1.033333
+     }
+    ],
+    "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+    "id": "first-game.scene.1",
+    "videoSeconds": 0.0
+   },
+   {
+    "title": "先把棋盘摆对",
+    "start": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "八行，八列",
+      "text": "浅色角格放在自己的右手边。后站在和自己同色的格子里，王站在后旁边。白棋先走，双方轮流走子。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "first-game.2.1",
+      "parent": null,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 14.566667
+     },
+     {
+      "move": "d4",
+      "marks": [],
+      "label": "d4",
+      "text": "白兵第一步从 d2 向前走两格，到 d4。轮到黑方。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "first-game.2.2",
+      "parent": "first-game.2.1",
+      "uci": "d2d4",
+      "san": "d4",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 36.733333
+     },
+     {
+      "move": "d5",
+      "marks": [],
+      "label": "d5",
+      "text": "黑兵从 d7 向下走两格。双方的兵都在向对面前进。",
+      "before": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+      "id": "first-game.2.3",
+      "parent": "first-game.2.2",
+      "uci": "d7d5",
+      "san": "d5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 38.233333
+     },
+     {
+      "move": "c4",
+      "marks": [],
+      "label": "c4",
+      "text": "白方把另一只兵推进到 c4，放到黑兵斜前方。",
+      "before": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+      "id": "first-game.2.4",
+      "parent": "first-game.2.3",
+      "uci": "c2c4",
+      "san": "c4",
+      "movement": 2,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 42.2
+     },
+     {
+      "move": "dxc4",
+      "marks": [],
+      "label": "dxc4",
+      "text": "黑兵把白兵吃掉，自己占住 c4。被吃的棋子从棋盘上拿走。",
+      "before": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+      "id": "first-game.2.5",
+      "parent": "first-game.2.4",
+      "uci": "d5c4",
+      "san": "dxc4",
+      "movement": 2,
+      "side": "black",
+      "piece": "p",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp1pppp/8/8/2pP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 46.1
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "first-game.scene.2",
+    "videoSeconds": 14.566667
+   },
+   {
+    "title": "王",
+    "start": "8/6k1/4p3/8/3K4/2P5/8/8 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "一步一格",
+      "text": "王通常每次只走一格。横、竖、斜都行，但不能落在己方棋子或敌人攻击的格子上。",
+      "before": "8/6k1/4p3/8/3K4/2P5/8/8 w - - 0 1",
+      "id": "first-game.3.1",
+      "parent": null,
+      "fen": "8/6k1/4p3/8/3K4/2P5/8/8 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 51.066667
+     },
+     {
+      "move": "Ke4",
+      "marks": [
+       "e6>d5",
+       "e6>f5"
+      ],
+      "label": "Ke4",
+      "text": "白王走到右边一格。黑兵在 e6，攻击 d5 和 f5，但没有攻击 e4。",
+      "before": "8/6k1/4p3/8/3K4/2P5/8/8 w - - 0 1",
+      "id": "first-game.3.2",
+      "parent": "first-game.3.1",
+      "uci": "d4e4",
+      "san": "Ke4",
+      "movement": 1,
+      "side": "white",
+      "piece": "K",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "8/6k1/4p3/8/4K3/2P5/8/8 b - - 1 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 59.5
+     },
+     {
+      "move": "e5",
+      "marks": [
+       "e5>d4",
+       "e5>f4"
+      ],
+      "label": "e5",
+      "text": "黑兵前进一步，守住的是 d4 和 f4，而不是正前方的 e4。",
+      "before": "8/6k1/4p3/8/4K3/2P5/8/8 b - - 1 1",
+      "id": "first-game.3.3",
+      "parent": "first-game.3.2",
+      "uci": "e6e5",
+      "san": "e5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "8/6k1/8/4p3/4K3/2P5/8/8 w - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 61.366667
+     },
+     {
+      "move": "Kxe5",
+      "marks": [],
+      "label": "Kxe5",
+      "text": "黑方没有棋子保护 e5，白王可以吃掉黑兵。王吃子以后也必须停在安全格。",
+      "before": "8/6k1/8/4p3/4K3/2P5/8/8 w - - 0 2",
+      "id": "first-game.3.4",
+      "parent": "first-game.3.3",
+      "uci": "e4e5",
+      "san": "Kxe5",
+      "movement": 2,
+      "side": "white",
+      "piece": "K",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "8/6k1/8/4K3/8/2P5/8/8 b - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 65.133333
+     }
+    ],
+    "fen": "8/6k1/4p3/8/3K4/2P5/8/8 w - - 0 1",
+    "id": "first-game.scene.3",
+    "videoSeconds": 51.066667
+   },
+   {
+    "title": "后",
+    "start": "8/p2r4/7k/8/3Q4/8/8/1K6 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "横、竖、斜",
+      "text": "后能沿横线、直线或斜线移动任意格，直到遇见棋子。每一步只能选择一条直线，不能拐弯。",
+      "before": "8/p2r4/7k/8/3Q4/8/8/1K6 w - - 0 1",
+      "id": "first-game.4.1",
+      "parent": null,
+      "fen": "8/p2r4/7k/8/3Q4/8/8/1K6 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 68.333333
+     },
+     {
+      "move": "Qg4",
+      "marks": [],
+      "label": "Qg4",
+      "text": "沿横线平移三格。后可以在空格上提前停下。",
+      "before": "8/p2r4/7k/8/3Q4/8/8/1K6 w - - 0 1",
+      "id": "first-game.4.2",
+      "parent": "first-game.4.1",
+      "uci": "d4g4",
+      "san": "Qg4",
+      "movement": 1,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "8/p2r4/7k/8/6Q1/8/8/1K6 b - - 1 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 73.0
+     },
+     {
+      "move": "a6",
+      "marks": [],
+      "label": "a6",
+      "text": "黑兵走一步，轮到白后换方向。",
+      "before": "8/p2r4/7k/8/6Q1/8/8/1K6 b - - 1 1",
+      "id": "first-game.4.3",
+      "parent": "first-game.4.2",
+      "uci": "a7a6",
+      "san": "a6",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "8/3r4/p6k/8/6Q1/8/8/1K6 w - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 76.766667
+     },
+     {
+      "move": "Qxd7",
+      "marks": [],
+      "label": "Qxd7",
+      "text": "白后另走一步，沿斜线穿过 f5 和 e6，吃掉 d7 的黑车。",
+      "before": "8/3r4/p6k/8/6Q1/8/8/1K6 w - - 0 2",
+      "id": "first-game.4.4",
+      "parent": "first-game.4.3",
+      "uci": "g4d7",
+      "san": "Qxd7",
+      "movement": 2,
+      "side": "white",
+      "piece": "Q",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "8/3Q4/p6k/8/8/8/8/1K6 b - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 78.466667
+     }
+    ],
+    "fen": "8/p2r4/7k/8/3Q4/8/8/1K6 w - - 0 1",
+    "id": "first-game.scene.4",
+    "videoSeconds": 68.333333
+   },
+   {
+    "title": "车",
+    "start": "1k6/3b4/3P4/8/3R2n1/8/8/6K1 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "只走横竖",
+      "text": "车可以沿横线或直线走任意距离，不能斜走，也不能隔着棋子吃子。",
+      "before": "1k6/3b4/3P4/8/3R2n1/8/8/6K1 w - - 0 1",
+      "id": "first-game.5.1",
+      "parent": null,
+      "fen": "1k6/3b4/3P4/8/3R2n1/8/8/6K1 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 82.6
+     },
+     {
+      "move": "Rxg4",
+      "marks": [],
+      "label": "Rxg4",
+      "text": "白车沿横线吃掉黑马，停在 g4，不能继续穿过马走到 h4。",
+      "before": "1k6/3b4/3P4/8/3R2n1/8/8/6K1 w - - 0 1",
+      "id": "first-game.5.2",
+      "parent": "first-game.5.1",
+      "uci": "d4g4",
+      "san": "Rxg4",
+      "movement": 1,
+      "side": "white",
+      "piece": "R",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "1k6/3b4/3P4/8/6R1/8/8/6K1 b - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 92.1
+     }
+    ],
+    "fen": "1k6/3b4/3P4/8/3R2n1/8/8/6K1 w - - 0 1",
+    "id": "first-game.scene.5",
+    "videoSeconds": 82.6
+   },
+   {
+    "title": "象",
+    "start": "7k/p1r5/8/8/8/8/8/2B3K1 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "沿斜线走",
+      "text": "象只沿斜线走。因为每一步都留在同样颜色的格子里，所以开局时的两只象各负责一种颜色。",
+      "before": "7k/p1r5/8/8/8/8/8/2B3K1 w - - 0 1",
+      "id": "first-game.6.1",
+      "parent": null,
+      "fen": "7k/p1r5/8/8/8/8/8/2B3K1 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 96.133333
+     },
+     {
+      "move": "Bf4",
+      "marks": [],
+      "label": "Bf4",
+      "text": "白象从 c1 到 f4，一直走深色格。",
+      "before": "7k/p1r5/8/8/8/8/8/2B3K1 w - - 0 1",
+      "id": "first-game.6.2",
+      "parent": "first-game.6.1",
+      "uci": "c1f4",
+      "san": "Bf4",
+      "movement": 1,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "7k/p1r5/8/8/5B2/8/8/6K1 b - - 1 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 99.8
+     },
+     {
+      "move": "a6",
+      "marks": [],
+      "label": "a6",
+      "text": "黑兵挪到 a6。白象可以改走另一条斜线。",
+      "before": "7k/p1r5/8/8/5B2/8/8/6K1 b - - 1 1",
+      "id": "first-game.6.3",
+      "parent": "first-game.6.2",
+      "uci": "a7a6",
+      "san": "a6",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "7k/2r5/p7/8/5B2/8/8/6K1 w - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 104.1
+     },
+     {
+      "move": "Bxc7",
+      "marks": [],
+      "label": "Bxc7",
+      "text": "白象沿深色斜线吃掉 c7 的黑车，不能拐弯或跳过其他棋子。",
+      "before": "7k/2r5/p7/8/5B2/8/8/6K1 w - - 0 2",
+      "id": "first-game.6.4",
+      "parent": "first-game.6.3",
+      "uci": "f4c7",
+      "san": "Bxc7",
+      "movement": 2,
+      "side": "white",
+      "piece": "B",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "7k/2B5/p7/8/8/8/8/6K1 b - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 105.966667
+     }
+    ],
+    "fen": "7k/p1r5/8/8/8/8/8/2B3K1 w - - 0 1",
+    "id": "first-game.scene.6",
+    "videoSeconds": 96.133333
+   },
+   {
+    "title": "马",
+    "start": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "branch": "first-game.2.1",
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "两格，再拐一格",
+      "text": "马走的形状像一个 L：沿一个方向两格，再垂直转一格。中途可以越过棋子，是否吃子只看落点。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "first-game.7.1",
+      "parent": "first-game.2.1",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 110.733333
+     },
+     {
+      "move": "Nf3",
+      "marks": [],
+      "label": "Nf3",
+      "text": "白马从 g1 跳到 f3，前面的兵不用先挪开。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "first-game.7.2",
+      "parent": "first-game.7.1",
+      "uci": "g1f3",
+      "san": "Nf3",
+      "movement": 1,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 116.4
+     },
+     {
+      "move": "e5",
+      "marks": [],
+      "label": "e5",
+      "text": "黑兵挺进 e5，落在白马能跳到的格子上。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+      "id": "first-game.7.3",
+      "parent": "first-game.7.2",
+      "uci": "e7e5",
+      "san": "e5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 125.266667
+     },
+     {
+      "move": "Nxe5",
+      "marks": [],
+      "label": "Nxe5",
+      "text": "白马跳到 e5，吃掉黑兵。马不会吃掉被它越过的棋子。",
+      "before": "rnbqkbnr/pppp1ppp/8/4p3/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+      "id": "first-game.7.4",
+      "parent": "first-game.7.3",
+      "uci": "f3e5",
+      "san": "Nxe5",
+      "movement": 2,
+      "side": "white",
+      "piece": "N",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppp1ppp/8/4N3/8/8/PPPPPPPP/RNBQKB1R b KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 129.033333
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "first-game.scene.7",
+    "videoSeconds": 110.733333
+   },
+   {
+    "title": "兵",
+    "start": "6k1/3p4/8/4p3/8/8/4P3/6K1 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "直走，斜吃",
+      "text": "白兵向上，黑兵向下。兵只能向前。没动过的兵可以在前方两格都空着时一次走两格；吃子要往斜前方一格。",
+      "before": "6k1/3p4/8/4p3/8/8/4P3/6K1 w - - 0 1",
+      "id": "first-game.8.1",
+      "parent": null,
+      "fen": "6k1/3p4/8/4p3/8/8/4P3/6K1 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 132.1
+     },
+     {
+      "move": "e4",
+      "marks": [],
+      "label": "e4",
+      "text": "白兵第一次移动，经过 e3 到达 e4。正前方的 e5 已有黑兵，不能再向前，也不能直接吃它。",
+      "before": "6k1/3p4/8/4p3/8/8/4P3/6K1 w - - 0 1",
+      "id": "first-game.8.2",
+      "parent": "first-game.8.1",
+      "uci": "e2e4",
+      "san": "e4",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/3p4/8/4p3/4P3/8/8/6K1 b - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 140.7
+     },
+     {
+      "move": "d5",
+      "marks": [
+       "e4>d5"
+      ],
+      "label": "d5",
+      "text": "另一颗黑兵从 d7 往下走到 d5，正处在白兵的左斜前方。",
+      "before": "6k1/3p4/8/4p3/4P3/8/8/6K1 b - - 0 1",
+      "id": "first-game.8.3",
+      "parent": "first-game.8.2",
+      "uci": "d7d5",
+      "san": "d5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/8/8/3pp3/4P3/8/8/6K1 w - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 148.266667
+     },
+     {
+      "move": "exd5",
+      "marks": [],
+      "label": "exd5",
+      "text": "白兵斜走一格吃掉 d5 的黑兵。这是普通吃子，不是吃过路兵。",
+      "before": "6k1/8/8/3pp3/4P3/8/8/6K1 w - - 0 2",
+      "id": "first-game.8.4",
+      "parent": "first-game.8.3",
+      "uci": "e4d5",
+      "san": "exd5",
+      "movement": 2,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/8/8/3Pp3/8/8/8/6K1 b - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 151.833333
+     },
+     {
+      "move": "e4",
+      "marks": [],
+      "label": "e4",
+      "text": "黑兵沿相反方向走一步。无论白兵还是黑兵，都不能后退。",
+      "before": "6k1/8/8/3Pp3/8/8/8/6K1 b - - 0 2",
+      "id": "first-game.8.5",
+      "parent": "first-game.8.4",
+      "uci": "e5e4",
+      "san": "e4",
+      "movement": 2,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/8/8/3P4/4p3/8/8/6K1 w - - 0 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 154.466667
+     }
+    ],
+    "fen": "6k1/3p4/8/4p3/8/8/4P3/6K1 w - - 0 1",
+    "id": "first-game.scene.8",
+    "videoSeconds": 132.1
+   },
+   {
+    "title": "将军，还不一定能赢",
+    "start": "2b1k3/8/8/8/1K6/8/8/R6r w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "先保住王",
+      "text": "白车挪到 e1，就能沿直线攻击黑王。王正被攻击叫作将军，被将军的一方必须立即解除威胁。",
+      "before": "2b1k3/8/8/8/1K6/8/8/R6r w - - 0 1",
+      "id": "first-game.9.1",
+      "parent": null,
+      "fen": "2b1k3/8/8/8/1K6/8/8/R6r w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 158.066667
+     },
+     {
+      "move": "Re1+",
+      "marks": [
+       "e1>e8"
+      ],
+      "label": "Re1+",
+      "text": "白车将军。黑方有三种选择：王走到安全格；黑车吃掉白车；或者把黑象挡在两者之间。",
+      "before": "2b1k3/8/8/8/1K6/8/8/R6r w - - 0 1",
+      "id": "first-game.9.2",
+      "parent": "first-game.9.1",
+      "uci": "a1e1",
+      "san": "Re1+",
+      "movement": 1,
+      "side": "white",
+      "piece": "R",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "2b1k3/8/8/8/1K6/8/8/4R2r b - - 1 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 159.3
+     },
+     {
+      "move": "Be6",
+      "marks": [
+       "e1>e6"
+      ],
+      "label": "Be6",
+      "text": "黑象挡住车的路线，将军解除了。注意马的攻击无法被挡住，面对不同的将军，应对方法也不同。",
+      "before": "2b1k3/8/8/8/1K6/8/8/4R2r b - - 1 1",
+      "id": "first-game.9.3",
+      "parent": "first-game.9.2",
+      "uci": "c8e6",
+      "san": "Be6",
+      "movement": 1,
+      "side": "black",
+      "piece": "b",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "4k3/8/4b3/8/1K6/8/8/4R2r w - - 2 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 173.9
+     }
+    ],
+    "fen": "2b1k3/8/8/8/1K6/8/8/R6r w - - 0 1",
+    "id": "first-game.scene.9",
+    "videoSeconds": 158.066667
+   },
+   {
+    "title": "将死，棋局结束",
+    "start": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "退路全被封住",
+      "text": "白后和白王相互配合。注意王身边的三个格子，走一步就能将死。",
+      "before": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "id": "first-game.10.1",
+      "parent": null,
+      "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 177.366667
+     },
+     {
+      "move": "Qg7#",
+      "marks": [
+       "f6>g7"
+      ],
+      "label": "Qg7#",
+      "text": "后贴身将军，白王从 f6 保护 g7。黑王不能吃后，不能躲到 g8 或 h7，也没有棋子可以解围。将死，白方获胜。",
+      "before": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "id": "first-game.10.2",
+      "parent": "first-game.10.1",
+      "uci": "e7g7",
+      "san": "Qg7#",
+      "movement": 1,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+      "mate": true,
+      "stale": false,
+      "videoSeconds": 178.866667
+     }
+    ],
+    "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+    "id": "first-game.scene.10",
+    "videoSeconds": 177.366667
+   },
+   {
+    "title": "没棋可走，也可能是和棋",
+    "start": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+    "branch": "first-game.10.1",
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "只差一格",
+      "text": "还是刚才的局面。这次让白后少走一格，比较黑王有没有被攻击。",
+      "before": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "id": "first-game.11.1",
+      "parent": "first-game.10.1",
+      "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 193.366667
+     },
+     {
+      "move": "Qf7",
+      "marks": [],
+      "label": "Qf7",
+      "text": "白后封住出口，却没有攻击黑王。黑方没有任何合法走法，又没被将军，叫作逼和。 除了将死、逼和，实战中也可以认输，或由双方按规则商定和棋。",
+      "before": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "id": "first-game.11.2",
+      "parent": "first-game.11.1",
+      "uci": "e7f7",
+      "san": "Qf7",
+      "movement": 1,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "7k/5Q2/5K2/8/8/8/8/8 b - - 1 1",
+      "mate": false,
+      "stale": true,
+      "videoSeconds": 194.233333
+     }
+    ],
+    "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+    "id": "first-game.scene.11",
+    "videoSeconds": 193.366667
+   },
+   {
+    "title": "王车易位",
+    "start": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "一手动两子",
+      "text": "王和参与易位的车都没动过，它们之间没有棋子。王不能在将军中易位，也不能经过或停在受攻击的格子。",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "id": "first-game.12.1",
+      "parent": null,
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 206.8
+     },
+     {
+      "move": "O-O",
+      "marks": [],
+      "label": "O-O",
+      "text": "白王从 e1 到 g1，白车从 h1 到 f1，合为一步。这是短易位，棋谱记为 O-O；另一侧的长易位记为 O-O-O。",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "id": "first-game.12.2",
+      "parent": "first-game.12.1",
+      "uci": "e1g1",
+      "san": "O-O",
+      "movement": 4,
+      "side": "white",
+      "piece": "K",
+      "capture": false,
+      "castle": true,
+      "ep": false,
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 217.466667
+     }
+    ],
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "id": "first-game.scene.12",
+    "videoSeconds": 206.8
+   },
+   {
+    "title": "吃过路兵",
+    "start": "rnbqkbnr/1ppppppp/p7/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "只有一次机会",
+      "text": "白兵已经前进到第五横线。如果旁边的黑兵从原位前进两步，恰好落到白兵身边，就有机会吃过路兵。",
+      "before": "rnbqkbnr/1ppppppp/p7/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+      "id": "first-game.13.1",
+      "parent": null,
+      "fen": "rnbqkbnr/1ppppppp/p7/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 223.2
+     },
+     {
+      "move": "d5",
+      "marks": [
+       "e5>d6"
+      ],
+      "label": "d5",
+      "text": "黑兵从 d7 走到 d5，经过白兵攻击的 d6。白方可以在紧接着的这一步吃过路兵。",
+      "before": "rnbqkbnr/1ppppppp/p7/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+      "id": "first-game.13.2",
+      "parent": "first-game.13.1",
+      "uci": "d7d5",
+      "san": "d5",
+      "movement": 2,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 225.966667
+     },
+     {
+      "move": "exd6",
+      "marks": [],
+      "label": "exd6",
+      "text": "白兵走到黑兵刚经过的 d6，把 d5 的黑兵拿掉。如果白方先走了别的棋，这次机会就消失了。",
+      "before": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+      "id": "first-game.13.3",
+      "parent": "first-game.13.2",
+      "uci": "e5d6",
+      "san": "exd6",
+      "movement": 3,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": true,
+      "fen": "rnbqkbnr/1pp1pppp/p2P4/8/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 229.933333
+     }
+    ],
+    "fen": "rnbqkbnr/1ppppppp/p7/4P3/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+    "id": "first-game.scene.13",
+    "videoSeconds": 223.2
+   },
+   {
+    "title": "兵升变",
+    "start": "8/1P6/7k/8/8/8/6K1/Q7 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "小兵到底，换新身份",
+      "text": "兵一旦走到底线，就必须立刻换成己方的后、车、象或马之一，不要求这种棋子曾经被吃。",
+      "before": "8/1P6/7k/8/8/8/6K1/Q7 w - - 0 1",
+      "id": "first-game.14.1",
+      "parent": null,
+      "fen": "8/1P6/7k/8/8/8/6K1/Q7 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 237.666667
+     },
+     {
+      "move": "b8=Q",
+      "marks": [],
+      "label": "b8=Q",
+      "text": "白兵在 b8 升变成后。白方现在有两个后；不能把兵升变成王。",
+      "before": "8/1P6/7k/8/8/8/6K1/Q7 w - - 0 1",
+      "id": "first-game.14.2",
+      "parent": "first-game.14.1",
+      "uci": "b7b8q",
+      "san": "b8=Q",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "1Q6/8/7k/8/8/8/6K1/Q7 b - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 239.433333
+     }
+    ],
+    "fen": "8/1P6/7k/8/8/8/6K1/Q7 w - - 0 1",
+    "id": "first-game.scene.14",
+    "videoSeconds": 237.666667
+   },
+   {
+    "title": "从第一步，看懂最后一步",
+    "start": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "branch": "first-game.2.1",
+    "rows": [
+     {
+      "move": "-",
+      "marks": [],
+      "label": "四回合将死",
+      "text": "从初始局面开始。白棋和黑棋各走一步，算一个回合。这是一个演示局，黑方有很多防守办法，并非强制将死。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "first-game.15.1",
+      "parent": "first-game.2.1",
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 247.566667
+     },
+     {
+      "move": "e4",
+      "marks": [],
+      "label": "e4",
+      "text": "白方先走王前兵，打开白后和白象的两条斜线。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "first-game.15.2",
+      "parent": "first-game.15.1",
+      "uci": "e2e4",
+      "san": "e4",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 249.733333
+     },
+     {
+      "move": "e5",
+      "marks": [],
+      "label": "e5",
+      "text": "黑方也用王前兵占据中心。",
+      "before": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "id": "first-game.15.3",
+      "parent": "first-game.15.2",
+      "uci": "e7e5",
+      "san": "e5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 253.133333
+     },
+     {
+      "move": "Bc4",
+      "marks": [
+       "c4>f7"
+      ],
+      "label": "Bc4",
+      "text": "白象走到 c4，隔着 d5、e6，瞄准 f7 的黑兵。",
+      "before": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "id": "first-game.15.4",
+      "parent": "first-game.15.3",
+      "uci": "f1c4",
+      "san": "Bc4",
+      "movement": 2,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 256.3
+     },
+     {
+      "move": "Nc6",
+      "marks": [
+       "c6>e5"
+      ],
+      "label": "Nc6",
+      "text": "黑马跳到 c6，保护 e5 的兵。",
+      "before": "rnbqkbnr/pppp1ppp/8/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq - 1 2",
+      "id": "first-game.15.5",
+      "parent": "first-game.15.4",
+      "uci": "b8c6",
+      "san": "Nc6",
+      "movement": 2,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 260.2
+     },
+     {
+      "move": "Qh5",
+      "marks": [
+       "c4>f7",
+       "h5>f7"
+      ],
+      "label": "Qh5",
+      "text": "白后走到 h5，与白象一起盯上 f7。黑方此时仍可以防守，例如用 g 兵走到 g6 挡住白后。",
+      "before": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 2 3",
+      "id": "first-game.15.6",
+      "parent": "first-game.15.5",
+      "uci": "d1h5",
+      "san": "Qh5",
+      "movement": 3,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 263.366667
+     },
+     {
+      "move": "Nf6",
+      "marks": [
+       "f6>h5"
+      ],
+      "label": "Nf6",
+      "text": "黑马来到 f6，攻击 h5 的白后，却没挡住白后通往 f7 的斜线。这是演示局里的关键失误。",
+      "before": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+      "id": "first-game.15.7",
+      "parent": "first-game.15.6",
+      "uci": "g8f6",
+      "san": "Nf6",
+      "movement": 3,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 267.3
+     },
+     {
+      "move": "Qxf7#",
+      "marks": [
+       "c4>f7"
+      ],
+      "label": "Qxf7#",
+      "text": "白后吃掉 f7 的兵，将死。黑王不能吃白后，因为 c4 的象保护着它；四周也没有合法的退路。",
+      "before": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+      "id": "first-game.15.8",
+      "parent": "first-game.15.7",
+      "uci": "h5f7",
+      "san": "Qxf7#",
+      "movement": 4,
+      "side": "white",
+      "piece": "Q",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4",
+      "mate": true,
+      "stale": false,
+      "videoSeconds": 271.033333
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "first-game.scene.15",
+    "videoSeconds": 247.566667
+   }
+  ],
+  "difficulty": "零基础",
+  "next": "notation",
+  "need": null
+ },
+ {
+  "id": "notation",
+  "num": "",
+  "title": "不看图，怎样读出一步棋？",
+  "sub": "没有字母的是兵",
+  "group": "规则",
+  "goal": "把棋谱中的棋子、吃子符号和目的格对应到棋盘。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "记谱 坐标 SAN notation 不看图，怎样读出一步棋？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "start",
+    "branch": null,
+    "rows": [
+     {
+      "move": "e4",
+      "marks": [
+       "e2>e4"
+      ],
+      "label": "没有字母的是兵",
+      "text": "e4 是目的格；没有大写棋子字母，说明走的是兵。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "notation.1.1",
+      "parent": null,
+      "uci": "e2e4",
+      "san": "e4",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "d5",
+      "marks": [
+       "d7>d5"
+      ],
+      "label": "换黑方",
+      "text": "黑兵从起点可走两格，但不能穿过棋子。",
+      "before": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "id": "notation.1.2",
+      "parent": "notation.1.1",
+      "uci": "d7d5",
+      "san": "d5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "exd5",
+      "marks": [
+       "e4>d5"
+      ],
+      "label": "x 表示吃子",
+      "text": "小写 e 标明是哪条线上的兵吃过去。",
+      "before": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "id": "notation.1.3",
+      "parent": "notation.1.2",
+      "uci": "e4d5",
+      "san": "exd5",
+      "movement": 2,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp1pppp/8/3P4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "notation.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "d4 e5",
+   "question": "按棋谱 dxe5 走出这一步。",
+   "answers": [
+    "dxe5"
+   ],
+   "feedback": "d 线上白兵斜吃到 e5。",
+   "fen": "rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+   "uci": [
+    "d4e5"
+   ]
+  },
+  "difficulty": "零基础",
+  "next": "movement",
+  "need": "first-game"
+ },
+ {
+  "id": "movement",
+  "num": "",
+  "title": "谁能从拥挤的起点跳出来？",
+  "sub": "马不需要清路",
+  "group": "规则",
+  "goal": "分清马跳过障碍与直线棋子不能穿越的区别。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": " 谁能从拥挤的起点跳出来？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "start",
+    "branch": null,
+    "rows": [
+     {
+      "move": "Nf3",
+      "marks": [
+       "g1>f3"
+      ],
+      "label": "马不需要清路",
+      "text": "白马离开第一横排，不需要先挪开它前面的兵。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "movement.1.1",
+      "parent": null,
+      "uci": "g1f3",
+      "san": "Nf3",
+      "movement": 1,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "d5",
+      "marks": [
+       "d7>d5",
+       "c8>f5"
+      ],
+      "label": "给象打开门",
+      "text": "黑方后兵离开 d7，浅格象的斜线才通了。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+      "id": "movement.1.2",
+      "parent": "movement.1.1",
+      "uci": "d7d5",
+      "san": "d5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "d4",
+      "marks": [
+       "c1>f4"
+      ],
+      "label": "先认阻挡物",
+      "text": "白方也让出一条斜线。遇见自己的棋子，象只能在它前面停住；遇到对方棋子只可吃第一个。",
+      "before": "rnbqkbnr/ppp1pppp/8/3p4/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 0 2",
+      "id": "movement.1.3",
+      "parent": "movement.1.2",
+      "uci": "d2d4",
+      "san": "d4",
+      "movement": 2,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq - 0 2",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "movement.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "e4 e5",
+   "question": "中心已有两兵。请把仍在 b1 的白马向中心跳到 c3。",
+   "answers": [
+    "Nc3"
+   ],
+   "feedback": "马直接跳到 c3，不必先移开 b2/c2 的白兵。",
+   "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+   "uci": [
+    "b1c3"
+   ]
+  },
+  "difficulty": "零基础",
+  "next": "check",
+  "need": "first-game"
+ },
+ {
+  "id": "check",
+  "num": "",
+  "title": "被将军时，除了走王还能做什么？",
+  "sub": "先找攻击线",
+  "group": "规则",
+  "goal": "能分辨直线将军与不能挡住的马将。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": " 被将军时，除了走王还能做什么？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "e4 d5 exd5 Qxd5 Nc3 Qe5+",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "e5>e1"
+      ],
+      "label": "先找攻击线",
+      "text": "黑后沿 e 线将军。先找两端之间的空格，而不是随手出子。",
+      "before": "rnb1kbnr/ppp1pppp/8/4q3/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 4",
+      "id": "check.1.1",
+      "parent": null,
+      "fen": "rnb1kbnr/ppp1pppp/8/4q3/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 4",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Be2",
+      "marks": [
+       "e2",
+       "e5>e2"
+      ],
+      "label": "插入一道屏障",
+      "text": "白象挡到 e2，攻击线被截断。换成马将时，不能在中间垫子，只能移王或吃掉将军者。",
+      "before": "rnb1kbnr/ppp1pppp/8/4q3/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 4",
+      "id": "check.1.2",
+      "parent": "check.1.1",
+      "uci": "f1e2",
+      "san": "Be2",
+      "movement": 4,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnb1kbnr/ppp1pppp/8/4q3/8/2N5/PPPPBPPP/R1BQK1NR b KQkq - 3 4",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "rnb1kbnr/ppp1pppp/8/4q3/8/2N5/PPPP1PPP/R1BQKBNR w KQkq - 2 4",
+    "id": "check.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "6k1/8/8/8/1b6/8/8/2B1K3 w - - 0 1",
+   "question": "用 c1 象挡住来自 b4 的将军。",
+   "answers": [
+    "Bd2"
+   ],
+   "feedback": "检查 b4–c3–d2–e1 的对角线；走 Bd2 后将军不再成立。",
+   "fen": "6k1/8/8/8/1b6/8/8/2B1K3 w - - 0 1",
+   "uci": [
+    "c1d2"
+   ]
+  },
+  "difficulty": "零基础",
+  "next": "ends",
+  "need": "first-game"
+ },
+ {
+  "id": "ends",
+  "num": "",
+  "title": "没有合法着法，就一定输吗？",
+  "sub": "先问王有没有被将",
+  "group": "规则",
+  "goal": "在无路可走时区分将死与逼和。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": " 没有合法着法，就一定输吗？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "h8",
+       "h7",
+       "g8"
+      ],
+      "label": "先问王有没有被将",
+      "text": "局面不仅有棋子摆法，还有轮谁走。黑王没有安全格不等于已被将死。",
+      "before": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+      "id": "ends.1.1",
+      "parent": null,
+      "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Qg7#",
+      "marks": [
+       "g7>h8",
+       "g6>g7"
+      ],
+      "label": "无处可逃且正在被将",
+      "text": "后贴上去将军，白王又看住后。黑王不能吃后，也没有安全格。若同一目标方无合法着法但没被将，是逼和。",
+      "before": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+      "id": "ends.1.2",
+      "parent": "ends.1.1",
+      "uci": "f7g7",
+      "san": "Qg7#",
+      "movement": 1,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "7k/6Q1/6K1/8/8/8/8/8 b - - 1 1",
+      "mate": true,
+      "stale": false
+     }
+    ],
+    "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+    "id": "ends.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "k7/8/1QK5/8/8/8/8/8 w - - 0 1",
+   "question": "让后走到 b7，使黑方无路可走且正在被将。",
+   "answers": [
+    "Qb7#"
+   ],
+   "feedback": "白王保护 b7；后和王控制不同的逃生格。",
+   "fen": "k7/8/1QK5/8/8/8/8/8 w - - 0 1",
+   "uci": [
+    "b6b7"
+   ]
+  },
+  "difficulty": "零基础",
+  "next": "castle",
+  "need": "first-game"
+ },
+ {
+  "id": "castle",
+  "num": "",
+  "title": "易位：哪三格必须安全？",
+  "sub": "先别动车",
+  "group": "规则",
+  "goal": "检查易位权、空路与王经过的格。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "易位 王车易位 castling 易位：哪三格必须安全？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "e4 e5 Nf3 Nc6 Bc4 Bc5",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "e1",
+       "f1",
+       "g1"
+      ],
+      "label": "先别动车",
+      "text": "王和相关车不能动过。即使走回起点，易位权也不能找回。",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "id": "castle.1.1",
+      "parent": null,
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "O-O",
+      "marks": [
+       "e1>g1",
+       "h1>f1"
+      ],
+      "label": "一次落子，两枚移动",
+      "text": "白王从 e1 经 f1 到 g1。不能正在被将、路过受攻击格或停在受攻击格。车自己受攻击不自动禁止易位。",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "id": "castle.1.2",
+      "parent": "castle.1.1",
+      "uci": "e1g1",
+      "san": "O-O",
+      "movement": 4,
+      "side": "white",
+      "piece": "K",
+      "capture": false,
+      "castle": true,
+      "ep": false,
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "id": "castle.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "d4 d5 Nf3 Nf6 g3 g6 Bg2 Bg7",
+   "question": "白方安全地完成短易位。",
+   "answers": [
+    "O-O"
+   ],
+   "feedback": "先检查 e1、f1、g1，再把王和车放到终点。",
+   "fen": "rnbqk2r/ppp1ppbp/5np1/3p4/3P4/5NP1/PPP1PPBP/RNBQK2R w KQkq - 2 5",
+   "uci": [
+    "e1g1"
+   ]
+  },
+  "difficulty": "零基础",
+  "next": "special",
+  "need": "first-game"
+ },
+ {
+  "id": "special",
+  "num": "",
+  "title": "兵的两种例外：立即回应与升变选择",
+  "sub": "刚才走的是两格",
+  "group": "规则",
+  "goal": "能执行吃过路兵，并知道升变不限于后。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": " 兵的两种例外：立即回应与升变选择",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "e4 a6 e5 d5",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "d7>d5",
+       "e5>d6"
+      ],
+      "label": "刚才走的是两格",
+      "text": "看黑方最后一步。白兵旁边出现了若仅走一格就能被斜吃的 d 兵。",
+      "before": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+      "id": "special.1.1",
+      "parent": null,
+      "fen": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "exd6",
+      "marks": [
+       "e5>d6",
+       "d5"
+      ],
+      "label": "落点原本没有棋子",
+      "text": "白兵落在 d6，被吃的兵从 d5 消失。只有紧接着这一手允许；以后不能补吃。另一种例外出现在末排：这才有升变。",
+      "before": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+      "id": "special.1.2",
+      "parent": "special.1.1",
+      "uci": "e5d6",
+      "san": "exd6",
+      "movement": 3,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": true,
+      "fen": "rnbqkbnr/1pp1pppp/p2P4/8/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "rnbqkbnr/1pp1pppp/p7/3pP3/8/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 3",
+    "id": "special.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "6k1/P7/8/8/8/8/8/4K3 w - - 0 1",
+   "question": "在另一局面，把 a 兵升变为车。",
+   "answers": [
+    "a8=R+"
+   ],
+   "feedback": "兵到末排必须换成己方后、车、象或马，无需此前损失过这枚棋子。",
+   "fen": "6k1/P7/8/8/8/8/8/4K3 w - - 0 1",
+   "uci": [
+    "a7a8r"
+   ]
+  },
+  "difficulty": "零基础",
+  "next": "draw",
+  "need": "first-game"
+ },
+ {
+  "id": "draw",
+  "num": "",
+  "title": "同一张照片，为什么不够判和？",
+  "sub": "记下初始局面",
+  "group": "规则",
+  "goal": "用真实回合记录区分可申请与自动判和。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": " 同一张照片，为什么不够判和？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "start",
+    "branch": null,
+    "rows": [
+     {
+      "move": "Nf3",
+      "marks": [
+       "g1>f3"
+      ],
+      "label": "记下初始局面",
+      "text": "同一方走、所有合法着法相同才算同一局面，包括有效的过路兵与易位权。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "draw.1.1",
+      "parent": null,
+      "uci": "g1f3",
+      "san": "Nf3",
+      "movement": 1,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Nf6",
+      "marks": [
+       "g8>f6"
+      ],
+      "label": "黑方也出马",
+      "text": "三次重复可以依规申请和棋，不会因为两张图相像就自动停钟。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/5N2/PPPPPPPP/RNBQKB1R b KQkq - 1 1",
+      "id": "draw.1.2",
+      "parent": "draw.1.1",
+      "uci": "g8f6",
+      "san": "Nf6",
+      "movement": 1,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/pppppppp/5n2/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 2 2",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Ng1",
+      "marks": [
+       "f3>g1"
+      ],
+      "label": "这时还不相同",
+      "text": "黑马仍在外面，还没有回到初始局面。",
+      "before": "rnbqkb1r/pppppppp/5n2/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 2 2",
+      "id": "draw.1.3",
+      "parent": "draw.1.2",
+      "uci": "f3g1",
+      "san": "Ng1",
+      "movement": 2,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/pppppppp/5n2/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 3 2",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Ng8",
+      "marks": [
+       "f6>g8"
+      ],
+      "label": "这仅是第二次",
+      "text": "初始局面和现在计为两次。五次重复自动和棋；双方各连续五十步无动兵或吃子可申请，七十五步自动，而最后一步将死优先。",
+      "before": "rnbqkb1r/pppppppp/5n2/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 3 2",
+      "id": "draw.1.4",
+      "parent": "draw.1.3",
+      "uci": "f6g8",
+      "san": "Ng8",
+      "movement": 2,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 4 3",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "draw.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "d4 d5 Nf3 Nf6 Ng1 Ng8 Nf3 Nf6 Ng1",
+   "question": "历史从 1.d4 d5 后起算。此刻哪步能使当时的相同局面出现第三次？",
+   "answers": [
+    "Ng8"
+   ],
+   "feedback": "黑马返回 g8；三次都是白方走，双方易位权和有效过路兵权相同。前面两个后兵仍在 d4 和 d5。",
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 7 5",
+   "uci": [
+    "f6g8"
+   ]
+  },
+  "difficulty": "零基础",
+  "next": "exchange",
+  "need": "first-game"
+ },
+ {
+  "id": "exchange",
+  "num": "",
+  "title": "交换先别看价格：数一数最后留下谁",
+  "sub": "这里没有兵能回吃",
+  "group": "基础",
+  "goal": "记录交换到最后的实际损失。能识别被牵制的保护者。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": " 交换先别看价格：数一数最后留下谁",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "6k1/8/8/3p4/4P3/8/8/6K1 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "exd5",
+      "marks": [
+       "e4>d5"
+      ],
+      "label": "这里没有兵能回吃",
+      "text": "白兵吃掉黑兵还活着。先看吃子点附近，再检查沿线后援。",
+      "before": "6k1/8/8/3p4/4P3/8/8/6K1 w - - 0 1",
+      "id": "exchange.1.1",
+      "parent": null,
+      "uci": "e4d5",
+      "san": "exd5",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/8/8/3P4/8/8/8/6K1 b - - 0 1",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Kf7",
+      "marks": [
+       "f7",
+       "d5"
+      ],
+      "label": "兵值不是承诺",
+      "text": "多一兵也不等于必胜，王的位置和兵的推进速度会影响结果。",
+      "before": "6k1/8/8/3P4/8/8/8/6K1 b - - 0 1",
+      "id": "exchange.1.2",
+      "parent": "exchange.1.1",
+      "uci": "g8f7",
+      "san": "Kf7",
+      "movement": 1,
+      "side": "black",
+      "piece": "k",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "8/5k2/8/3P4/8/8/8/6K1 w - - 1 2",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "6k1/8/8/3p4/4P3/8/8/6K1 w - - 0 1",
+    "id": "exchange.scene.1"
+   },
+   {
+    "title": "反例：有保护却不能回吃",
+    "start": "4r1k1/8/8/8/3p4/5N2/4B3/4K3 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "e8>e1",
+       "e2>f3"
+      ],
+      "label": "保护者也有任务",
+      "text": "白象看似保护 f3 马，但它挡在黑车和王中间。若离开 e 线，自己的王就暴露了。",
+      "before": "4r1k1/8/8/8/3p4/5N2/4B3/4K3 w - - 0 1",
+      "id": "exchange.2.1",
+      "parent": null,
+      "fen": "4r1k1/8/8/8/3p4/5N2/4B3/4K3 w - - 0 1",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Kf2",
+      "marks": [
+       "e1>f2",
+       "e2>f3"
+      ],
+      "label": "先给保护者松绑",
+      "text": "王走开后，象才有机会真正离开 e 线。不是每次走王都好，此处只比较牵制是否还在。",
+      "before": "4r1k1/8/8/8/3p4/5N2/4B3/4K3 w - - 0 1",
+      "id": "exchange.2.2",
+      "parent": "exchange.2.1",
+      "uci": "e1f2",
+      "san": "Kf2",
+      "movement": 1,
+      "side": "white",
+      "piece": "K",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "4r1k1/8/8/8/3p4/5N2/4BK2/8 b - - 1 1",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "4r1k1/8/8/8/3p4/5N2/4B3/4K3 w - - 0 1",
+    "id": "exchange.scene.2"
+   }
+  ],
+  "exercise": {
+   "start": "6k1/8/2p5/3p4/4P3/8/8/6K1 w - - 0 1",
+   "question": "试走 exd5，比较这次净赚一兵的说法还对不对。",
+   "answers": [
+    "exd5"
+   ],
+   "feedback": "黑方多了 c6 兵可以 …cxd5。改变结论的不是兵的价格，是对手有了回吃。",
+   "fen": "6k1/8/2p5/3p4/4P3/8/8/6K1 w - - 0 1",
+   "uci": [
+    "e4d5"
+   ]
+  },
+  "difficulty": "入门",
+  "next": "safety",
+  "need": "notation"
+ },
+ {
+  "id": "safety",
+  "num": "02",
+  "title": "落子前看什么？怎样少送棋子？",
+  "sub": "数完吃子顺序，才轮到数价值。",
+  "group": "实战基础",
+  "goal": "落子前辨认上一手威胁，能复算一次交换。",
+  "pre": "走子与吃子",
+  "keywords": "失子 安全检查 价值 攻击 保护",
+  "scenes": [
+   {
+    "title": "一枚昂贵的诱饵",
+    "start": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "d4",
+       "c3",
+       "g7"
+      ],
+      "label": "白后能吃吗？",
+      "text": "黑兵摆在后面这条直线上，白后能吃，旁边还有白兵接应。两条理由听起来都对。那你愿不愿意下这一步？",
+      "before": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+      "id": "safety.1.1",
+      "parent": null,
+      "fen": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 0.0
+     },
+     {
+      "move": "Qxd4",
+      "marks": [
+       "c3>d4"
+      ],
+      "label": "受保护，不等于划算",
+      "text": "后真的吃到了兵。现在如果打开一张价格表，这一秒白方赚了一兵。先别急着结账，轮到对手走棋了。",
+      "before": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+      "id": "safety.1.2",
+      "parent": "safety.1.1",
+      "uci": "d1d4",
+      "san": "Qxd4",
+      "movement": 1,
+      "side": "white",
+      "piece": "Q",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/6b1/8/8/3Q4/2P5/8/6K1 b - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 12.4
+     },
+     {
+      "move": "Bxd4",
+      "marks": [
+       "g7>d4"
+      ],
+      "label": "沿斜线找回应",
+      "text": "黑象从远处沿着空斜线过来，把白后吃掉。这只象在片头就在那里，只是离目标比较远，特别容易被漏看。",
+      "before": "6k1/6b1/8/8/3Q4/2P5/8/6K1 b - - 0 1",
+      "id": "safety.1.3",
+      "parent": "safety.1.2",
+      "uci": "g7d4",
+      "san": "Bxd4+",
+      "movement": 1,
+      "side": "black",
+      "piece": "b",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/8/8/8/3b4/2P5/8/6K1 w - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 23.366666666666667
+     },
+     {
+      "move": "cxd4",
+      "marks": [
+       "d4"
+      ],
+      "label": "算到交换结束",
+      "text": "保护确实发挥了作用，白兵收回了黑象。但白方交出去的是后，拿回来的是象和兵。以常用粗略价值算，这笔交换明显不合算。",
+      "before": "6k1/8/8/8/3b4/2P5/8/6K1 w - - 0 2",
+      "id": "safety.1.4",
+      "parent": "safety.1.3",
+      "uci": "c3d4",
+      "san": "cxd4",
+      "movement": 2,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/8/8/8/3P4/8/8/6K1 b - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 35.03333333333333
+     },
+     {
+      "move": "-",
+      "marks": [
+       "d4",
+       "g1"
+      ],
+      "label": "回想刚才的直觉",
+      "text": "所以“有人保护”回答的是能不能吃回来，却没回答换回来的是不是等价的东西。保护不是免损证书。",
+      "before": "6k1/8/8/8/3P4/8/8/6K1 b - - 0 2",
+      "id": "safety.1.5",
+      "parent": "safety.1.4",
+      "fen": "6k1/8/8/8/3P4/8/8/6K1 b - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 49.0
+     }
+    ],
+    "fen": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+    "id": "safety.scene.1",
+    "videoSeconds": 0.0
+   },
+   {
+    "title": "同一局面，换一个执行者",
+    "start": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+    "branch": "safety.1.1",
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "c3",
+       "d1"
+      ],
+      "label": "问题换个问法",
+      "text": "回到诱饵还在的时刻。如果一定要考虑吃这个兵，有没有一件便宜得多的工具能先上？用眼睛走一遍，不用动棋盘。",
+      "before": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+      "id": "safety.2.1",
+      "parent": "safety.1.1",
+      "fen": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 58.8
+     },
+     {
+      "move": "cxd4",
+      "marks": [
+       "d1>d4"
+      ],
+      "label": "让低价值子先交换",
+      "text": "兵先吃，后仍在远处照应。这次即使黑象决定拿走白兵，它要停在哪个格子？那是白后看得见的地方。",
+      "before": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+      "id": "safety.2.2",
+      "parent": "safety.2.1",
+      "uci": "c3d4",
+      "san": "cxd4",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/6b1/8/8/3P4/8/8/3Q2K1 b - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 71.8
+     },
+     {
+      "move": "Bxd4",
+      "marks": [
+       "d4"
+      ],
+      "label": "黑方只是示范配合",
+      "text": "在这条演示分支，黑象选择回吃。注意，对手完全可以不配合，我们只是检查他如果这样走会怎样。",
+      "before": "6k1/6b1/8/8/3P4/8/8/3Q2K1 b - - 0 1",
+      "id": "safety.2.3",
+      "parent": "safety.2.2",
+      "uci": "g7d4",
+      "san": "Bxd4+",
+      "movement": 1,
+      "side": "black",
+      "piece": "b",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/8/8/8/3b4/8/8/3Q2K1 w - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 84.03333333333333
+     },
+     {
+      "move": "Qxd4",
+      "marks": [
+       "d4"
+      ],
+      "label": "比较谁留在盘上",
+      "text": "结果完全变了。最后站在中心的是白后，而不是把后交给对方。判断交换的最好办法之一，是把最后的棋盘也看一眼。",
+      "before": "6k1/8/8/8/3b4/8/8/3Q2K1 w - - 0 2",
+      "id": "safety.2.4",
+      "parent": "safety.2.3",
+      "uci": "d1d4",
+      "san": "Qxd4",
+      "movement": 2,
+      "side": "white",
+      "piece": "Q",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/8/8/8/3Q4/8/8/6K1 b - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 94.36666666666666
+     },
+     {
+      "move": "-",
+      "marks": [
+       "g1",
+       "g8"
+      ],
+      "label": "价值有边界",
+      "text": "粗略的兵值并不预测一切。若吃完以后自己的王被将死，再漂亮的物质账也毫无意义。先过合法性和王的安全这两关。",
+      "before": "6k1/8/8/8/3Q4/8/8/6K1 b - - 0 2",
+      "id": "safety.2.5",
+      "parent": "safety.2.4",
+      "fen": "6k1/8/8/8/3Q4/8/8/6K1 b - - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 107.1
+     }
+    ],
+    "fen": "6k1/6b1/8/8/3p4/2P5/8/3Q2K1 w - - 0 1",
+    "id": "safety.scene.2",
+    "videoSeconds": 58.8
+   },
+   {
+    "title": "上一手把哪里变危险",
+    "start": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3",
+    "branch": null,
+    "rows": [
+     {
+      "move": "d5",
+      "marks": [
+       "d5>c4",
+       "d5>e4"
+      ],
+      "label": "黑兵同时看两边",
+      "text": "回到接近实战的棋盘。黑兵刚迈了两步。请只看它的两个斜前方：一边有白象，另一边是白兵。",
+      "before": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+      "id": "safety.3.1",
+      "parent": null,
+      "uci": "d7d5",
+      "san": "d5",
+      "movement": 4,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 118.66666666666667
+     },
+     {
+      "move": "O-O",
+      "marks": [
+       "d5>c4"
+      ],
+      "label": "自然的一步也要检查",
+      "text": "假设白方满足于“我要尽早易位”这条原则，先把王搬走。合规、常见、很有原则，可它并没有回答刚才那一手。",
+      "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+      "id": "safety.3.2",
+      "parent": "safety.3.1",
+      "uci": "e1g1",
+      "san": "O-O",
+      "movement": 5,
+      "side": "white",
+      "piece": "K",
+      "capture": false,
+      "castle": true,
+      "ep": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 b kq - 1 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 129.43333333333334
+     },
+     {
+      "move": "dxc4",
+      "marks": [
+       "c4"
+      ],
+      "label": "刚才的威胁成真",
+      "text": "黑兵斜吃白象。即使白方的兵能回吃，也只是一个兵换走了原本更有价值的象。易位本身没错，错的是这个时机。",
+      "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQ1RK1 b kq - 1 5",
+      "id": "safety.3.3",
+      "parent": "safety.3.2",
+      "uci": "d5c4",
+      "san": "dxc4",
+      "movement": 5,
+      "side": "black",
+      "piece": "p",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/4p3/2p1P3/3P1N2/PPP2PPP/RNBQ1RK1 w kq - 0 6",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 139.86666666666667
+     },
+     {
+      "move": "dxc4",
+      "marks": [
+       "c4"
+      ],
+      "label": "比一比留下什么",
+      "text": "把吃掉的棋子从脑子里拿走，再清点双方。白方现在的后悔，来自一步之前没有转过视线，而不是不会背开局。",
+      "before": "r1bqkb1r/ppp2ppp/2n2n2/4p3/2p1P3/3P1N2/PPP2PPP/RNBQ1RK1 w kq - 0 6",
+      "id": "safety.3.4",
+      "parent": "safety.3.3",
+      "uci": "d3c4",
+      "san": "dxc4",
+      "movement": 6,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/4p3/2P1P3/5N2/PPP2PPP/RNBQ1RK1 b kq - 0 6",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 151.66666666666666
+     }
+    ],
+    "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+    "id": "safety.scene.3",
+    "videoSeconds": 118.66666666666667
+   },
+   {
+    "title": "三秒钟的检查顺序",
+    "start": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5",
+    "branch": "safety.3.1",
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "c4",
+       "d5"
+      ],
+      "label": "回到作决定的时刻",
+      "text": "同一局面还有另一条路。先看看对方最后动的棋子，再找受攻击的己子，最后预演对方最有力的一次回应。",
+      "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+      "id": "safety.4.1",
+      "parent": "safety.3.1",
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 163.66666666666666
+     },
+     {
+      "move": "exd5",
+      "marks": [
+       "d5"
+      ],
+      "label": "回应，而不是照抄",
+      "text": "白方可以先吃掉发动攻击的兵。黑方仍然有继续争夺中心的办法；这一手的教学目标，是别把眼前的威胁留着不管。",
+      "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+      "id": "safety.4.2",
+      "parent": "safety.4.1",
+      "uci": "e4d5",
+      "san": "exd5",
+      "movement": 5,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp3/2B5/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 174.6
+     },
+     {
+      "move": "Nxd5",
+      "marks": [
+       "d5",
+       "c4"
+      ],
+      "label": "再做一次小检查",
+      "text": "黑马回吃之后，又到了新的回合。别把刚才的检查永久打上对勾，每次棋盘改变，受攻击和受保护的格子也可能改变。",
+      "before": "r1bqkb1r/ppp2ppp/2n2n2/3Pp3/2B5/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+      "id": "safety.4.3",
+      "parent": "safety.4.2",
+      "uci": "f6d5",
+      "san": "Nxd5",
+      "movement": 5,
+      "side": "black",
+      "piece": "n",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 185.96666666666667
+     },
+     {
+      "move": "-",
+      "marks": [
+       "g1",
+       "c4"
+      ],
+      "label": "带走一句提问",
+      "text": "真正要带到下一盘的不是一条定式，而是一个问题：如果现在轮到对方，他最希望我忽略哪一步？",
+      "before": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+      "id": "safety.4.4",
+      "parent": "safety.4.3",
+      "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 198.36666666666667
+     }
+    ],
+    "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+    "id": "safety.scene.4",
+    "videoSeconds": 163.66666666666666
+   }
+  ],
+  "exercise": {
+   "start": "6k1/7b/8/8/4p3/3P4/8/4Q1K1 w - - 0 1",
+   "question": "在这个新摆例中，用较低价值的棋子吃下 e4 兵，并让后留作后援。",
+   "answers": [
+    "dxe4"
+   ],
+   "feedback": "d 兵先吃，后仍能沿 e 线照应。一步合法的后吃并不因此就是最划算的交换。",
+   "fen": "6k1/7b/8/8/4p3/3P4/8/4Q1K1 w - - 0 1",
+   "uci": [
+    "d3e4"
+   ]
+  },
+  "difficulty": "入门",
+  "next": "mate-one",
+  "need": "notation"
+ },
+ {
+  "id": "mate-one",
+  "num": "",
+  "title": "一步杀：先列将军，再删掉逃生办法",
+  "sub": "先还原对手上一手",
+  "group": "战术",
+  "goal": "列出将军、吃掉将军者、垫子和逃王四项，验证最后答案。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "一步杀 mate in one 一步杀：先列将军，再删掉逃生办法",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "r1bqkbnr/pppppppp/8/2n5/8/2P1P3/PP1P1PPP/RNBQKBNR w KQkq - 1 3",
+    "branch": null,
+    "rows": [
+     {
+      "move": "Ne2",
+      "marks": [
+       "g1>e2"
+      ],
+      "label": "先还原对手上一手",
+      "text": "白马堵到 e2。先看黑马可以从哪里将军，再查白王的格子是不是都被己方棋子占住。",
+      "before": "r1bqkbnr/pppppppp/8/2n5/8/2P1P3/PP1P1PPP/RNBQKBNR w KQkq - 1 3",
+      "id": "mate-one.1.1",
+      "parent": null,
+      "uci": "g1e2",
+      "san": "Ne2",
+      "movement": 3,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/pppppppp/8/2n5/8/2P1P3/PP1PNPPP/RNBQKB1R b KQkq - 2 3",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Nd3#",
+      "marks": [
+       "c5>d3"
+      ],
+      "label": "马不怕中间垫子",
+      "text": "黑马从 c5 跳到 d3，将军而不受白兵直接攻击；白王无法逃离，马将也不能挡。",
+      "before": "r1bqkbnr/pppppppp/8/2n5/8/2P1P3/PP1PNPPP/RNBQKB1R b KQkq - 2 3",
+      "id": "mate-one.1.2",
+      "parent": "mate-one.1.1",
+      "uci": "c5d3",
+      "san": "Nd3#",
+      "movement": 3,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/pppppppp/8/8/8/2PnP3/PP1PNPPP/RNBQKB1R w KQkq - 3 4",
+      "mate": true,
+      "stale": false
+     }
+    ],
+    "fen": "r1bqkbnr/pppppppp/8/2n5/8/2P1P3/PP1P1PPP/RNBQKBNR w KQkq - 1 3",
+    "id": "mate-one.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "r2qr1kb/4n2p/pp2bppB/n1p5/P3P3/2NP4/BPPQ2PP/R4RK1 w - - 0 17",
+   "question": "白方走，找一种一步将死。等价的一步杀也接受。",
+   "answers": [
+    "Bxe6#"
+   ],
+   "feedback": "参考续着：Bxe6#。列出将军、吃掉将军者、垫子和逃王四项，验证最后答案。",
+   "fen": "r2qr1kb/4n2p/pp2bppB/n1p5/P3P3/2NP4/BPPQ2PP/R4RK1 w - - 0 17",
+   "uci": [
+    "a2e6"
+   ]
+  },
+  "relatedPuzzle": {
+   "example": "0erah",
+   "exercise": "21XO3",
+   "setup": "Bxe6",
+   "source": "Lichess puzzles · CC0",
+   "rating": 960
+  },
+  "difficulty": "入门",
+  "next": "queen-box",
+  "need": "notation"
+ },
+ {
+  "id": "queen-box",
+  "num": "03",
+  "title": "多一个后，怎样赢下来？",
+  "sub": "给对方留一格，不是放它走。",
+  "group": "实战基础",
+  "goal": "会用后缩小范围、调王支援，并区分将死和逼和。",
+  "pre": "将军与逼和",
+  "keywords": "单后杀王 KQ vs K 后残局 逼和",
+  "scenes": [
+   {
+    "title": "同一格边，两种结局",
+    "start": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "h8",
+       "f7",
+       "g7"
+      ],
+      "label": "差一格会怎样？",
+      "text": "白方多一个后，黑王缩在角落。你只需在两个挨着的格子里选一个。看起来都是把黑王围得严严实实，有什么区别？",
+      "before": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "id": "queen-box.1.1",
+      "parent": null,
+      "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 0.0
+     },
+     {
+      "move": "Qf7",
+      "marks": [
+       "f7",
+       "h7",
+       "g8"
+      ],
+      "label": "没有路，没有将",
+      "text": "先按下这一步。黑王不能走到相邻的三个格子，可现在它自己站的格子有没有被攻击？没有。轮到黑方，却没有合法着法，这是逼和。",
+      "before": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "id": "queen-box.1.2",
+      "parent": "queen-box.1.1",
+      "uci": "e7f7",
+      "san": "Qf7",
+      "movement": 1,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "7k/5Q2/5K2/8/8/8/8/8 b - - 1 1",
+      "mate": false,
+      "stale": true,
+      "videoSeconds": 13.633333333333333
+     },
+     {
+      "move": "-",
+      "marks": [
+       "h8"
+      ],
+      "label": "多后也能和棋",
+      "text": "棋盘上的优势没有消失，是比赛规则先结束了这盘棋。把“对方没有路”当作答案，只答对了一半。第二问是：对方正被将军吗？",
+      "before": "7k/5Q2/5K2/8/8/8/8/8 b - - 1 1",
+      "id": "queen-box.1.3",
+      "parent": "queen-box.1.2",
+      "fen": "7k/5Q2/5K2/8/8/8/8/8 b - - 1 1",
+      "mate": false,
+      "stale": true,
+      "videoSeconds": 28.833333333333332
+     }
+    ],
+    "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+    "id": "queen-box.scene.1",
+    "videoSeconds": 0.0
+   },
+   {
+    "title": "围栏，不是追着将",
+    "start": "8/8/5k2/1Q6/8/8/2K5/8 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "b5",
+       "f6"
+      ],
+      "label": "先找一堵墙",
+      "text": "把黑王请回中腹。后非常适合当围栏：横着管一整排，竖着管一整列。先不急着将军，看看怎样用这两堵墙划小黑王活动的范围。",
+      "before": "8/8/5k2/1Q6/8/8/2K5/8 w - - 0 1",
+      "id": "queen-box.2.1",
+      "parent": null,
+      "fen": "8/8/5k2/1Q6/8/8/2K5/8 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 42.8
+     },
+     {
+      "move": "Qd5",
+      "marks": [
+       "d5",
+       "d6",
+       "e5"
+      ],
+      "label": "缩小可用空间",
+      "text": "白后站到中心偏右，黑王在它的右上方。黑王不能从下面那一排越过去，也不能轻易横穿这条直线。你不必每一步都喊将军。",
+      "before": "8/8/5k2/1Q6/8/8/2K5/8 w - - 0 1",
+      "id": "queen-box.2.2",
+      "parent": "queen-box.2.1",
+      "uci": "b5d5",
+      "san": "Qd5",
+      "movement": 1,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "8/8/5k2/3Q4/8/8/2K5/8 b - - 1 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 56.93333333333333
+     },
+     {
+      "move": "Kg6",
+      "marks": [
+       "g6"
+      ],
+      "label": "看边界再行动",
+      "text": "黑王往右侧走了一格。黑王是活的棋子，会寻找最宽的口子。与其只盯着它现在在哪，不如检查它下一步能到哪里。",
+      "before": "8/8/5k2/3Q4/8/8/2K5/8 b - - 1 1",
+      "id": "queen-box.2.3",
+      "parent": "queen-box.2.2",
+      "uci": "f6g6",
+      "san": "Kg6",
+      "movement": 1,
+      "side": "black",
+      "piece": "k",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "8/8/6k1/3Q4/8/8/2K5/8 w - - 2 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 70.1
+     },
+     {
+      "move": "Qe5",
+      "marks": [
+       "e5",
+       "g6"
+      ],
+      "label": "围栏可以平移",
+      "text": "后向右平移，限制线也跟着向右。每次收网都要先看黑王能不能直接吃后。孤零零地把后贴在王面前，并不一定安全。",
+      "before": "8/8/6k1/3Q4/8/8/2K5/8 w - - 2 2",
+      "id": "queen-box.2.4",
+      "parent": "queen-box.2.3",
+      "uci": "d5e5",
+      "san": "Qe5",
+      "movement": 2,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "8/8/6k1/4Q3/8/8/2K5/8 b - - 3 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 82.26666666666667
+     },
+     {
+      "move": "-",
+      "marks": [
+       "c2"
+      ],
+      "label": "王也要参加工作",
+      "text": "别因为后能走遍全盘，就让自己的王睡大觉。收紧到合适大小以后，往往最有效的不是再挪后，而是利用安全回合把王带来。",
+      "before": "8/8/6k1/4Q3/8/8/2K5/8 b - - 3 2",
+      "id": "queen-box.2.5",
+      "parent": "queen-box.2.4",
+      "fen": "8/8/6k1/4Q3/8/8/2K5/8 b - - 3 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 95.0
+     }
+    ],
+    "fen": "8/8/5k2/1Q6/8/8/2K5/8 w - - 0 1",
+    "id": "queen-box.scene.2",
+    "videoSeconds": 42.8
+   },
+   {
+    "title": "把支援送到前线",
+    "start": "7k/3Q4/8/4K3/8/8/8/8 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "d7",
+       "h8"
+      ],
+      "label": "边线已经够窄",
+      "text": "在这个教学摆例里，黑王已经到边上，白后在第七横线上。先数黑王还剩几格可走，再问白方最缺什么。",
+      "before": "7k/3Q4/8/4K3/8/8/8/8 w - - 0 1",
+      "id": "queen-box.3.1",
+      "parent": null,
+      "fen": "7k/3Q4/8/4K3/8/8/8/8 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 108.13333333333334
+     },
+     {
+      "move": "Kf6",
+      "marks": [
+       "f6",
+       "g7"
+      ],
+      "label": "保留呼吸，靠近一步",
+      "text": "白王向前。它在路上控制关键的相邻格子，却没有直接贴着对方的王。棋王永远不能互相相邻。",
+      "before": "7k/3Q4/8/4K3/8/8/8/8 w - - 0 1",
+      "id": "queen-box.3.2",
+      "parent": "queen-box.3.1",
+      "uci": "e5f6",
+      "san": "Kf6",
+      "movement": 1,
+      "side": "white",
+      "piece": "K",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "7k/3Q4/5K2/8/8/8/8/8 b - - 1 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 119.83333333333333
+     },
+     {
+      "move": "Kg8",
+      "marks": [
+       "g8"
+      ],
+      "label": "不是所有逃格都要立刻封死",
+      "text": "对方还有一步棋，这反而是好事。因为我们刚才没将军，如果把最后的活动格也封死，命运就会重演。",
+      "before": "7k/3Q4/5K2/8/8/8/8/8 b - - 1 1",
+      "id": "queen-box.3.3",
+      "parent": "queen-box.3.2",
+      "uci": "h8g8",
+      "san": "Kg8",
+      "movement": 1,
+      "side": "black",
+      "piece": "k",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/3Q4/5K2/8/8/8/8/8 w - - 2 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 129.9
+     },
+     {
+      "move": "Qg7#",
+      "marks": [
+       "f6>g7",
+       "g8"
+      ],
+      "label": "后与王合力",
+      "text": "现在后贴到黑王前面，是真正的将军。黑王不能吃掉这枚后，因为白王在斜后方保护它。退路也不再存在。",
+      "before": "6k1/3Q4/5K2/8/8/8/8/8 w - - 2 2",
+      "id": "queen-box.3.4",
+      "parent": "queen-box.3.3",
+      "uci": "d7g7",
+      "san": "Qg7#",
+      "movement": 2,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/6Q1/5K2/8/8/8/8/8 b - - 3 2",
+      "mate": true,
+      "stale": false,
+      "videoSeconds": 140.93333333333334
+     },
+     {
+      "move": "-",
+      "marks": [
+       "g7",
+       "f6"
+      ],
+      "label": "别跳过最后检查",
+      "text": "这种王后配合的画面值得记住。不是因为后很贵所以赢，而是将军、封路、保护这三个条件同时成立。",
+      "before": "6k1/6Q1/5K2/8/8/8/8/8 b - - 3 2",
+      "id": "queen-box.3.5",
+      "parent": "queen-box.3.4",
+      "fen": "6k1/6Q1/5K2/8/8/8/8/8 b - - 3 2",
+      "mate": true,
+      "stale": false,
+      "videoSeconds": 153.0
+     }
+    ],
+    "fen": "7k/3Q4/8/4K3/8/8/8/8 w - - 0 1",
+    "id": "queen-box.scene.3",
+    "videoSeconds": 108.13333333333334
+   },
+   {
+    "title": "回到片头：选择之前先验证",
+    "start": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+    "branch": "queen-box.1.1",
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "e7",
+       "h8"
+      ],
+      "label": "最后一道选择",
+      "text": "现在重新摆出片头的局面。请先不要看白后能走多少格，只看黑王。哪一步既剥夺它的逃路，又真正攻击它所在的格子？",
+      "before": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "id": "queen-box.4.1",
+      "parent": "queen-box.1.1",
+      "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 163.33333333333334
+     },
+     {
+      "move": "Qg7#",
+      "marks": [
+       "g7",
+       "h8",
+       "f6"
+      ],
+      "label": "交卷：将军并且无解",
+      "text": "对了，把后走到白王能保护的那一格。对手不能吃后，不能移动逃走，面对挨着的后也没法插一枚棋子挡住。",
+      "before": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+      "id": "queen-box.4.2",
+      "parent": "queen-box.4.1",
+      "uci": "e7g7",
+      "san": "Qg7#",
+      "movement": 1,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+      "mate": true,
+      "stale": false,
+      "videoSeconds": 177.46666666666667
+     },
+     {
+      "move": "-",
+      "marks": [
+       "g7",
+       "f7"
+      ],
+      "label": "带走的是方法",
+      "text": "和刚才的逼和相差只有一格。下一盘如果拿到单后优势，先画围栏，再带王靠近，最后两问验收：在将吗？能应吗？",
+      "before": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+      "id": "queen-box.4.3",
+      "parent": "queen-box.4.2",
+      "fen": "7k/6Q1/5K2/8/8/8/8/8 b - - 1 1",
+      "mate": true,
+      "stale": false,
+      "videoSeconds": 188.0
+     }
+    ],
+    "fen": "7k/4Q3/5K2/8/8/8/8/8 w - - 0 1",
+    "id": "queen-box.scene.4",
+    "videoSeconds": 163.33333333333334
+   }
+  ],
+  "exercise": {
+   "start": "k7/3Q4/2K5/8/8/8/8/8 w - - 0 1",
+   "question": "换到另一侧角落，走一步受到白王保护的贴身将死。",
+   "answers": [
+    "Qb7#"
+   ],
+   "feedback": "白王 c6 保护 b7。将军与封路同时满足。",
+   "fen": "k7/3Q4/2K5/8/8/8/8/8 w - - 0 1",
+   "uci": [
+    "d7b7"
+   ]
+  },
+  "difficulty": "入门",
+  "next": "rook-box",
+  "need": "notation"
+ },
+ {
+  "id": "rook-box",
+  "num": "",
+  "title": "单车怎样与王一起封住逃生格？",
+  "sub": "谁在封住边线？",
+  "group": "基础",
+  "goal": "指出车横将时由王看住的逃生格。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": " 单车怎样与王一起封住逃生格？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "7k/8/6K1/8/8/8/8/R7 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "g6>h7",
+       "g6>g7"
+      ],
+      "label": "谁在封住边线？",
+      "text": "单车只能管一排。真正堵住黑王从底线向外跑的是白王。",
+      "before": "7k/8/6K1/8/8/8/8/R7 w - - 0 1",
+      "id": "rook-box.1.1",
+      "parent": null,
+      "fen": "7k/8/6K1/8/8/8/8/R7 w - - 0 1",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Ra8#",
+      "marks": [
+       "a1>a8",
+       "a8>h8"
+      ],
+      "label": "远处封锁",
+      "text": "车停在黑王够不到的地方，控制底线。两枚棋子的任务不同。",
+      "before": "7k/8/6K1/8/8/8/8/R7 w - - 0 1",
+      "id": "rook-box.1.2",
+      "parent": "rook-box.1.1",
+      "uci": "a1a8",
+      "san": "Ra8#",
+      "movement": 1,
+      "side": "white",
+      "piece": "R",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "R6k/8/6K1/8/8/8/8/8 b - - 1 1",
+      "mate": true,
+      "stale": false
+     }
+    ],
+    "fen": "7k/8/6K1/8/8/8/8/R7 w - - 0 1",
+    "id": "rook-box.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "k7/8/1K6/8/8/8/8/7R w - - 0 1",
+   "question": "在另一边完成同类的一步将死。",
+   "answers": [
+    "Rh8#"
+   ],
+   "feedback": "白王守住 a7、b7；车沿第八排将军。",
+   "fen": "k7/8/1K6/8/8/8/8/7R w - - 0 1",
+   "uci": [
+    "h1h8"
+   ]
+  },
+  "difficulty": "入门",
+  "next": "ladder",
+  "need": "notation"
+ },
+ {
+  "id": "ladder",
+  "num": "",
+  "title": "双车怎样轮流砌起两道墙？",
+  "sub": "先关一扇门",
+  "group": "基础",
+  "goal": "将军时保留另一条封锁线。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": " 双车怎样轮流砌起两道墙？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "5k2/8/1R6/8/R7/8/8/4K3 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "Ra7",
+      "marks": [
+       "a4>a7",
+       "a7>h7"
+      ],
+      "label": "先关一扇门",
+      "text": "白车控制第七横排，黑王不能向中心逃。另一辆车此时还没将军。",
+      "before": "5k2/8/1R6/8/R7/8/8/4K3 w - - 0 1",
+      "id": "ladder.1.1",
+      "parent": null,
+      "uci": "a4a7",
+      "san": "Ra7",
+      "movement": 1,
+      "side": "white",
+      "piece": "R",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "5k2/R7/1R6/8/8/8/8/4K3 b - - 1 1",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Kg8",
+      "marks": [
+       "g8",
+       "g7"
+      ],
+      "label": "留意王的距离",
+      "text": "黑王横移。若它够得着正在将军的车，就不能机械照搬阶梯。",
+      "before": "5k2/R7/1R6/8/8/8/8/4K3 b - - 1 1",
+      "id": "ladder.1.2",
+      "parent": "ladder.1.1",
+      "uci": "f8g8",
+      "san": "Kg8",
+      "movement": 1,
+      "side": "black",
+      "piece": "k",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "6k1/R7/1R6/8/8/8/8/4K3 w - - 2 2",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Rb8#",
+      "marks": [
+       "b6>b8",
+       "b8>g8"
+      ],
+      "label": "另一辆车关第二扇门",
+      "text": "车分别控制七、八排。",
+      "before": "6k1/R7/1R6/8/8/8/8/4K3 w - - 2 2",
+      "id": "ladder.1.3",
+      "parent": "ladder.1.2",
+      "uci": "b6b8",
+      "san": "Rb8#",
+      "movement": 2,
+      "side": "white",
+      "piece": "R",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "1R4k1/R7/8/8/8/8/8/4K3 b - - 3 2",
+      "mate": true,
+      "stale": false
+     }
+    ],
+    "fen": "5k2/8/1R6/8/R7/8/8/4K3 w - - 0 1",
+    "id": "ladder.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "4k3/R7/8/2R5/8/8/8/4K3 w - - 0 1",
+   "question": "保留第七排的车，另一辆车完成将死。",
+   "answers": [
+    "Rc8#"
+   ],
+   "feedback": "黑王在 e8，够不到 c8 的车。",
+   "fen": "4k3/R7/8/2R5/8/8/8/4K3 w - - 0 1",
+   "uci": [
+    "c5c8"
+   ]
+  },
+  "difficulty": "入门",
+  "next": "fork",
+  "need": "notation"
+ },
+ {
+  "id": "fork",
+  "num": "",
+  "title": "叉击：哪两个目标不能同时逃？",
+  "sub": "对手把车放到叉点",
+  "group": "战术",
+  "goal": "识别带将的双攻，并在应将后兑现第二个目标。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "叉击 双攻 knight fork 叉击：哪两个目标不能同时逃？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "3r2k1/1B3p1p/6p1/3N4/3p2P1/6r1/5KP1/3R4 b - - 5 35",
+    "branch": null,
+    "rows": [
+     {
+      "move": "Rxg4",
+      "marks": [
+       "g3>g4"
+      ],
+      "label": "对手把车放到叉点",
+      "text": "黑车吃兵后站在 g4。把黑王和车都看作潜在目标，而不是直接去追车。",
+      "before": "3r2k1/1B3p1p/6p1/3N4/3p2P1/6r1/5KP1/3R4 b - - 5 35",
+      "id": "fork.1.1",
+      "parent": null,
+      "uci": "g3g4",
+      "san": "Rxg4",
+      "movement": 35,
+      "side": "black",
+      "piece": "r",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "3r2k1/1B3p1p/6p1/3N4/3p2r1/8/5KP1/3R4 w - - 0 36",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Nf6+",
+      "marks": [
+       "d5>f6"
+      ],
+      "label": "同时攻击",
+      "text": "白马用 f6 同时攻击 g8 王与 g4 车。轮到黑方时，王的安全优先。",
+      "before": "3r2k1/1B3p1p/6p1/3N4/3p2r1/8/5KP1/3R4 w - - 0 36",
+      "id": "fork.1.2",
+      "parent": "fork.1.1",
+      "uci": "d5f6",
+      "san": "Nf6+",
+      "movement": 36,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "3r2k1/1B3p1p/5Np1/8/3p2r1/8/5KP1/3R4 b - - 1 36",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Kg7",
+      "marks": [
+       "g8>g7"
+      ],
+      "label": "强制先应将",
+      "text": "黑王走开，但车还在原地。",
+      "before": "3r2k1/1B3p1p/5Np1/8/3p2r1/8/5KP1/3R4 b - - 1 36",
+      "id": "fork.1.3",
+      "parent": "fork.1.2",
+      "uci": "g8g7",
+      "san": "Kg7",
+      "movement": 36,
+      "side": "black",
+      "piece": "k",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "3r4/1B3pkp/5Np1/8/3p2r1/8/5KP1/3R4 w - - 2 37",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Nxg4",
+      "marks": [
+       "f6>g4"
+      ],
+      "label": "再拿第二个目标",
+      "text": "马吃车。叉击不必每次都带将；这个例子利用了应将的优先级。",
+      "before": "3r4/1B3pkp/5Np1/8/3p2r1/8/5KP1/3R4 w - - 2 37",
+      "id": "fork.1.4",
+      "parent": "fork.1.3",
+      "uci": "f6g4",
+      "san": "Nxg4",
+      "movement": 37,
+      "side": "white",
+      "piece": "N",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "3r4/1B3pkp/6p1/8/3p2N1/8/5KP1/3R4 b - - 0 37",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "3r2k1/1B3p1p/6p1/3N4/3p2P1/6r1/5KP1/3R4 b - - 5 35",
+    "id": "fork.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "2r2rk1/p1p3p1/4q2p/8/5P2/1BP3P1/PP5P/3R3K w - - 0 33",
+   "question": "这次不是马：找白象带将、又瞄准黑车的那一手。",
+   "answers": [
+    "Bxe6+"
+   ],
+   "feedback": "参考续着：Bxe6+ Kh7 Bxc8。识别带将的双攻，并在应将后兑现第二个目标。",
+   "fen": "2r2rk1/p1p3p1/4q2p/8/5P2/1BP3P1/PP5P/3R3K w - - 0 33",
+   "uci": [
+    "b3e6"
+   ]
+  },
+  "relatedPuzzle": {
+   "example": "00DPI",
+   "exercise": "01pZn",
+   "setup": "Qxe6",
+   "source": "Lichess puzzles · CC0",
+   "rating": 960
+  },
+  "difficulty": "入门",
+  "next": "pin",
+  "need": "notation"
+ },
+ {
+  "id": "pin",
+  "num": "",
+  "title": "牵制：子能走，不等于走得起",
+  "sub": "先看到两枚黑子",
+  "group": "战术",
+  "goal": "区别绝对牵制与相对牵制，找出直线后的目标。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "钉住 牵制 pin 牵制：子能走，不等于走得起",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "5k2/p4pp1/5n1p/1Pqp4/5b2/P7/1P2Q1PP/4B2K b - - 1 27",
+    "branch": null,
+    "rows": [
+     {
+      "move": "Qd6",
+      "marks": [
+       "c5>d6"
+      ],
+      "label": "先看到两枚黑子",
+      "text": "黑后来到 d6，和 f8 王落在同一条斜线上。找出白象应占哪格才能穿过黑后指向黑王。",
+      "before": "5k2/p4pp1/5n1p/1Pqp4/5b2/P7/1P2Q1PP/4B2K b - - 1 27",
+      "id": "pin.1.1",
+      "parent": null,
+      "uci": "c5d6",
+      "san": "Qd6",
+      "movement": 27,
+      "side": "black",
+      "piece": "q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "5k2/p4pp1/3q1n1p/1P1p4/5b2/P7/1P2Q1PP/4B2K w - - 2 28",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Bb4",
+      "marks": [
+       "e1>b4"
+      ],
+      "label": "把黑后钉在斜线上",
+      "text": "白象从 e1 到 b4，隔着 d6 的黑后瞄准王。黑后不能离开这条线让王受将。",
+      "before": "5k2/p4pp1/3q1n1p/1P1p4/5b2/P7/1P2Q1PP/4B2K w - - 2 28",
+      "id": "pin.1.2",
+      "parent": "pin.1.1",
+      "uci": "e1b4",
+      "san": "Bb4",
+      "movement": 28,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "5k2/p4pp1/3q1n1p/1P1p4/1B3b2/P7/1P2Q1PP/7K b - - 3 28",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Qxb4",
+      "marks": [
+       "d6>b4"
+      ],
+      "label": "一种防守：拿象",
+      "text": "黑后吃象仍在原斜线上，暂时消掉进攻者，但落入白兵的攻击范围。",
+      "before": "5k2/p4pp1/3q1n1p/1P1p4/1B3b2/P7/1P2Q1PP/7K b - - 3 28",
+      "id": "pin.1.3",
+      "parent": "pin.1.2",
+      "uci": "d6b4",
+      "san": "Qxb4",
+      "movement": 28,
+      "side": "black",
+      "piece": "q",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "5k2/p4pp1/5n1p/1P1p4/1q3b2/P7/1P2Q1PP/7K w - - 0 29",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "axb4",
+      "marks": [
+       "a3>b4"
+      ],
+      "label": "再吃黑后",
+      "text": "白兵回吃，将牵制转成真实子力。答案不是「任何被牵制的子一概不能动」。",
+      "before": "5k2/p4pp1/5n1p/1P1p4/1q3b2/P7/1P2Q1PP/7K w - - 0 29",
+      "id": "pin.1.4",
+      "parent": "pin.1.3",
+      "uci": "a3b4",
+      "san": "axb4",
+      "movement": 29,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "5k2/p4pp1/5n1p/1P1p4/1P3b2/8/1P2Q1PP/7K b - - 0 29",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "5k2/p4pp1/5n1p/1Pqp4/5b2/P7/1P2Q1PP/4B2K b - - 1 27",
+    "id": "pin.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "r3k2r/pp1bnppp/1q2p3/3pP3/1P6/1P3N2/4QPPP/RNB2K1R b kq - 0 12",
+   "question": "黑方走：把象放到能隔着白后指向白王的格子。",
+   "answers": [
+    "Bb5"
+   ],
+   "feedback": "参考续着：Bb5 Nc3 Bxe2+。区别绝对牵制与相对牵制，找出直线后的目标。",
+   "fen": "r3k2r/pp1bnppp/1q2p3/3pP3/1P6/1P3N2/4QPPP/RNB2K1R b kq - 0 12",
+   "uci": [
+    "d7b5"
+   ]
+  },
+  "relatedPuzzle": {
+   "example": "03uD9",
+   "exercise": "07qkq",
+   "setup": "Qxe2",
+   "source": "Lichess puzzles · CC0",
+   "rating": 961
+  },
+  "difficulty": "入门进阶",
+  "next": "skewer",
+  "need": "safety"
+ },
+ {
+  "id": "skewer",
+  "num": "",
+  "title": "串击：前面的王一动，后面还剩什么？",
+  "sub": "不要只盯逃王格",
+  "group": "战术",
+  "goal": "沿直线寻找较重要的前方目标与其后面的棋子。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "串击 串打 skewer 串击：前面的王一动，后面还剩什么？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "8/8/8/3k4/8/8/6K1/3r3B w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "h1",
+       "d5",
+       "d1"
+      ],
+      "label": "不要只盯逃王格",
+      "text": "黑王和黑车在同一条直线上，但白象走斜线，不能凭空在 d 线上串击。这是反例：排成一线还缺合适的进攻者。",
+      "before": "8/8/8/3k4/8/8/6K1/3r3B w - - 0 1",
+      "id": "skewer.1.1",
+      "parent": null,
+      "fen": "8/8/8/3k4/8/8/6K1/3r3B w - - 0 1",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "8/8/8/3k4/8/8/6K1/3r3B w - - 0 1",
+    "id": "skewer.scene.1"
+   },
+   {
+    "title": "有远程进攻者时",
+    "start": "3r4/8/8/3k4/8/8/8/R5K1 w - - 0 1",
+    "branch": null,
+    "rows": [
+     {
+      "move": "Rd1+",
+      "marks": [
+       "d1>d5",
+       "d5>d8"
+      ],
+      "label": "王在前，车在后",
+      "text": "先将军迫使王作决定。和牵制不同，重点不在限制前方棋子不动，而在让它先挪开。",
+      "before": "3r4/8/8/3k4/8/8/8/R5K1 w - - 0 1",
+      "id": "skewer.2.1",
+      "parent": null,
+      "uci": "a1d1",
+      "san": "Rd1+",
+      "movement": 1,
+      "side": "white",
+      "piece": "R",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "3r4/8/8/3k4/8/8/8/3R2K1 b - - 1 1",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Ke6",
+      "marks": [
+       "d1>d8"
+      ],
+      "label": "打开纵线",
+      "text": "黑王向旁边走，白车获得整条 d 线。",
+      "before": "3r4/8/8/3k4/8/8/8/3R2K1 b - - 1 1",
+      "id": "skewer.2.2",
+      "parent": "skewer.2.1",
+      "uci": "d5e6",
+      "san": "Ke6",
+      "movement": 1,
+      "side": "black",
+      "piece": "k",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "3r4/8/4k3/8/8/8/8/3R2K1 w - - 2 2",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Rxd8",
+      "marks": [
+       "d8"
+      ],
+      "label": "兑现后方目标",
+      "text": "白车沿线吃掉黑车；这是一个具体变化，不是所有串击都必定得车。",
+      "before": "3r4/8/4k3/8/8/8/8/3R2K1 w - - 2 2",
+      "id": "skewer.2.3",
+      "parent": "skewer.2.2",
+      "uci": "d1d8",
+      "san": "Rxd8",
+      "movement": 2,
+      "side": "white",
+      "piece": "R",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "3R4/8/4k3/8/8/8/8/6K1 b - - 0 2",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "3r4/8/8/3k4/8/8/8/R5K1 w - - 0 1",
+    "id": "skewer.scene.2"
+   }
+  ],
+  "exercise": {
+   "start": "5r2/8/8/5k2/8/8/8/R5K1 w - - 0 1",
+   "question": "在新的 f 线上重复同一机制：白车从哪个格子将军？",
+   "answers": [
+    "Rf1+"
+   ],
+   "feedback": "f1 车隔着 f5 王瞄准 f8 车；先顺着同一条线找两个目标。",
+   "fen": "5r2/8/8/5k2/8/8/8/R5K1 w - - 0 1",
+   "uci": [
+    "a1f1"
+   ]
+  },
+  "difficulty": "入门进阶",
+  "next": "discovery",
+  "need": "safety"
+ },
+ {
+  "id": "discovery",
+  "num": "",
+  "title": "闪击：是谁移开，谁真正发动攻击？",
+  "sub": "先找被遮住的线",
+  "group": "战术",
+  "goal": "区分移走的棋子和原来被它堵住的远程进攻者。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "闪击 闪将 discovered attack 闪击：是谁移开，谁真正发动攻击？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "r3r1k1/pp3p2/2p3pQ/4n3/8/1P5P/PqB2PP1/3RR1K1 w - - 2 24",
+    "branch": null,
+    "rows": [
+     {
+      "move": "Rd2",
+      "marks": [
+       "d1>d2"
+      ],
+      "label": "先找被遮住的线",
+      "text": "白车来到 d2。黑马挡在 e8 黑车与 e1 白车之间，挪开它有双重用途。",
+      "before": "r3r1k1/pp3p2/2p3pQ/4n3/8/1P5P/PqB2PP1/3RR1K1 w - - 2 24",
+      "id": "discovery.1.1",
+      "parent": null,
+      "uci": "d1d2",
+      "san": "Rd2",
+      "movement": 24,
+      "side": "white",
+      "piece": "R",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r3r1k1/pp3p2/2p3pQ/4n3/8/1P5P/PqBR1PP1/4R1K1 b - - 3 24",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Nf3+",
+      "marks": [
+       "e5>f3"
+      ],
+      "label": "以将军掀开线路",
+      "text": "马到 f3 将军，与此同时 e 线被掀开。真正攻击 e1 的是后面的车，不是刚走的马。",
+      "before": "r3r1k1/pp3p2/2p3pQ/4n3/8/1P5P/PqBR1PP1/4R1K1 b - - 3 24",
+      "id": "discovery.1.2",
+      "parent": "discovery.1.1",
+      "uci": "e5f3",
+      "san": "Nf3+",
+      "movement": 24,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r3r1k1/pp3p2/2p3pQ/8/8/1P3n1P/PqBR1PP1/4R1K1 w - - 4 25",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "gxf3",
+      "marks": [
+       "g2>f3"
+      ],
+      "label": "应将有代价",
+      "text": "这条参考线由 g 兵吃马来应将。请检查黑车这时还能否通行。",
+      "before": "r3r1k1/pp3p2/2p3pQ/8/8/1P3n1P/PqBR1PP1/4R1K1 w - - 4 25",
+      "id": "discovery.1.3",
+      "parent": "discovery.1.2",
+      "uci": "g2f3",
+      "san": "gxf3",
+      "movement": 25,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r3r1k1/pp3p2/2p3pQ/8/8/1P3P1P/PqBR1P2/4R1K1 b - - 0 25",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Rxe1+",
+      "marks": [
+       "e8>e1"
+      ],
+      "label": "后方车入侵",
+      "text": "车沿打开的线吃掉 e1 车并将军。其他应法也要看棋盘，不能把题库单线当作所有防守。",
+      "before": "r3r1k1/pp3p2/2p3pQ/8/8/1P3P1P/PqBR1P2/4R1K1 b - - 0 25",
+      "id": "discovery.1.4",
+      "parent": "discovery.1.3",
+      "uci": "e8e1",
+      "san": "Rxe1+",
+      "movement": 25,
+      "side": "black",
+      "piece": "r",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r5k1/pp3p2/2p3pQ/8/8/1P3P1P/PqBR1P2/4r1K1 w - - 0 26",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "r3r1k1/pp3p2/2p3pQ/4n3/8/1P5P/PqB2PP1/3RR1K1 w - - 2 24",
+    "id": "discovery.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "r4rk1/pp4pp/2nq4/5p2/2Ppp3/1Q3NPb/PP3P1P/R1B1R1K1 w - - 0 19",
+   "question": "白方走：挪走挡路的 c 兵，揭开 b3 后通向 g8 的斜线。",
+   "answers": [
+    "c5+"
+   ],
+   "feedback": "参考续着：c5+ Qd5 Qxd5+。区分移走的棋子和原来被它堵住的远程进攻者。",
+   "fen": "r4rk1/pp4pp/2nq4/5p2/2Ppp3/1Q3NPb/PP3P1P/R1B1R1K1 w - - 0 19",
+   "uci": [
+    "c4c5"
+   ]
+  },
+  "relatedPuzzle": {
+   "example": "0CKaK",
+   "exercise": "0EeKQ",
+   "setup": "e4",
+   "source": "Lichess puzzles · CC0",
+   "rating": 960
+  },
+  "difficulty": "入门进阶",
+  "next": "backrank",
+  "need": "safety"
+ },
+ {
+  "id": "backrank",
+  "num": "",
+  "title": "底线杀：为何有三枚兵还会透不过气？",
+  "sub": "对方吃了马",
+  "group": "战术",
+  "goal": "利用逃生格被己方兵占住的事实，并检查第一辆进攻车会不会被兑掉。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "底线杀 后排杀 back rank 底线杀：为何有三枚兵还会透不过气？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "r5k1/5ppp/pnpp1q2/7b/1PP5/3P1N1P/4QPP1/4R1K1 b - - 3 23",
+    "branch": null,
+    "rows": [
+     {
+      "move": "Bxf3",
+      "marks": [
+       "h5>f3"
+      ],
+      "label": "对方吃了马",
+      "text": "黑象吃 f3 马，却没有替 g8 王打开出路。沿底线看，阻挡援军的黑车还在。",
+      "before": "r5k1/5ppp/pnpp1q2/7b/1PP5/3P1N1P/4QPP1/4R1K1 b - - 3 23",
+      "id": "backrank.1.1",
+      "parent": null,
+      "uci": "h5f3",
+      "san": "Bxf3",
+      "movement": 23,
+      "side": "black",
+      "piece": "b",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r5k1/5ppp/pnpp1q2/8/1PP5/3P1b1P/4QPP1/4R1K1 w - - 0 24",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Qe8+",
+      "marks": [
+       "e2>e8"
+      ],
+      "label": "先诱走防守车",
+      "text": "白后到 e8 将军。白后有 e1 车作为后援，所以第一波并非无人接应。",
+      "before": "r5k1/5ppp/pnpp1q2/8/1PP5/3P1b1P/4QPP1/4R1K1 w - - 0 24",
+      "id": "backrank.1.2",
+      "parent": "backrank.1.1",
+      "uci": "e2e8",
+      "san": "Qe8+",
+      "movement": 24,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r3Q1k1/5ppp/pnpp1q2/8/1PP5/3P1b1P/5PP1/4R1K1 b - - 1 24",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Rxe8",
+      "marks": [
+       "a8>e8"
+      ],
+      "label": "接受交换",
+      "text": "黑车横向回吃，没有同时清出逃生格。",
+      "before": "r3Q1k1/5ppp/pnpp1q2/8/1PP5/3P1b1P/5PP1/4R1K1 b - - 1 24",
+      "id": "backrank.1.3",
+      "parent": "backrank.1.2",
+      "uci": "a8e8",
+      "san": "Rxe8",
+      "movement": 24,
+      "side": "black",
+      "piece": "r",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "4r1k1/5ppp/pnpp1q2/8/1PP5/3P1b1P/5PP1/4R1K1 w - - 0 25",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Rxe8#",
+      "marks": [
+       "e1>e8"
+      ],
+      "label": "第二波才是将死",
+      "text": "白车回吃将死。如果先前已经给黑王留出安全空格，就不能照搬这个组合。",
+      "before": "4r1k1/5ppp/pnpp1q2/8/1PP5/3P1b1P/5PP1/4R1K1 w - - 0 25",
+      "id": "backrank.1.4",
+      "parent": "backrank.1.3",
+      "uci": "e1e8",
+      "san": "Rxe8#",
+      "movement": 25,
+      "side": "white",
+      "piece": "R",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "4R1k1/5ppp/pnpp1q2/8/1PP5/3P1b1P/5PP1/6K1 b - - 0 25",
+      "mate": true,
+      "stale": false
+     }
+    ],
+    "fen": "r5k1/5ppp/pnpp1q2/7b/1PP5/3P1N1P/4QPP1/4R1K1 b - - 3 23",
+    "id": "backrank.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "2r3k1/3Q1ppp/pp6/8/5P2/1Pq5/2PR2PP/7K w - - 2 25",
+   "question": "白方走：让后先登上底线，引开防守车。",
+   "answers": [
+    "Qd8+"
+   ],
+   "feedback": "参考续着：Qd8+ Rxd8 Rxd8#。利用逃生格被己方兵占住的事实，并检查第一辆进攻车会不会被兑掉。",
+   "fen": "2r3k1/3Q1ppp/pp6/8/5P2/1Pq5/2PR2PP/7K w - - 2 25",
+   "uci": [
+    "d7d8"
+   ]
+  },
+  "relatedPuzzle": {
+   "example": "0AYZ9",
+   "exercise": "01rfL",
+   "setup": "Rc8",
+   "source": "Lichess puzzles · CC0",
+   "rating": 959
+  },
+  "difficulty": "入门进阶",
+  "next": "opening-choices",
+  "need": "safety"
+ },
+ {
+  "id": "opening-choices",
+  "num": "04",
+  "title": "开局前几步，为什么这样走？",
+  "sub": "中心、出子、安全：它们帮你提问，不替你走棋。",
+  "group": "开局",
+  "goal": "能说出一手发展着的两项用途，并识别需要打破原则的时机。",
+  "pre": "基本走法、将军",
+  "keywords": "开局原则 中心 出子 王安全",
+  "scenes": [
+   {
+    "title": "先抢交叉口",
+    "start": "start",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "d4",
+       "e4",
+       "d5",
+       "e5"
+      ],
+      "label": "从四个格子开始",
+      "text": "如果棋盘是一座城市，最忙的十字路口在哪里？现在白棋可以随便选一个兵走，可有些兵一动，身后的两扇门一起开了。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "opening-choices.1.1",
+      "parent": null,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 0.0
+     },
+     {
+      "move": "e4",
+      "marks": [
+       "e4",
+       "d5",
+       "f5"
+      ],
+      "label": "占领和影响不同",
+      "text": "把王前兵推进两格。白方占了一格，斜前方还受它影响。这个兵并不攻击正前方的格子，别被箭头的位置骗了。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "opening-choices.1.2",
+      "parent": "opening-choices.1.1",
+      "uci": "e2e4",
+      "san": "e4",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 13.833333333333334
+     },
+     {
+      "move": "e5",
+      "marks": [
+       "e5",
+       "d4",
+       "f4"
+      ],
+      "label": "黑方也有发言权",
+      "text": "黑方马上争同一块地。两边并不是在各自搭积木，你看中的位置，对手同样可以从旁施加影响。",
+      "before": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "id": "opening-choices.1.3",
+      "parent": "opening-choices.1.2",
+      "uci": "e7e5",
+      "san": "e5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 25.8
+     },
+     {
+      "move": "Nf3",
+      "marks": [
+       "f3>e5"
+      ],
+      "label": "带问题的发展",
+      "text": "白马第一次出门，就问黑兵一个问题：如果它不受保护，我能不能把它吃掉？这比在角落里闲逛，多办了一件事。",
+      "before": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "id": "opening-choices.1.4",
+      "parent": "opening-choices.1.3",
+      "uci": "g1f3",
+      "san": "Nf3",
+      "movement": 2,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 35.63333333333333
+     },
+     {
+      "move": "Nc6",
+      "marks": [
+       "c6>e5"
+      ],
+      "label": "对手如何回答",
+      "text": "黑方不必后退，它也能通过发展来保护兵。一手棋既应对了对手，又请自己的棋子加入比赛，这种回答值得优先考虑。",
+      "before": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+      "id": "opening-choices.1.5",
+      "parent": "opening-choices.1.4",
+      "uci": "b8c6",
+      "san": "Nc6",
+      "movement": 2,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 49.13333333333333
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "opening-choices.scene.1",
+    "videoSeconds": 0.0
+   },
+   {
+    "title": "把王送到安全屋",
+    "start": "e4 e5 Nf3 Nc6",
+    "branch": "opening-choices.1.5",
+    "rows": [
+     {
+      "move": "Bc4",
+      "marks": [
+       "c4>f7"
+      ],
+      "label": "发现一条新路",
+      "text": "白象走出以后，白王与王翼的车之间空出来了。出子不是单纯把棋子搬离原位，也可能为下一手更大的动作腾地方。",
+      "before": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "id": "opening-choices.2.1",
+      "parent": "opening-choices.1.5",
+      "uci": "f1c4",
+      "san": "Bc4",
+      "movement": 3,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 61.53333333333333
+     },
+     {
+      "move": "Bc5",
+      "marks": [
+       "c5>f2"
+      ],
+      "label": "威胁是双向的",
+      "text": "黑象同样对着白方王侧。不要因为一直从白方视角看盘，就把深色棋子当作沉默的背景。现在能完成安全转移吗？",
+      "before": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "id": "opening-choices.2.2",
+      "parent": "opening-choices.2.1",
+      "uci": "f8c5",
+      "san": "Bc5",
+      "movement": 3,
+      "side": "black",
+      "piece": "b",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 73.43333333333334
+     },
+     {
+      "move": "O-O",
+      "marks": [
+       "g1",
+       "f1"
+      ],
+      "label": "短易位是一步棋",
+      "text": "白王一次走两格，车换到它另一边。王身前还有兵遮护，车离中心更近。这里王没有被将，也没有经过或停在被攻击的格子。",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "id": "opening-choices.2.3",
+      "parent": "opening-choices.2.2",
+      "uci": "e1g1",
+      "san": "O-O",
+      "movement": 4,
+      "side": "white",
+      "piece": "K",
+      "capture": false,
+      "castle": true,
+      "ep": false,
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 86.3
+     },
+     {
+      "move": "-",
+      "marks": [
+       "f1",
+       "f2"
+      ],
+      "label": "车出来，不等于路已经通了",
+      "text": "易位之后，车前面仍有自己的兵。别把“车参加战斗”理解成车下一手必然要冲出去。好位置常常是为了留出未来的选择。",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
+      "id": "opening-choices.2.4",
+      "parent": "opening-choices.2.3",
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQ1RK1 b kq - 5 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 99.83333333333333
+     }
+    ],
+    "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+    "id": "opening-choices.scene.2",
+    "videoSeconds": 61.53333333333333
+   },
+   {
+    "title": "例外：同一个子可以再动",
+    "start": "e4 e5 Nf3 Nc6 Bb5",
+    "branch": null,
+    "rows": [
+     {
+      "move": "a6",
+      "marks": [
+       "a6>b5"
+      ],
+      "label": "原则遇见具体威胁",
+      "text": "这次换一张图。白象刚刚出动，黑方的边兵就向它发出邀请：你走不走？“别总动同一个棋子”还能原样照搬吗？",
+      "before": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "id": "opening-choices.3.1",
+      "parent": null,
+      "uci": "a7a6",
+      "san": "a6",
+      "movement": 3,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 111.5
+     },
+     {
+      "move": "Ba4",
+      "marks": [
+       "a4",
+       "b5"
+      ],
+      "label": "先让棋子安全",
+      "text": "象第二次移动，退到安全处。走第二次不是违背棋理，因为黑方花了一步来追它。双方的节奏必须一起算。",
+      "before": "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4",
+      "id": "opening-choices.3.2",
+      "parent": "opening-choices.3.1",
+      "uci": "b5a4",
+      "san": "Ba4",
+      "movement": 4,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/1ppp1ppp/p1n5/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 124.23333333333333
+     },
+     {
+      "move": "Nf6",
+      "marks": [
+       "f6>e4"
+      ],
+      "label": "每一回合重新判断",
+      "text": "黑马又对中心施压。刚才我们选择退象，但这不意味着这一盘接下来都要忙着退。上一手解决的问题，要和眼前的新问题分开。",
+      "before": "r1bqkbnr/1ppp1ppp/p1n5/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 1 4",
+      "id": "opening-choices.3.3",
+      "parent": "opening-choices.3.2",
+      "uci": "g8f6",
+      "san": "Nf6",
+      "movement": 4,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 135.06666666666666
+     },
+     {
+      "move": "-",
+      "marks": [
+       "c6",
+       "a4"
+      ],
+      "label": "同题另一解",
+      "text": "白方刚才也可以选择用象换马，棋局会走向不同的结构。记住的是比较代价的习惯，不是一个孤零零的标准答案。",
+      "before": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5",
+      "id": "opening-choices.3.4",
+      "parent": "opening-choices.3.3",
+      "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 148.63333333333333
+     }
+    ],
+    "fen": "r1bqkbnr/pppp1ppp/2n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+    "id": "opening-choices.scene.3",
+    "videoSeconds": 111.5
+   },
+   {
+    "title": "最后的决定，不看口号",
+    "start": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "d5>c4"
+      ],
+      "label": "准备易位还是处理威胁",
+      "text": "这个局面看起来也具备短易位条件。可是黑兵刚碰到白象。请停一下：哪件事晚一回合就会出问题？",
+      "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+      "id": "opening-choices.4.1",
+      "parent": null,
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 159.93333333333334
+     },
+     {
+      "move": "exd5",
+      "marks": [
+       "e4",
+       "d5"
+      ],
+      "label": "先解决迫切问题",
+      "text": "白方选择吃掉这个兵，取消它吃象的可能。这个选择并不等于放弃王的安全，只是把更急迫的任务排在前面。",
+      "before": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+      "id": "opening-choices.4.2",
+      "parent": "opening-choices.4.1",
+      "uci": "e4d5",
+      "san": "exd5",
+      "movement": 5,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n2n2/3Pp3/2B5/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 170.96666666666667
+     },
+     {
+      "move": "Nxd5",
+      "marks": [
+       "d5"
+      ],
+      "label": "中心仍在变化",
+      "text": "黑马重新占据中心。棋盘没有被一句原则冻结，双方还在继续争夺。接下来白方才重新考虑出子、换子或者易位。",
+      "before": "r1bqkb1r/ppp2ppp/2n2n2/3Pp3/2B5/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+      "id": "opening-choices.4.3",
+      "parent": "opening-choices.4.2",
+      "uci": "f6d5",
+      "san": "Nxd5",
+      "movement": 5,
+      "side": "black",
+      "piece": "n",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 182.26666666666668
+     },
+     {
+      "move": "-",
+      "marks": [
+       "d4",
+       "e4",
+       "d5",
+       "e5"
+      ],
+      "label": "用三个问题替代口诀",
+      "text": "回到你自己的对局：谁影响中心？哪个没参加的棋子能带着任务出动？王安全吗？最后再加一道保险，对手刚刚有什么直接威胁？",
+      "before": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+      "id": "opening-choices.4.4",
+      "parent": "opening-choices.4.3",
+      "fen": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 6",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 194.76666666666668
+     }
+    ],
+    "fen": "r1bqkb1r/ppp2ppp/2n2n2/3pp3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 0 5",
+    "id": "opening-choices.scene.4",
+    "videoSeconds": 159.93333333333334
+   }
+  ],
+  "exercise": {
+   "start": "d4 d5 Nf3 Nf6 e3 e6 Bd3 Bd6",
+   "question": "在这个新局面，用一手棋完成王翼安全转移并调整车的位置。",
+   "answers": [
+    "O-O"
+   ],
+   "feedback": "易位成立：白王没有被将，路径畅通且不受攻击。黑方有类似的安全安排。",
+   "fen": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P4/3BPN2/PPP2PPP/RNBQK2R w KQkq - 2 5",
+   "uci": [
+    "e1g1"
+   ]
+  },
+  "difficulty": "入门进阶",
+  "next": "italian",
+  "need": "safety"
+ },
+ {
+  "id": "italian",
+  "num": "05",
+  "title": "意大利开局：为什么白象走到 c4？",
+  "sub": "盯着弱点，不等于马上去吃。",
+  "group": "开局",
+  "goal": "能辨认两种黑方发展方式，并解释何时将注意力从 f7 转回中心。",
+  "pre": "开局原则",
+  "keywords": "意大利 意大利开局 Italian Game Giuoco Piano Two Knights 双马防御",
+  "scenes": [
+   {
+    "title": "用眼睛走一条斜线",
+    "start": "start",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "f7",
+       "c4"
+      ],
+      "label": "先找目标，再谈名字",
+      "text": "开局里有一颗兵，距离白方很远，身旁却站着最重要的棋子。如果白象和白后都冲它去，会发生什么？今天先只派象过去看看。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "italian.1.1",
+      "parent": null,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 0.0
+     },
+     {
+      "move": "e4",
+      "marks": [
+       "e4",
+       "f1"
+      ],
+      "label": "给象让道",
+      "text": "白方挺起王前兵。看看白象面前，现在有一条空斜线了。兵开了门，但象进门以后站在哪里，还要看它能做什么。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "italian.1.2",
+      "parent": "italian.1.1",
+      "uci": "e2e4",
+      "san": "e4",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 15.6
+     },
+     {
+      "move": "e5",
+      "marks": [
+       "e5"
+      ],
+      "label": "黑方占住中心",
+      "text": "黑方也建立一个支点。双方都能选择很多发展方式，我们只追踪其中一条经典线路。这不是开局前就约好的剧本。",
+      "before": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "id": "italian.1.3",
+      "parent": "italian.1.2",
+      "uci": "e7e5",
+      "san": "e5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 27.6
+     },
+     {
+      "move": "Nf3",
+      "marks": [
+       "f3>e5"
+      ],
+      "label": "马先提出问题",
+      "text": "白马上场攻击中心的黑兵。它没有将军，也没有立即吃东西，只是在给对手制造需要回答的问题。",
+      "before": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "id": "italian.1.4",
+      "parent": "italian.1.3",
+      "uci": "g1f3",
+      "san": "Nf3",
+      "movement": 2,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 39.1
+     },
+     {
+      "move": "Nc6",
+      "marks": [
+       "c6>e5"
+      ],
+      "label": "出子兼保护",
+      "text": "黑马从后排跳出，既保护兵，也准备继续参与中心争夺。现在看看白方王旁边还站着谁，哪只棋子最想得到空间？",
+      "before": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+      "id": "italian.1.5",
+      "parent": "italian.1.4",
+      "uci": "b8c6",
+      "san": "Nc6",
+      "movement": 2,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 48.833333333333336
+     },
+     {
+      "move": "Bc4",
+      "marks": [
+       "c4>f7"
+      ],
+      "label": "意大利的标志",
+      "text": "白象踏上这条斜线，远处就是黑王前方偏侧的兵。此时直接保护这个兵的是王。白方获得了压力，却不是拿到一张免费吃兵券。",
+      "before": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+      "id": "italian.1.6",
+      "parent": "italian.1.5",
+      "uci": "f1c4",
+      "san": "Bc4",
+      "movement": 3,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 61.766666666666666
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "italian.scene.1",
+    "videoSeconds": 0.0
+   },
+   {
+    "title": "黑方选择出象",
+    "start": "e4 e5 Nf3 Nc6 Bc4",
+    "branch": "italian.1.6",
+    "rows": [
+     {
+      "move": "Bc5",
+      "marks": [
+       "c5>f2"
+      ],
+      "label": "两面镜子",
+      "text": "黑方也选择把象放到活跃位置。从白方看是瞄着对方的薄弱点，可从黑方看也是同样一幅图。千万别只看一半。",
+      "before": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "id": "italian.2.1",
+      "parent": "italian.1.6",
+      "uci": "f8c5",
+      "san": "Bc5",
+      "movement": 3,
+      "side": "black",
+      "piece": "b",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 75.0
+     },
+     {
+      "move": "c3",
+      "marks": [
+       "c3",
+       "d4"
+      ],
+      "label": "在侧面建一个支点",
+      "text": "白方并没有去摸那颗看似可口的兵，而是先把旁边的小兵推进一步。它的目的，是为以后在中心挺兵提供支撑。",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "id": "italian.2.2",
+      "parent": "italian.2.1",
+      "uci": "c2c3",
+      "san": "c3",
+      "movement": 4,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 86.83333333333333
+     },
+     {
+      "move": "Nf6",
+      "marks": [
+       "f6>e4"
+      ],
+      "label": "黑马攻击白兵",
+      "text": "黑马发展时，顺手向中心施压。原本的计划需要再进行一次核查：立即打开放大冲突好，还是暂时把中心稳住？",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 4",
+      "id": "italian.2.3",
+      "parent": "italian.2.2",
+      "uci": "g8f6",
+      "san": "Nf6",
+      "movement": 4,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 98.1
+     },
+     {
+      "move": "d3",
+      "marks": [
+       "d3>e4"
+      ],
+      "label": "安静的建设",
+      "text": "这条示范选择先保护中心，准备继续出子和易位。之后有没有机会挺另一个中心兵，要看双方的部署，不是听到口令就往前冲。",
+      "before": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5",
+      "id": "italian.2.4",
+      "parent": "italian.2.3",
+      "uci": "d2d3",
+      "san": "d3",
+      "movement": 5,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQK2R b KQkq - 0 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 111.13333333333334
+     }
+    ],
+    "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+    "id": "italian.scene.2",
+    "videoSeconds": 75.0
+   },
+   {
+    "title": "黑方选择出马",
+    "start": "e4 e5 Nf3 Nc6 Bc4",
+    "branch": "italian.1.6",
+    "rows": [
+     {
+      "move": "Nf6",
+      "marks": [
+       "f6>e4"
+      ],
+      "label": "攻击发生在别处",
+      "text": "把黑方的选择改成出马，局面就是常说的双马防御。这只马直接威胁白方中心兵，故事不再只是两只象隔空瞄准。",
+      "before": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+      "id": "italian.3.1",
+      "parent": "italian.1.6",
+      "uci": "g8f6",
+      "san": "Nf6",
+      "movement": 3,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 124.6
+     },
+     {
+      "move": "d3",
+      "marks": [
+       "d3>e4"
+      ],
+      "label": "先守，再选择",
+      "text": "白方可以用兵稳固中心，留出稍后短易位的机会。这个办法没有华丽的将军，但很容易说清每一枚棋子在做什么。",
+      "before": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "id": "italian.3.2",
+      "parent": "italian.3.1",
+      "uci": "d2d3",
+      "san": "d3",
+      "movement": 4,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 136.93333333333334
+     },
+     {
+      "move": "Bc5",
+      "marks": [
+       "c5>f2"
+      ],
+      "label": "不同顺序也能接近",
+      "text": "黑方随后照样可以出象。开局名帮你认路，不是拦在路口的墙。同一类棋盘可能通过不同走法顺序到达。",
+      "before": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+      "id": "italian.3.3",
+      "parent": "italian.3.2",
+      "uci": "f8c5",
+      "san": "Bc5",
+      "movement": 4,
+      "side": "black",
+      "piece": "b",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 148.13333333333333
+     },
+     {
+      "move": "-",
+      "marks": [
+       "f7",
+       "e4"
+      ],
+      "label": "先后顺序的价值",
+      "text": "两条分支看起来很像，但在黑方先出马时，白方更早遇到了中心兵被瞄准的问题。能指出那个问题，比背出变化的名字实用。",
+      "before": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+      "id": "italian.3.4",
+      "parent": "italian.3.3",
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 158.7
+     }
+    ],
+    "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+    "id": "italian.scene.3",
+    "videoSeconds": 124.6
+   },
+   {
+    "title": "反例：为什么不能白拿",
+    "start": "e4 e5 Nf3 Nc6 Bc4 Bc5",
+    "branch": "italian.2.1",
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "c4>f7"
+      ],
+      "label": "交换题，先别揭晓",
+      "text": "现在如果白象不顾一切，直接吃黑王旁边的兵，会不会像样板课那样立刻赢棋？请先只回答：接下来是谁走？",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "id": "italian.4.1",
+      "parent": "italian.2.1",
+      "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 171.83333333333334
+     },
+     {
+      "move": "Bxf7+",
+      "marks": [
+       "f7"
+      ],
+      "label": "将军只是要求应对",
+      "text": "白象吃兵确实将军了。可对手可以检查逃走、挡住、吃掉进攻者。这里的象身边有没有足够的友军保护？",
+      "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+      "id": "italian.4.2",
+      "parent": "italian.4.1",
+      "uci": "c4f7",
+      "san": "Bxf7+",
+      "movement": 4,
+      "side": "white",
+      "piece": "B",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqk1nr/pppp1Bpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 185.0
+     },
+     {
+      "move": "Kxf7",
+      "marks": [
+       "f7"
+      ],
+      "label": "黑王可以回吃",
+      "text": "黑王可以合法吃回这只象。白方破坏了对方易位的可能，但也交出了一整个象，不能说是无条件赚兵，更不能当成固定杀法。",
+      "before": "r1bqk1nr/pppp1Bpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+      "id": "italian.4.3",
+      "parent": "italian.4.2",
+      "uci": "e8f7",
+      "san": "Kxf7",
+      "movement": 4,
+      "side": "black",
+      "piece": "k",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bq2nr/pppp1kpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQ - 0 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 196.9
+     },
+     {
+      "move": "-",
+      "marks": [
+       "c4",
+       "f7"
+      ],
+      "label": "压力和执行分开",
+      "text": "留着象就保留了对那条斜线的影响。真准备动手时，先找第二个攻击者，再查对面所有应对。没有充足理由，就回到发展和中心。",
+      "before": "r1bq2nr/pppp1kpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQ - 0 5",
+      "id": "italian.4.4",
+      "parent": "italian.4.3",
+      "fen": "r1bq2nr/pppp1kpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQ - 0 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 209.7
+     }
+    ],
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "id": "italian.scene.4",
+    "videoSeconds": 171.83333333333334
+   }
+  ],
+  "exercise": {
+   "start": "e4 e5 Bc4 Nc6 Nf3 Nf6 a3 Bc5",
+   "question": "这个意大利局面多走了 a3。黑马已看住 e4；用一步兵棋同时保护 e4、给 c1 象腾路。",
+   "answers": [
+    "d3"
+   ],
+   "feedback": "d3 的兵斜护 e4，并腾空 d2；a 兵的位置没有改变这两个任务。",
+   "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/P4N2/1PPP1PPP/RNBQK2R w KQkq - 1 5",
+   "uci": [
+    "d2d3"
+   ]
+  },
+  "difficulty": "入门进阶",
+  "next": "london",
+  "need": "opening-choices"
+ },
+ {
+  "id": "london",
+  "num": "06",
+  "title": "伦敦体系：什么时候要改变布阵？",
+  "sub": "先看对方的后，再摆自己的阵。",
+  "group": "开局",
+  "goal": "能在基本阵型和后翼受压两种局面，说明下一步先解决什么。",
+  "pre": "会读坐标、理解兵的斜吃",
+  "keywords": "伦敦体系 伦敦系统 London System d4 Bf4",
+  "scenes": [
+   {
+    "title": "一只没有守门的象",
+    "start": "d4 d5 Bf4 Nf6 e3 c5 c3 Qb6",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "b6>b2",
+       "b2"
+      ],
+      "label": "先看两格",
+      "text": "这张棋盘上，白方的阵形很整齐，可黑后刚挪了一步。别急着出马，先找一找：哪一颗兵突然暴露了？",
+      "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+      "id": "london.1.1",
+      "parent": null,
+      "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 0.0
+     },
+     {
+      "move": "-",
+      "marks": [
+       "c1",
+       "b2"
+      ],
+      "label": "谁原本在保护它？",
+      "text": "从黑后往下看，同一条线上没有棋子挡路，目标是白方还没动过的兵。它本来是谁的邻居？原来的黑格象已经出门，老家少了一个门卫。",
+      "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+      "id": "london.1.2",
+      "parent": "london.1.1",
+      "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 12.0
+     },
+     {
+      "move": "Qb3",
+      "marks": [
+       "b3",
+       "b2"
+      ],
+      "label": "用后接班",
+      "text": "一个具体办法，是用自己的后站到兵的前面。这样既挡住进路，也面对面问黑后：要交换吗？",
+      "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+      "id": "london.1.3",
+      "parent": "london.1.2",
+      "uci": "d1b3",
+      "san": "Qb3",
+      "movement": 5,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 27.633333333333333
+     },
+     {
+      "move": "Qxb3",
+      "marks": [
+       "b3"
+      ],
+      "label": "换后不是丢后",
+      "text": "别只看眼前黑后吃了白后。白方下一步能不能吃回来？先从落点倒推，看看周围的兵。",
+      "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+      "id": "london.1.4",
+      "parent": "london.1.3",
+      "uci": "b6b3",
+      "san": "Qxb3",
+      "movement": 5,
+      "side": "black",
+      "piece": "q",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "rnb1kb1r/pp2pppp/5n2/2pp4/3P1B2/1qP1P3/PP3PPP/RN2KBNR w KQkq - 0 6",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 39.13333333333333
+     },
+     {
+      "move": "axb3",
+      "marks": [
+       "a2",
+       "b3"
+      ],
+      "label": "代价是兵形",
+      "text": "靠边的兵斜着收回。物质没有损失，可现在两颗白兵挤在同一路线上。这是防守的代价，不是魔法。",
+      "before": "rnb1kb1r/pp2pppp/5n2/2pp4/3P1B2/1qP1P3/PP3PPP/RN2KBNR w KQkq - 0 6",
+      "id": "london.1.5",
+      "parent": "london.1.4",
+      "uci": "a2b3",
+      "san": "axb3",
+      "movement": 6,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "rnb1kb1r/pp2pppp/5n2/2pp4/3P1B2/1PP1P3/1P3PPP/RN2KBNR b KQkq - 0 6",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 49.93333333333333
+     }
+    ],
+    "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+    "id": "london.scene.1",
+    "videoSeconds": 0.0
+   },
+   {
+    "title": "回放：阵形为何成立",
+    "start": "start",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "d4",
+       "e5"
+      ],
+      "label": "重回出发点",
+      "text": "把盘面拨回开局，这次先不记走法。我们要找的，是一个条件允许时好用的安排，而不是一张每天照抄的菜单。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "london.2.1",
+      "parent": null,
+      "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 60.8
+     },
+     {
+      "move": "d4",
+      "marks": [
+       "d4",
+       "e5"
+      ],
+      "label": "占住一格，盯住一格",
+      "text": "后前兵向前两步，自己占住中心，又看着斜前方的格子。兵到哪里、控制哪里，这是两件不同的事。",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "london.2.2",
+      "parent": "london.2.1",
+      "uci": "d2d4",
+      "san": "d4",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 72.63333333333334
+     },
+     {
+      "move": "d5",
+      "marks": [
+       "d5",
+       "e4"
+      ],
+      "label": "对手也有中心",
+      "text": "黑方也把兵送到中心。两兵正面相对，谁也不能直着吃掉对面。接下来轮到双方的子力争夺这些兵周围的格子。",
+      "before": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+      "id": "london.2.3",
+      "parent": "london.2.2",
+      "uci": "d7d5",
+      "san": "d5",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 83.4
+     },
+     {
+      "move": "Bf4",
+      "marks": [
+       "c1>f4"
+      ],
+      "label": "先让象出来",
+      "text": "白方先把后翼的象放出去。想象一下，如果先在自家斜线上摆一颗兵，这只象从家里走到这里就没那么方便。",
+      "before": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+      "id": "london.2.4",
+      "parent": "london.2.3",
+      "uci": "c1f4",
+      "san": "Bf4",
+      "movement": 2,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 94.43333333333334
+     },
+     {
+      "move": "Nf6",
+      "marks": [
+       "f6",
+       "e4"
+      ],
+      "label": "发展，不是旁观",
+      "text": "黑马上场，参与中心争夺。这一步没有立刻攻击后翼的弱兵，所以白方还有时间做建设。",
+      "before": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+      "id": "london.2.5",
+      "parent": "london.2.4",
+      "uci": "g8f6",
+      "san": "Nf6",
+      "movement": 2,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 105.43333333333334
+     },
+     {
+      "move": "e3",
+      "marks": [
+       "e3>d4",
+       "f1"
+      ],
+      "label": "两件事一手做",
+      "text": "另一只兵稳住先前的中心兵，同时给王旁边的象让路。现在前面那只象已经在兵链外，不会被自己的兵墙关起来。",
+      "before": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3",
+      "id": "london.2.6",
+      "parent": "london.2.5",
+      "uci": "e2e3",
+      "san": "e3",
+      "movement": 3,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 114.1
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "london.scene.2",
+    "videoSeconds": 60.8
+   },
+   {
+    "title": "平稳的应对",
+    "start": "d4 d5 Bf4 Nf6 e3",
+    "branch": "london.2.6",
+    "rows": [
+     {
+      "move": "e6",
+      "marks": [
+       "e6>d5"
+      ],
+      "label": "黑方先巩固",
+      "text": "第一种应对：黑方先把中心支撑好。看清这和直接把后开出来的区别，现在还没有迫在眉睫的后翼威胁。",
+      "before": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+      "id": "london.3.1",
+      "parent": "london.2.6",
+      "uci": "e7e6",
+      "san": "e6",
+      "movement": 3,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 125.86666666666666
+     },
+     {
+      "move": "Nf3",
+      "marks": [
+       "f3>d4"
+      ],
+      "label": "可以按计划发展",
+      "text": "白方可以从容出马。它既加强中心，也让王和车之间少一个障碍。没有急事的时候，发展不是浪费节奏。",
+      "before": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+      "id": "london.3.2",
+      "parent": "london.3.1",
+      "uci": "g1f3",
+      "san": "Nf3",
+      "movement": 4,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 1 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 137.26666666666668
+     },
+     {
+      "move": "Bd6",
+      "marks": [
+       "d6>f4"
+      ],
+      "label": "同色象碰面",
+      "text": "黑象来到对角线，向外面的白象发出交换邀请。白方就要重新做选择了：是退一步，还是把交换留给对方？",
+      "before": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 1 4",
+      "id": "london.3.3",
+      "parent": "london.3.2",
+      "uci": "f8d6",
+      "san": "Bd6",
+      "movement": 4,
+      "side": "black",
+      "piece": "b",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 2 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 148.26666666666668
+     },
+     {
+      "move": "Bg3",
+      "marks": [
+       "g3",
+       "f2"
+      ],
+      "label": "保存选择",
+      "text": "这里演示退到兵保护的格子。若随后被换，白方仍有兵可以回吃。留象、换象各有理由，这条线不是唯一解。",
+      "before": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 2 5",
+      "id": "london.3.4",
+      "parent": "london.3.3",
+      "uci": "f4g3",
+      "san": "Bg3",
+      "movement": 5,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqk2r/ppp2ppp/3bpn2/3p4/3P4/4PNB1/PPP2PPP/RN1QKB1R b KQkq - 3 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 160.86666666666667
+     }
+    ],
+    "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+    "id": "london.scene.3",
+    "videoSeconds": 125.86666666666666
+   },
+   {
+    "title": "主动的应对",
+    "start": "d4 d5 Bf4 Nf6 e3",
+    "branch": "london.2.6",
+    "rows": [
+     {
+      "move": "c5",
+      "marks": [
+       "c5>d4"
+      ],
+      "label": "黑兵撞向支点",
+      "text": "换一条路。黑方没有先补中心，而是直接冲击白方最前面的兵。先指出冲突发生在哪里，再决定该由谁保护。",
+      "before": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+      "id": "london.4.1",
+      "parent": "london.2.6",
+      "uci": "c7c5",
+      "san": "c5",
+      "movement": 3,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 172.66666666666666
+     },
+     {
+      "move": "c3",
+      "marks": [
+       "c3>d4"
+      ],
+      "label": "三角形的一边",
+      "text": "白兵补上另一个支点，局面看起来很扎实。注意它还顺便腾开了一条从白后通向后翼的斜线。",
+      "before": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+      "id": "london.4.2",
+      "parent": "london.4.1",
+      "uci": "c2c3",
+      "san": "c3",
+      "movement": 4,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR b KQkq - 0 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 184.96666666666667
+     },
+     {
+      "move": "Qb6",
+      "marks": [
+       "b6>b2"
+      ],
+      "label": "回到片头的问题",
+      "text": "黑后从新打开的斜线来到后翼。这就是片头那一步。请再看三秒：现在是该继续原计划，还是先回答对方的问题？",
+      "before": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR b KQkq - 0 4",
+      "id": "london.4.3",
+      "parent": "london.4.2",
+      "uci": "d8b6",
+      "san": "Qb6",
+      "movement": 4,
+      "side": "black",
+      "piece": "q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 194.56666666666666
+     },
+     {
+      "move": "Qb3",
+      "marks": [
+       "b3",
+       "b2"
+      ],
+      "label": "回答新的问题",
+      "text": "我们选择挡后。与前一个平静局面相比，白棋并没有换一种开局，只是改变了事情的先后顺序。",
+      "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+      "id": "london.4.4",
+      "parent": "london.4.3",
+      "uci": "d1b3",
+      "san": "Qb3",
+      "movement": 5,
+      "side": "white",
+      "piece": "Q",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 208.23333333333332
+     },
+     {
+      "move": "-",
+      "marks": [
+       "c3",
+       "d4",
+       "e3"
+      ],
+      "label": "迁移到下一盘",
+      "text": "下次认出熟悉的三角形时，别先问自己还缺哪块拼图。先沿着对手最后一手的射线看过去，再把自己的计划接回来。",
+      "before": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+      "id": "london.4.5",
+      "parent": "london.4.4",
+      "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/1QP1P3/PP3PPP/RN2KBNR b KQkq - 2 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 218.23333333333332
+     }
+    ],
+    "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+    "id": "london.scene.4",
+    "videoSeconds": 172.66666666666666
+   }
+  ],
+  "exercise": {
+   "start": "d4 Nf6 Nf3 d5 Bf4 c5 e3 Nc6 c3 Qb6",
+   "question": "双方比影片多出一匹马。若要用后挡在 b2 前并让 a 兵保留回吃能力，该怎么走？",
+   "answers": [
+    "Qb3"
+   ],
+   "feedback": "c2 已腾空，白后可走 b3。若 …Qxb3，a2 兵能回吃。它是完成这个指定任务的一手，而非唯一合理防守。",
+   "fen": "r1b1kb1r/pp2pppp/1qn2n2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq - 1 6",
+   "uci": [
+    "d1b3"
+   ]
+  },
+  "difficulty": "入门进阶",
+  "next": "caro",
+  "need": "opening-choices"
+ },
+ {
+  "id": "caro",
+  "num": "07",
+  "title": "卡罗康防御：黑方为什么先走 c6？",
+  "sub": "同一个支点，两种兵形。",
+  "group": "开局",
+  "goal": "站在黑方这边，能根据白兵推进或交换，分别选择出象或回吃。",
+  "pre": "认识兵链与中心",
+  "keywords": "卡罗康 卡罗卡恩 Caro-Kann 卡罗康防御 交换 推进 兵链",
+  "scenes": [
+   {
+    "title": "慢一步有何用",
+    "start": "start",
+    "branch": null,
+    "rows": [
+     {
+      "move": "e4",
+      "marks": [
+       "e4",
+       "d5"
+      ],
+      "label": "白方先占空间",
+      "text": "白兵两步来到中心。轮到黑方。你会马上占住另一块中心地，还是先给下一步预备一个支点？",
+      "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+      "id": "caro.1.1",
+      "parent": null,
+      "uci": "e2e4",
+      "san": "e4",
+      "movement": 1,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 0.0
+     },
+     {
+      "move": "c6",
+      "marks": [
+       "c6>d5"
+      ],
+      "label": "先备支点",
+      "text": "这个小兵只前进一格，看起来很低调。黑方不是放弃中心，而是想用它撑住下一步的后兵。",
+      "before": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+      "id": "caro.1.2",
+      "parent": "caro.1.1",
+      "uci": "c7c6",
+      "san": "c6",
+      "movement": 1,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 11.566666666666666
+     },
+     {
+      "move": "d4",
+      "marks": [
+       "d4",
+       "e4"
+      ],
+      "label": "两兵并肩",
+      "text": "白方当然不必等。两个兵肩并肩，控制了前面好几格。可是棋盘中间不是先到就归谁。",
+      "before": "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "id": "caro.1.3",
+      "parent": "caro.1.2",
+      "uci": "d2d4",
+      "san": "d4",
+      "movement": 2,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 21.3
+     },
+     {
+      "move": "d5",
+      "marks": [
+       "c6>d5",
+       "d5>e4"
+      ],
+      "label": "提出问题",
+      "text": "第二个黑兵踏上中心，攻击白方的王兵。再看刚才那个小兵，它已经准备好了回吃。白方现在要选，推进，还是交换？",
+      "before": "rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq - 0 2",
+      "id": "caro.1.4",
+      "parent": "caro.1.3",
+      "uci": "d7d5",
+      "san": "d5",
+      "movement": 2,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 30.7
+     }
+    ],
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "id": "caro.scene.1",
+    "videoSeconds": 0.0
+   },
+   {
+    "title": "白兵推进：从链头看到链尾",
+    "start": "e4 c6 d4 d5",
+    "branch": "caro.1.4",
+    "rows": [
+     {
+      "move": "e5",
+      "marks": [
+       "d4>e5",
+       "e5>f6"
+      ],
+      "label": "空间也是限制",
+      "text": "白兵向前一步，避开交换，把黑马本来喜欢的落点控制起来。请注意白兵链的根部。前面的兵并不是孤零零守住这里。",
+      "before": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+      "id": "caro.2.1",
+      "parent": "caro.1.4",
+      "uci": "e4e5",
+      "san": "e5",
+      "movement": 3,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 45.166666666666664
+     },
+     {
+      "move": "Bf5",
+      "marks": [
+       "c8>f5"
+      ],
+      "label": "象先出门",
+      "text": "黑方把浅格象放到兵链外面。王兵现在还在原位，没有堵住它的斜线。这是常见办法，但不是推进变化中唯一能走的棋。",
+      "before": "rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+      "id": "caro.2.2",
+      "parent": "caro.2.1",
+      "uci": "c8f5",
+      "san": "Bf5",
+      "movement": 3,
+      "side": "black",
+      "piece": "b",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 56.7
+     },
+     {
+      "move": "Nf3",
+      "marks": [
+       "f3>d4"
+      ],
+      "label": "守根不只靠兵",
+      "text": "白方出马，也增加了对己方后兵的保护。将来黑方想拆兵链，往往不是硬碰最前面的兵，而是挑战支撑它的那一格。",
+      "before": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+      "id": "caro.2.3",
+      "parent": "caro.2.2",
+      "uci": "g1f3",
+      "san": "Nf3",
+      "movement": 4,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 2 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 69.43333333333334
+     },
+     {
+      "move": "e6",
+      "marks": [
+       "e6>d5",
+       "f5"
+      ],
+      "label": "门关在身后",
+      "text": "这时黑方再用王兵保护后兵。象已经走了出来，刚好把门关在身后。记住这个顺序的理由，比只记四个格子的名字容易。",
+      "before": "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq - 2 4",
+      "id": "caro.2.4",
+      "parent": "caro.2.3",
+      "uci": "e7e6",
+      "san": "e6",
+      "movement": 4,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 81.03333333333333
+     },
+     {
+      "move": "Be2",
+      "marks": [
+       "e2",
+       "f1"
+      ],
+      "label": "先不急着开战",
+      "text": "看白方这一着，出象给王让路，并没有急着突破。白方手里的优势是空间，不是每一步都必须攻击。",
+      "before": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 5",
+      "id": "caro.2.5",
+      "parent": "caro.2.4",
+      "uci": "f1e2",
+      "san": "Be2",
+      "movement": 5,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq - 1 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 93.4
+     },
+     {
+      "move": "c5",
+      "marks": [
+       "c5>d4"
+      ],
+      "label": "挑战根部",
+      "text": "黑方原来的支点再向前，开始挑战兵链的根部。这个兵走了两次，是为了改变中心结构，不是白白花时间。",
+      "before": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq - 1 5",
+      "id": "caro.2.6",
+      "parent": "caro.2.5",
+      "uci": "c6c5",
+      "san": "c5",
+      "movement": 5,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rn1qkbnr/pp3ppp/4p3/2ppPb2/3P4/5N2/PPP1BPPP/RNBQK2R w KQkq - 0 6",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 103.86666666666666
+     }
+    ],
+    "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+    "id": "caro.scene.2",
+    "videoSeconds": 45.166666666666664
+   },
+   {
+    "title": "白兵交换：认清谁来回吃",
+    "start": "e4 c6 d4 d5",
+    "branch": "caro.1.4",
+    "rows": [
+     {
+      "move": "exd5",
+      "marks": [
+       "e4>d5",
+       "c6"
+      ],
+      "label": "换一种答案",
+      "text": "回到刚才的岔口。这次白方不想维持那条兵链，而是在中心交换。猜一下轮到黑方时，哪个兵能恢复中心据点？",
+      "before": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+      "id": "caro.3.1",
+      "parent": "caro.1.4",
+      "uci": "e4d5",
+      "san": "exd5",
+      "movement": 3,
+      "side": "white",
+      "piece": "P",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pp2pppp/2p5/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 115.46666666666667
+     },
+     {
+      "move": "cxd5",
+      "marks": [
+       "c6>d5",
+       "c6"
+      ],
+      "label": "原来如此",
+      "text": "答案正是第一步走过的那个兵。它斜着回吃。比较两个局面：黑方占着同一格，但原来的后兵已经换掉，站在这里的是后翼过来的兵。",
+      "before": "rnbqkbnr/pp2pppp/2p5/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq - 0 3",
+      "id": "caro.3.2",
+      "parent": "caro.3.1",
+      "uci": "c6d5",
+      "san": "cxd5",
+      "movement": 3,
+      "side": "black",
+      "piece": "p",
+      "capture": true,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 129.33333333333334
+     },
+     {
+      "move": "Bd3",
+      "marks": [
+       "d3>h7"
+      ],
+      "label": "先出子也可以",
+      "text": "白方可以出象，瞄着王翼，再组织发展。现在双方各有一个后兵在同一纵线上顶住，已经不是刚才那条白兵链了。",
+      "before": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+      "id": "caro.3.3",
+      "parent": "caro.3.2",
+      "uci": "f1d3",
+      "san": "Bd3",
+      "movement": 4,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pp2pppp/8/3p4/3P4/3B4/PPP2PPP/RNBQK1NR b KQkq - 1 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 143.0
+     },
+     {
+      "move": "Nc6",
+      "marks": [
+       "c6>d4"
+      ],
+      "label": "让出的格子",
+      "text": "注意黑马落在哪里。原来那格被黑兵占住，现在兵去了中心，这格空给马。在这条示范线中，显得拖慢出马的第一步，有了后续解释。",
+      "before": "rnbqkbnr/pp2pppp/8/3p4/3P4/3B4/PPP2PPP/RNBQK1NR b KQkq - 1 4",
+      "id": "caro.3.4",
+      "parent": "caro.3.3",
+      "uci": "b8c6",
+      "san": "Nc6",
+      "movement": 4,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkbnr/pp2pppp/2n5/3p4/3P4/3B4/PPP2PPP/RNBQK1NR w KQkq - 2 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 154.23333333333332
+     }
+    ],
+    "fen": "rnbqkbnr/pp2pppp/2p5/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3",
+    "id": "caro.scene.3",
+    "videoSeconds": 115.46666666666667
+   },
+   {
+    "title": "交换以后一定平静吗",
+    "start": "e4 c6 d4 d5 exd5 cxd5",
+    "branch": "caro.3.2",
+    "rows": [
+     {
+      "move": "c4",
+      "marks": [
+       "c4>d5",
+       "d4"
+      ],
+      "label": "也能主动施压",
+      "text": "还是交换后的同一局面，这次白方改为立刻用后翼兵攻击中心。这就是一个反例：兵换掉一对，并不说明接下来一定安静。",
+      "before": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+      "id": "caro.4.1",
+      "parent": "caro.3.2",
+      "uci": "c2c4",
+      "san": "c4",
+      "movement": 4,
+      "side": "white",
+      "piece": "P",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/pp2pppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 168.76666666666668
+     },
+     {
+      "move": "Nf6",
+      "marks": [
+       "f6>d5"
+      ],
+      "label": "发展中加固",
+      "text": "黑方可以先出马，既发展，又给受到攻击的兵增加保护。面对变化不必把前面出过的象机械地搬到同一处。",
+      "before": "rnbqkbnr/pp2pppp/8/3p4/2PP4/8/PP3PPP/RNBQKBNR b KQkq - 0 4",
+      "id": "caro.4.2",
+      "parent": "caro.4.1",
+      "uci": "g8f6",
+      "san": "Nf6",
+      "movement": 4,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/8/PP3PPP/RNBQKBNR w KQkq - 1 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 181.16666666666666
+     },
+     {
+      "move": "Nc3",
+      "marks": [
+       "c3>d5"
+      ],
+      "label": "局面决定任务",
+      "text": "白方也加派一匹马。把双方最后两步连起来看，不是背四个着法，而是在数同一个中心格上的进攻者和防守者。",
+      "before": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/8/PP3PPP/RNBQKBNR w KQkq - 1 5",
+      "id": "caro.4.3",
+      "parent": "caro.4.2",
+      "uci": "b1c3",
+      "san": "Nc3",
+      "movement": 5,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq - 2 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 191.73333333333332
+     },
+     {
+      "move": "-",
+      "marks": [
+       "c6",
+       "d5",
+       "e5"
+      ],
+      "label": "轮到你说明",
+      "text": "现在回想开头。先走小兵，是为了让后兵向中心提问。白方推进，就观察兵链和象的出口；白方交换，就看谁回吃，又给谁腾出格子。",
+      "before": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq - 2 5",
+      "id": "caro.4.4",
+      "parent": "caro.4.3",
+      "fen": "rnbqkb1r/pp2pppp/5n2/3p4/2PP4/2N5/PP3PPP/R1BQKBNR b KQkq - 2 5",
+      "mate": false,
+      "stale": false,
+      "videoSeconds": 202.86666666666667
+     }
+    ],
+    "fen": "rnbqkbnr/pp2pppp/8/3p4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+    "id": "caro.scene.4",
+    "videoSeconds": 168.76666666666668
+   }
+  ],
+  "exercise": {
+   "start": "e4 c6 d4 d5 Nc3 Nf6 exd5",
+   "question": "双方各多出一匹马。用最早前进一步的黑兵回吃，恢复 d5 据点。",
+   "answers": [
+    "cxd5"
+   ],
+   "feedback": "动过的 c6 兵斜吃 d5；还可考虑其他合法着法，但它们不能完成题目指定的兵形。",
+   "fen": "rnbqkb1r/pp2pppp/2p2n2/3P4/3P4/2N5/PPP2PPP/R1BQKBNR b KQkq - 0 4",
+   "uci": [
+    "c6d5"
+   ]
+  },
+  "difficulty": "入门进阶",
+  "next": "four-knights",
+  "need": "opening-choices"
+ },
+ {
+  "id": "four-knights",
+  "num": "",
+  "title": "四马开局：先把象放在哪里？",
+  "sub": "四匹马已经入场",
+  "group": "开局",
+  "goal": "识别西班牙四马与中央换兵的差异。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "四马开局 Four Knights Game Scotch Spanish 四马开局：先把象放在哪里？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "e4 e5 Nf3 Nc6 Nc3 Nf6",
+    "branch": null,
+    "rows": [
+     {
+      "move": "-",
+      "marks": [
+       "c3",
+       "f3",
+       "c6",
+       "f6"
+      ],
+      "label": "四匹马已经入场",
+      "text": "名称描述已发生的事实，并不规定后面必须对称。",
+      "before": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4",
+      "id": "four-knights.1.1",
+      "parent": null,
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Bb5",
+      "marks": [
+       "b5>c6",
+       "c6>e5"
+      ],
+      "label": "给防守者施压",
+      "text": "白象指向保护 e5 的马。黑 d7 兵还在，c6 马现在并没有被绝对牵制。",
+      "before": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4",
+      "id": "four-knights.1.2",
+      "parent": "four-knights.1.1",
+      "uci": "f1b5",
+      "san": "Bb5",
+      "movement": 4,
+      "side": "white",
+      "piece": "B",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqkb1r/pppp1ppp/2n2n2/1B2p3/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 5 4",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Bb4",
+      "marks": [
+       "b4>c3"
+      ],
+      "label": "黑方也反问",
+      "text": "黑象同样指向白马。白方若改走 d4，则问题转向中心。",
+      "before": "r1bqkb1r/pppp1ppp/2n2n2/1B2p3/4P3/2N2N2/PPPP1PPP/R1BQK2R b KQkq - 5 4",
+      "id": "four-knights.1.3",
+      "parent": "four-knights.1.2",
+      "uci": "f8b4",
+      "san": "Bb4",
+      "movement": 4,
+      "side": "black",
+      "piece": "b",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "r1bqk2r/pppp1ppp/2n2n2/1B2p3/1b2P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/4P3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 4 4",
+    "id": "four-knights.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "e4 e5 Nf3 Nc6 Nc3 Nf6 a3 a6",
+   "question": "双方各多走了一步边兵。既然白象再走 b5 会被 a6 兵攻击，用哪一步兵棋立刻挑战 e5？",
+   "answers": [
+    "d4"
+   ],
+   "feedback": "d4 直接挑战 e5。边兵的一格不同，为何不投入同一条象路就更直观了。",
+   "fen": "r1bqkb1r/1ppp1ppp/p1n2n2/4p3/4P3/P1N2N2/1PPP1PPP/R1BQKB1R w KQkq - 0 5",
+   "uci": [
+    "d2d4"
+   ]
+  },
+  "difficulty": "入门进阶",
+  "next": "qgd",
+  "need": "opening-choices"
+ },
+ {
+  "id": "qgd",
+  "num": "",
+  "title": "拒绝后翼弃兵：为什么不急着吃 c4？",
+  "sub": "先保住中心",
+  "group": "开局",
+  "goal": "比较接受与拒绝弃兵的中心决定。",
+  "pre": "会辨认棋子和坐标",
+  "keywords": "拒绝后翼弃兵 Queen’s Gambit Declined QGD 拒绝后翼弃兵：为什么不急着吃 c4？",
+  "scenes": [
+   {
+    "title": "观察、走棋与比较",
+    "start": "d4 d5 c4",
+    "branch": null,
+    "rows": [
+     {
+      "move": "e6",
+      "marks": [
+       "e6>d5"
+      ],
+      "label": "先保住中心",
+      "text": "黑王兵保护 d5，不取 c4 兵。代价是暂时限制 c8 象。",
+      "before": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+      "id": "qgd.1.1",
+      "parent": null,
+      "uci": "e7e6",
+      "san": "e6",
+      "movement": 2,
+      "side": "black",
+      "piece": "p",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Nc3",
+      "marks": [
+       "c3>d5"
+      ],
+      "label": "白方加压",
+      "text": "白马加入对 d5 的争夺。并非白方一定失去一兵才叫弃兵开局。",
+      "before": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3",
+      "id": "qgd.1.2",
+      "parent": "qgd.1.1",
+      "uci": "b1c3",
+      "san": "Nc3",
+      "movement": 3,
+      "side": "white",
+      "piece": "N",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3",
+      "mate": false,
+      "stale": false
+     },
+     {
+      "move": "Nf6",
+      "marks": [
+       "f6>d5"
+      ],
+      "label": "发展并增援",
+      "text": "黑后兵仍站在中心。下一步还要安排王的安全和浅格象的发展。",
+      "before": "rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 3",
+      "id": "qgd.1.3",
+      "parent": "qgd.1.2",
+      "uci": "g8f6",
+      "san": "Nf6",
+      "movement": 3,
+      "side": "black",
+      "piece": "n",
+      "capture": false,
+      "castle": false,
+      "ep": false,
+      "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4",
+      "mate": false,
+      "stale": false
+     }
+    ],
+    "fen": "rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq - 0 2",
+    "id": "qgd.scene.1"
+   }
+  ],
+  "exercise": {
+   "start": "d4 Nf6 c4 e6 Nf3 d5 Nc3",
+   "question": "把黑方深格象走到 e7，打通短易位通道。",
+   "answers": [
+    "Be7"
+   ],
+   "feedback": "g8 马已出，f8 象现在让路。",
+   "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 1 4",
+   "uci": [
+    "f8e7"
+   ]
+  },
+  "difficulty": "入门进阶",
+  "next": null,
+  "need": "opening-choices"
+ }
+]

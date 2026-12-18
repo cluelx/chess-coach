@@ -1,0 +1,750 @@
+{
+ "id": "italian",
+ "num": "05",
+ "title": "意大利开局：为什么白象走到 c4？",
+ "sub": "盯着弱点，不等于马上去吃。",
+ "group": "开局",
+ "goal": "能辨认两种黑方发展方式，并解释何时将注意力从 f7 转回中心。",
+ "pre": "开局原则",
+ "keywords": "意大利 意大利开局 Italian Game Giuoco Piano Two Knights 双马防御",
+ "scenes": [
+  {
+   "title": "用眼睛走一条斜线",
+   "start": 0.0,
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "f7",
+      "c4"
+     ],
+     "label": "先找目标，再谈名字",
+     "text": "开局里有一颗兵，距离白方很远，身旁却站着最重要的棋子。如果白象和白后都冲它去，会发生什么？今天先只派象过去看看。",
+     "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "id": "italian.1.1",
+     "parent": null,
+     "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 0,
+     "captions": [
+      [
+       12,
+       6.620916666666667,
+       "开局里有一颗兵，距离白方很远，身旁却站着最重要的棋子。"
+      ],
+      [
+       212,
+       11.036791666666666,
+       "如果白象和白后都冲它去，会发生什么？"
+      ],
+      [
+       345,
+       13.973666666666666,
+       "今天先只派象过去看看。"
+      ]
+     ],
+     "endFrame": 468
+    },
+    {
+     "move": "e4",
+     "marks": [
+      "e4",
+      "f1"
+     ],
+     "label": "给象让道",
+     "text": "白方挺起王前兵。看看白象面前，现在有一条空斜线了。兵开了门，但象进门以后站在哪里，还要看它能做什么。",
+     "before": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+     "id": "italian.1.2",
+     "parent": "italian.1.1",
+     "uci": "e2e4",
+     "san": "e4",
+     "movement": 1,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+     "mate": false,
+     "stale": false,
+     "frame": 468,
+     "captions": [
+      [
+       473,
+       21.858708333333333,
+       "白方挺起王前兵。看看白象面前，现在有一条空斜线了。"
+      ],
+      [
+       669,
+       27.305875,
+       "兵开了门，但象进门以后站在哪里，还要看它能做什么。"
+      ]
+     ],
+     "motion": 475,
+     "land": 500,
+     "endFrame": 828
+    },
+    {
+     "move": "e5",
+     "marks": [
+      "e5"
+     ],
+     "label": "黑方占住中心",
+     "text": "黑方也建立一个支点。双方都能选择很多发展方式，我们只追踪其中一条经典线路。这不是开局前就约好的剧本。",
+     "before": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+     "id": "italian.1.3",
+     "parent": "italian.1.2",
+     "uci": "e7e5",
+     "san": "e5",
+     "movement": 1,
+     "side": "black",
+     "piece": "p",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "mate": false,
+     "stale": false,
+     "frame": 828,
+     "captions": [
+      [
+       833,
+       32.867125,
+       "黑方也建立一个支点。双方都能选择很多发展方式，"
+      ],
+      [
+       996,
+       38.80641666666667,
+       "我们只追踪其中一条经典线路。这不是开局前就约好的剧本。"
+      ]
+     ],
+     "motion": 835,
+     "land": 860,
+     "endFrame": 1173
+    },
+    {
+     "move": "Nf3",
+     "marks": [
+      "f3>e5"
+     ],
+     "label": "马先提出问题",
+     "text": "白马上场攻击中心的黑兵。它没有将军，也没有立即吃东西，只是在给对手制造需要回答的问题。",
+     "before": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+     "id": "italian.1.4",
+     "parent": "italian.1.3",
+     "uci": "g1f3",
+     "san": "Nf3",
+     "movement": 2,
+     "side": "white",
+     "piece": "N",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+     "mate": false,
+     "stale": false,
+     "frame": 1173,
+     "captions": [
+      [
+       1178,
+       44.95575,
+       "白马上场攻击中心的黑兵。它没有将军，也没有立即吃东西，"
+      ],
+      [
+       1358,
+       48.55370833333333,
+       "只是在给对手制造需要回答的问题。"
+      ]
+     ],
+     "motion": 1180,
+     "land": 1205,
+     "endFrame": 1465
+    },
+    {
+     "move": "Nc6",
+     "marks": [
+      "c6>e5"
+     ],
+     "label": "出子兼保护",
+     "text": "黑马从后排跳出，既保护兵，也准备继续参与中心争夺。现在看看白方王旁边还站着谁，哪只棋子最想得到空间？",
+     "before": "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2",
+     "id": "italian.1.5",
+     "parent": "italian.1.4",
+     "uci": "b8c6",
+     "san": "Nc6",
+     "movement": 2,
+     "side": "black",
+     "piece": "n",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+     "mate": false,
+     "stale": false,
+     "frame": 1465,
+     "captions": [
+      [
+       1470,
+       54.216,
+       "黑马从后排跳出，既保护兵，也准备继续参与中心争夺。"
+      ],
+      [
+       1640,
+       60.13404166666666,
+       "现在看看白方王旁边还站着谁，哪只棋子最想得到空间？"
+      ]
+     ],
+     "motion": 1472,
+     "land": 1497,
+     "endFrame": 1853
+    },
+    {
+     "move": "Bc4",
+     "marks": [
+      "c4>f7"
+     ],
+     "label": "意大利的标志",
+     "text": "白象踏上这条斜线，远处就是黑王前方偏侧的兵。此时直接保护这个兵的是王。白方获得了压力，却不是拿到一张免费吃兵券。",
+     "before": "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+     "id": "italian.1.6",
+     "parent": "italian.1.5",
+     "uci": "f1c4",
+     "san": "Bc4",
+     "movement": 3,
+     "side": "white",
+     "piece": "B",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+     "mate": false,
+     "stale": false,
+     "frame": 1853,
+     "captions": [
+      [
+       1858,
+       66.77508333333333,
+       "白象踏上这条斜线，远处就是黑王前方偏侧的兵。"
+      ],
+      [
+       2017,
+       71.7565,
+       "此时直接保护这个兵的是王。白方获得了压力，"
+      ],
+      [
+       2162,
+       74.72179166666666,
+       "却不是拿到一张免费吃兵券。"
+      ]
+     ],
+     "motion": 1860,
+     "land": 1885,
+     "endFrame": 2250
+    }
+   ],
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "frame": 0,
+   "end": 75.0
+  },
+  {
+   "title": "黑方选择出象",
+   "start": 75.0,
+   "branch": null,
+   "rows": [
+    {
+     "move": "Bc5",
+     "marks": [
+      "c5>f2"
+     ],
+     "label": "两面镜子",
+     "text": "黑方也选择把象放到活跃位置。从白方看是瞄着对方的薄弱点，可从黑方看也是同样一幅图。千万别只看一半。",
+     "before": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+     "id": "italian.2.1",
+     "parent": null,
+     "uci": "f8c5",
+     "san": "Bc5",
+     "movement": 3,
+     "side": "black",
+     "piece": "b",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "mate": false,
+     "stale": false,
+     "frame": 2250,
+     "captions": [
+      [
+       2262,
+       81.50708333333334,
+       "黑方也选择把象放到活跃位置。从白方看是瞄着对方的薄弱点，"
+      ],
+      [
+       2455,
+       86.550375,
+       "可从黑方看也是同样一幅图。千万别只看一半。"
+      ]
+     ],
+     "motion": 2257,
+     "land": 2282,
+     "endFrame": 2605
+    },
+    {
+     "move": "c3",
+     "marks": [
+      "c3",
+      "d4"
+     ],
+     "label": "在侧面建一个支点",
+     "text": "白方并没有去摸那颗看似可口的兵，而是先把旁边的小兵推进一步。它的目的，是为以后在中心挺兵提供支撑。",
+     "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "id": "italian.2.2",
+     "parent": "italian.2.1",
+     "uci": "c2c3",
+     "san": "c3",
+     "movement": 4,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 4",
+     "mate": false,
+     "stale": false,
+     "frame": 2605,
+     "captions": [
+      [
+       2610,
+       90.25241666666666,
+       "白方并没有去摸那颗看似可口的兵，"
+      ],
+      [
+       2717,
+       94.63941666666666,
+       "而是先把旁边的小兵推进一步。它的目的，"
+      ],
+      [
+       2849,
+       97.81079166666667,
+       "是为以后在中心挺兵提供支撑。"
+      ]
+     ],
+     "motion": 2612,
+     "land": 2637,
+     "endFrame": 2943
+    },
+    {
+     "move": "Nf6",
+     "marks": [
+      "f6>e4"
+     ],
+     "label": "黑马攻击白兵",
+     "text": "黑马发展时，顺手向中心施压。原本的计划需要再进行一次核查：立即打开放大冲突好，还是暂时把中心稳住？",
+     "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R b KQkq - 0 4",
+     "id": "italian.2.3",
+     "parent": "italian.2.2",
+     "uci": "g8f6",
+     "san": "Nf6",
+     "movement": 4,
+     "side": "black",
+     "piece": "n",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5",
+     "mate": false,
+     "stale": false,
+     "frame": 2943,
+     "captions": [
+      [
+       2948,
+       104.79970833333333,
+       "黑马发展时，顺手向中心施压。原本的计划需要再进行一次核查："
+      ],
+      [
+       3153,
+       109.50675,
+       "立即打开放大冲突好，还是暂时把中心稳住？"
+      ]
+     ],
+     "motion": 2950,
+     "land": 2975,
+     "endFrame": 3334
+    },
+    {
+     "move": "d3",
+     "marks": [
+      "d3>e4"
+     ],
+     "label": "安静的建设",
+     "text": "这条示范选择先保护中心，准备继续出子和易位。之后有没有机会挺另一个中心兵，要看双方的部署，不是听到口令就往前冲。",
+     "before": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq - 1 5",
+     "id": "italian.2.4",
+     "parent": "italian.2.3",
+     "uci": "d2d3",
+     "san": "d3",
+     "movement": 5,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQK2R b KQkq - 0 5",
+     "mate": false,
+     "stale": false,
+     "frame": 3334,
+     "captions": [
+      [
+       3339,
+       116.39229166666667,
+       "这条示范选择先保护中心，准备继续出子和易位。"
+      ],
+      [
+       3505,
+       121.55854166666666,
+       "之后有没有机会挺另一个中心兵，要看双方的部署，"
+      ],
+      [
+       3656,
+       124.31120833333333,
+       "不是听到口令就往前冲。"
+      ]
+     ],
+     "motion": 3341,
+     "land": 3366,
+     "endFrame": 3738
+    }
+   ],
+   "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+   "frame": 2250,
+   "end": 124.6
+  },
+  {
+   "title": "黑方选择出马",
+   "start": 124.6,
+   "branch": null,
+   "rows": [
+    {
+     "move": "Nf6",
+     "marks": [
+      "f6>e4"
+     ],
+     "label": "攻击发生在别处",
+     "text": "把黑方的选择改成出马，局面就是常说的双马防御。这只马直接威胁白方中心兵，故事不再只是两只象隔空瞄准。",
+     "before": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+     "id": "italian.3.1",
+     "parent": null,
+     "uci": "g8f6",
+     "san": "Nf6",
+     "movement": 3,
+     "side": "black",
+     "piece": "n",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "mate": false,
+     "stale": false,
+     "frame": 3738,
+     "captions": [
+      [
+       3750,
+       130.31329166666666,
+       "把黑方的选择改成出马，局面就是常说的双马防御。"
+      ],
+      [
+       3923,
+       136.63575,
+       "这只马直接威胁白方中心兵，故事不再只是两只象隔空瞄准。"
+      ]
+     ],
+     "motion": 3745,
+     "land": 3770,
+     "endFrame": 4108
+    },
+    {
+     "move": "d3",
+     "marks": [
+      "d3>e4"
+     ],
+     "label": "先守，再选择",
+     "text": "白方可以用兵稳固中心，留出稍后短易位的机会。这个办法没有华丽的将军，但很容易说清每一枚棋子在做什么。",
+     "before": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "id": "italian.3.2",
+     "parent": "italian.3.1",
+     "uci": "d2d3",
+     "san": "d3",
+     "movement": 4,
+     "side": "white",
+     "piece": "P",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+     "mate": false,
+     "stale": false,
+     "frame": 4108,
+     "captions": [
+      [
+       4113,
+       141.79783333333333,
+       "白方可以用兵稳固中心，留出稍后短易位的机会。"
+      ],
+      [
+       4267,
+       147.836625,
+       "这个办法没有华丽的将军，但很容易说清每一枚棋子在做什么。"
+      ]
+     ],
+     "motion": 4115,
+     "land": 4140,
+     "endFrame": 4444
+    },
+    {
+     "move": "Bc5",
+     "marks": [
+      "c5>f2"
+     ],
+     "label": "不同顺序也能接近",
+     "text": "黑方随后照样可以出象。开局名帮你认路，不是拦在路口的墙。同一类棋盘可能通过不同走法顺序到达。",
+     "before": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+     "id": "italian.3.3",
+     "parent": "italian.3.2",
+     "uci": "f8c5",
+     "san": "Bc5",
+     "movement": 4,
+     "side": "black",
+     "piece": "b",
+     "capture": false,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+     "mate": false,
+     "stale": false,
+     "frame": 4444,
+     "captions": [
+      [
+       4449,
+       154.62770833333335,
+       "黑方随后照样可以出象。开局名帮你认路，不是拦在路口的墙。"
+      ],
+      [
+       4652,
+       158.43229166666666,
+       "同一类棋盘可能通过不同走法顺序到达。"
+      ]
+     ],
+     "motion": 4451,
+     "land": 4476,
+     "endFrame": 4761
+    },
+    {
+     "move": "-",
+     "marks": [
+      "f7",
+      "e4"
+     ],
+     "label": "先后顺序的价值",
+     "text": "两条分支看起来很像，但在黑方先出马时，白方更早遇到了中心兵被瞄准的问题。能指出那个问题，比背出变化的名字实用。",
+     "before": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+     "id": "italian.3.4",
+     "parent": "italian.3.3",
+     "fen": "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+     "mate": false,
+     "stale": false,
+     "frame": 4761,
+     "captions": [
+      [
+       4766,
+       163.467625,
+       "两条分支看起来很像，但在黑方先出马时，"
+      ],
+      [
+       4914,
+       167.1414166666667,
+       "白方更早遇到了中心兵被瞄准的问题。"
+      ],
+      [
+       5028,
+       171.53558333333334,
+       "能指出那个问题，比背出变化的名字实用。"
+      ]
+     ],
+     "endFrame": 5155
+    }
+   ],
+   "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3",
+   "frame": 3738,
+   "end": 171.83333333333334
+  },
+  {
+   "title": "反例：为什么不能白拿",
+   "start": 171.83333333333334,
+   "branch": null,
+   "rows": [
+    {
+     "move": "-",
+     "marks": [
+      "c4>f7"
+     ],
+     "label": "交换题，先别揭晓",
+     "text": "现在如果白象不顾一切，直接吃黑王旁边的兵，会不会像样板课那样立刻赢棋？请先只回答：接下来是谁走？",
+     "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "id": "italian.4.1",
+     "parent": null,
+     "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "mate": false,
+     "stale": false,
+     "frame": 5155,
+     "captions": [
+      [
+       5167,
+       176.8742083333333,
+       "现在如果白象不顾一切，直接吃黑王旁边的兵，"
+      ],
+      [
+       5316,
+       183.39441666666664,
+       "会不会像样板课那样立刻赢棋？请先只回答：接下来是谁走？"
+      ]
+     ],
+     "endFrame": 5550
+    },
+    {
+     "move": "Bxf7+",
+     "marks": [
+      "f7"
+     ],
+     "label": "将军只是要求应对",
+     "text": "白象吃兵确实将军了。可对手可以检查逃走、挡住、吃掉进攻者。这里的象身边有没有足够的友军保护？",
+     "before": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+     "id": "italian.4.2",
+     "parent": "italian.4.1",
+     "uci": "c4f7",
+     "san": "Bxf7+",
+     "movement": 4,
+     "side": "white",
+     "piece": "B",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bqk1nr/pppp1Bpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+     "mate": false,
+     "stale": false,
+     "frame": 5550,
+     "captions": [
+      [
+       5555,
+       191.671875,
+       "白象吃兵确实将军了。可对手可以检查逃走、挡住、吃掉进攻者。"
+      ],
+      [
+       5764,
+       195.26854166666666,
+       "这里的象身边有没有足够的友军保护？"
+      ]
+     ],
+     "motion": 5557,
+     "land": 5582,
+     "endFrame": 5907
+    },
+    {
+     "move": "Kxf7",
+     "marks": [
+      "f7"
+     ],
+     "label": "黑王可以回吃",
+     "text": "黑王可以合法吃回这只象。白方破坏了对方易位的可能，但也交出了一整个象，不能说是无条件赚兵，更不能当成固定杀法。",
+     "before": "r1bqk1nr/pppp1Bpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 0 4",
+     "id": "italian.4.3",
+     "parent": "italian.4.2",
+     "uci": "e8f7",
+     "san": "Kxf7",
+     "movement": 4,
+     "side": "black",
+     "piece": "k",
+     "capture": true,
+     "castle": false,
+     "ep": false,
+     "fen": "r1bq2nr/pppp1kpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQ - 0 5",
+     "mate": false,
+     "stale": false,
+     "frame": 5907,
+     "captions": [
+      [
+       5912,
+       202.39124999999999,
+       "黑王可以合法吃回这只象。白方破坏了对方易位的可能，"
+      ],
+      [
+       6081,
+       206.8720833333333,
+       "但也交出了一整个象，不能说是无条件赚兵，"
+      ],
+      [
+       6216,
+       209.418375,
+       "更不能当成固定杀法。"
+      ]
+     ],
+     "motion": 5914,
+     "land": 5939,
+     "endFrame": 6291
+    },
+    {
+     "move": "-",
+     "marks": [
+      "c4",
+      "f7"
+     ],
+     "label": "压力和执行分开",
+     "text": "留着象就保留了对那条斜线的影响。真准备动手时，先找第二个攻击者，再查对面所有应对。没有充足理由，就回到发展和中心。",
+     "before": "r1bq2nr/pppp1kpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQ - 0 5",
+     "id": "italian.4.4",
+     "parent": "italian.4.3",
+     "fen": "r1bq2nr/pppp1kpp/2n5/2b1p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQ - 0 5",
+     "mate": false,
+     "stale": false,
+     "frame": 6291,
+     "captions": [
+      [
+       6296,
+       214.813875,
+       "留着象就保留了对那条斜线的影响。真准备动手时，"
+      ],
+      [
+       6454,
+       219.230125,
+       "先找第二个攻击者，再查对面所有应对。"
+      ],
+      [
+       6590,
+       223.26391666666666,
+       "没有充足理由，就回到发展和中心。"
+      ]
+     ],
+     "endFrame": 6732
+    }
+   ],
+   "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+   "frame": 5155,
+   "end": 224.4
+  }
+ ],
+ "exercise": {
+  "start": "e4 e5 Nf3 Nc6 Bc4 Nf6",
+  "question": "不牺牲棋子，用一个兵步保护 e4，并给后翼象腾出斜线。",
+  "answers": [
+   "d3"
+  ],
+  "feedback": "d3 的兵保护 e4，并腾空 d2。若另选战术路线，也要先算清对手的中心反击。",
+  "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+  "uci": [
+   "d2d3"
+  ]
+ },
+ "totalFrames": 6732,
+ "duration": 224.4
+}

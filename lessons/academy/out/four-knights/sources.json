@@ -1,0 +1,20 @@
+{
+ "checked": "2026-12-18",
+ "sources": [
+  {
+   "title": "FIDE Laws of Chess, in force since 1 January 2023",
+   "author": "FIDE",
+   "urlOrLocalPath": "https://handbook.fide.com/chapter/e012023",
+   "contribution": "Arts 3, 5 and 9: legal moves, game endings and the history required for automatic/claim-based draws. Rules restated, official text not copied."
+  },
+  {
+   "title": "chess-openings.tsv catalogue",
+   "author": "Lichess contributors",
+   "urlOrLocalPath": "https://github.com/lichess-org/chess-openings",
+   "contribution": "ECO names and opening move order; CC0 database, not a source for strategic judgements."
+  }
+ ],
+ "puzzle": null,
+ "originalWork": "讲解、问题、分镜、制作均为本项目原创。教学摆例没有实战背景；数据库习题不捏造棋手或比赛。",
+ "unresolved": "未经真实学员测评。静态局面有效不等于存在已复原的实际对局历史。"
+}

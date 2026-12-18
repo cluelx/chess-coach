@@ -1,0 +1,9 @@
+# Standalone video and transient production output never belong in web assets.
+/qa/
+/out/*.mp4
+/out/*.zip
+/out/*.partial
+/tools/__pycache__/
+/.venv/
+/node_modules/
+

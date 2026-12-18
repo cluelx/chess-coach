@@ -1,0 +1,66 @@
+{
+ "id": "backrank",
+ "num": "",
+ "title": "底线杀：为何有三枚兵还会透不过气？",
+ "sub": "对方吃了马",
+ "group": "战术",
+ "goal": "利用逃生格被己方兵占住的事实，并检查第一辆进攻车会不会被兑掉。",
+ "pre": "会辨认棋子和坐标",
+ "keywords": "底线杀 后排杀 back rank 底线杀：为何有三枚兵还会透不过气？",
+ "scenes": [
+  {
+   "title": "观察、走棋与比较",
+   "start": "r5k1/5ppp/pnpp1q2/7b/1PP5/3P1N1P/4QPP1/4R1K1 b - - 3 23",
+   "branch": null,
+   "rows": [
+    {
+     "move": "Bxf3",
+     "marks": [
+      "h5>f3"
+     ],
+     "label": "对方吃了马",
+     "text": "黑象吃 f3 马，却没有替 g8 王打开出路。沿底线看，阻挡援军的黑车还在。"
+    },
+    {
+     "move": "Qe8+",
+     "marks": [
+      "e2>e8"
+     ],
+     "label": "先诱走防守车",
+     "text": "白后到 e8 将军。白后有 e1 车作为后援，所以第一波并非无人接应。"
+    },
+    {
+     "move": "Rxe8",
+     "marks": [
+      "a8>e8"
+     ],
+     "label": "接受交换",
+     "text": "黑车横向回吃，没有同时清出逃生格。"
+    },
+    {
+     "move": "Rxe8#",
+     "marks": [
+      "e1>e8"
+     ],
+     "label": "第二波才是将死",
+     "text": "白车回吃将死。如果先前已经给黑王留出安全空格，就不能照搬这个组合。"
+    }
+   ]
+  }
+ ],
+ "exercise": {
+  "start": "2r3k1/3Q1ppp/pp6/8/5P2/1Pq5/2PR2PP/7K w - - 2 25",
+  "question": "白方走：让后先登上底线，引开防守车。",
+  "answers": [
+   "Qd8+"
+  ],
+  "feedback": "参考续着：Qd8+ Rxd8 Rxd8#。利用逃生格被己方兵占住的事实，并检查第一辆进攻车会不会被兑掉。"
+ },
+ "relatedPuzzle": {
+  "example": "0AYZ9",
+  "exercise": "01rfL",
+  "setup": "Rc8",
+  "source": "Lichess puzzles · CC0",
+  "rating": 959
+ }
+}

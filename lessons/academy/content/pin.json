@@ -1,0 +1,66 @@
+{
+ "id": "pin",
+ "num": "",
+ "title": "牵制：子能走，不等于走得起",
+ "sub": "先看到两枚黑子",
+ "group": "战术",
+ "goal": "区别绝对牵制与相对牵制，找出直线后的目标。",
+ "pre": "会辨认棋子和坐标",
+ "keywords": "钉住 牵制 pin 牵制：子能走，不等于走得起",
+ "scenes": [
+  {
+   "title": "观察、走棋与比较",
+   "start": "5k2/p4pp1/5n1p/1Pqp4/5b2/P7/1P2Q1PP/4B2K b - - 1 27",
+   "branch": null,
+   "rows": [
+    {
+     "move": "Qd6",
+     "marks": [
+      "c5>d6"
+     ],
+     "label": "先看到两枚黑子",
+     "text": "黑后来到 d6，和 f8 王落在同一条斜线上。找出白象应占哪格才能穿过黑后指向黑王。"
+    },
+    {
+     "move": "Bb4",
+     "marks": [
+      "e1>b4"
+     ],
+     "label": "把黑后钉在斜线上",
+     "text": "白象从 e1 到 b4，隔着 d6 的黑后瞄准王。黑后不能离开这条线让王受将。"
+    },
+    {
+     "move": "Qxb4",
+     "marks": [
+      "d6>b4"
+     ],
+     "label": "一种防守：拿象",
+     "text": "黑后吃象仍在原斜线上，暂时消掉进攻者，但落入白兵的攻击范围。"
+    },
+    {
+     "move": "axb4",
+     "marks": [
+      "a3>b4"
+     ],
+     "label": "再吃黑后",
+     "text": "白兵回吃，将牵制转成真实子力。答案不是「任何被牵制的子一概不能动」。"
+    }
+   ]
+  }
+ ],
+ "exercise": {
+  "start": "r3k2r/pp1bnppp/1q2p3/3pP3/1P6/1P3N2/4QPPP/RNB2K1R b kq - 0 12",
+  "question": "黑方走：把象放到能隔着白后指向白王的格子。",
+  "answers": [
+   "Bb5"
+  ],
+  "feedback": "参考续着：Bb5 Nc3 Bxe2+。区别绝对牵制与相对牵制，找出直线后的目标。"
+ },
+ "relatedPuzzle": {
+  "example": "03uD9",
+  "exercise": "07qkq",
+  "setup": "Qxe2",
+  "source": "Lichess puzzles · CC0",
+  "rating": 961
+ }
+}
