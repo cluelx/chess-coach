@@ -965,6 +965,34 @@
     app.append(page);
     const config = await api("/api/learning/settings");
     const settingsView=AcademySettings.mount(page,api,config.desktop);
+    const mdl=await api("/api/coach-v1/models");
+    const models=el("form","card learning-settings");
+    models.append(label("h2","","教练与辅助模型"),label("p","muted","两者共用已登录的 CodeBuddy。辅助模型只理解请求和生成标题，不联网搜索、不操作棋盘和资料。此设置不会安装未接入模型。"));
+    const inputs={};
+    for(const [name,title,options] of [
+      ["coach_model","主教练模型 ID"],["coach_effort","主教练思考档位",["low","medium","high","xhigh"]],
+      ["assistant_model","辅助模型 ID"],["assistant_effort","辅助模型思考档位",["low","medium","high","xhigh"]]
+    ]){
+      const wrapper=label("label","",title);const input=el(options?"select":"input");
+      if(options)options.forEach(v=>input.add(new Option(v==="low"?"low（最低）":v,v)));
+      else {input.required=true;input.maxLength=80;input.pattern="[A-Za-z0-9_.-]{1,80}";input.spellcheck=false;}
+      input.value=mdl[name];inputs[name]=input;wrapper.append(input);models.append(wrapper);
+    }
+    const option=label("label","","启用轻量意图识别和自动标题"), enabled=el("input");enabled.type="checkbox";enabled.checked=mdl.assistant_enabled;
+    option.prepend(enabled);models.append(option);
+    const modelStatus=label("p","muted","");modelStatus.setAttribute("role","status");
+    const modelSave=label("button","btn primary","保存教练模型");
+    models.append(modelSave,modelStatus);page.append(models);
+    models.onsubmit=async event=>{
+      event.preventDefault();modelSave.disabled=true;modelStatus.textContent="";
+      try{
+        const r=await fetch("/api/coach-v1/models",{method:"PUT",headers:{"content-type":"application/json"},
+          body:JSON.stringify({...Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,e.value.trim()])),assistant_enabled:enabled.checked})});
+        if(!r.ok)throw Error("未能保存，请检查模型 ID 或重试。");
+        modelStatus.textContent="已保存。新请求使用所选设置，辅助调用失败时仍继续回答。";
+      }catch(error){modelStatus.textContent=error.message;}
+      finally{modelSave.disabled=false;}
+    };
     const form = el("form", "card learning-settings");
     if (config.desktop) {
       // No API fields are constructed in a desktop webContents.

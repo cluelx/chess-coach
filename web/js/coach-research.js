@@ -24,22 +24,21 @@
     if(study&&/开局|体系|防御|变例|西西里/.test(question)&&scope!=='online'&&!/只.*(?:视频|网站)/.test(question))
       steps.push('查询标准开局库，列出主要变例与可点击棋谱');
     const bili=/B *站|哔哩哔哩|bilibili/i.test(question);
-    if(similar&&!/联网|上网|推荐|网上/.test(question))scope='local';
     if(!/不用.*资料|不需要.*资料|不要.*推荐|只分析|仅分析/.test(question)){
       if(scope!=='online')steps.push(bili?'查找已有 B 站教程':'检索本地教程与知识库，阅读相关正文');
       if(scope!=='local')steps.push(bili?'搜索 B 站视频，按标题、简介和章节筛选':'联网搜索相关视频和网页，优先 B 站，阅读可访问正文');
       steps.push('去重并按知识点排序，说明推荐理由、来源和缺口');
-    }else scope='local';
+    }
     if(course)steps.push('提出课程草案，等待确认，不写入正式课程');
     return {fields,steps,scope};
   }
 
   async function confirmPlan(question,scope){
-    // A concrete plan/tutorial can be drafted from the learner's local catalogue.
-    // Do not open a general research wizard or silently expand the requested scope.
-    const direct=/制定.{0,12}计划|制订.{0,12}计划|调整计划|计划.{0,8}为什么|创建分章节|创建.{0,8}教程|只改写成果|我想学伦敦体系/.test(question);
-    const localVideos=scope==='local'&&/找.{0,12}视频/.test(question)&&!/(上网|联网查|深入研究|系统性)/.test(question);
-    if((direct||localVideos)&&!/(深入研究|系统学习|联网搜|搜集资料)/.test(question))return {scope:'local',plan:''};
+    // Network permission and research planning are separate decisions.
+    const local=/仅(?:查|搜索|用)?本地|只(?:查|用|搜|搜索|看)?本地|不(?:要|用)?联网|不用网络|别联网|不要上网|local[- ]only|offline/i.test(question);
+    if(local)scope='local';
+    const extended=/深入研究|系统(?:性)?研究|全面研究|多来源对照|综合多份报告|研究报告|研究计划|专题(?:研究|报告)|先列(?:研究|执行)计划/.test(question);
+    if(!extended)return {scope,plan:''};
     const plan=preview(question,scope);
     if(!plan)return {scope,plan:''};
     const dialog=document.createElement('dialog');
@@ -61,16 +60,7 @@
     const editor=add('textarea',plan.steps.join('\n'));
     editor.setAttribute('aria-label','修改执行步骤');editor.maxLength=1600;editor.required=true;
     editor.rows=Math.max(4,plan.steps.length+2);
-    let web;
-    if(plan.scope==='mixed'){
-      const label=add('label','允许联网搜索和阅读网页');
-      web=add('input','',label);web.type='checkbox';web.checked=true;
-      const webStep=plan.steps.find(x=>x.startsWith('联网')||x.startsWith('搜索 B 站'));
-      web.onchange=()=>{
-        if(web.checked&&webStep&&!editor.value.includes(webStep))editor.value+='\n'+webStep;
-        if(!web.checked)editor.value=editor.value.split('\n').filter(x=>!x.startsWith('联网')&&!x.startsWith('搜索 B 站')).join('\n');
-      };
-    }else add('p',plan.scope==='local'?'仅本地，不联网':'仅在线资料');
+    add('p',scope==='local'?'资料范围：仅本地':'资料范围由聊天框中的联网选项决定，与本计划独立。');
     add('p','可直接修改步骤。下载、转化和正式课程需另外确认。');
     const actions=add('div','');actions.className='learning-actions';
     const cancel=add('button','取消',actions);cancel.type='button';cancel.className='btn';cancel.onclick=()=>dialog.close();
@@ -81,7 +71,7 @@
     const accepted=dialog.returnValue==='start';
     dialog.remove();
     if(!accepted)return null;
-    return {scope:web&&(!web.checked||!/(?:联网|互联网|网站|网页|B 站|B站|YouTube|上网)/i.test(editor.value))?'local':plan.scope,
+    return {scope,
       plan:[...fields.map(([title,select])=>title+'：'+select.value),editor.value.trim()].join('\n')};
   }
   global.CoachResearch={preview,confirmPlan};

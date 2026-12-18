@@ -139,6 +139,8 @@ from .coach_api import router as coach_v1_router
 from .coach_agent import router as coach_agent_router
 app.include_router(coach_v1_router)
 app.include_router(coach_agent_router)
+from .coach_aux import router as coach_models_router
+app.include_router(coach_models_router)
 from .coach_auth import router as coach_auth_router
 app.include_router(coach_auth_router)
 from .training_api import router as training_router

@@ -348,6 +348,19 @@
     }catch(e){status.textContent=e.message;}
   };
   libraryButton.onclick=()=>{menu.open=false;location.hash='#/favorites';};
+  function renderInterpretation(host,value,original,scopeValue) {
+    if(!host||!value?.rewritten)return;
+    host.querySelector(':scope > .coach-interpretation')?.remove();
+    const details=make('details',null,'coach-interpretation');
+    details.append(make('summary','教练如何理解这一问','coach-topic'),make('p',value.deliverable||'直接回答'),
+      make('p',value.rewritten));
+    if(scopeValue)details.append(make('p',scopeValue==='local'?'只使用本地资源':scopeValue==='online'?'只查在线资料':'本地与互联网','muted'));
+    const correct=make('button','纠正理解','btn sm');
+    correct.onclick=()=>{
+      input.value=(original||value.rewritten)+'\n补充或纠正：'; input.focus();autosize();
+    };
+    details.append(correct);host.append(details);
+  }
   function saveActions(message,ctx,host){
     const save=make('button','收藏回答','btn sm');
     const course=make('button','生成课程','btn sm');
@@ -371,6 +384,7 @@
       for(const x of summary.searches)panel.append(make('p',x.tool+' · '+x.query+(x.matched!=null?' · 返回 '+x.returned+' / 匹配 '+x.matched:'')+' · 新增 '+x.new));
       panel.append(make('p','网页返回内容 '+summary.web_returns+' 项，未保证全文覆盖。'));host.append(panel);
     }
+    renderInterpretation(host,ctx.interpretation,ctx.original_question,ctx.resource_scope);
     const items=ctx.resources||[];
     if(items.length)host.append(course);
     const feedback=make('div',null,'learning-actions');feedback.setAttribute('role','status');host.append(feedback);
@@ -717,6 +731,7 @@
       if(item.type==='answer'){streamFlush(answer,item.text);partial='';answerMsg.classList.remove('streaming');}
       if(cid!==conversationId)return;
       if(item.type==='diagnostic'){trace.textContent=(trace.textContent+JSON.stringify(item.event,null,2)+'\n').slice(-60000);const ev=item.event;
+        if(ev.type==='interpreting')status.textContent='正在理解你的问题…';
         if(ev.type==='planning')status.textContent='正在拆分研究主题…';
         if(ev.type==='study_plan')status.textContent='研究主题 · '+(ev.plan.topics||[]).join('、');
         if(ev.type==='research_checkpoint')status.textContent='已收集 '+ev.candidates+' 项 · '+ev.next_step;
@@ -731,6 +746,7 @@
           summary.textContent='工具活动 · '+steps.children.length+' 项';
         }
       }
+      if(item.type==='interpretation')renderInterpretation(answer.closest('.coach-body'),item.value,question,item.scope);
       if(item.type==='memory_saved')showNotice('已记住偏好 · '+item.text);
       if(item.type==='resource')card(item.resource);
       if(item.type==='ui'){try{expected=offerUI(item.command,expected,snapshot);}catch(e){status.textContent=e.message;}}
