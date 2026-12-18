@@ -60,6 +60,19 @@ def work(wid:str,version:int=0):
         return {'index':x,'doc':v}
 @router.post('/works')
 def create(x:Proposal):return propose(db.local_learner_id(),x)
+@router.post('/works/{wid}/{ver}/favorite')
+def favorite(wid:str,ver:int):
+    from . import learning_system as store
+    lid=db.local_learner_id()
+    response=work(wid,ver)
+    doc=response['doc']
+    if doc['kind']!='lesson':raise HTTPException(409,'这份成果不是课程')
+    r=store.resource(lid,'course',doc['title'],source_id=wid+':'+str(ver),content='已收藏原课程的固定版本。',
+      work_id=wid,work_version=ver,work_route='#/study-works?id='+wid+'&version='+str(ver),persist=False)
+    try:return store.get_resource(lid,r['id'])
+    except ValueError:return store.save_resource(lid,r)
+
+
 @router.post('/works/{wid}/{ver}/adopt')
 def adopt(wid:str,ver:int,body:Adopt):
     lid=db.local_learner_id()

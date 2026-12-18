@@ -130,6 +130,8 @@ if not paths.is_desktop():
     app.include_router(sdk_chat_router)  # Legacy video-only development workflow.
 from .academy_progress import router as academy_progress_router
 app.include_router(academy_progress_router)
+from .academy_assignments import router as academy_assignments_router
+app.include_router(academy_assignments_router)
 from .tutorial_routes import router as tutorial_router
 app.include_router(tutorial_router)
 db.init_db()

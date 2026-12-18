@@ -44,12 +44,15 @@
       }catch(e){note(status,e);}};actions.append(board);
     }
     if(r.kind==='puzzle'){const practice=el('a','开始练习','btn sm');practice.href='#/training?resource_id='+encodeURIComponent(r.id);actions.append(practice);}
-    const add=el('button','加入学习计划','btn sm');add.onclick=async()=>{try{
-      const goal=proposal?.goal||await Academy.ask('本次学习目标','学习并复述关键要点');if(!goal)return;
-      const reason=proposal?.reason||'用户主动选择此资源';
-      if(!confirm(`加入学习计划：${goal}\n理由：${reason}\n预计 ${proposal?.minutes||15} 分钟？`))return;
-      await api('/api/learning-v5/tasks',{resource_id:r.id,goal,reason,minutes:proposal?.minutes||15,confirmed:true});status.textContent='已加入学习计划。';
-    }catch(e){note(status,e);}};actions.append(add);
+    if(window.AcademyAssignments&&r.id){const holder=el('div');actions.append(holder);
+      AcademyAssignments.action(holder,{kind:'resource',ref:r.id});
+    }
+    if(r.kind==='video'&&!conversationId){
+      const star=el('button','收藏','btn sm');
+      star.onclick=async()=>{star.disabled=true;try{await CoachLibrary.mark(r.id,'favorite');status.textContent='已收藏，可在收藏与课程里查看。';}
+        catch(e){note(status,e)}finally{star.disabled=false}};
+      actions.append(star);
+    }
     const originalVideo=r.kind==='video'?r.url:r.kind==='tutorial'?r.source_url:null;
     if(originalVideo&&safeLink(originalVideo)){
       const convert=el('button','转换为本地棋谱','btn sm');

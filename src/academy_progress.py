@@ -2,6 +2,8 @@
 from fastapi import APIRouter,HTTPException
 from pydantic import BaseModel,Field
 from . import db
+from .academy import init
+from .academy_assignments import section_info,set_progress
 import re,time
 router=APIRouter(prefix='/api/academy-courses')
 class Position(BaseModel):
@@ -18,5 +20,8 @@ def put(lesson:str,body:Position):
     if not re.fullmatch('[a-z0-9][a-z0-9-]{0,47}',lesson):raise HTTPException(422,'课程编号无效')
     lid=db.local_learner_id()
     with db.db() as c:
-        ensure(c);c.execute('INSERT INTO academy_course_progress VALUES(?,?,?,?,?,?,?) ON CONFLICT(learner,lesson) DO UPDATE SET scene=excluded.scene,step=excluded.step,done=excluded.done,solved=excluded.solved,updated=excluded.updated',(lid,lesson,body.scene,body.step,int(body.done),int(body.solved),int(time.time()*1000)))
-    return {'ok':True}
+        init(c);ensure(c);c.execute('BEGIN IMMEDIATE')
+        if not section_info(c,lid,'field-guide:'+lesson):raise HTTPException(404,'课程不存在')
+        c.execute('INSERT INTO academy_course_progress VALUES(?,?,?,?,?,?,?) ON CONFLICT(learner,lesson) DO UPDATE SET scene=excluded.scene,step=excluded.step,done=MAX(done,excluded.done),solved=MAX(solved,excluded.solved),updated=excluded.updated',(lid,lesson,body.scene,body.step,int(body.done),int(body.solved),int(time.time()*1000)))
+        shared=set_progress(c,lid,'field-guide:'+lesson,body.step,body.done)
+    return {'ok':True,**shared}

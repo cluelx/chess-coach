@@ -12,7 +12,7 @@ def catalog(lid):
     rows=[]
     def add(key,kind,title,route,**extra):rows.append(dict(key=key,kind=kind,title=title,route=route,**extra))
     for i,title in [(0,'第一盘棋'),(8,'将军与应将'),(9,'将死'),(11,'王车易位'),(13,'兵升变'),(14,'短对局逐步回放')]:
-        add('course:'+str(i),'course',title,'#/first-game?section='+str(i))
+        add('course:'+str(i),'course',title,'#/first-game?section='+str(i),completion=['first-game:'+str(i)])
     for key,title in [('italian','意大利开局'),('london','伦敦体系'),('queens','后兵开局')]:add('opening:'+key,'opening',title,'#/repertoire?line='+key)
     add('play:start','play','从初始局面执白与入门电脑实战','#/play?side=white&difficulty=gentle')
     add('review:after','review','复盘刚保存的电脑对局','#/review',requires='saved-game')
@@ -97,7 +97,10 @@ def adopt(ref:str,body:Confirm):
         init(c);c.execute('BEGIN IMMEDIATE');idx=current(c,lid)
         if idx['active']==ref:return {'active':ref,'reused':True}
         if idx['draft']!=ref:raise HTTPException(409,'只可采用当前完整草稿')
-        idx.update(active=ref,draft=None);save(c,lid,'curriculum','index',idx);event(c,lid,'adopt:'+ref,'adopt',ref,{});return {'active':ref}
+        idx.update(active=ref,draft=None);save(c,lid,'curriculum','index',idx);event(c,lid,'adopt:'+ref,'adopt',ref,{})
+        from .academy_assignments import sync
+        for task in get(c,lid,'curriculum-version',ref,{}).get('tasks',[]):sync(c,lid,task)
+        return {'active':ref}
 def locate(lid,tid,ref):
     with db.db() as c:
         init(c);v=get(c,lid,'curriculum-version',ref,{})
@@ -107,6 +110,7 @@ def locate(lid,tid,ref):
 @router.get('/plans/{ref}/tasks/{tid}')
 def resolve(ref:str,tid:str):
     lid=db.local_learner_id();t=locate(lid,tid,ref);m=t['material'];versioned=next((r for r in catalog(lid) if r['key']==t['key']),None)
+    if m.get('completion'):versioned=m # exact version, including historical chapters and grouped lessons
     if not versioned and t['key'].startswith('resource:'):
         try:row=ls.get_resource(lid,t['key'][9:]);versioned=m if row else None
         except ValueError:pass
@@ -134,6 +138,15 @@ def outcome(ref:str,tid:str,body:Outcome):
         old=get(c,lid,'task-status',tid,{'value':'pending'})
         if old['value']==body.value:return old
         if old['value']=='completed':raise HTTPException(409,'已完成记录保留，可单独重练')
+        if body.value=='completed' and t['key'].startswith('course:'):
+            from .academy_assignments import section_info,set_progress
+            key='first-game:'+t['key'].split(':')[1]
+            if section_info(c,lid,key):
+                position=get(c,lid,'section-progress',key,{})
+                set_progress(c,lid,key,position.get('step',0),True)
+                return get(c,lid,'task-status',tid)
+        if body.value=='completed' and t['material'].get('completion'):
+            raise HTTPException(409,'请打开固定版本的课程并在章节中标记学完。')
         if body.value=='completed' and t['material']['kind'] in ('puzzle','personal'):
             row=c.execute("SELECT puzzle_key,status,correct,errors,hints FROM training_session WHERE learner_id=? AND id=?",(lid,body.receipt)).fetchone()
             if not row or row['puzzle_key']!=t['material']['puzzle_key'] or row['status']!='completed':raise HTTPException(409,'须实际做完此题，只看解答不计完成')

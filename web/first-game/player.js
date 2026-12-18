@@ -129,6 +129,14 @@
       section=s;step=p;
       if(global.AcademyExperience){pendingSave=pendingSave.catch(()=>{}).then(()=>global.AcademyExperience.save('position','first-game',{section:s,step:p})).catch(e=>{if(target.isConnected)global.AcademyExperience.err(target,e)});}
       if(redraw)prepare(ch);
+      if(global.AcademyAssignments){
+        if(!target.querySelector('.academy-shared-progress')||redraw){
+          target.querySelector('.academy-shared-progress')?.remove();target.querySelector('.academy-assignment')?.remove();
+          global.AcademyAssignments.action(target,{kind:'first-game',ref:'intro',chapters:['first-game:'+s]},{name:'将本节加入学习计划'});
+          global.AcademyAssignments.progress(target,'first-game:'+s,{getStep:()=>step});
+        }
+        if(p>0)global.AcademyAssignments.position('first-game:'+s,p).catch(()=>{});
+      }
       target.dataset.section=String(s);target.dataset.ply=String(p);
       target.dataset.fen=state.fen;
       // All replay operations use the project's original Board. No remote service or video is needed.
@@ -177,7 +185,8 @@
       }
       if(slot.parentNode!==host)return;
       const resume=global.AcademyExperience?await global.AcademyExperience.read('position','first-game').catch(()=>null):null;
-      const raw=new URLSearchParams(location.hash.split('?')[1]||'').get('section');const initial=raw!==null&&/^[0-9]{1,2}$/.test(raw)?{section:Number(raw),step:0}:resume;
+      const raw=new URLSearchParams(location.hash.split('?')[1]||'').get('section');const saved=raw!==null&&/^[0-9]{1,2}$/.test(raw)?await global.AcademyAssignments?.read('first-game:'+Number(raw)).catch(()=>null):null;
+      const initial=raw!==null&&/^[0-9]{1,2}$/.test(raw)?{section:Number(raw),step:saved?.progress?.step||0}:resume;
       if(slot.isConnected){build(slot,data,options.pieces,initial);global.AcademyStudyBoard?.tools(slot,()=>slot.dataset.fen,()=>slot.querySelector('h1')?.textContent||'入门课');if(global.AcademyPlans?.taskContext())slot.append(global.AcademyPlans.back());}
     } catch (err) {
       if(slot.parentNode!==host)return;

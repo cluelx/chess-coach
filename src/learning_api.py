@@ -158,7 +158,7 @@ def library(limit:int=100,offset:int=0):
 
 class SaveResearch(BaseModel):
     message_id:str=Field(min_length=1,max_length=64)
-    title:str=Field(min_length=1,max_length=200)
+    title:str|None=Field(default=None,max_length=200)
     course:bool=False
     confirmed:bool=False
     ordered_ids:list[str]=Field(default_factory=list)
@@ -168,13 +168,13 @@ class SaveResearch(BaseModel):
 @router.post('/library')
 def save_research(body:SaveResearch):
     lid=db.local_learner_id()
-    title=body.title.strip()
-    if not title:
+    title=body.title.strip() if body.title is not None else None
+    if body.title is not None and not title:
         raise HTTPException(400,"请输入标题")
     row=db.one("""SELECT m.content,m.context FROM coach_message m JOIN coach_conversation c
         ON c.id=m.conversation_id WHERE c.learner_id=? AND m.id=? AND m.role='assistant'""",(lid,body.message_id))
     if not row:raise HTTPException(404,'找不到这份教练回答')
-    items=json.loads(row['context']).get('resources',[])
+    context=json.loads(row['context']);items=[r for r in context.get('resources',[]) if r.get('tier')!='candidate']
     if body.course:
         if not body.confirmed:raise HTTPException(409,'请确认学习顺序')
         by_id={r['id']:r for r in items}
@@ -188,8 +188,21 @@ def save_research(body:SaveResearch):
         items=[dict(by_id[rid],lesson=order[rid]) for rid in sorted(order,key=order.get)]
         for r in items:call(store.get_resource,r['id'])
     kind='course' if body.course else 'research'
-    saved=store.resource(lid,kind,title,source_id=body.message_id,content=row['content'],materials=items)
+    item=store.resource(lid,kind,title or context.get('auto_title') or row['content'].splitlines()[0][:55],source_id=body.message_id,content=row['content'],materials=items,persist=False)
+    old=db.one('SELECT id FROM learning_resource WHERE id=? AND learner_id=?',(item['id'],lid))
+    saved=store.get_resource(lid,item['id']) if old and body.title is None else store.save_resource(lid,item)
     return {'id':saved['id'],'count':len(items)}
+
+
+class LibraryTitle(BaseModel):
+    title:str=Field(min_length=1,max_length=160)
+
+
+@router.patch('/library/{rid}')
+def rename_library(rid:str,body:LibraryTitle):
+    r=call(store.get_resource,rid)
+    if r['kind'] not in ('research','course') or not body.title.strip():raise HTTPException(422,'仅可为已收藏的回答和课程设置非空标题')
+    return store.save_resource(db.local_learner_id(),{**r,'title':body.title.strip()})
 
 
 class VideoIn(BaseModel):

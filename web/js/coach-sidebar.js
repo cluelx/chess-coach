@@ -362,8 +362,8 @@
     details.append(correct);host.append(details);
   }
   function saveActions(message,ctx,host){
-    const save=make('button','收藏回答','btn sm');
-    const course=make('button','生成课程','btn sm');
+    const save=make('button','收藏回答','btn primary');
+    const course=make('button','生成课程','btn primary');
     host.append(save);
     if(ctx.position_note)host.append(make('p','棋局库核对 · '+ctx.position_note,'coach-topic'));
     const summary=ctx.research_summary;
@@ -388,12 +388,15 @@
     }
     renderInterpretation(host,ctx.interpretation,ctx.original_question,ctx.resource_scope);
     const items=(ctx.resources||[]).filter(r=>r.tier!=='candidate');
-    if(items.length&&(!ctx.interpretation||['lesson','research'].includes(ctx.interpretation.intent)))host.append(course);
+    if(items.length){
+      if(!ctx.interpretation||['lesson','research'].includes(ctx.interpretation.intent))host.append(course);
+      const edit=make('button','编辑课程安排','btn sm');edit.onclick=()=>store(true,true);host.append(edit);
+    }
     const feedback=make('div',null,'learning-actions');feedback.setAttribute('role','status');host.append(feedback);
-    async function store(courseMode){
+    async function store(courseMode,edit=false){
       save.disabled=course.disabled=true;
       try{
-        const result=await window.CoachLibrary.saveAnswer(message,items,courseMode);
+        const result=await window.CoachLibrary.saveAnswer(message,items,courseMode,{edit});
         if(!result)return;
         const open=make('a',courseMode?'打开已保存课程':'查看收藏回答','btn sm');
         open.href=window.CoachLibrary.url(result.id);
@@ -695,8 +698,36 @@
     (lastBody||log).append(b);return expected;
   }
   function applyUI(cmd,expected){
-    if(cmd.action==='propose_work'){if(/^[a-f0-9]{32}$/.test(cmd.ref)){const a=make('a','打开教练成果 · '+cmd.title,'btn primary');a.href='#/study-works?id='+cmd.ref;log.append(a)}return expected;}
-    if(cmd.action==='propose_curriculum'){const entry=make('a','打开计划草稿 · '+cmd.title,'btn primary');if(/^[a-f0-9]{32}$/.test(cmd.ref)){entry.href='#/study-plan?version='+cmd.ref;log.append(entry)}return expected;}
+    if(cmd.action==='propose_work'){
+      if(/^[a-f0-9]{32}$/.test(cmd.ref)){
+        const h=make('section',null,'card coach-artifact'),a=make('a','打开教练成果 · '+cmd.title,'btn primary');
+        a.href='#/study-works?id='+cmd.ref+(cmd.version?'&version='+cmd.version:'');h.append(a);
+        if(cmd.kind==='lesson'){
+          const fav=make('button','收藏课程','btn primary');fav.onclick=async()=>{try{
+            const saved=await api('/api/academy/works/'+cmd.ref+'/'+cmd.version+'/favorite',{});fav.replaceWith(make('a','查看收藏课程','btn sm'));
+            h.querySelector('a:last-of-type').href=CoachLibrary.url(saved.id);CoachLibrary.notifyChange(saved.id,'course');
+          }catch(e){status.textContent=e.message}};h.append(fav);
+          AcademyAssignments.action(h,{kind:'work',ref:cmd.ref,version:cmd.version});
+        }
+        (lastBody||log).append(h);
+      }return expected;}
+    if(cmd.action==='propose_curriculum'){
+      if(/^[a-f0-9]{32}$/.test(cmd.ref)){
+        const h=make('section',null,'card coach-artifact'),entry=make('a','查看计划草稿 · '+cmd.title,'btn sm');
+        entry.href='#/study-plan?version='+cmd.ref;
+        const note=make('p',null,'muted');note.setAttribute('role','status');
+        const adopt=make('button','采用整份学习计划','btn primary');
+        adopt.onclick=async()=>{
+          adopt.disabled=true;
+          try{
+            const old=await api('/api/academy/plans');
+            if(old.active&&old.active.id!==cmd.ref&&!await CoachLibrary.confirm('替换正在执行的学习计划？','旧版和历史进度会保留。','采用新版'))return;
+            await api('/api/academy/plans/'+cmd.ref+'/adopt',{confirmed:true});note.textContent='已采用，可从首页进入具体任务。';entry.textContent='查看已采用的学习计划';
+          }catch(e){note.textContent=e.message;}
+          finally{adopt.disabled=false;}
+        };
+        h.append(adopt,entry,note);(lastBody||log).append(h);
+      }return expected;}
     if(cmd.action==='propose_plan_update'){log.append(window.TrainingPage.proposalCard(cmd.proposal,()=>status.textContent='已确认训练计划。'));return expected;}
     if(cmd.action==='propose_resource_task'){log.append(resourceCard(cmd.proposal.resource,{conversationId:()=>conversationId,proposal:cmd.proposal}));return expected;}
     if(cmd.action==='propose_video_task'){card(cmd.resource);return expected;}

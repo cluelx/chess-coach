@@ -13,6 +13,16 @@ import codebuddy_agent_sdk as sdk
 
 async def fake_query(**kwargs):
     prompt=json.loads(kwargs['prompt']);options=kwargs['options']
+    if 'personal-coach' not in options.mcp_servers:
+        from src import coach_aux
+        message=prompt.get('original') or prompt.get('content','样本课程')
+        if 'original' in prompt:
+            result=coach_aux.rule(message,prompt.get('page',{})).model_dump()
+            result['title']='浏览器验收样本'
+        else:result={'title':'浏览器验收样本'}
+        yield sdk.AssistantMessage(content=[],model='deepseek-v4.1-flash')
+        yield sdk.ResultMessage('success',2,1,False,1,'fixture',structured_output=result)
+        return
     tools=options.mcp_servers['personal-coach']['server'].tools
     if '慢速' in prompt['message']:await asyncio.sleep(3)
     await tools['get_user_profile'].handler({})

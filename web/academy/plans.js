@@ -10,7 +10,7 @@ const taskAction=(ctx,value,receipt='')=>api('/plans/'+ctx.id+'/tasks/'+ctx.tid,
 async function openTask(v,t,note){
  const m=await api('/plans/'+v.id+'/tasks/'+t.id);if(!m.ready){note.textContent=m.reason;return}
  resumeTask(v.id,t.id);const url=m.route;
- if(url.startsWith('#/')){location.hash=url;return}const u=new URL(url);if(!['https:','http:'].includes(u.protocol))throw Error('链接不可安全打开');
+ if(url.startsWith('#/')){location.hash=url;return}if(/^\/tutorial\/[a-f0-9]{24}(?:[?#].*)?$/.test(url)){location.assign(url);return}const u=new URL(url);if(!['https:','http:'].includes(u.protocol))throw Error('链接不可安全打开');
  note.replaceChildren(n('span','网络可达性需实际打开确认，进度不会自动增加。'),Object.assign(link('打开原始链接',u.href),{target:'_blank',rel:'noopener noreferrer'}));
 }
 async function home(host){const d=await api('/plans');if(!host.isConnected||!d.active)return;const v=d.active,day=Math.max(1,Math.floor((Date.parse(d.today)-Date.parse(v.start))/86400000)+1),today=v.tasks.filter(t=>t.day===day),pending=v.tasks.slice().sort(order).filter(t=>statusOf(d,t)==='pending'),t=pending.find(t=>t.day===day)||pending[0];const note=n('p',v.title+' · '+v.tasks.filter(t=>statusOf(d,t)==='completed').length+'/'+v.tasks.length+' 已完成');host.append(note,n('p','第 '+day+' 天 · '+today.reduce((a,t)=>a+t.minutes,0)+' 分钟'+(today.length?'':' · 今天没有已安排任务')));for(const task of today)host.append(n('div',task.goal+' · '+states[statusOf(d,task)]+' · '+task.minutes+' 分钟'));if(t)host.append(button('继续：'+t.goal+' · '+t.minutes+' 分钟',()=>openTask(v,t,note)));}
@@ -23,15 +23,15 @@ async function render(root){
  host.append(n('h2',v.title),n('p','版本 '+v.revision+' · '+(current?'执行中':draft?'待确认草稿':'历史只读')+' · '+v.tasks.length+' 项任务'));
  const note=n('p');note.setAttribute('role','status');host.append(note);
  if(draft){const old=new Map((d.active?.tasks||[]).map(t=>[t.id,t]));const unchanged=v.tasks.filter(t=>JSON.stringify(t)===JSON.stringify(old.get(t.id))).length;
-  host.append(n('p','采用前核对：保留 '+unchanged+' 项，新建或调整 '+(v.tasks.length-unchanged)+' 项；旧版留存。'),button('确认采用整份计划',async b=>{b.disabled=true;await api('/plans/'+v.id+'/adopt',{confirmed:true});await render(root)}));}
+  host.append(n('p','采用前核对：保留 '+unchanged+' 项，新建或调整 '+(v.tasks.length-unchanged)+' 项；旧版留存。'),button('确认采用整份计划',async b=>{if(d.active && !await CoachLibrary.confirm('替换正在执行的学习计划？','已有版本和学习进度仍可回看。','采用并保留旧版'))return;b.disabled=true;await api('/plans/'+v.id+'/adopt',{confirmed:true});await render(root)}));}
  const filters=n('select');filters.setAttribute('aria-label','任务状态筛选');for(const [k,l] of [['all','全部任务'],...Object.entries(states)])filters.add(new Option(l,k));host.append(filters);
  const rows=n('div');host.append(rows);function draw(){rows.replaceChildren();let day=null,stage=null;for(const t of v.tasks.slice().sort(order)){
   const state=statusOf(d,t);if(filters.value!=='all'&&filters.value!==state)continue;
   if(t.stage&&stage!==t.stage){stage=t.stage;rows.append(n('h2',stage))}if(t.day!==day){day=t.day;rows.append(n('h3','第 '+day+' 天'+(day===elapsed?' · 今天':day<elapsed?' · 可回顾或补学':'')))}
-  const s=n('section',null,'card');s.append(n('h4',t.goal),n('p',(kind[t.material.kind]||t.material.kind)+' · '+t.material.title+' · '+t.minutes+' 分钟 · '+states[state]));const info=n('p',t.material.network||'');s.append(info);
+  const s=n('section',null,'card');s.append(n('h4',t.goal),n('p',(kind[t.material.kind]||t.material.kind)+' · '+t.material.title+' · '+t.minutes+' 分钟 · '+states[state]));const when=d.statuses[t.id]?.when; const info=n('p',when?'实际完成：'+new Date(when*1000).toLocaleString('zh-CN'):t.material.network||'');s.append(info);
   s.append(button(state==='completed'?'回看材料':'打开具体材料',()=>openTask(v,t,info)));
   if(current&&state!=='completed'){
-   if(!['puzzle','personal','play'].includes(t.material.kind))s.append(button('确认学完',async()=>{const x=await api('/plans/'+v.id+'/tasks/'+t.id);if(!x.ready){info.textContent=x.reason;return}await taskAction({id:v.id,tid:t.id},'completed');await render(root)}));
+   if(!['puzzle','personal','play'].includes(t.material.kind)&&(!t.material.completion?.length||t.key.startsWith('course:')))s.append(button('确认学完',async()=>{const x=await api('/plans/'+v.id+'/tasks/'+t.id);if(!x.ready){info.textContent=x.reason;return}await taskAction({id:v.id,tid:t.id},'completed');await render(root)}));
    s.append(button(state==='skipped'?'恢复待学':'跳过此项',async()=>{await taskAction({id:v.id,tid:t.id},state==='skipped'?'pending':'skipped');await render(root)}));}
   rows.append(s);
  }}filters.onchange=draw;draw();

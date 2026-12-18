@@ -143,7 +143,7 @@
     [/^#\/agent$/, () => window.CoachChat.mount(app)],
     [/^#\/learning-plan$/, () => window.LearningSystem.renderTasks(app)],
     [/^#\/settings$/, viewLearningSettings],
-    [/^#\/favorites(?:\/([a-f0-9]{32}))?$/, viewFavorites],
+    [/^#\/favorites(?:\/([a-f0-9]{32}))?(?:\?.*)?$/, viewFavorites],
     [/^#\/material\/([\w-]+)$/, viewMaterial],
     [/^#\/coach(?:\?.*)?$/, () => { sessionStorage.setItem("coach-merged-notice", "1"); location.hash = "#/agent"; }],
     [/^#\/library(?:\?.*)?$/, viewLibrary],
@@ -156,6 +156,7 @@
     [/^#\/diagnostics$/,()=>AcademyExperience.diagnostics(app)],
     [/^#\/study-plan(?:\?.*)?$/,()=>AcademyPlans.render(app)],
     [/^#\/growth$/,()=>AcademyPlans.growth(app)],
+    [/^#\/background-tasks$/,()=>AcademyExperience.jobs(app)],
     [/^#\/study-works(?:\?.*)?$/,()=>AcademyWorks.render(app)],
     [/^#\/play(?:\?.*)?$/,()=>AcademyPlay.render(app)],
     [/^#\/repertoire(?:\?.*)?$/,()=>AcademyPlay.library(app)],
@@ -974,7 +975,7 @@
       ["coach_model","主教练模型 ID"],["coach_effort","主教练思考档位",["low","medium","high","xhigh"]],
       ["assistant_model","辅助模型 ID"],["assistant_effort","辅助模型思考档位",["low","medium","high","xhigh"]]
     ]){
-      const wrapper=label("label","",title);const input=el(options?"select":"input");
+      const wrapper=label("label","",title);const input=el(options?"select":"input");input.setAttribute("aria-label",title);
       if(options)options.forEach(v=>input.add(new Option(v==="low"?"low（最低）":v,v)));
       else {input.required=true;input.maxLength=80;input.pattern="[A-Za-z0-9_.-]{1,80}";input.spellcheck=false;}
       input.value=mdl[name];inputs[name]=input;wrapper.append(input);models.append(wrapper);

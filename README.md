@@ -1,6 +1,6 @@
 # Chess Coach · 私人棋院
 
-一个本地跑的国际象棋教程与复盘网站。前后端 + 本地引擎；默认离线，可配置 AI 教练。
+一个本地跑的国际象棋教程与复盘网站。本地引擎、棋谱和课程可离线使用。AI 教练通过已登录的 CodeBuddy 请求模型，资料可选仅本地。
 
 - 三档水平（入门 / 进阶 / 高级），每档六到七节课，题目难度跟着档位走
 - 课程讲解原创撰写；**演示局面全部来自题库真实题目**（逐题标注题号，可点回 Lichess 核对），
@@ -21,7 +21,7 @@ pwsh -NoProfile -File scripts/build-windows.ps1
 
 成品 ZIP 和 SHA-256 位于 `desktop/dist/`。完整解压后打开 `Chess Coach.exe`。FFmpeg、Stockfish、视频识谱、Whisper 转写、FENShot 和干净的题库种子随包交付。AI 教练由测试者在设置中获取 CodeBuddy 并登录。桌面构建与测试数据说明见 [desktop/README.md](desktop/README.md)。
 
-[私人棋院界面规范](docs/ui-redesign/DESIGN_SYSTEM.md) · [源码和便携版回归说明](tests/ui-redesign/README.md)
+[教练、课程与计划迭代](docs/agent-learning-iteration/STATUS.md) · [私人棋院界面规范](docs/ui-redesign/DESIGN_SYSTEM.md) · [源码和便携版回归说明](tests/ui-redesign/README.md)
 
 ## 跑起来
 
@@ -51,7 +51,7 @@ Agent 检索为空会调整策略并继续；混合模式满足条件时补充�
 .\sdk-demo\.venv\Scripts\python.exe run.py
 ```
 
-首次加载新增数据库表前会用 SQLite backup API 生成 `data/chess_coach.db.before-coach-v1.bak`。新教练只开放固定的只读工具和受控棋盘操作；批量历史分析和记忆编辑由用户在页面确认。模型固定 `deepseek-v4.1-flash`，需有效 CodeBuddy 登录。2026-12-10 已通过真实模型工具调用、推荐 PV 定位、多轮训练草案与执行中取消验收；此前的 401 阻塞已解除。见 [真实模型验收记录](docs/coach_live_validation.md)。
+首次加载新增数据库表前会用 SQLite backup API 生成 `data/chess_coach.db.before-coach-v1.bak`。新教练只开放固定的只读工具和受控棋盘操作；批量历史分析和记忆编辑由用户在页面确认。主教练和辅助模型默认均为 deepseek-v4.1-flash，可在设置分别配置已接入的模型。普通资料查询默认允许联网，选择“只使用本地资源”后不启动网页工具；该选项不影响 CodeBuddy 模型本身的联网认证。2026-12-10 已通过真实模型工具调用、推荐 PV 定位、多轮训练草案与执行中取消验收；此前的 401 阻塞已解除。见 [真实模型验收记录](docs/coach_live_validation.md)。
 
 接口、文件清单、测试结果及限制见 [三阶段实施与验收记录](docs/coach_integration_implementation.md)。旧数据被截断的 PV 无法凭迁移恢复；战略和决策习惯没有足够证据时显示未知，画像置信度是启发式。
 

@@ -10,7 +10,7 @@ async function init(){if(!items){items=offline?window.FIELD_GUIDE_DATA:await(awa
 function save(host,d,delta){
  const s={...state(d),...delta,updated:Date.now()};progress[d.id]=s; // -1 is chapter starting position; encode offset on server.
  const payload={scene:s.scene,step:s.step+1,done:s.done,solved:s.solved};
- chain=chain.catch(()=>{}).then(async()=>{if(offline)localStorage.setItem(prefix,JSON.stringify(progress));else await request('/'+encodeURIComponent(d.id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}).then(()=>announce(host,'已保存到本机')).catch(()=>announce(host,'未能保存进度。可继续学习；请检查本地服务后重试。'));
+ chain=chain.catch(()=>{}).then(async()=>{if(offline)localStorage.setItem(prefix,JSON.stringify(progress));else return await request('/'+encodeURIComponent(d.id),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})}).then(r=>announce(host,r?.updated_plan_tasks?'已保存并同步 '+r.updated_plan_tasks+' 项计划任务':'已保存到本机')).catch(()=>announce(host,'未能保存进度。可继续学习；请检查本地服务后重试。'));
 }
 function select(label,list,val,fn){let l=E('label','guide-filter',label),s=E('select');s.setAttribute('aria-label',label);for(const v of list){let o=E('option','',v);s.append(o)}s.value=val;s.onchange=()=>fn(s.value);l.append(s);return l}
 function box(tag='section'){return E(tag,'guide-panel')}
@@ -36,7 +36,7 @@ function detail(host,d){
  function setScene(i,k=-1,persist=true){if(i!==si&&returnTo===null)returnTo={si,idx};si=i;idx=k;mode='study';solvedNow=false;if(persist)save(host,d,{scene:si,step:idx});paint()}
  function move(k){idx=k;mode='study';save(host,d,{scene:si,step:idx});paint()}
  function marks(r){return r?.marks||[]}
- function finish(){save(host,d,{done:!state(d).done});paint()}
+ function finish(){if(!state(d).done){save(host,d,{done:true});paint()}else setScene(0,-1);}
  function answer(mv,a,b){if(mode!=='quiz')return;
   if(d.exercise.uci.includes(a+b+(mv.promotion||''))){solvedNow=true;board.setInteractive(false);board.setLastMove(a,b);save(host,d,{solved:true});feedback('正确。'+d.exercise.feedback)}
   else {board.setFen(d.exercise.fen);feedback('这步合法，但没有满足本题的目标。换一步，或展开提示。')}}
@@ -53,7 +53,7 @@ function detail(host,d){
  lesson.append(E('small','','棋谱手记 · '+(idx<0?'起始位置':'局面 '+(idx+1))),E('h2','',r?.label||sc.title),E('p','guide-body',r?.text||'先看看轮谁走，再往下一步。'+(d.num==='01'?' 每章都是独立摆例。':'')));
  const list=E('div','guide-plies');sc.rows.forEach((v,i)=>{const b=btn(v.san?(v.movement+(v.side==='white'?'.':'…')+' '+v.san):'观察',()=>move(i),'guide-ply');b.dataset.ply=i;b.setAttribute('aria-current',String(i===idx));list.append(b)});lesson.append(list);
  const ctr=E('div','guide-actions'),prev=btn('← 上一步',()=>move(idx-1)),next=btn('下一步 →',()=>move(idx+1));prev.disabled=idx<0;next.disabled=idx>=sc.rows.length-1;ctr.append(prev,next,btn('本课重置',reset));if(si!==0||returnTo){ctr.append(btn('返回主线',()=>{let x=returnTo||{si:0,idx:-1};returnTo=null;setScene(x.si,x.idx);returnTo=null}))}lesson.append(ctr);
- lesson.append(btn('在棋盘上练一手',startQuiz),btn(state(d).done?'撤销完成标记':'标记本课已完成',finish));if(d.next)lesson.append(link('下一课：'+items.find(x=>x.id===d.next).title,base+'/'+d.next,'guide-back'));if(d.relatedPuzzle)lesson.append(E('small','','配套题库：Lichess '+d.relatedPuzzle.exercise+' · 变换局面练习已内置。'));
+ lesson.append(btn('在棋盘上练一手',startQuiz),btn(state(d).done?'重新学习（保留完成记录）':'标记本课已完成',finish));if(!offline&&window.AcademyAssignments){AcademyAssignments.action(lesson,{kind:'field-guide',ref:d.id});AcademyAssignments.read('field-guide:'+d.id).then(x=>{if(lesson.isConnected&&x.plan)lesson.append(link('返回对应学习计划',x.plan.route));}).catch(()=>{});}if(d.next)lesson.append(link('下一课：'+items.find(x=>x.id===d.next).title,base+'/'+d.next,'guide-back'));if(d.relatedPuzzle)lesson.append(E('small','','配套题库：Lichess '+d.relatedPuzzle.exercise+' · 变换局面练习已内置。'));
  }
  paint();
 }

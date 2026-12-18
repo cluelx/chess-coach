@@ -20,7 +20,18 @@ async function after(root,route){
 }
 function ask(text){window.CoachChat?.draft(text);}
 async function desk(host){
- const welcome=n('section',null,'desk-progress academy-deck');welcome.append(n('h2','继续学习'),n('p','读一节、练一题，或告诉教练你今天想学什么。'));const buttons=n('nav');buttons.append(link('国际象棋入门','#/first-game'),link('私人教练','#/agent'),link('学习计划','#/study-plan'));buttons.children[1].classList.add('primary');const more=n('details',null,'desk-more');more.append(n('summary','其他学习入口'));const others=n('nav');others.append(link('自选诊断','#/diagnostics'),link('电脑对局','#/play'),link('个人开局库','#/repertoire'),link('成长记录','#/growth'),link('教练成果','#/study-works'));more.append(others);welcome.append(buttons,more);host.prepend(welcome);
+ const welcome=n('section',null,'desk-progress academy-deck');
+ welcome.append(n('h2','今天学什么'),n('p','有计划就直接打开今天的具体任务；没有计划也可以从课程或练习开始。'));
+ const buttons=n('nav');buttons.append(link('国际象棋入门','#/first-game'),link('私人教练','#/agent'),link('学习计划','#/study-plan'));
+ buttons.children[1].classList.add('primary');
+ const more=n('details',null,'desk-more');more.append(n('summary','其他学习入口'));
+ for(const [name,items] of [
+  ['自选诊断',[['棋力 / 棋风 / 开局','#/diagnostics'],['错题和训练记录','#/training']]],
+  ['棋盘与实战',[['电脑对局','#/play'],['个人开局库','#/repertoire'],['复盘','#/review']]],
+  ['学习资料',[['本地课程中心','#/academy-courses'],['收藏与课程','#/favorites'],['视频工作台','#/video']]],
+  ['进度与成果',[['成长记录','#/growth'],['教练成果','#/study-works'],['后台任务','#/background-tasks']]]
+ ]){const group=n('section');group.append(n('h3',name));const nav=n('nav');for(const [text,href] of items)nav.append(link(text,href));group.append(nav);more.append(group);}
+ welcome.append(buttons,more);host.prepend(welcome);
  const x=await read('position','first-game');if(x?.section!=null&&welcome.isConnected)buttons.firstChild.textContent='继续入门课 · 第 '+(x.section+1)+' 节';
  window.AcademyPlans?.home(welcome);
 }
@@ -49,5 +60,21 @@ async function diagnostics(root){
  }
  for(const [id,name] of [['strength','棋力小测'],['style','棋风偏好'],['openings','开局建议']])buttons.append(button(name,()=>show(id)));holder.append(n('p','选择上方任一项开始。'));
 }
-window.AcademyExperience={n,button,link,err,api,read,save,page,after,desk,diagnostics,ask};
+async function jobs(root){
+ const h=page(root,'后台任务','视频处理和教练请求独立于当前页面。离开页面不取消任务。');
+ h.append(link('返回学习首页','#/home'),link('视频工作台','#/video'),link('打开私人教练','#/agent'));
+ const list=n('div');h.append(list);
+ async function draw(){
+   const raw=await LearningSystem.api('/api/coach-v1/jobs');
+   if(!list.isConnected)return;
+   list.replaceChildren();for(const row of (Array.isArray(raw)?raw:raw.items||[])){
+     const item=n('section',null,'card');item.append(n('h2',row.kind==='video_tutorial'?'视频转换':row.kind==='coach_agent'?'教练回复':row.kind||'学习任务'),n('p',row.status));
+     if(row.kind==='video_tutorial')item.append(link('到视频工作台','#/video'));
+     else if(row.kind==='coach_agent')item.append(link('到教练查看','#/agent'));
+     list.append(item);
+   }if(!list.childNodes.length)list.append(n('p','目前没有后台任务。'));
+ }
+ h.append(button('刷新任务',draw));await draw();
+}
+window.AcademyExperience={jobs,n,button,link,err,api,read,save,page,after,desk,diagnostics,ask};
 })();

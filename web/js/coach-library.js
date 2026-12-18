@@ -39,7 +39,13 @@
     const data=await api('/api/learning-v5/resources/'+encodeURIComponent(id)+'/state',{event});
     notifyChange(id,event);return data;
   }
-  async function saveAnswer(message,items,course) {
+  async function saveAnswer(message,items,course,{edit=false}={}) {
+    if(!edit){
+      const found=await api('/api/learning-v5/library',{message_id:message.id,course,confirmed:true,
+         ordered_ids:course?items.map(r=>r.id):[]});
+      if(!found.id)throw Error('未保存，请重试。');
+      notifyChange(found.id,course?'course':'research');return found;
+    }
     const body=el('div');
     const input=el('input');
     input.required=true;input.maxLength=200;input.autofocus=true;input.setAttribute('aria-label',course?'课程名称':'收藏标题');
@@ -95,9 +101,18 @@
         }
         const done=[...byLesson.values()].filter(rows=>rows.every(r=>['learned','understood'].includes(states[r.id]?.state))).length;
         container.append(el('p','已学 '+done+' / '+byLesson.size+' 课 · '+materials.length+' 项资料','muted'));
+        if(item.work_route)container.append(a('打开固定版本的课程',item.work_route));
+        if(byLesson.size){
+          const chapters=[...byLesson.keys()].map(i=>({key:'saved-course:'+item.id+':'+i,title:'第 '+i+' 课'}));
+          AcademyAssignments.action(container,{kind:'resource',ref:item.id},{sections:chapters});
+        }
+        const linked=new URLSearchParams(location.hash.split('?')[1]||'').get('chapter');
         for(const [lesson,rows] of byLesson){
-          container.append(el('h3','第 '+lesson+' 课'));
-          for(const r of rows)container.append(window.LearningSystem.resourceCard(r));
+          const section=el('section');section.id='saved-chapter-'+lesson;
+          section.append(el('h3','第 '+lesson+' 课'));
+          for(const r of rows)section.append(window.LearningSystem.resourceCard(r));
+          AcademyAssignments.progress(section,'saved-course:'+item.id+':'+lesson);
+          container.append(section);if(String(lesson)===linked)section.scrollIntoView({block:'start'});
         }
       } else if(item.kind==='research') {
         const materials=Array.isArray(item.materials)?item.materials:[];
@@ -128,6 +143,11 @@
         }catch(e){feedback.textContent=e.message;remove.disabled=false;}
       });
       remove.classList.add('danger');
+      if(isSnapshot)actions.append(button('修改标题',async()=>{
+        const field=el('input');field.value=item.title;field.maxLength=160;field.required=true;field.setAttribute('aria-label','新标题');
+        const title=await dialog('修改标题',field,'保存标题',()=>{if(!field.value.trim())throw Error('请输入标题。');return field.value.trim();});
+        if(title){await api('/api/learning-v5/library/'+item.id,{title},'PATCH');onChange(item.id);}
+      }));
       if(item.kind!=='tutorial'||favorite)actions.append(remove);
       else actions.append(button('收藏教程',async()=>{
         try{await mark(item.id,'favorite');onChange(item.id);}

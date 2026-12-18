@@ -119,3 +119,67 @@ def test_curated_cap_honest_low_count_appending():
     unknown=ls.resource('local','video','随手一局','https://youtu.be/ue7iVwKVGXg',persist=False)
     short=coach_curate.pick([rows[0],unknown],'',ratings,intent='video',aliases=('伦敦体系',))
     assert [r['id'] for r in short if r['tier']=='priority']==[rows[0]['id']]
+
+
+from src import academy_assignments as aa,academy_plans as ap,academy_works as aw
+from concurrent.futures import ThreadPoolExecutor
+
+
+def work(parts=4):
+    return aw.propose('local',aw.Proposal(title='入门局面示范',kind='lesson',
+        parts=[aw.Part(title=f'第 {i+1} 节',text='观察白方中心，比较马的发展。',san='e4 e5 Nf3') for i in range(parts)]))
+
+
+def test_course_plan_shared_immutable_progress_future_and_versions():
+    ls.save_preferences('local',{'minutes_per_day':9},0,'saved')
+    d=work()
+    ids=[f"work:{d['id']}:1:{x['id']}" for x in d['parts']]
+    body=aa.Assignment(kind='work',ref=d['id'],version=1,arrangement='chapters')
+    result=aa.assign(body)
+    assert result['created'] and len(result['tasks'])==4
+    legacy=aa.assign(body)
+    assert not legacy['receipt'] and legacy['plan_id']==result['plan_id']
+    chapter=ids[-1]
+    future=result['tasks'][-1]
+    assert future['day']>1
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        hit=list(pool.map(lambda x:aa.update(aa.Section(key=chapter,step=x,complete=True)),range(4)))
+    assert sum(x['updated_plan_tasks'] for x in hit)==1
+    assert len({x['completed_at'] for x in hit})==1
+    row=ap.plans()['statuses'][future['id']]
+    assert row['when']==hit[0]['completed_at'] and row['value']=='completed'
+    assert aa.progress(chapter)['plan']['tasks'][0]['date']==future['date']
+    assert 'version=1&part=' in ap.resolve(result['plan_id'],future['id'])['route']
+    edited=aw.propose('local',aw.Proposal(work_id=d['id'],base=1,kind='lesson',title='第二版',
+        parts=[aw.Part(**{**p,'text':'重写说明'}) for p in d['parts']]))
+    assert edited['version']==2
+    assert '&version=1&' in ap.resolve(result['plan_id'],future['id'])['route']
+    assert aa.progress(ids[-1].replace(':1:',':2:'))['progress']=={}
+    assert ap.plans()['statuses'][future['id']]['when']==hit[0]['completed_at']
+    with pytest.raises(HTTPException):aa.undo(result['receipt'])
+
+
+def test_small_course_group_assignment_and_undo_preserves_old_history():
+    doc=work(2)
+    grouped=aa.assign(aa.Assignment(kind='work',ref=doc['id']))
+    assert len(grouped['tasks'])==1
+    old=grouped['plan_id']
+    second=aa.assign(aa.Assignment(kind='first-game',ref='intro',chapters=['first-game:8']))
+    assert len(second['tasks'])==1 and not second['created']
+    reverted=aa.undo(second['receipt'])
+    assert reverted['route']!='/study-plan' and len(ap.plans()['active']['tasks'])==1
+    assert len(ap.version(second['plan_id'])['tasks'])==2 and len(ap.version(old)['tasks'])==1
+    for p in doc['parts']:
+        aa.update(aa.Section(key=f"work:{doc['id']}:1:{p['id']}",complete=True))
+    task=ap.plans()['active']['tasks'][0]
+    assert ap.plans()['statuses'][task['id']]['value']=='completed'
+
+
+def test_course_center_reuses_author_progress():
+    from src import academy_progress
+    sample=aa.field_data()[0]
+    r=aa.assign(aa.Assignment(kind='field-guide',ref=sample['id']))
+    marked=academy_progress.put(sample['id'],academy_progress.Position(scene=1,step=3,done=True))
+    assert marked['updated_plan_tasks']==1
+    assert ap.plans()['statuses'][r['tasks'][0]['id']]['value']=='completed'
+    assert academy_progress.progress()[sample['id']]['scene']==1

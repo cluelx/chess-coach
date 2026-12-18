@@ -10,5 +10,6 @@ assert.equal(preview('帮我找一些 B 站伦敦体系的视频').fields.length
 assert.equal(preview('找视频，不联网').scope,'local');
 assert.equal(preview('找教程','local').steps.some(x=>x.includes('联网')),false);
 
-assert.equal(preview('找出过去类似局面').scope,'local');
+assert.equal(preview('找出过去类似局面').scope,'mixed');
+assert.equal(preview('只用本地找出过去类似局面').scope,'local');
 assert.ok(preview('帮我找一些 B 站讲解伦敦体系的视频').steps.includes('查找已有 B 站教程'));

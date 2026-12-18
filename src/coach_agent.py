@@ -588,7 +588,7 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
             sample=' / '.join(p['title']+' '+p['text'][:130] for p in args['parts'][:5])
             args={**args,'title':await title_for(args['kind'],args['title']+' / '+sample,args['title'])}
         doc=works.propose(lid,works.Proposal(**args))
-        emit_ui({'action':'propose_work','ref':doc['id'],'title':doc['title']})
+        emit_ui({'action':'propose_work','ref':doc['id'],'title':doc['title'],'kind':doc['kind'],'version':doc['version']})
         return {'status':'draft_only','title':doc['title'],'revision':doc['version'],'changed':len(doc['changed']),'sections':len(doc['parts'])}
     part_fields={k:{'type':'string'} for k in ['id','title','text','san','fen']}
     add('draft_teaching_work','创建或局部更新可回放的教程、研究或报告草稿。部分需精确保留的旧章节沿用 id。fen 可省略使用初始局面；san 示例用空格分隔合法 SAN，不含回合数。不得为简单问答创建。',{'work_id':{'type':'string'},'base':{'type':'integer'},'kind':{'type':'string','enum':['lesson','research','report']},'title':{'type':'string'},'parts':{'type':'array','items':{'type':'object','properties':part_fields,'required':['title','text'],'additionalProperties':False}}},['kind','title','parts'],write_work)
@@ -952,7 +952,7 @@ async def ask(body:Ask):
             study_tools=set()
             if study_intent or understood.intent=='plan':
                 study_tools.add('get_study_materials')
-                if not re.search('为何|为什么|只.{0,3}解释|今天学什么',body.message):study_tools.add('draft_study_plan')
+                if not re.search('为何|为什么|只.{0,3}解释|今天学什么|不要.{0,6}(?:重做|修改|生成|重排|建新|调整)|不.{0,4}改动',body.message):study_tools.add('draft_study_plan')
             if understood.intent=='lesson' or re.search('学.{0,5}开局|学.{0,5}伦敦|教程|这[份个]报告|研究成果|只改写成果|研究这个开局',body.message):study_tools.update(['read_teaching_work','draft_teaching_work','get_study_materials'])
             if understood.intent=='video':study_tools={'get_study_materials'}
             elif understood.intent=='research' and research:study_tools.update({'get_study_materials','read_teaching_work','draft_teaching_work'})
