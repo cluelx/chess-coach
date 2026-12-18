@@ -27,6 +27,7 @@
     if(r.fetch_status)card.append(el('p',r.fetch_status==='returned'?'已取回内容，引用以实际片段为准':'已取得详情索引，正文较长未直接返回','muted'));
     else if(r.source==='WebSearch')card.append(el('p','依据搜索结果的标题和摘要，未核验完整内容。','muted'));
     const status=el('p','','muted'),actions=el('div',null,'learning-actions');status.setAttribute('role','status');
+    const bundledReading=r.kind==='tutorial'&&/^first-game:\d+$/.test(r.source_id||'')&&/^\/#\/first-game\?section=\d+$/.test(r.local_url||'');
     let url=r.local_url||r.url;
     if(r.kind==='tutorial'&&r.local_url&&r.start_s==null&&r.positions?.[0]?.node_id){const u=new URL(r.local_url,location.origin);u.searchParams.set('tree',r.positions[0].tree_id);u.searchParams.set('node',r.positions[0].node_id);url=u.href;}
     if(r.kind==='tutorial'&&r.local_url&&r.start_s!=null){const u=new URL(r.local_url,location.origin);u.searchParams.set('t',String(r.start_s));const position=r.positions?.[0];if(position){u.searchParams.set('tree',position.tree_id);u.searchParams.set('node',position.node_id);}url=u.href;card.append(el('p',`片段 ${Math.floor(r.start_s/60)}:${String(Math.floor(r.start_s%60)).padStart(2,'0')} 起`,'muted'));}
@@ -35,7 +36,7 @@
       if(new URL(href).origin!==location.origin){open.target='_blank';open.rel='noopener noreferrer';}open.onclick=()=>api('/api/learning-v5/resources/'+r.id+'/opened',{}).catch(()=>{});actions.append(open);}
     if(r.source_url&&safeLink(r.source_url)){const source=el('a','原始来源','btn sm');source.href=safeLink(r.source_url);source.target='_blank';source.rel='noopener noreferrer';actions.append(source);}
     if(r.quality)card.append(el('p',({project_authored:'项目原创讲解',machine_generated_evidence_not_human_annotation:'机器生成的引擎证据，未经人工教学审校',needs_source_review:'来源与使用条件待审查',needs_review:'教程棋谱待复核',community_opinion_not_verified:'社区问答观点，需结合棋规和引擎证据判断',opening_reference_line_not_complete_theory:'开局库中的参考线路，并非完整理论讲解'})[r.quality]||'质量标记：'+r.quality,'muted'));
-    if(r.kind==='game'||r.kind==='puzzle'||r.kind==='tutorial'||r.has_board){
+    if(r.kind==='game'||r.kind==='puzzle'||(r.kind==='tutorial'&&!bundledReading)||r.has_board){
       const board=el('button','进入分析棋盘','btn sm');board.onclick=async()=>{try{
         const data=await api('/api/learning-v5/resources/'+r.id+'/board',{});
         window.AnalysisBoard?.captureReturn?.();
@@ -80,7 +81,7 @@
     }
     if(r.compatibility==='unknown')card.append(el('p','识谱兼容性未知；链接可访问性尚未核验。','muted'));
     for(const w of r.warnings||[])card.append(el('p',typeof w==='string'?w:JSON.stringify(w),'muted'));
-    if(r.kind==='tutorial'){const remove=el('button','删除本地教程','btn sm');remove.onclick=async()=>{if(!confirm('删除此教程？相关任务会归档，生成页面移入备份目录，保留已有识谱产物。'))return;try{await api('/api/learning-v5/resources/'+r.id+'?confirmed=true',{},'DELETE');card.replaceChildren(el('p','教程已删除，关联学习记录保留。'));}catch(e){note(status,e);}};actions.append(remove);}
+    if(r.kind==='tutorial'&&!bundledReading){const remove=el('button','删除本地教程','btn sm');remove.onclick=async()=>{if(!confirm('删除此教程？相关任务会归档，生成页面移入备份目录，保留已有识谱产物。'))return;try{await api('/api/learning-v5/resources/'+r.id+'?confirmed=true',{},'DELETE');card.replaceChildren(el('p','教程已删除，关联学习记录保留。'));}catch(e){note(status,e);}};actions.append(remove);}
     card.append(actions,status);return card;
   }
   async function renderTasks(host){

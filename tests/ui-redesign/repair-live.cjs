@@ -95,7 +95,8 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
   async function ask(id,text,scope,expected,confirmSteps=''){
     const i=receipt.cases.length;
     await c.locator('.coach-scope').selectOption(scope);
-    receipt.pending=id;log();await input.fill(text);await sender.click();
+    receipt.pending=id;log();await input.fill(text);const readyStart=Date.now();await sender.click({timeout:20000});
+    const sendReadyMs=Date.now()-readyStart;
     if(confirmSteps){
       const dlg=p.getByRole('dialog');await dlg.waitFor();
       await dlg.getByLabel('修改执行步骤').fill(confirmSteps);
@@ -105,7 +106,7 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     // Confirmed research has a 360 s application budget; let the UI report its own terminal result.
     await p.waitForFunction(i=>window.actualCoach[i]?.ended,i,{timeout:confirmSteps?400000:235000});
     const {started,...r}=await p.evaluate(i=>window.actualCoach[i],i);
-    receipt.cases.push({id,...r});delete receipt.pending;log();
+    receipt.cases.push({id,sendReadyMs,...r});delete receipt.pending;log();
     if(r.model!=='deepseek-v4.1-flash')throw Error(r.error||'real_model_not_verified');
     assert.equal(r.http,200);assert.equal(r.scope,scope);assert.equal(r.research,!!confirmSteps);
     if(expected)assert.equal(r.intent,expected);

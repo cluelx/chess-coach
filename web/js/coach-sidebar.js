@@ -215,7 +215,7 @@
   let retainedSnapshot=null;try{retainedSnapshot=JSON.parse(sessionStorage.getItem('coach-page-context')||'null');returnRoute=sessionStorage.getItem('coach-return-route')||returnRoute;}catch{}
   function captureContext(routeHint){const snapshot=window.CoachBridge.snapshot();if(routeHint&&routeHint!==returnRoute)contextRemoved=false;if(!snapshot.fen&&!snapshot.source_pgn&&routeHint&&!String(retainedSnapshot?.revision||'').startsWith('studio:')&&!/^#\/(agent|coach|learning)(?:[?]|$)/.test(routeHint)){retainedSnapshot=null;sessionStorage.removeItem('coach-page-context')}if(snapshot.fen||snapshot.source_pgn){if(routeHint)snapshot.route=routeHint;retainedSnapshot=snapshot;try{sessionStorage.setItem('coach-page-context',JSON.stringify(snapshot));}catch{}}
     const from=routeHint||location.hash;if(!/^#\/(agent|coach|learning)(?:[?]|$)/.test(from)){returnRoute=from||'#/home';sessionStorage.setItem('coach-return-route',returnRoute);}}
-  const inflight=new Map(),cursors=new Map();let pollBusy=false,creating=null,sessionSeq=0;
+  const inflight=new Map(),cursors=new Map(),finishedRuns=new Set();let pollBusy=false,creating=null,sessionSeq=0;
   function visible(){
     const open=!root.hidden&&!full;
     document.body.classList.toggle('coach-sidebar-open',open);
@@ -508,10 +508,11 @@
       item.dataset.recommendationNumber=String(r.recommendation_number);
     }
     item.append(row);container.append(item);
-    if(['priority','source'].includes(tier)&&!timed&&r.kind==='video')item.open=true;
+    const bundledReading=r.kind==='tutorial'&&/^first-game:\d+$/.test(r.source_id||'')&&/^\/#\/first-game\?section=\d+$/.test(r.local_url||'');
+    if(['priority','source'].includes(tier)&&!timed&&(r.kind==='video'||bundledReading))item.open=true;
     refreshMarks(r.id);
     section.firstChild.textContent=title+'（'+(section.children.length-1)+'）';
-    item.ontoggle=()=>{
+    const showResource=()=>{
       if(!item.open||item.children.length>1)return;
       const contents=resourceCard(r,{conversationId:()=>conversationId});
       const ask=make('button','询问教练','btn sm');
@@ -524,6 +525,7 @@
       item.append(contents);
       markControls(r,contents.querySelector('.learning-actions'));
     };
+    item.ontoggle=showResource;if(item.open)showResource();
     if(!timed||container.children.length===2)resRefresh(group,kind);if(host===lastBody)stick();
   }
   // 流式节流：每个 token 重建整段 DOM 会持续抖动，长回答尤其明显。
@@ -635,12 +637,14 @@
     try{let offset=0,all=[],c;do{c=await api('/api/coach-v1/conversations/'+cid+'?limit=100&offset='+offset);all.push(...c.messages);offset+=c.messages.length;}while(c.has_more);
       if(cid!==conversationId||version!==restoreVersion||inflight.has(cid))return;
       const preserve=maintain&&!stickOn, top=thread.scrollTop;
+      const expanded=maintain?[...log.querySelectorAll('[data-row-id]')].map(n=>[n.dataset.rowId,n.open]):[];
       log.replaceChildren();lastBody=null;for(const m of all){bubble(m.content,m.role);const ctx=typeof m.context==='string'?JSON.parse(m.context):m.context;if(m.role==='assistant')saveActions(m,ctx||{},lastBody);
       if(ctx?.research_plan){
         const d=make('details',null,'coach-res-group');
         d.append(make('summary','已确认的研究计划','coach-topic'),make('pre',ctx.research_plan));lastBody.append(d);
       }
       if(ctx?.answer_status==='partial'&&!m.content.includes('本轮检索已停止'))log.append(make('p','部分回答 · '+ctx.stop_reason,'muted'));for(const r of ctx?.resources||[])card(r);for(const cmd of ctx?.ui_proposals||[])offerUI(cmd,ctx.revision,ctx);}
+      if(maintain&&expanded.length){const rows=[...log.querySelectorAll('[data-row-id]')];rows.forEach((n,i)=>{if(expanded[i]?.[0]===n.dataset.rowId&&expanded[i][1]){n.open=true;n.ontoggle?.();}});}
       if(preserve){stickOn=false;thread.scrollTop=top}
       await renderJobs(c.jobs);const latest=c.jobs.find(x=>x.kind==='coach_agent');if(latest)trace.textContent=JSON.stringify(latest.progress,null,2).slice(-60000);busy();
       if(!preserve){stickOn=true;stick()}
@@ -781,6 +785,7 @@
     function handle(item){if(item.type==='run'){active.runId=item.run_id;cursors.set(item.run_id,item.seq||0);busy();}if(item.seq&&active.runId)cursors.set(active.runId,item.seq);
       if(item.type==='delta'){partial+=item.text;streamInto(answer,partial);}
       if(item.type==='answer'){streamFlush(answer,item.text);partial='';answerMsg.classList.remove('streaming');}
+      if((item.type==='done'||item.type==='error')&&active.runId){finishedRuns.add(active.runId);if(finishedRuns.size>32)finishedRuns.delete(finishedRuns.values().next().value);}
       if(cid!==conversationId)return;
       if(item.type==='diagnostic'){trace.textContent=(trace.textContent+JSON.stringify(item.event,null,2)+'\n').slice(-60000);const ev=item.event;
         if(ev.type==='interpreting')status.textContent='正在理解你的问题…';
@@ -822,7 +827,7 @@
   };
   async function poll(){if(pollBusy||!conversationId)return;pollBusy=true;const cid=conversationId;try{
     const c=await api('/api/coach-v1/conversations/'+cid+'?limit=1');if(cid!==conversationId)return;await renderJobs(c.jobs);
-    const active=c.jobs.find(x=>x.kind==='coach_agent'&&['running','queued'].includes(x.status));
+    const active=c.jobs.find(x=>x.kind==='coach_agent'&&!finishedRuns.has(x.id)&&['running','queued'].includes(x.status));
     if(!inflight.has(cid)){
       if(active){send.disabled=true;stop.disabled=false;stop.hidden=false;runId=active.id;
         const d=await api('/api/coach-v1/agent/'+active.id+'/events?after='+(cursors.get(active.id)||0));for(const e of d.events){cursors.set(active.id,e.seq);if(e.type==='resource')card(e.resource);if(e.type==='diagnostic')trace.textContent=JSON.stringify(e.event,null,2);}
