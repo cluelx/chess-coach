@@ -1,5 +1,5 @@
 """Revisioned, local, opt-in study plans. The model can propose; only UI can adopt."""
-import copy, hashlib, json, time, uuid
+import copy, hashlib, json, time, uuid, re
 from datetime import date,timedelta
 from urllib.parse import urlsplit, quote
 from fastapi import APIRouter,HTTPException
@@ -41,6 +41,64 @@ def current(c,lid):return get(c,lid,'curriculum','index',{'revision':0,'active':
 def overview(lid):
     with db.db() as c:
         init(c);idx=current(c,lid);return {**idx,'today':training.today(),'draft':get(c,lid,'curriculum-version',idx['draft']) if idx['draft'] else None,'active':get(c,lid,'curriculum-version',idx['active']) if idx['active'] else None,'statuses':{x['ref']:x['value'] for x in entries(c,lid,'task-status',500)},'versions':[{'id':x['ref'],'title':x['value']['title'],'revision':x['value']['revision']} for x in entries(c,lid,'curriculum-version',60)]}
+class PlanSlot(BaseModel):
+    day:int=Field(ge=1,le=90)
+    material:int=Field(ge=0,le=159)
+    minutes:int=Field(ge=1,le=480)
+    goal:str=Field(min_length=5,max_length=220)
+
+class PlanBundle(BaseModel):
+    title:str=Field(min_length=3,max_length=160)
+    tasks:list[PlanSlot]=Field(min_length=1,max_length=160)
+
+def stated_duration(request):
+    def read(raw):
+        if not raw:return None
+        if raw.isdigit():return int(raw)
+        d=dict(zip('零一二三四五六七八九',range(10)));d['两']=2
+        if '十' in raw:
+            a,_,b=raw.partition('十')
+            return (d.get(a,1) if a else 1)*10+d.get(b,0)
+        return d.get(raw)
+    numbers=r'([0-9一二两三四五六七八九十]+)'
+    days=re.search(numbers+r'\s*(?:天|日|星期|周)',request)
+    minutes=re.search(numbers+r'\s*分钟',request)
+    duration=read(days[1]) if days else None
+    if duration and ('星期' in days[0] or '周' in days[0]):duration*=7
+    return duration,read(minutes[1]) if minutes else None
+
+async def compose_plan(lid,request,config,opts):
+    from . import coach_aux as aux
+    # No provider may invent DB keys. Only known material indices can become
+    # tasks. No state, including the revision, is changed before validation.
+    original=overview(lid);pool=[x for x in catalog(lid) if not x['key'].startswith('resource:')][:140]
+    accepted=ls.preferences(lid).get('answers') or {}
+    days,minutes=stated_duration(request)
+    safe=[{'n':i,'kind':x['kind'],'title':x['title'][:110],'rating':x.get('rating')} for i,x in enumerate(pool)]
+    packet={'request':request,'profile':{k:accepted[k] for k in ('level','goal','minutes_per_day') if accepted.get(k)},
+            'explicit_days':days,'explicit_minutes_per_day':minutes,'materials':safe}
+    prompt=('你是国际象棋私人教练。只从给定材料中选择。输出 JSON：{"title":"主题标题","tasks":[{"day":1,"material":0,"minutes":10,"goal":"清楚写出棋手要做什么及怎样自测"}]}。'
+            'material 是给定 n 整数。用户要求几天就覆盖每一天，每天分钟数是当日所有任务的总和，不要自动采用，不用检索。'
+            '混合安排适合该用户的课程、练题、复盘或实战等材料；明确要求的类型要包含。按用户目标安排难度递进，目标不要笼统重复。')
+    writer=config.model_copy(update={'assistant_model':config.coach_model,'assistant_enabled':True})
+    for attempt in range(2):
+        result,meta=await aux.call(writer,prompt,packet,PlanBundle,opts)
+        if not result:return None,meta
+        try:
+            if any(t.material>=len(pool) for t in result.tasks):raise ValueError('只能引用给定 n，不能自己编材料编号')
+            if days and days<=90 and {t.day for t in result.tasks}!=set(range(1,days+1)):raise ValueError('按用户要求覆盖 1 到 '+str(days)+' 天')
+            if minutes and any(sum(t.minutes for t in result.tasks if t.day==i)!=minutes for i in {t.day for t in result.tasks}):raise ValueError('每日总时长应为 '+str(minutes)+' 分钟')
+            kinds={pool[t.material]['kind'] for t in result.tasks}
+            required={'course':r'看课|课程','puzzle':r'练题|做题|谜题','play':r'下一盘棋|电脑实战|与电脑对弈'}
+            for k,pattern in required.items():
+                if re.search(pattern,request) and k not in kinds:raise ValueError('缺少用户明确要求的任务类型 '+k)
+            rows=[dict(day=t.day,minutes=t.minutes,goal=t.goal,key=pool[t.material]['key']) for t in result.tasks]
+            return make_draft(lid,result.title,rows,original['revision']),{**meta,'correction_count':attempt}
+        except ValueError as exc:
+            if attempt or '计划已更新' in str(exc):return None,{**meta,'status':'rejected_plan','reason':str(exc)[:110]}
+            packet.update(fix_error=str(exc),previous=result.model_dump())
+    return None,{'status':'rejected_plan'}
+
 def make_draft(lid,title,rows,base_revision,source='coach'):
     if not isinstance(title,str) or not title.strip() or len(title)>180 or not 1<=len(rows)<=160:raise ValueError('计划需要标题及 1–160 个具体任务')
     pool={x['key']:x for x in catalog(lid)}

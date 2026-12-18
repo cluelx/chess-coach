@@ -112,3 +112,43 @@ def test_intro_shortlist_keeps_real_overflow_for_followups_and_honors_explicit_c
     assert len([r for r in short if r['tier']=='candidate'])==5
     explicit=curate.pick(items,'',{},intent='video',original='找六部伦敦体系入门视频')
     assert len([r for r in explicit if r['tier']=='priority'])==6
+
+def test_instructional_examples_are_legal_and_distinguish_loose_from_free():
+    import chess
+    examples=[]
+    for q in ['我想学习伦敦体系','请教我斯堪的纳维亚防御','如何发现没有保护的棋子']:
+        found=works.instructor_examples(q);assert len(found)==2
+        for item in found:
+            board=chess.Board(item.get('fen') or chess.STARTING_FEN);assert board.is_valid()
+            for move in item['san'].split():board.push_san(move)
+            assert board.is_valid()
+        examples.extend(found)
+    loose,protected=examples[-2:]
+    for item,guard in [(loose,False),(protected,True)]:
+        board=chess.Board(item['fen'])
+        assert bool(board.attackers(chess.BLACK,chess.D5))==guard and board.is_attacked_by(chess.WHITE,chess.D5)
+    assert works.instructor_examples('如何练成双象杀王')==[]
+
+def test_chinese_daily_time_and_duration_in_natural_plans():
+    assert plans.stated_duration('我想每晚花二十分钟，用一星期把基础打牢。')==(7,20)
+    assert plans.stated_duration('七天每天20分钟练题')==(7,20)
+    assert plans.stated_duration('两周，每天十五分钟')==(14,15)
+    assert plans.stated_duration('拟一份入门计划')==(None,None)
+
+def test_plan_writer_never_accepts_unknown_material_and_drafts_once(monkeypatch):
+    monkeypatch.setattr(plans,'overview',lambda lid:{'revision':3})
+    monkeypatch.setattr(plans,'catalog',lambda lid:[dict(key='course:8',kind='course',title='应将课')])
+    monkeypatch.setattr(plans.ls,'preferences',lambda lid:{'answers':{'minutes_per_day':20}})
+    saved=[]
+    def make(lid,title,rows,revision):
+        assert revision==3 and rows[0]['key']=='course:8'
+        saved.append(rows);return {'id':'draft','tasks':rows}
+    monkeypatch.setattr(plans,'make_draft',make)
+    calls=[]
+    async def model(cfg,prompt,body,schema,opts):
+        calls.append(list(body))
+        pos=9 if len(calls)==1 else 0
+        return schema(title='应将实练计划',tasks=[dict(day=1,material=pos,minutes=20,goal='回放应将位置并指出解将方式')]),{'status':'ok','actual_model':'test-double'}
+    monkeypatch.setattr(aux,'call',model)
+    result,meta=asyncio.run(plans.compose_plan('fixture','给我1天每天20分钟的课程计划',aux.ModelSettings(),{}))
+    assert result['id']=='draft' and len(saved)==1 and len(calls)==2 and meta['correction_count']==1

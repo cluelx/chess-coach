@@ -157,7 +157,7 @@ async def call(config,prompt,data,shape,opts=None):
             metadata['status']='disabled'
         else:
             from codebuddy_agent_sdk import AssistantMessage, CodeBuddyAgentOptions, ErrorMessage, ResultMessage, StreamEvent, TextBlock, query
-            per_call={'Shortlist':24,'LessonBundle':105}.get(shape.__name__,TIMEOUT)
+            per_call={'Shortlist':24,'LessonBundle':105,'PlanBundle':75}.get(shape.__name__,TIMEOUT)
             async with asyncio.timeout(per_call):
                 if opts is None:
                     if paths.is_desktop():
@@ -166,11 +166,11 @@ async def call(config,prompt,data,shape,opts=None):
                     else:opts={}
                 options=CodeBuddyAgentOptions(**opts,model=config.assistant_model,effort=config.assistant_effort,
                     tools=[],allowed_tools=[],mcp_servers={},setting_sources=[],permission_mode='dontAsk',
-                    include_partial_messages=shape.__name__=='LessonBundle',persist_session=False,max_turns=1,request_timeout_ms=per_call*1000,system_prompt=prompt)
+                    include_partial_messages=shape.__name__ in ('LessonBundle','PlanBundle'),persist_session=False,max_turns=1,request_timeout_ms=per_call*1000,system_prompt=prompt)
                 text='';parts=''
                 async with aclosing(query(prompt=json.dumps(data,ensure_ascii=False),options=options)) as stream:
                     async for event in stream:
-                        if isinstance(event,StreamEvent) and shape.__name__=='LessonBundle':
+                        if isinstance(event,StreamEvent) and shape.__name__ in ('LessonBundle','PlanBundle'):
                             delta=(event.event or {}).get('delta') or {}
                             if delta.get('type')=='text_delta':
                                 parts+=delta.get('text','');metadata.setdefault('first_text_ms',round((time.monotonic()-started)*1000));metadata['received_chars']=len(parts)
@@ -179,7 +179,7 @@ async def call(config,prompt,data,shape,opts=None):
                             if event.model:metadata['actual_model']=event.model if re.fullmatch(r'[A-Za-z0-9_.-]{1,80}',event.model) else None
                             if event.model and event.model!=config.assistant_model:raise ValueError('Unexpected model')
                             text=''.join(x.text for x in event.content if isinstance(x,TextBlock)) or text
-                            if shape.__name__=='LessonBundle' and text:
+                            if shape.__name__ in ('LessonBundle','PlanBundle') and text:
                                 metadata['received_chars']=len(text)
                                 try:value=decode(text,shape)
                                 except (ValidationError,ValueError,TypeError):pass
@@ -192,7 +192,7 @@ async def call(config,prompt,data,shape,opts=None):
                 metadata['status']='ok'
     except TimeoutError:
         metadata['status']='timeout'
-        if shape.__name__=='LessonBundle' and locals().get('parts'):
+        if shape.__name__ in ('LessonBundle','PlanBundle') and locals().get('parts'):
             try:value=decode(parts,shape)
             except (ValidationError,ValueError,TypeError):pass
             else:metadata['status']='ok'

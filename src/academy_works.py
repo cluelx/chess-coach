@@ -87,6 +87,31 @@ def check_lesson(x):
         if goal in goals or body in explanations:raise ValueError('第 '+str(idx)+' 节重复已有目标或讲解；请合并示例并保留不同学习活动。')
         verify_geometry(part)
         goals.add(goal);explanations.add(body)
+def instructor_examples(request):
+    """Curated mini-positions for topics where a structural misconception is especially costly.
+    These are evidence for the real writer, never a fabricated provider response or stored draft.
+    """
+    import re
+    if re.search(r'斯堪的[纳那]维亚|斯堪的[纳那]维|scandinavian',request,re.I):
+        return [
+          {'kind':'开局示范','san':'e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6 Bc4 Bf5',
+           'observation':'3.Nc3发展马并攻击d5的黑后。3...Qa5是可选退后格之一，不是唯一着；原白e兵和黑d兵都已兑换消失。...c6支持d5格，不是保护一个实际存在的d5黑兵。'},
+          {'kind':'开局对照','san':'e4 d5 exd5 Nf6 d4 Nxd5 Nf3 g6 Be2 Bg7 O-O O-O',
+           'observation':'黑不立刻用后回吃，先出g8马。一旦...Nxd5，已兑掉白e兵与黑d兵；观察两种回吃方式对子力发展和王翼安全的不同影响。'}]
+    if re.search(r'伦敦(?:体系|系统|布局|开局)|london system',request,re.I):
+        return [
+          {'kind':'开局示范','san':'d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3',
+           'observation':'白先把c1象发展到f4，再走e3。c3兵支持d4，因此b1马可走d2，而不能同时再走Nc3到己兵所在格。'},
+          {'kind':'翼兵压力','san':'d4 d5 Nf3 Nf6 Bf4 c5 e3 Qb6 Qc1 Nc6 c3 Bf5 Nbd2',
+           'observation':'Qb6瞄准b2，后翼白象离开c1以后，Qc1从c1斜守b2。这是一个合法选择，不能称为唯一选择，也不要凭猜测说吃b2必输。'}]
+    if re.search(r'无根|没有保护|没保护|无保护|无人保护|无人防守|漏子|悬子|hanging piece|loose piece',request,re.I):
+        return [
+           {'kind':'安全吃子','fen':'6k1/5ppp/8/3n4/4P3/8/5PPP/6K1 w - - 0 1','san':'exd5',
+            'observation':'白e4兵斜攻d5的黑马。先找攻击者，再找可回吃的黑子；此局面黑方无法立即回吃。无保护和被攻击是两个不同条件，不能把两者混为一谈。'},
+           {'kind':'反例：换上高价值攻击者','fen':'6k1/5ppp/4p3/3n4/4Q3/8/5PPP/6K1 w - - 0 1','san':'Qxd5 exd5',
+            'observation':'黑e6兵守d5，白后仍可吃马，但随后黑兵能回吃后。请先在落点标出双方所有攻击者/保护者，再比较交换代价；将军、牵制等强制手段另算。'}]
+    return []
+
 class LessonBundle(BaseModel):
     title:str=Field(min_length=2,max_length=160)
     parts:list[Part]=Field(min_length=1,max_length=6)
@@ -110,7 +135,18 @@ async def compose_lesson(lid,request,evidence,config,opts):
             '不要声称某个示范退后格是唯一合法退路；若有多个合理续招，把所选一步叫作示范。活动的参考答案必须能在给出的棋盘上验证，不要介绍未核验的额外战术。')
     # Use the configured primary model even if lightweight intent/title assistance is off.
     writer=config.model_copy(update={'assistant_model':config.coach_model,'assistant_effort':config.assistant_effort,'assistant_enabled':True})
-    packet={'request':request,'saved_evidence':summaries}
+    manual=instructor_examples(request)
+    opening=bool(re.search('开局|防御|体系|弃兵|伦敦|opening|defen[cs]e',request,re.I))
+    if not opening:
+        prompt=prompt.replace('围绕两种典型应对解释发展与兵形计划及误区。','按此主题选择例子与反例，解释判断方法和常见误区。不要把战术、子力安全或规则课强行写成开局兵形课。')
+    if manual:
+        for example in manual:
+            board=chess.Board(example.get('fen') or chess.STARTING_FEN)
+            if not board.is_valid():raise ValueError('教案例证局面不合法')
+            for move in example['san'].split():board.push_san(move)
+            example['verified_final_fen']=board.fen()
+        prompt+=' 已附本地教研核对过的示例和反例，请优先用这些局面编写贴合用户目标的两项不同活动，将讲解落在可核对事实；保留对应起点FEN，不要另造不存在的弱兵、杀棋或唯一着。'
+    packet={'request':request,'saved_evidence':summaries,'verified_instructional_examples':manual}
     bundle,meta=await aux.call(writer,prompt,packet,LessonBundle,opts)
     if not bundle:return None,meta
     for attempt in range(2):

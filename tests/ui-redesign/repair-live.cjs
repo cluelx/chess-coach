@@ -65,7 +65,7 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
                 const v=e.event;record.aux={status:v.status,model:v.actual_model,elapsedMs:v.wall_ms,tokens:v.tokens};
               }
               if(e.type==='interpretation'){record.intent=e.value.intent;}
-              if(e.type==='diagnostic'&&['tool_started','tool_failed','draft_replay','curation_finalizer','teaching_finalizer','auxiliary_title','error'].includes(e.event.type)){
+              if(e.type==='diagnostic'&&['tool_started','tool_failed','draft_replay','curation_finalizer','teaching_finalizer','plan_finalizer','auxiliary_title','error'].includes(e.event.type)){
                 (record.trace??=[]).push({stage:e.event.type,name:e.event.tool,status:e.event.status,reason:(e.event.reason||e.event.error?.message||'').slice(0,260),elapsed:e.event.wall_ms});
               }
               if(e.type==='answer')record.answer=e.text?.slice(0,2200);

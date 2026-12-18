@@ -1160,6 +1160,8 @@ async def ask(body:Ask):
             watch=asyncio.create_task(budget.stop.wait())
             new_lesson=understood.intent=='lesson' and not research and not re.search('改写|修订|重写|修改.{0,8}(?:章节|课程|成果)|[0-9a-f]{32}',body.message)
             direct_lesson=new_lesson and body.resource_scope=='local' and body.interactive
+            direct_plan=(understood.intent=='plan' and not research and body.resource_scope=='local' and body.interactive
+                and 'draft_study_plan' in study_tools and not re.search(r'调整|修改|改成|改到|移到|第二天只有|原计划|已有计划|上一份|不要重做|只[把将]',body.message))
             if direct_lesson:
                 # No unconstrained model/tool loop for an ordinary local authored course.
                 # A small real book excerpt can ground examples; it is not a lesson in itself.
@@ -1175,7 +1177,7 @@ async def ask(body:Ask):
                 record('local_lesson_materials',count=len(candidates),scope='local')
             deadline=time.monotonic()+(min(timeout,18) if new_lesson else timeout)
             attempt=0
-            for attempt in range(0 if direct_lesson else 2):
+            for attempt in range(0 if direct_lesson or direct_plan else 2):
                 if attempt:
                     previous_text=text
                     text=''
@@ -1213,6 +1215,17 @@ async def ask(body:Ask):
                     text+='暂无可核验的资料，无法给出可靠结论。'
                 budget.reason='user_finish'
                 emit('answer',text=text)
+            if direct_plan and not budget.finish_requested:
+                from . import academy_plans
+                plan,meta=await academy_plans.compose_plan(lid,body.message,model_config,sdk_options)
+                record('plan_finalizer',**meta);delivery_model=meta.get('actual_model')
+                if plan:
+                    emit_ui({'action':'propose_curriculum','ref':plan['id'],'title':plan['title'],'preview':[{k:t.get(k) for k in ('day','stage','minutes','goal')} for t in plan['tasks'][:5]]})
+                    text='已准备《'+plan['title']+'》，覆盖 '+str(len({t['day'] for t in plan['tasks']}))+' 天、'+str(len(plan['tasks']))+' 个具体任务。尚未采用，可先查看安排。'
+                    emit('answer',text=text)
+                else:
+                    text='尚未完成符合材料和时间要求的计划。没有创建或替换原有计划。'
+                    budget.reason='planning_'+str(meta.get('status') or 'unavailable')
             if new_lesson and not budget.finish_requested and not any(u.get('action')=='propose_work' for u in ui_proposals):
                 from . import academy_works as works
                 lesson,meta=await works.compose_lesson(lid,body.message,candidates.values(),model_config,sdk_options)
