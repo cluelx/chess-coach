@@ -716,6 +716,20 @@
       applyUI(cmd,expected);}catch(e){status.textContent=e.message;}};
     (lastBody||log).append(b);return expected;
   }
+  // A local write can finish while a stale history fetch replaces its DOM. Apply the
+  // confirmed receipt to every mounted copy AND replay it when history renders later.
+  // The map contains only server-confirmed opaque result IDs and is bounded per page.
+  const savedActions=new Map();
+  window.addEventListener('coach-library-changed',e=>{if(['unfavorite','deleted'].includes(e.detail?.event)){for(const [key,id] of savedActions)if(key.startsWith('favorite:')&&id===e.detail.id)savedActions.delete(key);}});
+  function rememberAction(key,id){
+    if(!/^[a-f0-9]{32}$/.test(id||''))return;
+    savedActions.set(key,id);if(savedActions.size>256)savedActions.delete(savedActions.keys().next().value);
+    for(const e of root.querySelectorAll('[data-confirmed-action]'))if(e.dataset.confirmedAction===key)e.applyConfirmedAction?.(id);
+  }
+  function bindAction(node,key,serverId,apply){
+    node.dataset.confirmedAction=key;node.applyConfirmedAction=apply;
+    const id=savedActions.get(key)||serverId;if(/^[a-f0-9]{32}$/.test(id||''))apply(id);
+  }
   function applyUI(cmd,expected){
     if(cmd.action==='propose_work'){
       if(/^[a-f0-9]{32}$/.test(cmd.ref)){
@@ -724,10 +738,11 @@
         if(cmd.kind==='lesson'){
           const fav=make('button','收藏课程','btn primary');
           const favoriteLink=id=>{const link=make('a','查看收藏课程','btn sm');link.href=CoachLibrary.url(id);return link;};
+          const key='favorite:'+cmd.ref+':'+cmd.version,slot=make('span');
+          slot.append(fav);h.append(slot);bindAction(h,key,cmd.favorite_as,id=>slot.replaceChildren(favoriteLink(id)));
           fav.onclick=async()=>{fav.disabled=true;try{
-            const saved=await api('/api/academy/works/'+cmd.ref+'/'+cmd.version+'/favorite',{});fav.replaceWith(favoriteLink(saved.id));CoachLibrary.notifyChange(saved.id,'course');
+            const saved=await api('/api/academy/works/'+cmd.ref+'/'+cmd.version+'/favorite',{});rememberAction(key,saved.id);CoachLibrary.notifyChange(saved.id,'course');
           }catch(e){fav.disabled=false;status.textContent=e.message}};
-          h.append(/^[a-f0-9]{32}$/.test(cmd.favorite_as||'')?favoriteLink(cmd.favorite_as):fav);
           AcademyAssignments.action(h,{kind:'work',ref:cmd.ref,version:cmd.version});
         }
         (lastBody||log).append(h);
@@ -739,11 +754,11 @@
         const note=make('p',null,'muted');note.setAttribute('role','status');
         const adopt=make('button','采用整份学习计划','btn primary');
         function adopted(id){adopt.disabled=true;adopt.dataset.accepted='1';adopt.textContent='已采用';entry.textContent='查看已采用的学习计划';entry.href='#/study-plan?version='+id;note.textContent='已采用，此处保留当时采用的版本。';}
-        if(/^[a-f0-9]{32}$/.test(cmd.adopted_as||''))adopted(cmd.adopted_as);
+        const key='adopt:'+cmd.ref;bindAction(h,key,cmd.adopted_as,adopted);
         adopt.onclick=async()=>{
           adopt.disabled=true;
           try{
-            const result=await api('/api/academy/plans/'+cmd.ref+'/adopt',{confirmed:true,merge:true});adopted(result.active);note.textContent='已采用，可从首页进入具体任务。';
+            const result=await api('/api/academy/plans/'+cmd.ref+'/adopt',{confirmed:true,merge:true});rememberAction(key,result.active);note.textContent='已采用，可从首页进入具体任务。';
           }catch(e){note.textContent=e.message;}
           finally{adopt.disabled=adopt.dataset.accepted==='1';}
         };
