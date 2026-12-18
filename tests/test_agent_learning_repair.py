@@ -247,3 +247,14 @@ def test_explicit_video_request_restores_underspecified_aux_without_overriding_m
     monkeypatch.setattr(aux,'call',weak)
     got,_=asyncio.run(aux.interpret(wording,{}, {},[],None,aux.ModelSettings()))
     assert got.intent==expected
+
+def test_video_shortlist_numbers_and_chat_references_match_the_same_evidence(monkeypatch):
+    import json
+    from src import coach_research as cr
+    r=lambda n,title,tier:dict(id=str(n),title=title,url='https://www.bilibili.com/video/BVfixture'+str(n),kind='video',topic='不同用途',reason='标题及简介与伦敦体系相符',tier=tier)
+    ranked=[r(2,'先建立概念','priority'),r(1,'面对不同应手','priority'),r(3,'未核实的候选','candidate')]
+    text=curate.video_digest(ranked,'local')
+    assert '没有联网' in text and '1. [先建立概念]' in text and '2. [面对不同应手]' in text and '未核实的候选' not in text
+    assert [p.get('recommendation_number') for p in ranked]==[1,2,None]
+    monkeypatch.setattr(works.db,'query',lambda *args:[{'context':json.dumps(dict(resources=[ranked[1],ranked[2],ranked[0]]))}])
+    assert cr.previous_reference('synthetic','第二个不错')['id']=='1'

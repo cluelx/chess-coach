@@ -1296,6 +1296,11 @@ async def ask(body:Ask):
                         '- **'+r['topic']+'** · '+r['title']+' — '+r['reason'] for r in picks)
                 else:
                     text='尚未找到可推荐的新材料，未选候选可展开。没有把旧链接冒充成新结果。'
+            if understood.intent=='video' and not research and not budget.finish_requested:
+                canonical=curate.video_digest(selected,body.resource_scope)
+                if canonical:
+                    text=canonical
+                    emit('answer',text=text)
             if body.interactive:
                 merged=cr.combined(selected,lid)
                 if merged:selected.insert(0,merged)

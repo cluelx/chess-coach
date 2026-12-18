@@ -55,6 +55,7 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
   await c.getByRole('button',{name:'新建对话',exact:true}).click();
   await p.evaluate(()=>{
     window.actualCoach=[];
+    const publicResourceUrl=raw=>{try{const u=new URL(raw);if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return '';const part=u.searchParams.get('p');u.search='';u.hash='';if(['www.bilibili.com','bilibili.com','m.bilibili.com'].includes(u.hostname)&&/^[1-9][0-9]{0,4}$/.test(part||''))u.searchParams.set('p',part);return u.href}catch{return ''}};
     const fetchNow=window.fetch.bind(window);
     window.fetch=async(request,init)=>{
       const response=await fetchNow(request,init);
@@ -80,7 +81,7 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
               if(e.type==='delta')record.stream=((record.stream||'')+(e.text||e.delta||'')).slice(0,2400);
               if(e.type==='ui')(record.artifacts??=[]).push({action:e.command?.action,ref:e.command?.ref,title:e.command?.title,version:e.command?.version});
               if(e.type==='diagnostic'&&e.event.type==='native_tool_started'&&e.event.tool==='WebSearch')record.native++;
-              if(e.type==='resource'){record.rids=record.rids.filter(r=>r.id!==e.resource.id);record.rids.push({id:e.resource.id,kind:e.resource.kind,tier:e.resource.tier,title:e.resource.title,reason:e.resource.reason,topic:e.resource.topic,url:(e.resource.url||'').split('?')[0],source:e.resource.source});}
+              if(e.type==='resource'){record.rids=record.rids.filter(r=>r.id!==e.resource.id);record.rids.push({id:e.resource.id,kind:e.resource.kind,tier:e.resource.tier,title:e.resource.title,reason:e.resource.reason,topic:e.resource.topic,url:publicResourceUrl(e.resource.url||''),rank:e.resource.recommendation_number,source:e.resource.source});}
               if(e.type==='delta'){record.deltas++;record.first??=Math.round(performance.now()-record.started)}
               if(e.type==='done'){record.model=e.model;record.elapsedMs=Math.round(performance.now()-record.started);record.ended=true;}
               if(e.type==='error'){record.error=e.error?.code||'error';record.elapsedMs=Math.round(performance.now()-record.started);record.ended=true;}
@@ -176,6 +177,13 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
   }else if(scenario==='video'){
     const out=await ask('ordinary-web','帮我找些适合入门的伦敦体系视频，用途和推荐理由标清楚。','mixed','video');
     const picks=out.rids.filter(x=>x.kind==='video'&&x.tier==='priority');assert.ok(out.native>0&&picks.length>=3&&picks.length<=10&&picks.every(x=>x.url&&x.reason&&x.topic));
+    const ord=picks.slice().sort((a,b)=>a.rank-b.rank);
+    assert.deepEqual(ord.map(x=>x.rank),ord.map((_,i)=>i+1));
+    for(const [i,row] of ord.entries()){
+      const marker=(i+1)+'. ['+row.title.replace(/\[/g,'〔').replace(/\]/g,'〕')+']';
+      assert.ok(out.answer.includes(marker),'chat ranking must agree with the numbered resource cards');
+      const actual=p.locator('[data-row-id="'+row.id+'"][data-recommendation-number="'+(i+1)+'"]').last();await actual.waitFor();
+    }
     await checked('shortlist');
     const swap=await ask('keep-second','第二个不错，其他换一批。','mixed');const after=swap.rids.filter(x=>x.tier==='priority');assert.ok(after.some(x=>x.id===picks[1].id));assert.ok(after.some(x=>!picks.some(y=>y.id===x.id)),'no genuinely new replacement');assert.ok(!after.some(x=>picks.filter((_,i)=>i!==1).some(y=>x.id===y.id)),'repeated removed IDs');
     const more=await ask('more','在已有的之外再找几部，避免重复。','mixed');const local=await ask('local-only','现在仅用本地资料介绍基础残局，不要联网。','local');assert.equal(local.native,0);const seen=new Set([...picks,...after].map(x=>x.id));assert.ok(more.rids.some(x=>x.tier==='priority'&&!seen.has(x.id)),'no distinct new recommendation');

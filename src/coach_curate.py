@@ -113,3 +113,21 @@ def pick(rows,text,ratings,*,intent,aliases=(),original='',prior=()):
                 row=bucket.pop(0)[1];result.append(row);used.add(row['id'])
     overflow=[{**r,'tier':'candidate'} for r in picked if r['id'] not in used]
     return result+remaining+overflow
+
+def video_digest(selected,scope):
+    """Expose exactly the same numbered shortlist in chat prose, cards, and subsequent ordinal references."""
+    from urllib.parse import urlsplit
+    import html
+    rows=[r for r in selected if r.get('tier')=='priority' and r['kind'] in ('video','tutorial')]
+    if not rows:return ''
+    intro={'local':'只使用本地收录资料，没有联网。','online':'仅从本次允许的在线来源与链接筛选。'}.get(scope,'按本地收录或联网返回的标题、简介筛选。')
+    lines=[intro+'共精选 '+str(len(rows))+' 项，编号与下方资料卡一致。仅按可核对的资料推荐，不代表已观看完整视频。']
+    def inline(s):
+        return ' '.join(html.unescape(str(s or '')).split()).replace('[','〔').replace(']','〕').replace('<','〈').replace('>','〉')
+    for n,r in enumerate(rows,1):
+        r['recommendation_number']=n
+        title=inline(r.get('title') or '视频');u=r.get('url') or r.get('source_url') or ''
+        if urlsplit(u).scheme in ('http','https') and not re.search(r'[()<>\s]',u):
+            title='['+title+']('+u+')'
+        lines.append(str(n)+'. '+title+' · '+inline(r.get('topic'))+'\n   '+inline(r.get('reason')))
+    return '\n\n'.join(lines)

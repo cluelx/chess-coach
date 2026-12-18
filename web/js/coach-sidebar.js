@@ -503,6 +503,10 @@
       const seconds=Math.floor(r.start_s);
       row.querySelector('.coach-res-name').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' '+(r.excerpt||r.title||'').slice(0,64);
     }
+    if(tier==='priority'&&Number.isInteger(r.recommendation_number)&&r.recommendation_number>0){
+      row.querySelector('.coach-res-kind').prepend('第'+r.recommendation_number+'项 · ');
+      item.dataset.recommendationNumber=String(r.recommendation_number);
+    }
     item.append(row);container.append(item);
     if(['priority','source'].includes(tier)&&!timed&&r.kind==='video')item.open=true;
     refreshMarks(r.id);
