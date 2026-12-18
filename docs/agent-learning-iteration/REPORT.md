@@ -47,6 +47,6 @@
 
 - 主仓库和本地 main：D:\py\chess-projects\chess-coach。报告提交仅改文档，运行文件对应 c67a20a。原用户数据库在 Git 迁移和主路径两端冒烟前后文件哈希均相同。没有推送或发布。
 - 最终包：D:\py\chess-projects\chess-coach\desktop\dist\chess-coach-2.2.0-windows-x64-portable.zip，SHA-256 6f484302c9625305a91b04618598c6b29b5fc97f332ac3c13451689ad5cef244。完整解压后运行 Chess Coach.exe。主目录 python run.py 和同哈希的解压 Electron 均在新隔离档启动，25 节本地交互课程、入门第 8 节深链接和 34,745 道题种子库可用。
-- 用 Git 正常方式移除已吸收的旧 main 工作树与 feat/desktop-packaging；将已吸收学习工作树的数据库、备份、日志、索引、旧包、缓存等同盘移动到 D:\py\chess-projects\chess-coach-local-archive-20261218\learning-worktree-private，约 0 B，逐文件复核后再移除重复工作树与 feat/private-academy-learning。归档未释放这些数据自身的空间；可按清单恢复至独立工作树，不要覆盖日常库。
+- 用 Git 正常方式移除已吸收的旧 main 工作树与 feat/desktop-packaging；将已吸收学习工作树的数据库、备份、日志、索引、旧包、缓存等同盘移动到 D:\py\chess-projects\chess-coach-local-archive-20261218\learning-worktree-private，465 个文件、669,930,807 B，逐文件复核后再移除重复工作树与 feat/private-academy-learning。归档未释放这些数据自身的空间；可按清单恢复至独立工作树，不要覆盖日常库。
 - 25 节原创交互课、7 部独立影片及源文件保持原位置。V2、release-fix 仍有独有未提交工作，旧项目必要源码、训练材料、模型和旧应用未核实可替代的内容保留。2.0、2.1 回滚产物及 f08 候选均有本地档案。
 - D 盘起始 1,462,951,936 B，此时 14,263,255,040 B。确实按清单移除了 4 个可复装依赖、60 个合成验收环境及逐文件对照完全相同的旧 D 盘解压副本。D 盘曾从约 3.24 GB 一度变到 63.03 GB 后又变化，不能归因于这次清理。C 盘单独回收了本轮可重建构建中间件和过期合成档，保留报告与证据。
