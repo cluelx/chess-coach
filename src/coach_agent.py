@@ -1046,6 +1046,20 @@ async def ask(body:Ask):
             if understood.intent=='video':study_tools={'get_study_materials'}
             elif understood.intent=='research' and research and not aux.draft_denied(body.message,'research'):
                 study_tools.update({'get_study_materials','read_teaching_work','draft_teaching_work'})
+            local_readings=[]
+            if (body.resource_scope=='local' and not research and not archive_only and not related
+                    and not manage_memory and understood.intent in ('answer','resources')):
+                local_readings=curate.built_in_readings(body.message)
+                for n,item in enumerate(local_readings):
+                    r=learning_store.resource(lid,'tutorial',item['title'],persist=False,source='随应用附带的入门课程',
+                        source_id=item['source_id'],local_url=item['local_url'],summary=item['summary'],excerpt=item['example'])
+                    collect(r);ratings[r['id']]={'tier':'priority','topic':item['topic'],'reason':'本地示范棋盘可回放：'+item['example'],'order':n}
+                if local_readings:
+                    record('bundled_teaching_evidence',count=len(local_readings),source='first-game')
+                    # An optional local KB may not have been imported yet; known
+                    # package chapters already answer the ordinary introductory question.
+                    # Explicit deep research and requests for personal sources use normal retrieval.
+                    visible={'list_materials'};study_tools=set()
             if visible is not None:visible=visible|study_tools
             server,names=register_tools(context,record,emit_ui,lid,budget,collect,body.resource_scope,visible,candidates,ratings,study_tools,title_for)
             native=[] if archive_only or body.resource_scope=='local' else ['WebSearch','WebFetch']
@@ -1160,6 +1174,9 @@ async def ask(body:Ask):
                 payload['task_guidance']='只查本地资料，按完整主题词或别名检索。按确认计划执行，不联网。用 list_materials 核对候选 id 后标注推荐。'
             if losses:
                 payload['task_guidance']='先一次get_user_evidence带losses_only、用户指定范围、limit=10。eligible_games是符合筛选的总盘数，不能说都已分析。仅使用已保存的评分，不声称本轮另调引擎。coverage.by_phase已按全部决策统计，games_ge120是涉及盘数，errors_ge120是着数。用它计算比例，不逐页重算。items按损失降序，已含走法和最佳着，按需取少量典型例证，不逐条调详情。区分事实与推测，勿用全历史代替。'
+            if local_readings:
+                payload['verified_local_teaching']=local_readings
+                payload['task_guidance']='直接用所给本地入门课的实际棋子、着法和教学说明回答。比较局面与常见错误，简洁区分将死与逼和。有升变示范时说明其作用。可引导打开随附课程卡，不要另索引、检索个人档或声称介绍了复杂残局理论。若用户指定其他特殊规则，专注该规则而非无关内容。'
             prompt=json.dumps(payload,ensure_ascii=False,separators=(',',':'))
             record('context_size',parts={k:cc.size(v) for k,v in payload.items()},prompt_bytes=len(prompt.encode()),tool_count=len(names))
             delivery_model=None
@@ -1297,6 +1314,9 @@ async def ask(body:Ask):
                         '- **'+r['topic']+'** · '+r['title']+' — '+r['reason'] for r in picks)
                 else:
                     text='尚未找到可推荐的新材料，未选候选可展开。没有把旧链接冒充成新结果。'
+            if local_readings and not budget.finish_requested and (not text.strip() or budget.reason and (progress_only or len(text.strip())<100)):
+                text='本地入门课里可直接回放以下示范：\n\n'+'\n\n'.join(f"{i}. {r['title']}：{r['summary']} {r['example']}" for i,r in enumerate(local_readings,1))
+                emit('answer',text=text)
             if understood.intent=='video' and not research and not budget.finish_requested:
                 canonical=curate.video_digest(selected,body.resource_scope)
                 if canonical:

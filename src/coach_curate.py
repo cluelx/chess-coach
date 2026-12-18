@@ -131,3 +131,32 @@ def video_digest(selected,scope):
             title='['+title+']('+u+')'
         lines.append(str(n)+'. '+title+' · '+inline(r.get('topic'))+'\n   '+inline(r.get('reason')))
     return '\n\n'.join(lines)
+
+def built_in_readings(question,course=None):
+    """Find packaged *real* introductory lessons even before any optional KB import.
+    Do not offer a general-rules example as a theory monograph or as personal material.
+    """
+    import json
+    from . import paths
+    if re.search('我的|收藏|私人笔记|我的棋谱|仅书籍|只要书|高阶|高难|车兵残局|对王|卢塞纳|菲利多|逆向分析|残局库',question):return []
+    targets=[]
+    if re.search(r'(?:基础|入门|初学|初步|新手).{0,8}残局|残局.{0,6}(?:基础|入门|初步)',question):
+        targets=['mate','stalemate','promote']
+    elif re.search('逼和|逼和与将死|无子可动',question):targets=['mate','stalemate']
+    elif re.search('王车易位|吃过路兵|兵升变',question):
+        targets=[key for name,key in (('王车易位','castle'),('吃过路兵','ep'),('兵升变','promote')) if name in question]
+    if not targets:return []
+    if course is None:
+        try:course=json.loads(paths.resource_path('web','first-game','course.zh-CN.json').read_text(encoding='utf-8-sig'))
+        except (OSError,ValueError):return []
+    by_id={row.get('id'):(i,row) for i,row in enumerate(course.get('chapters',[])) if isinstance(row,dict)}
+    out=[]
+    for key in targets:
+        if key not in by_id:continue
+        i,row=by_id[key]
+        example=next((m for m in row.get('moves',[]) if m.get('san') and m.get('comment')),None)
+        if not row.get('note') or not example:continue
+        out.append({'source_id':'first-game:'+str(i),'title':row['title'],'topic':row.get('tag') or '入门规则',
+            'summary':row['note'],'example':example['san']+'：'+example['comment'],
+            'local_url':'/#/first-game?section='+str(i)})
+    return out

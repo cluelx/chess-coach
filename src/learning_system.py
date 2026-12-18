@@ -152,7 +152,7 @@ def save_candidates(lid,rows):
     # Per-answer labels live in message context, never overwrite another answer's ranking.
     values=[]
     for row in rows:
-        data={k:v for k,v in row.items() if k not in ('tier','topic','reason','order','mentioned')}
+        data={k:v for k,v in row.items() if k not in ('tier','topic','reason','order','mentioned','recommendation_number')}
         values.append((data['id'],lid,data['kind'],data['title'],data.get('url'),encode(data),time.time()))
     if values:
         with db.db() as c:

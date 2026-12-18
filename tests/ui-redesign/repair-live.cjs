@@ -187,7 +187,11 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     }
     await checked('shortlist');
     const swap=await ask('keep-second','第二个不错，其他换一批。','mixed');const after=swap.rids.filter(x=>x.tier==='priority');assert.ok(after.some(x=>x.id===picks[1].id));assert.ok(after.some(x=>!picks.some(y=>y.id===x.id)),'no genuinely new replacement');assert.ok(!after.some(x=>picks.filter((_,i)=>i!==1).some(y=>x.id===y.id)),'repeated removed IDs');
-    const more=await ask('more','在已有的之外再找几部，避免重复。','mixed');const local=await ask('local-only','现在仅用本地资料介绍基础残局，不要联网。','local');assert.equal(local.native,0);const seen=new Set([...picks,...after].map(x=>x.id));assert.ok(more.rids.some(x=>x.tier==='priority'&&!seen.has(x.id)),'no distinct new recommendation');
+    const more=await ask('more','在已有的之外再找几部，避免重复。','mixed');const local=await ask('local-only','现在仅用本地资料介绍基础残局，不要联网。','local');assert.equal(local.native,0);assert.ok((local.answer||'').includes('将死')&&/逼和|逼成和棋|无子可动|无合法(?:着法|走法).{0,12}和棋/.test(local.answer||''),'actual local lesson evidence must reach the user, not an empty budget warning');
+    assert.ok(local.rids.some(x=>x.tier==='priority'&&x.kind==='tutorial'),'missing actionable local reading');const localCard=c.locator('[data-row-id="'+local.rids.find(x=>x.tier==='priority'&&x.kind==='tutorial').id+'"]').last();await localCard.waitFor();if(!await localCard.evaluate(e=>e.open))await localCard.locator(':scope > summary').click();
+    const readLink=localCard.getByRole('link',{name:'打开交互教程'});await readLink.waitFor();const destination=await readLink.getAttribute('href');assert.match(destination,/#\/first-game\?section=(9|10|13)$/);await readLink.click();
+    await p.waitForURL(destination);await p.locator('.fg-identity').waitFor();await checked('local-reading');receipt.openedLocalReading=new URL(destination).hash;
+    const seen=new Set([...picks,...after].map(x=>x.id));assert.ok(more.rids.some(x=>x.tier==='priority'&&!seen.has(x.id)),'no distinct new recommendation');
   }else{
     await s.route('analysis','.analysis-board-page');
     await p.getByLabel('来源类型',{exact:true}).selectOption('pgn');

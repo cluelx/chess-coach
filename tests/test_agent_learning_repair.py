@@ -266,3 +266,13 @@ def test_new_player_material_policy_preserves_prior_and_explicit_advanced_choice
     assert plans.beginner_materials(mix,new,keep=['puzzle:b'])==mix
     assert plans.beginner_materials(mix,new,'我要挑战1400分战术题')==mix
     assert plans.beginner_materials(mix,{'level':'有棋谱，想系统复盘'})==mix
+
+def test_local_intro_reads_real_bundled_chapters_without_optional_index():
+    query='现在仅用本地资料介绍基础残局，不要联网。'
+    rows=curate.built_in_readings(query)
+    assert ['first-game:9','first-game:10','first-game:13']==[r['source_id'] for r in rows]
+    assert [r['example'].split('：')[0] for r in rows]==['Qg7#','Qf7','b8=Q']
+    assert all(r['local_url'].startswith('/#/first-game?section=') for r in rows)
+    assert not curate.built_in_readings(query,{'chapters':[]})
+    assert not curate.built_in_readings('仅找我的收藏，我的基础残局个人笔记')
+    assert not curate.built_in_readings('讲菲利多车兵残局的高级细节')
