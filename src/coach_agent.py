@@ -614,6 +614,7 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
         data=study.overview(lid)
         tasks=(data['draft'] or data['active'] or {}).get('tasks',[])
         sources=[r for r in study.catalog(lid) if not r['key'].startswith('resource:') or r['key'] in {t['key'] for t in tasks}]
+        sources=study.beginner_materials(sources,learning_store.preferences(lid).get('answers') or {},keep=[t['key'] for t in tasks])
         if resource_scope=='online':
             sources=[r for r in sources if r.get('route','').startswith('https://') or
                      r['kind'] in ('puzzle','personal','play','review','assessment')]

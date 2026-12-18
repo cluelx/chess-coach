@@ -44,6 +44,7 @@ def main():
         item.update(minutes_by_day=dict(days),formats=dict(materials),history=d.get('historicalAdoptionPreserved'),
            revised=d.get('revisionAdopted'))
         assert days=={day:20 for day in range(1,8)}
+        assert all(isinstance(t.get('difficulty'),int) and t['difficulty']<=800 for t in d['plan'] if t['key'].startswith('puzzle:'))
         assert d.get('unrequestedDaysUnchanged') and item['history'] and item['revised']
        elif topic=='video':
         rounds=[[r for r in x['rids'] if r['tier']=='priority' and r['kind']=='video'] for x in tests[:3]]

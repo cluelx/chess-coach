@@ -258,3 +258,11 @@ def test_video_shortlist_numbers_and_chat_references_match_the_same_evidence(mon
     assert [p.get('recommendation_number') for p in ranked]==[1,2,None]
     monkeypatch.setattr(works.db,'query',lambda *args:[{'context':json.dumps(dict(resources=[ranked[1],ranked[2],ranked[0]]))}])
     assert cr.previous_reference('synthetic','第二个不错')['id']=='1'
+
+def test_new_player_material_policy_preserves_prior_and_explicit_advanced_choices():
+    mix=[{'key':'course:0','kind':'course'},{'key':'puzzle:a','kind':'puzzle','rating':550},{'key':'puzzle:b','kind':'puzzle','rating':1412}]
+    new={'level':'从零开始'}
+    assert [r['key'] for r in plans.beginner_materials(mix,new)]==['course:0','puzzle:a']
+    assert plans.beginner_materials(mix,new,keep=['puzzle:b'])==mix
+    assert plans.beginner_materials(mix,new,'我要挑战1400分战术题')==mix
+    assert plans.beginner_materials(mix,{'level':'有棋谱，想系统复盘'})==mix

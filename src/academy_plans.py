@@ -17,8 +17,19 @@ def catalog(lid):
     add('play:start','play','从初始局面执白与入门电脑实战','#/play?side=white&difficulty=gentle')
     add('review:after','review','复盘刚保存的电脑对局','#/review',requires='saved-game')
     add('test:understanding','assessment','口述对方的威胁并完成棋力小测','#/diagnostics')
-    for r in db.query('SELECT id,rating FROM puzzle ORDER BY id LIMIT 12'):
-        add('puzzle:'+r['id'],'puzzle','固定战术题 '+r['id'],'#/task-puzzle?key='+quote('lichess:'+r['id']),puzzle_key='lichess:'+r['id'],rating=r['rating'])
+    puzzles=list(db.query('SELECT id,rating,themes FROM puzzle ORDER BY id LIMIT 12'))
+    # Preserve all original material keys for historical plans. A stable easy
+    # shelf prevents selecting 1300–1700 rated puzzles for a first-week learner
+    # merely because alphanumeric IDs sort first in a database with 34k items.
+    for theme in ('mateIn1','hangingPiece','fork'):
+        puzzles.extend(db.query('SELECT id,rating,themes FROM puzzle WHERE rating BETWEEN 500 AND 800 AND themes LIKE ? ORDER BY rating,id LIMIT 3',('%'+theme+'%',)))
+    used=set()
+    for r in puzzles:
+        if r['id'] in used:continue
+        used.add(r['id'])
+        tags=set((r['themes'] or '').split())
+        theme=next((v for k,v in [('mateIn1','一步将死'),('hangingPiece','无保护棋子'),('fork','双重攻击')] if k in tags),'战术练习')
+        add('puzzle:'+r['id'],'puzzle',theme+' · 固定战术题 '+r['id'],'#/task-puzzle?key='+quote('lichess:'+r['id']),puzzle_key='lichess:'+r['id'],rating=r['rating'],training_theme=theme)
     for r in db.query('SELECT id,puzzle FROM training_personal WHERE learner_id=? AND active=1 ORDER BY updated_at DESC LIMIT 8',(lid,)):
         add('error:'+r['id'],'personal','个人复盘失误 · '+r['id'][:8],'#/task-puzzle?key='+quote('personal:'+r['id']),puzzle_key='personal:'+r['id'])
     for r in db.query('SELECT id,kind,title,url FROM learning_resource WHERE learner_id=? ORDER BY created_at DESC LIMIT 90',(lid,)):
@@ -37,6 +48,14 @@ def catalog(lid):
     for row in db.query('SELECT id,title FROM kb_document ORDER BY title,id LIMIT 12'):
         add('kbdoc:'+row['id'],'knowledge',row['title'],'#/study-material?id=kbdoc:'+quote(row['id']))
     return rows
+def beginner_materials(rows,preferences,request='',keep=()):
+    # Puzzle training ratings are only a proxy for exercise difficulty, never an Elo prediction.
+    # Requested advanced practice stays available and previously adopted tasks remain resolvable.
+    if preferences.get('level')!='从零开始' or re.search(r'(?:要|想|尝试|提高|挑战).{0,6}(?:高难|困难|进阶|1[0-9]{3}\s*分)',request):return rows
+    keep=set(keep)
+    return [r for r in rows if r['kind']!='puzzle' or r['key'] in keep or
+            (isinstance(r.get('rating'),int) and r['rating']<=800)]
+
 def current(c,lid):return get(c,lid,'curriculum','index',{'revision':0,'active':None,'draft':None})
 def overview(lid):
     with db.db() as c:
@@ -73,13 +92,14 @@ async def compose_plan(lid,request,config,opts):
     # tasks. No state, including the revision, is changed before validation.
     original=overview(lid);pool=[x for x in catalog(lid) if not x['key'].startswith('resource:')][:140]
     accepted=ls.preferences(lid).get('answers') or {}
+    pool=beginner_materials(pool,accepted,request)
     days,minutes=stated_duration(request)
     safe=[{'n':i,'kind':x['kind'],'title':x['title'][:110],'rating':x.get('rating')} for i,x in enumerate(pool)]
     packet={'request':request,'profile':{k:accepted[k] for k in ('level','goal','minutes_per_day') if accepted.get(k)},
             'explicit_days':days,'explicit_minutes_per_day':minutes,'materials':safe}
     prompt=('你是国际象棋私人教练。只从给定材料中选择。输出 JSON：{"title":"主题标题","tasks":[{"day":1,"material":0,"minutes":10,"goal":"清楚写出棋手要做什么及怎样自测"}]}。'
             'material 是给定 n 整数。用户要求几天就覆盖每一天，每天分钟数是当日所有任务的总和，不要自动采用，不用检索。'
-            '混合安排适合该用户的课程、练题、复盘或实战等材料；明确要求的类型要包含。按用户目标安排难度递进，目标不要笼统重复。')
+            '对零基础，从棋子如何走、看到将军如何应对开始，优先一步的观察或将死题；难度数值是题目分级，不是棋手水平。不要要求新手在倒计时内独立完成高难题。混合安排适合该用户的课程、练题、复盘或实战等材料；明确要求的类型要包含。按用户目标安排难度递进，目标不要笼统重复。')
     writer=config.model_copy(update={'assistant_model':config.coach_model,'assistant_enabled':True})
     for attempt in range(2):
         result,meta=await aux.call(writer,prompt,packet,PlanBundle,opts)
