@@ -68,7 +68,7 @@ def pick(rows,text,ratings,*,intent,aliases=(),original='',prior=()):
     if intent not in ('resources','video','lesson','plan','research'):return ranked
     # A beginner receiving seven links at once gains little from the fifth near
     # duplicate. Keep the rest as real candidates for subsequent recommendations.
-    limit=3 if intent=='video' and re.search('入门|初学|新手|基础',original) else 5
+    limit=3 if intent=='video' and re.search('入门|初学|新手|基础',original) else 10
     m=re.search(r'(?:找|推荐|给|选|留|保留).{0,15}?(10|[1-9])\s*(?:个|条|项|部|份)',original)
     if m:limit=min(10,int(m[1]))
     else:
