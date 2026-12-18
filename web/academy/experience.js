@@ -32,8 +32,15 @@ async function desk(host){
   ['进度与成果',[['成长记录','#/growth'],['教练成果','#/study-works'],['后台任务','#/background-tasks']]]
  ]){const group=n('section');group.append(n('h3',name));const nav=n('nav');for(const [text,href] of items)nav.append(link(text,href));group.append(nav);more.append(group);}
  welcome.append(buttons,more);host.prepend(welcome);
- const x=await read('position','first-game');if(x?.section!=null&&welcome.isConnected)buttons.firstChild.textContent='继续入门课 · 第 '+(x.section+1)+' 节';
- window.AcademyPlans?.home(welcome);
+ const x=await read('position','first-game');
+ if(!welcome.isConnected)return;
+ if(x?.section!=null)buttons.firstChild.textContent='继续入门课 · 第 '+(x.section+1)+' 节';
+ try{await window.AcademyPlans?.home(welcome);}
+ catch{
+  if(!welcome.isConnected)return;
+  const notice=n('p','暂时读不到学习计划。仍可继续课程或练习，也可以从上方直接打开计划。','muted');
+  notice.setAttribute('role','status');welcome.append(notice);
+ }
 }
 async function diagnostics(root){
  const out=page(root,'自选诊断','棋力、偏好和开局建议相互独立。短诊断只是初步线索，不是等级分。');
