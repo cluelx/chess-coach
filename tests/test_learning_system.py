@@ -312,8 +312,11 @@ def test_user_link_is_registered_without_network_and_provided_to_agent(client,mo
     import codebuddy_agent_sdk as sdk
     async def query(**kwargs):
         prompt=json.loads(kwargs['prompt']);assert not kwargs['options'].tools
+        if 'original' in prompt:
+            yield sdk.ResultMessage('success',2,1,False,1,'aux-fixture',structured_output={'intent':'answer','deliverable':'打开或说明','rewritten':prompt['original']})
+            return
         assert prompt['user_resources'][0]['source']=='user_input'
-        assert prompt['user_resources'][0]['url']=='https://www.bilibili.com/video/BV1234567890'
+        assert prompt['user_resources'][0]['url']=='https://www.bilibili.com/video/BV1234567890?p=1'
         yield sdk.AssistantMessage(content=[sdk.TextBlock(text='等待用户确认')],model=coach_agent.MODEL)
     monkeypatch.setattr(sdk,'query',query)
     events=[json.loads(x) for x in client.post('/api/coach-v1/agent',json={'message':'https://www.bilibili.com/video/BV1234567890','resource_scope':'local'}).text.splitlines()]

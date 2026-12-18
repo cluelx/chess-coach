@@ -122,8 +122,14 @@ def test_qa_import_only_indexes_posts_with_explicit_metadata(database,tmp_path):
 
 def test_mixed_mode_enforces_one_online_continuation_when_local_is_empty(database,monkeypatch):
     import codebuddy_agent_sdk as sdk
-    calls=[]
+    calls=[];aux_calls=[]
     async def query(**kwargs):
+        opts=kwargs['options'];data=json.loads(kwargs['prompt'])
+        if 'original' in data:
+            assert opts.tools==[] and not opts.mcp_servers
+            aux_calls.append(data['original'])
+            yield sdk.ResultMessage('success',2,1,False,1,'aux-fixture',structured_output={'intent':'resources','deliverable':'教学资料','rewritten':data['original']})
+            return
         calls.append(kwargs['prompt']);options=kwargs['options'];tools=options.mcp_servers['personal-coach']['server'].tools
         if len(calls)==1:
             await tools['search_local_knowledge'].handler({'query':'QZX_NO_DATA'})
@@ -137,7 +143,7 @@ def test_mixed_mode_enforces_one_online_continuation_when_local_is_empty(databas
     async def run():
         response=await coach_agent.ask(coach_agent.Ask(message='查一份教学资料'))
         events=[json.loads(line) async for line in response.body_iterator]
-        assert len(calls)==2 and events[-1]['type']=='done'
+        assert len(aux_calls)==1 and len(calls)==2 and events[-1]['type']=='done'
         result=json.loads(db.one('SELECT result FROM coach_job WHERE id=?',(events[0]['run_id'],))['result'])
         assert result['attempts']==2 and result['resources']
     asyncio.run(run())
@@ -145,8 +151,14 @@ def test_mixed_mode_enforces_one_online_continuation_when_local_is_empty(databas
 
 def test_explicit_local_request_never_enables_online_fallback(database,monkeypatch):
     import codebuddy_agent_sdk as sdk
-    calls=[]
+    calls=[];aux_calls=[]
     async def query(**kwargs):
+        opts=kwargs['options'];data=json.loads(kwargs['prompt'])
+        if 'original' in data:
+            assert opts.tools==[] and not opts.mcp_servers
+            aux_calls.append(data['original'])
+            yield sdk.ResultMessage('success',2,1,False,1,'aux-fixture',structured_output={'intent':'resources','deliverable':'教学资料','rewritten':data['original']})
+            return
         calls.append(1);options=kwargs['options'];assert options.tools==[]
         await options.mcp_servers['personal-coach']['server'].tools['search_local_knowledge'].handler({'query':'QZX_NO_DATA'})
         yield sdk.AssistantMessage(content=[sdk.TextBlock(text='仅本地范围内没有匹配，明确说明限制。')],model=coach_agent.MODEL)
@@ -154,7 +166,7 @@ def test_explicit_local_request_never_enables_online_fallback(database,monkeypat
     async def run():
         response=await coach_agent.ask(coach_agent.Ask(message='只使用本地资料查这个概念'))
         events=[json.loads(line) async for line in response.body_iterator]
-        assert len(calls)==1 and events[-1]['type']=='done'
+        assert len(aux_calls)==1 and len(calls)==1 and events[-1]['type']=='done'
     asyncio.run(run())
 
 

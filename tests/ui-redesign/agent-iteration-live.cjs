@@ -22,6 +22,20 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
   }else{
     for(const key of ['USERPROFILE','APPDATA','LOCALAPPDATA'])s.env[key]=process.env[key];
     s.env.HOME=process.env.HOME||s.env.USERPROFILE;
+    // After the owner signs in within the isolated native app, reuse that
+    // account directory in place, not by extracting or copying credentials.
+    if(process.env.ACADEMY_LIVE_PROFILE){
+      const approved=path.resolve(process.env.ACADEMY_LIVE_PROFILE);
+      assert.equal(path.basename(approved),'live-approved-desktop');
+      assert.equal(fs.readFileSync(path.join(approved,'.academy-live-fixture'),'utf8'),'private-academy live QA\n');
+      assert.equal(fs.realpathSync(approved),approved);
+      const configuration=path.join(approved,'data','codebuddy-profile-cn');
+      assert.equal(fs.realpathSync(configuration),configuration);
+      s.env.CODEBUDDY_CONFIG_DIR=configuration;
+      s.env.HOME=configuration;
+      s.env.USERPROFILE=configuration;
+      s.env.CODEBUDDY_INTERNET_ENVIRONMENT='internal';
+    }
     s.env.CODEBUDDY_DISABLE_AUTO_MEMORY='1';
   }
   log();await s.launch();const p=s.page;

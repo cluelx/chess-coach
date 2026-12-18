@@ -1,5 +1,6 @@
 [CmdletBinding()]param([Parameter(Mandatory)][ValidateSet('build','source','desktop','regression','new-source','new-desktop')][string]$Gate,[string]$CacheRoot,[string]$WorkRoot)
 $ErrorActionPreference='Stop';$root=(Resolve-Path (Join-Path $PSScriptRoot '../..')).Path;Set-Location -LiteralPath $root
+$env:NODE_PATH=Join-Path $root 'tests/ui-redesign/node_modules'
 $qa=(Resolve-Path -LiteralPath $env:ACADEMY_QA).Path;if($qa -eq [IO.Path]::GetPathRoot($qa) -or $qa.StartsWith($root,[StringComparison]::OrdinalIgnoreCase)){throw 'Only external disposable QA folders'}
 $rev=(git rev-parse HEAD).Trim();$out=Join-Path $qa "report/gates/$rev";New-Item -ItemType Directory -Force -Path $out|Out-Null
 $log=Join-Path $out "$Gate.log";$receipt=Join-Path $out "$Gate.json";$started=(Get-Date).ToUniversalTime().ToString('o');$steps=[Collections.Generic.List[object]]::new()
