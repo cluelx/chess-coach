@@ -153,7 +153,8 @@ async def call(config,prompt,data,shape,opts=None):
             metadata['status']='disabled'
         else:
             from codebuddy_agent_sdk import AssistantMessage, CodeBuddyAgentOptions, ErrorMessage, ResultMessage, TextBlock, query
-            async with asyncio.timeout(TIMEOUT):
+            per_call={'Shortlist':24,'LessonBundle':72}.get(shape.__name__,TIMEOUT)
+            async with asyncio.timeout(per_call):
                 if opts is None:
                     if paths.is_desktop():
                         from . import desktop_sdk
@@ -161,7 +162,7 @@ async def call(config,prompt,data,shape,opts=None):
                     else:opts={}
                 options=CodeBuddyAgentOptions(**opts,model=config.assistant_model,effort=config.assistant_effort,
                     tools=[],allowed_tools=[],mcp_servers={},setting_sources=[],permission_mode='dontAsk',
-                    persist_session=False,max_turns=1,request_timeout_ms=TIMEOUT*1000,system_prompt=prompt)
+                    persist_session=False,max_turns=1,request_timeout_ms=per_call*1000,system_prompt=prompt)
                 text=''
                 async with aclosing(query(prompt=json.dumps(data,ensure_ascii=False),options=options)) as stream:
                     async for event in stream:

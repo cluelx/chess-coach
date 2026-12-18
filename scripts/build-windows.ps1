@@ -70,7 +70,7 @@ try {
   $engineSource = Join-Path $engineDir 'stockfish-source.zip'
   $engineHash = '9bde420202717ce083412027fbfb8c5c935b537591d712be8a8a8bae92f6e8d6'
   if (-not (Test-Path -LiteralPath $engine) -or (Get-FileHash -LiteralPath $engine).Hash -ne $engineHash -or
-      -not (Test-Path -LiteralPath $engineSource)) {
+      -not (Test-Path -LiteralPath $engineSource) -or -not (Test-Path -LiteralPath (Join-Path $engineDir 'STOCKFISH_NOTICE.txt'))) {
     Invoke-BuildStep 'Acquire official Stockfish and source' {
       & $py -B scripts/fetch_engine.py --platform win --arch x64 --version sf_18 `
         --sha256 '40cc975817e7eee270b03f354810d20956df565420d320f6dd37d454dc81a139' --output $engineDir

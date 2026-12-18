@@ -1,0 +1,142 @@
+/* Opt-in. Uses existing SDK authorization in a marked fixture, synthetic prompts only. */
+'use strict';
+const {Run,assert,output,fs,path,temp,root}=require('./fixture.cjs');
+const {execFileSync}=require('node:child_process');
+const native=process.argv.includes('--native');
+assert.ok(process.argv.includes('--authorized-live'),'Needs permission to call the real provider.');
+const scenario=process.argv.find(a=>a.startsWith('--journey='))?.slice(10),round=process.argv.find(a=>a.startsWith('--round='))?.slice(8)||'1';
+assert.ok(['opening','plan','video','basic','london','position'].includes(scenario)&&['1','2'].includes(round));
+const mode=native?'desktop':'source',label='repair-'+mode+'-'+scenario+'-'+round,s=new Run(label,{native});
+const receipt={mode,commit:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),cases:[]};
+const log=()=>output(label,receipt);
+const localSDK=process.env.ACADEMY_SDK_LOCAL;
+(async()=>{
+ try{
+  if(native){
+    const profile=path.resolve(process.env.ACADEMY_LIVE_PROFILE||path.join(temp,'live-approved-desktop'));
+    const stamp=path.join(profile,'.academy-live-fixture');
+    assert.equal(path.basename(profile),'live-approved-desktop');
+    assert.equal(fs.readFileSync(stamp,'utf8'),'private-academy live QA\n');assert.equal(fs.realpathSync(profile),profile);
+    s.profile=profile;s.db=path.join(profile,'database','chess_coach.db');
+    for(const key of ['HOME','USERPROFILE','APPDATA','LOCALAPPDATA'])s.env[key]=profile;
+    const prefs=path.join(profile,'data','codebuddy-preferences.json');
+    if(!fs.existsSync(prefs))fs.writeFileSync(prefs,JSON.stringify({source:'local',local_path:localSDK,region:'cn'}),{flag:'wx'});
+  }else{
+    assert.ok(process.env.ACADEMY_LIVE_PROFILE,'a marked isolated authentication profile is required');
+    // After the owner signs in within the isolated native app, reuse that
+    // account directory in place, not by extracting or copying credentials.
+    if(process.env.ACADEMY_LIVE_PROFILE){
+      const approved=path.resolve(process.env.ACADEMY_LIVE_PROFILE);
+      assert.equal(path.basename(approved),'live-approved-desktop');
+      assert.equal(fs.readFileSync(path.join(approved,'.academy-live-fixture'),'utf8'),'private-academy live QA\n');
+      assert.equal(fs.realpathSync(approved),approved);
+      const configuration=path.join(approved,'data','codebuddy-profile-cn');
+      assert.equal(fs.realpathSync(configuration),configuration);
+      s.env.CODEBUDDY_CONFIG_DIR=configuration;
+      s.env.HOME=configuration;
+      s.env.USERPROFILE=configuration;
+      s.env.CODEBUDDY_INTERNET_ENVIRONMENT='internal';
+    }
+    s.env.CODEBUDDY_DISABLE_AUTO_MEMORY='1';
+  }
+  log();await s.launch();const p=s.page;
+  const auth=await s.call('/api/coach-v1/auth');receipt.authBefore={status:auth.status,region:auth.region};log();
+  await s.route('agent','.coach-full');
+  const c=p.locator('.coach-full'),sender=c.getByRole('button',{name:'发送',exact:true}),input=p.getByLabel('教练问题',{exact:true});
+  await c.getByRole('button',{name:'新建对话',exact:true}).click();
+  await p.evaluate(()=>{
+    window.actualCoach=[];
+    const fetchNow=window.fetch.bind(window);
+    window.fetch=async(request,init)=>{
+      const response=await fetchNow(request,init);
+      if(new URL(request,location.href).pathname!=='/api/coach-v1/agent')return response;
+      const body=JSON.parse(init.body),record={scope:body.resource_scope,research:!!body.research_plan,
+        started:performance.now(),http:response.status,deltas:0,native:0,rids:[],ended:false};
+      actualCoach.push(record);if(!response.ok){record.ended=true;return response;}
+      void (async()=>{
+        const reader=response.clone().body.getReader(),decoder=new TextDecoder();let buffer='';
+        try {
+          for(;;){
+            const x=await reader.read();if(x.done)break;buffer+=decoder.decode(x.value,{stream:true});
+            let cut;while((cut=buffer.indexOf('\n'))>=0){
+              const l=buffer.slice(0,cut);buffer=buffer.slice(cut+1);if(!l)continue;const e=JSON.parse(l);
+              if(e.type==='diagnostic'&&e.event.type==='auxiliary'){
+                const v=e.event;record.aux={status:v.status,model:v.actual_model,elapsedMs:v.wall_ms,tokens:v.tokens};
+              }
+              if(e.type==='interpretation'){record.intent=e.value.intent;}
+              if(e.type==='diagnostic'&&['tool_started','tool_failed','draft_replay','curation_finalizer','auxiliary_title','error'].includes(e.event.type)){
+                (record.trace??=[]).push({stage:e.event.type,name:e.event.tool,status:e.event.status,reason:e.event.error?.message?.slice(0,260),elapsed:e.event.wall_ms});
+              }
+              if(e.type==='answer')record.answer=e.text?.slice(0,2200);
+              if(e.type==='delta')record.stream=((record.stream||'')+(e.text||e.delta||'')).slice(0,2400);
+              if(e.type==='ui')(record.artifacts??=[]).push({action:e.command?.action,ref:e.command?.ref,title:e.command?.title,version:e.command?.version});
+              if(e.type==='diagnostic'&&e.event.type==='native_tool_started'&&e.event.tool==='WebSearch')record.native++;
+              if(e.type==='resource')record.rids.push({id:e.resource.id,kind:e.resource.kind,tier:e.resource.tier,title:e.resource.title,reason:e.resource.reason,topic:e.resource.topic,url:(e.resource.url||'').split('?')[0],source:e.resource.source});
+              if(e.type==='delta'){record.deltas++;record.first??=Math.round(performance.now()-record.started)}
+              if(e.type==='done')record.model=e.model;
+              if(e.type==='error')record.error=e.error?.code||'error';
+            }
+          }
+        }finally{record.elapsedMs=Math.round(performance.now()-record.started);record.ended=true}
+      })();
+      return response;
+    };
+  });
+  async function ask(id,text,scope,expected){
+    const i=receipt.cases.length;
+    await c.locator('.coach-scope').selectOption(scope);
+    receipt.pending=id;log();await input.fill(text);await sender.click();
+    await p.waitForFunction(i=>window.actualCoach[i]?.ended,i,{timeout:150000});
+    const {started,...r}=await p.evaluate(i=>window.actualCoach[i],i);
+    receipt.cases.push({id,...r});delete receipt.pending;log();
+    if(r.model!=='deepseek-v4.1-flash')throw Error(r.error||'real_model_not_verified');
+    assert.equal(r.http,200);assert.equal(r.scope,scope);assert.equal(r.research,false);
+    if(expected)assert.equal(r.intent,expected);
+    console.log('PASS',mode,id,r.elapsedMs+' ms',r.aux?.status||'no-aux',r.native+' searches');
+    return r;
+  }
+  const agent=async()=>{await s.route('agent','.coach-full');};
+  const newChat=async()=>{await c.getByRole('button',{name:'新建对话',exact:true}).click();};
+  const checked=async(name)=>{await p.screenshot({path:path.join(s.folder,name+'.png'),animations:'disabled'});};
+  if(['opening','basic','london'].includes(scenario)){
+    const topic={opening:'斯堪的纳维亚防御',basic:'如何识别对方没有保护的棋子',london:'伦敦体系'}[scenario];
+    const msg=round==='1'?'我想学习'+topic+'，请教我。':'我希望有一堂适合初学者的'+topic+'课。最好能边看棋盘边做个小练习。';
+    const out=await ask('lesson',msg,'local','lesson');const work=out.artifacts?.find(x=>x.action==='propose_work');assert.ok(work?.ref,'no actual teaching draft');
+    await c.getByRole('link',{name:/打开教练成果/}).last().click();
+    const course=(await s.call('/api/academy/works/'+work.ref)).doc;receipt.sections=[];
+    for(const [i,part] of course.parts.entries()){
+      const box=p.locator('#chapter-'+part.id);await box.scrollIntoViewIfNeeded();const text=await box.innerText();
+      assert.ok(part.objective&&part.activity&&part.check&&text.includes(part.objective)&&text.includes(part.activity));
+      await box.getByText('展开核对答案',{exact:true}).click();
+      if(part.san){const next=box.getByRole('button',{name:'后一步',exact:true});for(const _ of part.san.split(/\s+/).filter(Boolean))await next.click();}
+      receipt.sections.push({title:part.title,objective:part.objective,explanation:part.text,example:part.example,san:part.san,fen:part.fen,activity:part.activity,check:part.check});log();await checked('section-'+(i+1));
+    }
+    await agent();await c.getByRole('button',{name:'收藏课程',exact:true}).last().click();
+    await c.getByRole('link',{name:'查看收藏课程',exact:true}).last().waitFor();
+    await c.getByRole('button',{name:/^(加入学习计划|创建学习安排并加入)$/}).last().click();
+    await c.getByRole('link',{name:/查看计划位置/}).last().waitFor();await checked('saved-and-scheduled');
+    receipt.pedagogy='Await independent review of recorded chapters';
+  }else if(scenario==='plan'){
+    const msg=round==='1'?'我是刚入门的棋手，每天可以花20分钟。请给我排一个七天学习计划，从识别威胁开始，需要可操作的任务。':'我想每晚花二十分钟，用一星期把基础打牢。能不能把看课、练题和下一盘棋搭配起来，给我一份能直接用的安排？';
+    const out=await ask('first-plan',msg,'local','plan');const ref=out.artifacts?.find(x=>x.action==='propose_curriculum')?.ref;assert.ok(ref,'no executable draft');
+    const draft=await s.call('/api/academy/plans/'+ref);receipt.plan=draft.tasks.map(t=>({day:t.day,minutes:t.minutes,title:t.material.title,key:t.key,goal:t.goal}));
+    assert.equal(new Set(draft.tasks.map(t=>t.day)).size,7);assert.ok(draft.tasks.every(t=>t.material?.route&&t.goal));
+    await c.getByRole('button',{name:'采用整份学习计划',exact:true}).last().click();await c.getByRole('link',{name:'查看已采用的学习计划',exact:true}).last().waitFor();await checked('adopted');
+    const active=(await s.call('/api/academy/plans')).active;assert.ok(active?.tasks?.length);
+    const q=await ask('revise-day-two','第二天只有十分钟，帮我只调整第二天，别重做其他六天。','local','plan');assert.ok(q.artifacts?.some(x=>x.action==='propose_curriculum'),'no revision');
+  }else if(scenario==='video'){
+    const out=await ask('ordinary-web','帮我找些适合入门的伦敦体系视频，用途和推荐理由标清楚。','mixed','video');
+    const picks=out.rids.filter(x=>x.kind==='video'&&x.tier==='priority');assert.ok(out.native>0&&picks.length>=3&&picks.length<=10&&picks.every(x=>x.url&&x.reason&&x.topic));
+    await checked('shortlist');
+    const swap=await ask('keep-second','第二个不错，其他换一批。','mixed');const after=swap.rids.filter(x=>x.tier==='priority');assert.ok(after.some(x=>x.id===picks[1].id));assert.ok(!after.some(x=>picks.filter((_,i)=>i!==1).some(y=>x.id===y.id)),'repeated removed IDs');
+    const more=await ask('more','在已有的之外再找几部，避免重复。','mixed');const local=await ask('local-only','现在仅用本地资料介绍基础残局，不要联网。','local');assert.equal(local.native,0);assert.ok(more.rids.length);
+  }else{
+    const out=await ask('specific-position','在初始局面走出 1.e4 e5 2.Nf3 后，为什么白马攻击 e5？不要制定计划，只回答这一步。','local');
+    assert.ok(['position','answer'].includes(out.intent)&&!out.artifacts?.length);
+    await checked('short-answer');
+  }
+  receipt.pass=true;log();
+ }catch(e){receipt.pass=false;receipt.failedStage=receipt.pending||receipt.cases.at(-1)?.id||'startup';receipt.failure=receipt.cases.at(-1)?.error||e.name;receipt.detail=require('./fixture.cjs').clean(e.message||'').slice(0,370);log();
+  console.error(mode,'not accepted:',receipt.failedStage,receipt.failure);process.exitCode=1;
+ }finally{await s.stop()}
+})();

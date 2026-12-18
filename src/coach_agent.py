@@ -847,7 +847,12 @@ async def ask(body:Ask):
         if aliases and r.get('source')=='WebSearch' and r['kind']=='video' and not cc.relevant_video(r,aliases):return
         candidates.setdefault(r['id'],r)
     def emit_resource(r):
-        if not any(x['id']==r['id'] for x in resources):resources.append(r);emit('resource',resource=r)
+        for index,old in enumerate(resources):
+            if old['id']==r['id']:
+                if r.get('tier') and old!=r:
+                    resources[index]=r;emit('resource',resource=r)
+                return
+        resources.append(r);emit('resource',resource=r)
     def emit_ui(cmd):
         ui_proposals.append(cmd)
         emit('ui',command=cmd)
@@ -916,6 +921,7 @@ async def ask(body:Ask):
         record('tool_budget',**budget.snapshot())
         return {}
     async def run():
+        nonlocal aliases
         from .coach_api import job_update
         text='';worker=None;watch=None;usage=None;usage_rounds=[];attempt_count=0;planning_rounds=0
         try:
@@ -932,12 +938,19 @@ async def ask(body:Ask):
                              'created':v.get('created'),'version':v.get('version') or v.get('revision')})
             understood,auxiliary=await aux.interpret(body.message,context,history,artifacts,ref,model_config,sdk_options)
             carry=curate.continuation(body.message)
-            previous_picks=[]
+            previous_picks=[];subject=body.message
             if carry:
                 old=db.one("SELECT context FROM coach_message WHERE conversation_id=? AND role='assistant' ORDER BY created_at DESC LIMIT 1",(cid,))
                 earlier=json.loads(old['context']) if old else {}
                 last_intent=(earlier.get('interpretation') or {}).get('intent')
-                if understood.intent in ('answer','resources') and last_intent=='video':understood.intent='video'
+                preceding=earlier.get('original_question') or (earlier.get('interpretation') or {}).get('rewritten') or ''
+                if preceding:
+                    subject=body.message+'；上轮主题：'+preceding[:320]
+                    aliases=aliases or cc.opening_aliases(extensions.terms,preceding)
+
+                if last_intent in ('video','resources') and not re.search(r'(?:改找|改学|改成|换成).{0,8}(?:文章|局面|课程|计划|棋谱)',body.message):
+                    understood.intent=last_intent
+                    understood.deliverable='延续上轮筛选，按明确保留/替换的项目给出名单'
                 for item in earlier.get('resources',[]):
                     if item.get('tier') not in ('priority','source') or item.get('merged'):continue
                     if carry=='replace' and not (ref and ref.get('id')==item['id'] and re.search('保留|留下|不错|留着|其他|其余',body.message)):
@@ -1114,7 +1127,9 @@ async def ask(body:Ask):
                                 if 'max_turn' in str(item.subtype):budget.reason='sdk_turn_limit';return
                                 raise RuntimeError(item.result or item.subtype)
                             if item.result and not text:text=item.result;emit('answer',text=text)
-            watch=asyncio.create_task(budget.stop.wait());deadline=time.monotonic()+timeout
+            watch=asyncio.create_task(budget.stop.wait())
+            new_lesson=understood.intent=='lesson' and not research and not re.search('改写|修订|重写|修改.{0,8}(?:章节|课程|成果)|[0-9a-f]{32}',body.message)
+            deadline=time.monotonic()+(min(timeout,32) if new_lesson else timeout)
             for attempt in range(2):
                 if attempt:
                     previous_text=text
@@ -1153,11 +1168,19 @@ async def ask(body:Ask):
                     text+='暂无可核验的资料，无法给出可靠结论。'
                 budget.reason='user_finish'
                 emit('answer',text=text)
+            if new_lesson and not budget.finish_requested and not any(u.get('action')=='propose_work' for u in ui_proposals):
+                from . import academy_works as works
+                lesson,meta=await works.compose_lesson(lid,body.message,candidates.values(),model_config,sdk_options)
+                record('teaching_finalizer',**meta)
+                if lesson:
+                    emit_ui({'action':'propose_work','ref':lesson['id'],'title':lesson['title'],'kind':'lesson','version':lesson['version']})
+                    text='课程《'+lesson['title']+'》已编好，共 '+str(len(lesson['parts']))+' 节。打开草稿即可按棋盘学习；尚未自动采用。'
+                    emit('answer',text=text)
             if (not budget.finish_requested and candidates and understood.intent in ('resources','video','research','lesson','plan')
                     and not ui_proposals and not any(r.get('tier')=='priority' for r in ratings.values())):
-                choices,meta=await curate.finalize(list(candidates.values()),body.message,ratings,model_config,sdk_options,aliases,previous_picks)
+                choices,meta=await curate.finalize(list(candidates.values()),subject,ratings,model_config,sdk_options,aliases,previous_picks)
                 ratings.update(choices);record('curation_finalizer',chosen=len(choices),**meta)
-            selected=curate.pick(candidates.values(),text,ratings,intent=understood.intent,aliases=aliases,original=body.message,prior=previous_picks)
+            selected=curate.pick(candidates.values(),text,ratings,intent=understood.intent,aliases=aliases,original=subject,prior=previous_picks)
             if losses:
                 games=set()
                 compact=[]
@@ -1171,10 +1194,14 @@ async def ask(body:Ask):
             if budget.reason and ui_proposals and not text.strip():
                 valid=[u for u in ui_proposals if u.get('action') in ('propose_curriculum','propose_work') and u.get('ref')]
                 if valid:text='已生成可打开的草稿：'+ '、'.join(u.get('title') or '学习成果' for u in valid)+'。可在下方查看，再决定是否采用。'
+            prioritized=[r for r in selected if r.get('tier')=='priority']
+            requested=re.search(r'(10|[1-9])\s*(?:个|条|部|份|项)',body.message)
+            adequate=not budget.finish_requested and (understood.intent in ('video','resources') and len(prioritized)>=(int(requested[1]) if requested else 3)
+                or any(x.get('ref') and x.get('action') in ('propose_curriculum','propose_work') for x in ui_proposals))
             if budget.reason and not text.strip() and selected:
                 picks=[r for r in selected if r.get('tier')=='priority']
                 if picks:
-                    text='检索提前结束，以下是已整理的优先资料，尚未完成全面核对。\n\n'+'\n'.join(
+                    text=('下面是按用途筛出的资料。标题与摘要仅用于初筛，不代表已观看或读完。' if adequate else '以下是可核验的部分资料，尚未完成全面核对。')+'\n\n'+'\n'.join(
                         '- **'+r['topic']+'** · '+r['title']+' — '+r['reason'] for r in picks)
                 else:
                     text='检索提前结束，尚未完成排序。已取回的候选可在相关资源中展开查看。'
@@ -1187,13 +1214,14 @@ async def ask(body:Ask):
                 record('research_summary',searches=coverage.searches,web_returns=len(coverage.fetched),unique=len(selected))
             learning_store.save_candidates(lid,selected)
             for r in selected:emit_resource(r)
-            answer_status='partial' if budget.reason else 'complete'
+            answer_status='partial' if budget.reason and not adequate else 'complete'
             answer_body=text
             digest={'topics':list(dict.fromkeys(r['tool'] for r in budget.results))[:8],
                     'evidence_ids':list(dict.fromkeys(i for r in budget.results for i in r['evidence_ids'] if isinstance(i,str)))[:6],
                     'proposals':[cmd['action'] for cmd in ui_proposals]}
-            if budget.reason and budget.reason!='user_finish':
+            if budget.reason and budget.reason!='user_finish' and not adequate:
                 text=(text+'\n\n' if text else '本次检索尚无可核验的结果。')+'检索已停止（'+budget.reason+'），可稍后补查。';emit('answer',text=text)
+            if adequate and budget.reason:emit('answer',text=text)
             if not text:raise RuntimeError('模型没有返回可用回答')
             if usage_rounds:
                 usage={k:sum(u[k] for u in usage_rounds if isinstance(u.get(k),(int,float))) if any(isinstance(u.get(k),(int,float)) for u in usage_rounds) else None for k in set().union(*(u.keys() for u in usage_rounds))}
@@ -1232,7 +1260,8 @@ async def ask(body:Ask):
             ACTIVE.pop(run_id,None);queue.put_nowait(None)
     emit('run',run_id=run_id,conversation_id=cid)
     if remembered:emit('memory_saved',memory_id=remembered['id'],text=preference)
-    for r in user_resources:emit_resource(r)
+    for r in user_resources:
+        if not ref or r['id']!=ref.get('id'):emit_resource(r)
     task=asyncio.create_task(run());ACTIVE[run_id]={'task':task,'conversation_id':cid,'budget':budget}
     def finished(t):
         ACTIVE.pop(run_id,None)

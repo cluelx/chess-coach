@@ -465,8 +465,15 @@
     g.querySelector('.coach-res-count').textContent=g.rowCount+' 项'+(parts.length?' · '+parts.join('、'):'');
   }
   function card(r,host=lastBody&&lastBody.isConnected?lastBody:log){
-    if(host.querySelector('[data-row-id="'+CSS.escape(r.id)+'"]'))return;
+    const existing=host.querySelector('[data-row-id="'+CSS.escape(r.id)+'"]');
+    if(existing&&(!r.tier||JSON.stringify(existing.resource)===JSON.stringify(r)))return;
     const group=resGroup(host),list=group.querySelector('.coach-res-list');
+    if(existing){
+      const before=RES_KIND[existing.resource?.kind]||'资源',oldSection=existing.closest('[data-title]');
+      if(group.kindCounts){const count=(group.kindCounts.get(before)||1)-1;if(count)group.kindCounts.set(before,count);else group.kindCounts.delete(before);}
+      group.rowCount=Math.max(0,(group.rowCount||1)-1);
+      existing.remove();if(oldSection&&!oldSection.querySelector('.coach-res-item'))oldSection.remove();
+    }
     const kind=RES_KIND[r.kind]||'资源';
     const tier=r.tier||'source';
     const title=tier==='candidate'?'更多候选（未纳入课程或计划）':[r.topic,labels[tier]||'用户与任务资源'].filter(Boolean).join(' · ');

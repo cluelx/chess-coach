@@ -118,15 +118,17 @@
       review.replaceWith(line('review','#/review?review_id='+last.id+'&ply='+last.ply,'继续上次复盘',
         (last.headers?.White||'白方')+' vs '+(last.headers?.Black||'黑方')+' · 第 '+last.ply+' 手'));
     }).catch(()=>{review.querySelector('small').textContent='复盘记录暂不可用，仍可以导入新对局'});
-    LearningSystem.home(root,data=>{
-      if(data.active_plan&&data.plan_progress?.target){
-        const {completed,target:t}=data.plan_progress;
-        const bar=n('progress');bar.max=t;bar.value=completed;bar.setAttribute('aria-label','训练计划进度');
-        target.append(n('span','',data.active_plan.goal||'当前训练计划'),bar,n('span','',completed+' / '+t));
-      }
-      const pending=data.resource_tasks?.items?.find(x=>x.status==='pending');
-      if(pending)again.replaceWith(line('training','#/learning-plan','继续学习任务',pending.goal||pending.resource?.title||'打开学习资源'));
-    });
+    LearningSystem.home(root); // First-run questionnaire remains independent of the curriculum summary.
+    api('/api/academy/plans').then(data=>{
+      if(!view.isConnected)return;
+      const current=data.active;
+      if(current){
+        const tasks=current.tasks||[],finished=tasks.filter(t=>data.statuses?.[t.id]?.value==='completed').length;
+        const bar=n('progress');bar.max=Math.max(tasks.length,1);bar.value=finished;bar.setAttribute('aria-label','学习计划进度');
+        target.append(n('span','',current.title),bar,n('span','',finished+' / '+tasks.length));
+        if(again.isConnected)again.replaceWith(line('training','#/study-plan?version='+current.id,'继续当前计划',current.title));
+      }else if(data.draft){target.append(href('#/study-plan?version='+data.draft.id,'查看待采用计划：'+data.draft.title));}
+    }).catch(()=>{target.append(href('#/study-plan','学习计划暂不可用，打开重试'));});
     api('/api/learning-v5/library?limit=1').then(data=>{
       const item=data.items?.[0];if(!view.isConnected||!item||!again.isConnected||!/^[a-f0-9]{32}$/.test(item.id))return;
       again.replaceWith(line('favorites','#/favorites/'+item.id,'最近收藏与课程',item.title));

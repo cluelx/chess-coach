@@ -161,7 +161,14 @@
     [/^#\/play(?:\?.*)?$/,()=>AcademyPlay.render(app)],
     [/^#\/repertoire(?:\?.*)?$/,()=>AcademyPlay.library(app)],
     [/^#\/profile$/, () => window.CoachProfile.render(app)],
-    [/^#\/training(?:\?.*)?$/, () => window.TrainingPage.render(app,openPuzzleModal)],
+    [/^#\/training(?:\?.*)?$/, async () => {
+      // Keep the public training deep link and its original exercise controls. The
+      // learner first sees the same current curriculum as on the home desk.
+      const hub=document.createElement('div'),exercises=document.createElement('div');
+      app.replaceChildren(hub,exercises);
+      if(!new URLSearchParams(location.hash.split('?')[1]||'').has('legacy'))await AcademyPlans.render(hub);
+      await window.TrainingPage.render(exercises,openPuzzleModal);
+    }],
   ];
 
   function presentFailure(host, error, retry, title="页面暂时无法加载") {
@@ -178,7 +185,7 @@
   }
 
   const parentNav = {"first-game":"favorites","academy-courses":"favorites",lesson:"favorites", material:"favorites", courses:"favorites",
-    openings:"library", practice:"library", "learning-plan":"training", coach:"agent", learning:"agent"};
+    openings:"library", practice:"library", "learning-plan":"training","study-plan":"training", coach:"agent", learning:"agent"};
   function showNavigation(key) {
     const target = parentNav[key] || key;
     document.querySelectorAll(".nav a").forEach(a => {

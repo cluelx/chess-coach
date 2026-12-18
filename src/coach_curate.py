@@ -12,12 +12,12 @@ def continuation(question):
 
 
 def infer_group(row):
-    data=str(row.get('title') or '')+' '+str(row.get('summary') or '')
-    for pattern,topic in ((r'基础|入门|新手|原理|概览|intro|basics','基础'),
-                         (r'主要|主线|变化|变例|套路|计谋|line|variation','主要变化'),
-                         (r'残局|中局|兵形|结构|典型|endgame|middlegame|structure','典型局面'),
-                         (r'大师|实战|棋局|复盘|game|match','实战')):
-        if re.search(pattern,data,re.I):return topic
+    for data in (str(row.get('title') or ''),str(row.get('summary') or '')):
+        for pattern,topic in ((r'基础|入门|新手|原理|介绍|初学|一步步|概览|intro|basics','基础'),
+                             (r'主要|主线|变化|变例|套路|计谋|line|variation','主要变化'),
+                             (r'残局|中局|兵形|结构|典型|endgame|middlegame|structure','典型局面'),
+                             (r'大师|实战|棋局|复盘|game|match','实战')):
+            if re.search(pattern,data,re.I):return topic
     return '拓展资料'
 
 
@@ -32,7 +32,7 @@ def matches_subject(row, original, aliases):
 
 def enough(rows, original, aliases, intent):
     if intent not in ('resources','video'):return False
-    required=6
+    required=4
     amount=re.search(r'(10|[1-9])\s*(?:个|条|份|部|项)',original)
     if amount:required=min(10,max(3,int(amount.group(1))+2))
     keys={cc.source_key(r) for r in rows if (intent!='video' or r.get('kind') in ('video','tutorial')) and matches_subject(r,original,aliases)}
@@ -88,8 +88,8 @@ def pick(rows,text,ratings,*,intent,aliases=(),original='',prior=()):
         level=row.get('level')
         if not level and topic=='基础':
             level='入门（按标题/简介判断）'
-        reason=row.get('reason') or ('可用于'+topic+'，依据为标题和已有摘要；观看前可核对。' if topic!='拓展资料'
-             else '与本轮题目相关；先打开出处判断是否适合。')
+        purpose={'基础':'先辨认关键棋子的出子顺序，再尝试脱离视频复盘。','主要变化':'比较主要分支中双方不同的应对。','典型局面':'暂停观察子力和兵形，再对照接下来的计划。','实战':'先猜实战中的下一步，再对照示范。','拓展资料':'与核心入门材料对照，用于补充不同讲法。'}.get(topic,'结合示例核对该主题。')
+        reason=row.get('reason') or ('依据标题「'+title[:48]+'」初筛，未核实全文；'+purpose)
         score=(int(row.get('id') not in prior),tier not in ('priority','extra'),not bool(row.get('fetch_status')),len(picked))
         annotated={**row,'topic':topic,'reason':reason,'level':level,'tier':'priority'}
         groups.setdefault(topic,[]).append((score,annotated))

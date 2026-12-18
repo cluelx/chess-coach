@@ -64,13 +64,18 @@ class Run {
      CHESS_COACH_ENGINE_DIR:path.join(resources,'engine'),CHESS_COACH_KB_ARCHIVE:path.join(resources,'knowledge','chess_kb_collection.zip'),
      CHESS_COACH_WHISPER_MODEL:path.join(tools,'whisper-tiny'),IMAGEIO_FFMPEG_EXE:path.join(tools,'ffmpeg','bin','ffmpeg.exe')});
     this.origin='http://127.0.0.1:'+number;
-    const fd=fs.openSync(path.join(this.folder,'run.log'),'a');
-    if(this.synthetic)env.COACH_PHASE5_PORT=String(number);
-    this.process=spawn(python,['-B',this.synthetic?'scripts/phase5_test_server.py':'run.py'],{cwd:this.sourceRoot,env,windowsHide:true,stdio:['ignore',fd,fd]});fs.closeSync(fd);
-    for(let i=0;;i++){
-     if(i===240||this.process.exitCode!==null)throw Error('Isolated run.py not ready; inspect local run.log');
-     try{if((await fetch(this.origin+'/health')).ok)break;}catch{}
-     await delay(125);
+    for(let attempt=0;attempt<4;attempt++){
+      if(attempt){this.number=await port();env.CHESS_COACH_PORT=String(this.number);this.origin='http://127.0.0.1:'+this.number;}
+      if(this.synthetic)env.COACH_PHASE5_PORT=String(this.number);
+      const logFile=path.join(this.folder,'run-'+attempt+'.log'), fd=fs.openSync(logFile,'a');
+      this.process=spawn(python,['-B',this.synthetic?'scripts/phase5_test_server.py':'run.py'],{cwd:this.sourceRoot,env,windowsHide:true,stdio:['ignore',fd,fd]});fs.closeSync(fd);
+      let ready=false;
+      for(let i=0;i<240&&this.process.exitCode===null;i++){
+        try{if((await fetch(this.origin+'/health')).ok){ready=true;break}}catch{} await delay(125);
+      }
+      if(ready)break;
+      const collision=/10013|10048|already in use|access permissions/i.test(fs.readFileSync(logFile,'utf8'));
+      if(!collision||attempt===3)throw Error('Isolated run.py not ready; inspect local '+path.basename(logFile));
     }
     this.browser=await chromium.launchPersistentContext(path.join(profile,'临时 Chromium'),{executablePath:process.env.QA_BROWSER,headless:true,
       args:['--disable-background-networking','--disable-renderer-backgrounding'],viewport:{width:1440,height:900},acceptDownloads:true});
