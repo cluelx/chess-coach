@@ -101,7 +101,8 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
       assert.equal(await p.evaluate(()=>actualCoach.length),i,'real request started before research confirmation');
       await dlg.getByRole('button',{name:'确认并开始',exact:true}).click();
     }
-    await p.waitForFunction(i=>window.actualCoach[i]?.ended,i,{timeout:210000});
+    // Confirmed research has a 360 s application budget; let the UI report its own terminal result.
+    await p.waitForFunction(i=>window.actualCoach[i]?.ended,i,{timeout:confirmSteps?400000:235000});
     const {started,...r}=await p.evaluate(i=>window.actualCoach[i],i);
     receipt.cases.push({id,...r});delete receipt.pending;log();
     if(r.model!=='deepseek-v4.1-flash')throw Error(r.error||'real_model_not_verified');

@@ -218,3 +218,32 @@ def test_research_confirmation_and_real_position_prevent_spurious_permission_que
 def test_local_fallback_recognizes_scoped_day_change_but_not_a_prohibition():
     assert aux.rule('第二天只有十分钟，帮我只调整第二天，别重做其他六天。',{}).intent=='plan'
     assert not aux.requests_day_change('请不要修改第2天，它已经是10分钟了')
+
+def test_evidence_refs_bind_initial_board_and_complete_moves_without_free_transcription():
+    items=works.instructor_examples('如何识别没有保护的棋子')
+    for idx,e in enumerate(items,1):e['example_ref']='E'+str(idx)
+    make=lambda **kw:works.AuthoredPart(title='识别回吃',text='在吃子前标记双方攻击者，判断对方能用哪枚兵回吃',**kw)
+    a,b=works.ground_examples([make(example_ref='E1'),make(example_ref='E2')],items)
+    assert a.san=='exd5' and b.san=='Qxd5 exd5' and a.fen==items[0]['fen'] and b.fen==items[1]['fen']
+    for p in (a,b):works.verify_geometry(p);assert 'example_ref' not in p.model_dump()
+    for parts in ([make(example_ref='E9')],[make(example_ref='E1'),make(example_ref='E1')],[make(example_ref='E2',san='Qxd5 e5')],[make(example_ref='E1',fen=items[1]['fen'])]):
+        with pytest.raises(ValueError):works.ground_examples(parts,items)
+    # No references are needed for a newly authored unrelated course. Keep its actual authored moves.
+    only,=works.ground_examples([make(san='e4 e5 Nf3')],[]);assert only.san=='e4 e5 Nf3'
+    with pytest.raises(ValueError,match=r'第2半步 e4'):works.verify_geometry(only.model_copy(update={'san':'e4 e4'}))
+
+def test_scoped_restriction_does_not_hide_plan_draft_tool():
+    assert aux.may_draft_schedule('只动第二天，缩短到十分钟，不要重做其他六天。')
+    assert not aux.may_draft_schedule('不要修改第二天，十分钟也不用调。')
+    assert not aux.may_draft_schedule('请只解释原来的计划。')
+
+@pytest.mark.parametrize('wording,expected',[
+ ('帮我找些适合入门的伦敦体系视频，用途和推荐理由标清楚。','video'),
+ ('推荐伦敦体系视频和文章，按用途分类。','resources'),
+ ('帮我找几本书，不要视频。','resources'),
+])
+def test_explicit_video_request_restores_underspecified_aux_without_overriding_mixed_or_negative(monkeypatch,wording,expected):
+    async def weak(*args):return aux.Intent(intent='resources',deliverable='推荐各类资料',rewritten='学习资料'),{'status':'ok'}
+    monkeypatch.setattr(aux,'call',weak)
+    got,_=asyncio.run(aux.interpret(wording,{}, {},[],None,aux.ModelSettings()))
+    assert got.intent==expected

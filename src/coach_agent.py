@@ -1038,7 +1038,7 @@ async def ask(body:Ask):
             study_tools=set()
             if understood.intent=='plan':
                 study_tools.add('get_study_materials')
-                if not aux.draft_denied(body.message,'plan') and not re.search('为何|为什么|只.{0,3}解释|今天学什么|不要.{0,6}(?:重做|修改|重排)|不.{0,4}改动',body.message):
+                if aux.may_draft_schedule(body.message):
                     study_tools.add('draft_study_plan')
             if understood.intent=='lesson' and not aux.draft_denied(body.message,'lesson'):
                 study_tools.update({'read_teaching_work','draft_teaching_work','get_study_materials'})
@@ -1189,7 +1189,7 @@ async def ask(body:Ask):
             new_lesson=understood.intent=='lesson' and not research and not re.search('改写|修订|重写|修改.{0,8}(?:章节|课程|成果)|[0-9a-f]{32}',body.message)
             direct_lesson=new_lesson and body.resource_scope=='local' and body.interactive
             direct_plan=(understood.intent=='plan' and not research and body.resource_scope=='local' and body.interactive
-                and 'draft_study_plan' in study_tools and not re.search(r'调整|修改|改成|改到|移到|第二天只有|原计划|已有计划|上一份|不要重做|只[把将]',body.message))
+                and 'draft_study_plan' in study_tools and not aux.requests_day_change(body.message) and not re.search(r'调整|修改|改成|改到|移到|第二天只有|原计划|已有计划|上一份|不要重做|只[把将]',body.message))
             if direct_lesson:
                 # No unconstrained model/tool loop for an ordinary local authored course.
                 # A small real book excerpt can ground examples; it is not a lesson in itself.

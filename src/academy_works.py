@@ -116,7 +116,9 @@ def verify_geometry(part):
         board=chess.Board(part.fen or chess.STARTING_FEN);positions=[board.copy(stack=False)]
         for step in part.san.split():
             board.push_san(step);positions.append(board.copy(stack=False))
-    except ValueError:raise ValueError('示例棋谱不合法，请更正起点或 SAN') from None
+    except ValueError as err:
+        bad=locals().get('step','起点 FEN');index=len(locals().get('positions',[]))
+        raise ValueError(f'示例第{index}半步 {bad[:26]} 不适用于该起点/前序棋步。使用已核对示例的 example_ref；自写棋谱须提供起点 FEN 及不带回合号的合法 SAN。') from None
     verify_exchange_timing(part,exchange_timeline(part.san,part.fen))
     verify_move_order(part,positions)
     notation=r'(?<![a-zA-Z])([KQRBN])([a-h][1-8])'
@@ -177,9 +179,30 @@ def instructor_examples(request):
             'observation':'黑e6兵守d5，白后仍可吃马，但随后黑兵能回吃后。请先在落点标出双方所有攻击者/保护者，再比较交换代价；将军、牵制等强制手段另算。'}]
     return []
 
+class AuthoredPart(Part):
+    # Transient model-output field; never accepted as a pointer to arbitrary code or a file.
+    example_ref:str=Field(default='',max_length=8)
+
+def ground_examples(parts,examples):
+    verified={e['example_ref']:e for e in examples}
+    seen=set();result=[]
+    for item in parts:
+        values=item.model_dump();ref=values.pop('example_ref','').strip().upper()
+        if ref:
+            if ref not in verified:raise ValueError('未知 example_ref；请选择已给出的示例编号。')
+            if ref in seen:raise ValueError('两节课引用了同一个示例，请用不同例子完成对照活动。')
+            src=verified[ref];seen.add(ref)
+            if values['san'] and ' '.join(values['san'].split())!=src['san']:
+                raise ValueError(ref+' 的自写棋谱与已核验示例不同；保留编号，删除重复 san，以引用示例为准。')
+            if values['fen'] and values['fen']!=(src.get('fen') or chess.STARTING_FEN):
+                raise ValueError(ref+' 的起点与示例不一致；保留编号，删除重复 fen。')
+            values.update(san=src['san'],fen=src.get('fen',''))
+        result.append(Part.model_validate(values))
+    return result
+
 class LessonBundle(BaseModel):
     title:str=Field(min_length=2,max_length=160)
-    parts:list[Part]=Field(min_length=1,max_length=6)
+    parts:list[AuthoredPart]=Field(min_length=1,max_length=6)
 
 
 async def compose_lesson(lid,request,evidence,config,opts):
@@ -205,19 +228,22 @@ async def compose_lesson(lid,request,evidence,config,opts):
     if not opening:
         prompt=prompt.replace('围绕两种典型应对解释发展与兵形计划及误区。','按此主题选择例子与反例，解释判断方法和常见误区。不要把战术、子力安全或规则课强行写成开局兵形课。')
     if manual:
-        for example in manual:
+        for i,example in enumerate(manual,1):
+            example['example_ref']='E'+str(i)
             board=chess.Board(example.get('fen') or chess.STARTING_FEN)
             if not board.is_valid():raise ValueError('教案例证局面不合法')
             for move in example['san'].split():board.push_san(move)
             example['verified_final_fen']=board.fen()
             example['captures']=[{k:v for k,v in frame.items() if k!='remaining'} for frame in exchange_timeline(example['san'],example.get('fen',''))]
         prompt+=' 已附本地教研核对过的示例和反例，请优先用这些局面编写贴合用户目标的两项不同活动，将讲解落在可核对事实；走法时序以 SAN 回放为准：不要颠倒哪一手先出子，也不要把回吃后的结论提前到第一次吃子。保留对应起点FEN，不要另造不存在的弱兵、杀棋或唯一着。'
+        prompt=prompt.replace('"san":"合法 SAN 空格分隔，不含回合号"','"example_ref":"E1 或 E2"')
+        prompt+=' 本次两章分别选择 E1、E2。只用 example_ref 指定棋盘，不要重抄 san、fen 或最后局面；程序从该编号装入原始起点和完整着法。你负责撰写贴合用户问题的目标、讲解、练习和核对答案，不能仅复述棋步。'
     packet={'request':request,'saved_evidence':summaries,'verified_instructional_examples':manual}
     bundle,meta=await aux.call(writer,prompt,packet,LessonBundle,opts)
     if not bundle:return None,meta
     for attempt in range(2):
         try:
-            candidate=Proposal(title=bundle.title,kind='lesson',parts=bundle.parts)
+            candidate=Proposal(title=bundle.title,kind='lesson',parts=ground_examples(bundle.parts,manual))
             check_lesson(candidate)
             if any(k in request for k in ('开局','防御','体系','弃兵')) and not any(len(p.san.split())>=4 for p in candidate.parts):
                 raise ValueError('开局课程缺少可回放的完整示例')

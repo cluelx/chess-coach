@@ -100,9 +100,16 @@ def requests_day_change(message):
     for clause in re.split(r'[，。；！？,;!?\n]',message):
         if re.search(r'别|不要|不许|不必|不用|无需|无法|不需要|为什么|解释',clause):continue
         day=r'第[一二三四五六七八九十\d]{1,3}天'
-        if re.search(r'(?:调整|修改|缩短|压缩|调换|改动).{0,6}'+day+'|(?:把|将)'+day+r'.{0,10}(?:改|调|缩短|压缩)',clause):
+        if re.search(r'(?:调整|修改|缩短|压缩|调换|改动|只动).{0,6}'+day+'|(?:把|将)'+day+r'.{0,10}(?:改|调|缩短|压缩)',clause):
             return True
     return False
+
+
+def may_draft_schedule(message):
+    denying=draft_denied(message,'plan')
+    if denying:return False
+    if requests_day_change(message):return True
+    return not re.search('为何|为什么|只.{0,3}解释|今天学什么|不要.{0,6}(?:重做|修改|重排)|不.{0,4}改动',message)
 
 
 def requests_schedule(message):
@@ -243,6 +250,10 @@ async def interpret(message,context,history,artifacts,reference,config,opts=None
     if result.intent in ('answer','position','resources') and fallback.intent=='plan' and requests_schedule(message):
         result.intent='plan';result.deliverable='可直接采用的学习日程草稿，由用户决定是否采用'
         result.rewritten=message;result.clarification=''
+    if (result.intent in ('resources','answer','position') and fallback.intent=='video'
+            and not re.search(r'(?:别|不要|不用|不想|排除).{0,6}(?:视频|网课|短片)|(?:文章|书籍|棋谱|网站|讲义|课程)(?:和|与|或|、).{0,3}视频|视频(?:和|与|或|、).{0,3}(?:文章|书籍|棋谱|网站|讲义|课程)',message)):
+        result.intent='video';result.deliverable='按用途筛选视频原站链接、推荐理由与可选操作'
+        result.rewritten=message
     if result.intent=='position' and asks_for_lesson(message) and not FEN.search(message):
         result.intent='lesson';result.deliverable='可操作的教学课程，不是对首页默认棋盘的一步分析'
     if context.get('confirmed_research_plan') and context.get('fen') and result.intent=='research' and not (reference and reference.get('missing')):
