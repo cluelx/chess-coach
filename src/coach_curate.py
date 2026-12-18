@@ -105,7 +105,11 @@ def pick(rows,text,ratings,*,intent,aliases=(),original='',prior=()):
     # Diversify tags but retain explicitly kept resources at the head. Never add weak matches just to fill a quota.
     result=sorted((x for x in picked if x.get('id') in prior),key=lambda x:next(i for i,r in enumerate(picked) if r is x))[:limit]
     used={r['id'] for r in result}
+    # For a first-time learner, place the actual introductory group before advanced variations.
+    # The explicitly retained subset above stays at the head; do not renumber it away.
     buckets=[sorted(g,key=lambda x:x[0]) for g in groups.values()]
+    if only_video and re.search('入门|初学|新手|零基础',original):
+        buckets.sort(key=lambda bucket:not any(infer_group(row)=='基础' or re.search('基础|入门|初学',row.get('topic') or '') for _,row in bucket))
     while len(result)<limit and any(buckets):
         for bucket in buckets:
             while bucket and bucket[0][1]['id'] in used:bucket.pop(0)

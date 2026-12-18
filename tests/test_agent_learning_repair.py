@@ -312,3 +312,39 @@ def test_position_grounding_uses_displayed_ply_and_separates_defenders_from_empt
     assert 'last_move' not in board_facts({'fen':b.fen()})
     assert board_facts({'fen':chess.STARTING_FEN,'route':'#/agent','history':[]})=={}
     assert 'pieces' in board_facts({'fen':chess.STARTING_FEN,'route':'#/analysis','history':[]})
+
+
+def test_actual_london_single_destination_claim_is_not_a_forced_move():
+    import chess
+    line=works.instructor_examples('伦敦体系')[0]['san']
+    part=works.Part(title='马的位置',text='c3已经有兵，b1马只能走d2，不能跳进己兵所在的c3。',san=line,check='b1的白马唯一合法落点是d2。')
+    with pytest.raises(ValueError,match='合法落点a3'):works.verify_geometry(part)
+    safe=works.legal_choice_clauses(part,repair=True)
+    assert all('也可合法走到a3' in t and '只能走' not in t for t in (safe.text,safe.check))
+    works.verify_geometry(safe)
+    assert '只能' in part.text # no mutation or rewrite of an adopted earlier version
+    b=chess.Board()
+    for word in line.split()[:10]:b.push_san(word)
+    assert {m.uci() for m in b.legal_moves if m.from_square==chess.B1}=={'b1a3','b1d2'}
+    # In this distinct position own pawns occupy a3 AND c3; d2 really is the only knight move.
+    forced=part.model_copy(update={'fen':'7k/8/8/8/8/P1P5/8/1N4K1 w - - 0 1','san':'Nd2','text':'b1马只能走d2。'})
+    assert works.legal_choice_clauses(forced,repair=True).text==forced.text
+    hypothesis=part.model_copy(update={'text':'如果a3也被白兵堵住，b1马只能走d2。'})
+    assert works.legal_choice_clauses(hypothesis,repair=True).text==hypothesis.text
+
+def test_novice_video_order_starts_with_introduction_and_explicit_retained_item_wins():
+    rows=[dict(id=str(i),kind='video',title=title,url='https://example.org/'+str(i),platform='演示来源') for i,title in
+          enumerate(('伦敦体系 EP4 · 偏变','新手之友：伦敦体系','伦敦体系主线','伦敦体系实战示范'))]
+    pick=lambda kept:[r for r in curate.pick(rows,'',{},intent='video',original='找伦敦体系入门视频',prior=kept) if r['tier']=='priority']
+    assert pick(())[0]['id']=='1'
+    assert pick(('0',))[0]['id']=='0'
+
+def test_history_job_timing_is_preserved_without_inventing_zero():
+    import json
+    from src import coach_agent as ca
+    ls.migrate()
+    cid=ca.new_conversation()['id'];lid=db.local_learner_id()
+    with db.db() as c:
+        c.execute('INSERT INTO coach_job VALUES(?,?,?,?,?,?,?,?,?,?)',('elapsed',lid,'coach_agent','completed',json.dumps({'conversation_id':cid}),'{}','{}',None,100.25,112.75))
+    seen=ca.conversation(cid)['jobs'][0]
+    assert seen['updated_at']-seen['created_at']==12.5

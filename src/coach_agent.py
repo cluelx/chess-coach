@@ -790,7 +790,7 @@ def conversation(conversation_id:str,limit:int=100,offset:int=0):
     messages=[dict(r) for r in db.query("SELECT id,role,content,context,created_at FROM coach_message WHERE conversation_id=? ORDER BY created_at,id LIMIT ? OFFSET ?",(conversation_id,limit,offset))]
     subscribed={r['job_id'] for r in db.query('SELECT job_id FROM learning_job_subscription WHERE conversation_id=?',(conversation_id,))}
     jobs=[{**dict(r),'progress':json.loads(r['progress']),'result':json.loads(r['result']) if r['result'] else None}
-          for r in db.query('SELECT id,kind,status,input,progress,result,error,updated_at FROM coach_job WHERE learner_id=? ORDER BY created_at DESC LIMIT 200',(db.local_learner_id(),)) if json.loads(r['input']).get('conversation_id')==conversation_id or r['id'] in subscribed]
+          for r in db.query('SELECT id,kind,status,input,progress,result,error,created_at,updated_at FROM coach_job WHERE learner_id=? ORDER BY created_at DESC LIMIT 200',(db.local_learner_id(),)) if json.loads(r['input']).get('conversation_id')==conversation_id or r['id'] in subscribed]
     return {"id":conversation_id,"messages":current_card_states(db.local_learner_id(),messages),"total":total,"offset":offset,"has_more":offset+len(messages)<total,"jobs":jobs}
 
 

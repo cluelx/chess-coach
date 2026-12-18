@@ -186,6 +186,8 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
       assert.ok(out.answer.includes(marker),'chat ranking must agree with the numbered resource cards');
       const actual=p.locator('[data-row-id="'+row.id+'"][data-recommendation-number="'+(i+1)+'"]').last();await actual.waitFor();
     }
+    // Capture the real visible recommendation cards, not the conversation's autoscrolled footer.
+    await c.locator('[data-row-id="'+ord[0].id+'"]').last().evaluate(el=>el.scrollIntoView({block:'center'}));
     await checked('shortlist');
     const swap=await ask('keep-second','第二个不错，其他换一批。','mixed');const after=swap.rids.filter(x=>x.tier==='priority');assert.ok(after.some(x=>x.id===picks[1].id));assert.ok(after.some(x=>!picks.some(y=>y.id===x.id)),'no genuinely new replacement');assert.ok(!after.some(x=>picks.filter((_,i)=>i!==1).some(y=>x.id===y.id)),'repeated removed IDs');
     const more=await ask('more','在已有的之外再找几部，避免重复。','mixed');const local=await ask('local-only','现在仅用本地资料介绍基础残局，不要联网。','local');assert.equal(local.native,0);assert.ok((local.answer||'').includes('将死')&&/逼和|逼成和棋|无子可动|无合法(?:着法|走法).{0,12}和棋/.test(local.answer||''),'actual local lesson evidence must reach the user, not an empty budget warning');
@@ -205,6 +207,9 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     assert.equal(out.fen?.split(' ')[0],'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R');
     assert.match((out.answer||out.stream||''),/e5/i);receipt.importedPGN=true;
     assert.ok(['position','answer'].includes(out.intent)&&!out.artifacts?.length);
+    const status=c.locator('.learning-job small').first();await status.waitFor();
+    await p.waitForFunction(()=>[...document.querySelectorAll('.learning-job small')].some(e=>/实际经过\s+[1-9]\d*\s+秒/.test(e.textContent)),null,{timeout:12000});
+    receipt.visibleElapsed=status?await status.innerText():'';
     await checked('short-answer');
     const detailed=await ask('research-from-game','请深入研究这局棋白方的开局发展：只用本地资料，对照一种常见选择，指出哪项是棋盘事实、哪项是判断。不要给我排学习计划。','local',null,'核对当前 PGN 与实存局面，比较一步发展选择；若证据不足说明，不联网。');
     assert.equal(detailed.fen,out.fen);assert.equal(detailed.native,0);

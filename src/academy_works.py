@@ -109,6 +109,44 @@ def verify_move_order(part,positions):
                     raise ValueError('示例的实际顺序是 '+moves[b[0]][0]+' 在 '+moves[a[0]][0]+' 之前。请按棋谱次序解释，不要颠倒出子顺序。')
 
 
+_PIECE_KIND={'王':chess.KING,'后':chess.QUEEN,'车':chess.ROOK,'象':chess.BISHOP,'马':chess.KNIGHT,'兵':chess.PAWN}
+_SINGLE_DEST=re.compile(r'(?P<src>[a-h][1-8])(?:格(?:上)?|上)?(?:的)?(?P<piece>[白黑]?[王后车象马兵])\s*(?:(?:的)?唯一(?:合法)?(?:落点|去处|去向)是|只能(?:合法)?(?:发展到|移到|移动到|跳到|跳至|跳入|走到|走向|走|到|去))\s*(?P<dst>[a-h][1-8])(?![a-z0-9])',re.I)
+
+def legal_choice_clauses(part, repair=False):
+    """Check unqualified origin→destination exclusivity at the precise demonstrated move.
+    Enumerate legal moves (including check/pins), not pseudo-legal attacks. No engine ranking.
+    Unrelated strategy, hypothetical premises and statements about another position are untouched.
+    Only model drafts are repaired automatically; existing user material is never rewritten here.
+    """
+    if not part.san or not any(_SINGLE_DEST.search(getattr(part,k,'') or '') for k in ('title','text','objective','check','example','activity','pitfall')):return part
+    board=chess.Board(part.fen or chess.STARTING_FEN);frames={}
+    for word in part.san.split():
+        move=board.parse_san(word);source=chess.square_name(move.from_square)
+        piece=board.piece_at(move.from_square);target=chess.square_name(move.to_square)
+        destinations=tuple(sorted({chess.square_name(m.to_square) for m in board.legal_moves if m.from_square==move.from_square}))
+        frames.setdefault((source,piece.piece_type,target,piece.color),[]).append(destinations)
+        board.push(move)
+    fields={}
+    for k in ('title','text','objective','check','example','activity','pitfall'):
+        value=getattr(part,k,'')
+        if not value or not _SINGLE_DEST.search(value):continue
+        chunks=re.split(r'([。；;！!?？\n])',value)
+        for i in range(0,len(chunks),2):
+            sentence=chunks[i]
+            if re.search(r'假如|假设|倘若|若是|如果|如果改走|未必|并非|误以为|误认为|误区是认为|不能(?:说|认为)|不要(?:说|认为)|只有.{0,12}才',sentence):continue
+            def correct(match):
+                src,piece,dst=match['src'],match['piece'],match['dst']
+                sets=[s for (a,t,b,c),group in frames.items() if a==src and b==dst and t==_PIECE_KIND[piece[-1]]
+                      and (not piece.startswith(('白','黑')) or c==piece.startswith('白')) for s in group]
+                if not sets or not all(s==sets[0] for s in sets) or len(sets[0])<2:return match[0]
+                alt='、'.join(x for x in sets[0] if x!=dst);fact=src+piece+'在本例走到'+dst+'（同一局面也可合法走到'+alt+'；合法不表示等价）'
+                if not repair:raise ValueError(src+piece+'并非只能走'+dst+'；同一回合还有合法落点'+alt+'。区别示范与唯一合法着。')
+                return fact
+            chunks[i]=_SINGLE_DEST.sub(correct,sentence)
+        if ''.join(chunks)!=value:fields[k]=''.join(chunks)
+    return part.model_copy(update=fields) if fields else part
+
+
 def verify_geometry(part):
     """Reject explicit impossible square-to-square claims; this is not a strategy/quality oracle."""
     if not part.san and not part.fen:return
@@ -121,6 +159,7 @@ def verify_geometry(part):
         raise ValueError(f'示例第{index}半步 {bad[:26]} 不适用于该起点/前序棋步。使用已核对示例的 example_ref；自写棋谱须提供起点 FEN 及不带回合号的合法 SAN。') from None
     verify_exchange_timing(part,exchange_timeline(part.san,part.fen))
     verify_move_order(part,positions)
+    legal_choice_clauses(part)
     notation=r'(?<![a-zA-Z])([KQRBN])([a-h][1-8])'
     statement=notation+r'[^。；，,;\n]{0,21}?(?:攻击|直接威胁|瞄准|控制|对(?=\s*[a-h][1-8]\s*(?:的)?压力))\s*([a-h][1-8])'
     for text in (part.text,part.example,part.check,part.objective,part.pitfall):
@@ -168,7 +207,7 @@ def instructor_examples(request):
     if re.search(r'伦敦(?:体系|系统|布局|开局)|london system',request,re.I):
         return [
           {'kind':'开局示范','san':'d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3',
-           'observation':'白先把c1象发展到f4，再走e3；若白兵还在e3，会堵住c1-d2-e3-f4斜线，不能描述成先e3再从c1出象至f4。c兵仍在c2本身并不阻挡Nc3。c3兵支持d4，因此b1马可走d2，而不能同时再走Nc3到己兵所在格。'},
+           'observation':'白先把c1象发展到f4，再走e3；若白兵还在e3，会堵住c1-d2-e3-f4斜线，不能描述成先e3再从c1出象至f4。c兵仍在c2本身并不阻挡Nc3。c3兵支持d4。此示范选Nbd2，而Na3同样合法；不要把“不能去被己兵占据的c3”误说成“只能去d2”。'},
           {'kind':'翼兵压力','san':'d4 d5 Nf3 Nf6 Bf4 c5 e3 Qb6 Qc1 Nc6 c3 Bf5 Nbd2',
            'observation':'Qb6瞄准b2，后翼白象离开c1以后，Qc1从c1斜守b2。这是一个合法选择，不能称为唯一选择，也不要凭猜测说吃b2必输。'}]
     if re.search(r'无根|没有保护|没保护|无保护|无人保护|无人防守|漏子|悬子|hanging piece|loose piece',request,re.I):
@@ -197,7 +236,8 @@ def ground_examples(parts,examples):
             if values['fen'] and values['fen']!=(src.get('fen') or chess.STARTING_FEN):
                 raise ValueError(ref+' 的起点与示例不一致；保留编号，删除重复 fen。')
             values.update(san=src['san'],fen=src.get('fen',''))
-        result.append(Part.model_validate(values))
+        drafted=Part.model_validate(values)
+        result.append(legal_choice_clauses(drafted,repair=True))
     return result
 
 class LessonBundle(BaseModel):
@@ -220,7 +260,7 @@ async def compose_lesson(lid,request,evidence,config,opts):
             '只输出 JSON：{"title":"课名","parts":[{"title":"章名和用时","objective":"目标","text":"解说并指出常见误区","san":"合法 SAN 空格分隔，不含回合号","activity":"具体操作","check":"参考答案及原因"}]}。'
             '写 2 节有不同目标的完整示范，共约 260–420 个中文字。勿重复同一线路前缀；围绕两种典型应对解释发展与兵形计划及误区。'
             '每节需可执行活动。若用非标准起点必须给合法完整 FEN；不能保证棋步合法时可用准确完整的例子代替该示例棋谱，但整份开局课程必须有可回放合规示范。不要虚构来源。若附 verified_moves，它逐半步列出实存的兵、吃子与攻击目标。区分控制空格与威胁实际棋子，不要给已兑掉的兵编造弱点。'
-            '不要声称某个示范退后格是唯一合法退路；若有多个合理续招，把所选一步叫作示范。活动的参考答案必须能在给出的棋盘上验证，不要介绍未核验的额外战术。')
+            '区分示范、战略偏好及唯一合法着；排除一个目的格不等于只剩唯一选择。不要声称某个示范退后格是唯一合法退路；若有多个合理续招，把所选一步叫作示范。活动的参考答案必须能在给出的棋盘上验证，不要介绍未核验的额外战术。')
     # Use the configured primary model even if lightweight intent/title assistance is off.
     writer=config.model_copy(update={'assistant_model':config.coach_model,'assistant_effort':config.assistant_effort,'assistant_enabled':True})
     manual=instructor_examples(request)
