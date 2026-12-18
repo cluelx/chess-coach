@@ -152,3 +152,39 @@ def test_plan_writer_never_accepts_unknown_material_and_drafts_once(monkeypatch)
     monkeypatch.setattr(aux,'call',model)
     result,meta=asyncio.run(plans.compose_plan('fixture','给我1天每天20分钟的课程计划',aux.ModelSettings(),{}))
     assert result['id']=='draft' and len(saved)==1 and len(calls)==2 and meta['correction_count']==1
+
+@pytest.mark.parametrize('text',[
+    '我想每晚花二十分钟，用一星期把基础打牢。能不能把看课、练题和下一盘棋搭配起来，给我一份能直接用的安排？',
+    '我每天能学半小时，请你给我排一份时间表。',
+    '每周三次训练，把这几门课排进一周计划。',
+])
+def test_schedule_request_survives_missing_or_off_topic_auxiliary(monkeypatch,text):
+    for wrong in (None,aux.Intent(intent='answer',deliverable='简述安排',rewritten='简要回答')):
+        async def called(*args):return wrong,{'status':'timeout' if wrong is None else 'ok'}
+        monkeypatch.setattr(aux,'call',called)
+        picked,_=asyncio.run(aux.interpret(text,{}, {},[],None,aux.ModelSettings()))
+        assert picked.intent=='plan' and picked.rewritten==text
+
+@pytest.mark.parametrize('text',['给我解释下原来的安排，不要重新安排','这个日程为什么这么排？','只说这步，不需要学习计划','帮我理解一下已有时间表','不用安排，推荐视频就好'])
+def test_schedule_questions_never_imply_authorization(text):
+    assert not aux.requests_schedule(text)
+
+def test_historical_action_cards_use_persisted_receipts_not_current_revision():
+    import json
+    from src.coach_agent import current_card_states
+    t=lambda key:dict(key=key,goal='按步观察',day=1,minutes=10)
+    a=plans.make_draft('local','第一周',[t('course:0')],0)
+    b0={'action':'propose_curriculum','ref':a['id']}
+    def ctx(cmd):return [{'role':'assistant','context':json.dumps({'ui_proposals':[cmd]})}]
+    def read(cmd):return json.loads(current_card_states('local',ctx(cmd))[0]['context'])['ui_proposals'][0]
+    assert 'adopted_as' not in read(b0)
+    plans.adopt(a['id'],plans.Confirm(confirmed=True))
+    b=plans.make_draft('local','第二周',[t('course:8')],1)
+    active=plans.adopt(b['id'],plans.Confirm(confirmed=True,merge=True))['active']
+    assert read(b0)['adopted_as']==a['id']
+    assert read(dict(b0,ref=b['id']))['adopted_as']==active!=b['id']
+    wid='9'*32
+    f={'action':'propose_work','kind':'lesson','ref':wid,'version':1}
+    assert 'favorite_as' not in read(f)
+    saved=ls.resource('local','course','课程',source_id=wid+':1')
+    assert read(f)['favorite_as']==saved['id'] and 'favorite_as' not in read(dict(f,version=2))

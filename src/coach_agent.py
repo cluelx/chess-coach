@@ -748,6 +748,34 @@ def delete_conversation(conversation_id:str,confirmed:bool=False):
     return {"deleted":True,"shared_profile_preserved":True}
 
 
+def current_card_states(lid,messages):
+    """Hydrate visible historical CTA receipts, without replaying an action or rewriting history."""
+    from .academy import get
+    with db.db() as c:
+        for m in messages:
+            if m['role']!='assistant' or not m.get('context'):continue
+            try:ctx=json.loads(m['context'])
+            except (ValueError,TypeError):continue
+            if not isinstance(ctx,dict):continue
+            changed=False
+            for cmd in ctx.get('ui_proposals') or []:
+                if not isinstance(cmd,dict):continue
+                ref=cmd.get('ref','');ver=cmd.get('version')
+                if not isinstance(ref,str) or not re.fullmatch('[a-f0-9]{32}',ref):continue
+                if cmd.get('action')=='propose_curriculum':
+                    row=c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='academy_note'").fetchone()
+                    if not row:continue
+                    receipt=get(c,lid,'curriculum-receipt',ref,{})
+                    if receipt.get('active'):
+                        cmd['adopted_as']=receipt['active'];changed=True
+                elif cmd.get('action')=='propose_work' and cmd.get('kind')=='lesson' and type(ver) is int:
+                    rid=learning_store.resource(lid,'course','',source_id=ref+':'+str(ver),persist=False)['id']
+                    if c.execute("SELECT 1 FROM learning_resource WHERE learner_id=? AND id=? AND kind='course'",(lid,rid)).fetchone():
+                        cmd['favorite_as']=rid;changed=True
+            if changed:m['context']=json.dumps(ctx,ensure_ascii=False,separators=(',',':'))
+    return messages
+
+
 @router.get("/conversations/{conversation_id}")
 def conversation(conversation_id:str,limit:int=100,offset:int=0):
     try:learning_store.owned_conversation(db.local_learner_id(),conversation_id)
@@ -758,7 +786,7 @@ def conversation(conversation_id:str,limit:int=100,offset:int=0):
     subscribed={r['job_id'] for r in db.query('SELECT job_id FROM learning_job_subscription WHERE conversation_id=?',(conversation_id,))}
     jobs=[{**dict(r),'progress':json.loads(r['progress']),'result':json.loads(r['result']) if r['result'] else None}
           for r in db.query('SELECT id,kind,status,input,progress,result,error,updated_at FROM coach_job WHERE learner_id=? ORDER BY created_at DESC LIMIT 200',(db.local_learner_id(),)) if json.loads(r['input']).get('conversation_id')==conversation_id or r['id'] in subscribed]
-    return {"id":conversation_id,"messages":messages,"total":total,"offset":offset,"has_more":offset+len(messages)<total,"jobs":jobs}
+    return {"id":conversation_id,"messages":current_card_states(db.local_learner_id(),messages),"total":total,"offset":offset,"has_more":offset+len(messages)<total,"jobs":jobs}
 
 
 @router.get('/agent/{run_id}/events')

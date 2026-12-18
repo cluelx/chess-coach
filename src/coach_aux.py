@@ -94,13 +94,26 @@ def draft_denied(message, kind):
         or re.search(noun+r'[^，。；！？,;!?\n]{0,5}'+deny+r'(?:修改|重做|重排|生成|制定|动)',message))
 
 
+def requests_schedule(message):
+    """An explicit request for an actionable schedule, not a mention or explanation."""
+    if draft_denied(message,'plan'):return False
+    for clause in re.split(r'[，。；！？,;!?\n]',message):
+        if re.search(r'解释|为什么|怎么理解|介绍一下|理解一下|是不是合理|如何看待',clause):
+            continue
+        if re.search(r'(?:给我|帮我|请你|能不能|能否|麻烦|替我|来一份|想要一份|需要一份).{0,24}(?:安排|时间表|日程|排期|(?:制订|拟定|编排|规划).{0,5}计划)',clause):
+            return True
+        if re.search(r'(?:把|将).{0,24}(?:课|训练|练题|实战|下棋).{0,16}(?:排出|排成|排进|安排成).{0,10}(?:一周|每天|日程|计划|时间表)',clause):
+            return True
+    return False
+
+
 def asks_for_lesson(message):
     if draft_denied(message,'lesson') or re.search('只.{0,4}(?:解释这步|问这一着|回答这一步)',message):return False
     return bool(LESSON.search(message) or re.search('(?:我想学[习会]?|我希望学[习会]?|想系统学|教我如何|教我怎么|一堂.{0,22}课)|有(?:一|几)节.{0,22}课',message))
 
 def rule(message,context,reference=None):
     if RESEARCH.search(message) and not draft_denied(message,'research'):kind='research'
-    elif PLAN.search(message) and not draft_denied(message,'plan'):kind='plan'
+    elif (PLAN.search(message) or requests_schedule(message)) and not draft_denied(message,'plan'):kind='plan'
     elif asks_for_lesson(message):kind='lesson'
     elif VIDEO.search(message):kind='video'
     elif FEN.search(message) or context.get('fen') and re.search('这里|这手|上一步|下一步|谁优|谁差',message):kind='position'
@@ -214,6 +227,9 @@ async def interpret(message,context,history,artifacts,reference,config,opts=None
     if result.intent in ('plan','lesson','research') and draft_denied(message,result.intent):
         result.intent=fallback.intent
         result.deliverable=fallback.deliverable
+    if result.intent in ('answer','position','resources') and fallback.intent=='plan' and requests_schedule(message):
+        result.intent='plan';result.deliverable='可直接采用的学习日程草稿，由用户决定是否采用'
+        result.rewritten=message;result.clarification=''
     if result.intent=='position' and asks_for_lesson(message) and not FEN.search(message):
         result.intent='lesson';result.deliverable='可操作的教学课程，不是对首页默认棋盘的一步分析'
     if reference and reference.get('id'):result.clarification=''

@@ -714,10 +714,12 @@
         const h=make('section',null,'card coach-artifact'),a=make('a','打开教练成果 · '+cmd.title,'btn primary');
         a.href='#/study-works?id='+cmd.ref+(cmd.version?'&version='+cmd.version:'');h.append(a);
         if(cmd.kind==='lesson'){
-          const fav=make('button','收藏课程','btn primary');fav.onclick=async()=>{try{
-            const saved=await api('/api/academy/works/'+cmd.ref+'/'+cmd.version+'/favorite',{});fav.replaceWith(make('a','查看收藏课程','btn sm'));
-            h.querySelector('a:last-of-type').href=CoachLibrary.url(saved.id);CoachLibrary.notifyChange(saved.id,'course');
-          }catch(e){status.textContent=e.message}};h.append(fav);
+          const fav=make('button','收藏课程','btn primary');
+          const favoriteLink=id=>{const link=make('a','查看收藏课程','btn sm');link.href=CoachLibrary.url(id);return link;};
+          fav.onclick=async()=>{fav.disabled=true;try{
+            const saved=await api('/api/academy/works/'+cmd.ref+'/'+cmd.version+'/favorite',{});fav.replaceWith(favoriteLink(saved.id));CoachLibrary.notifyChange(saved.id,'course');
+          }catch(e){fav.disabled=false;status.textContent=e.message}};
+          h.append(/^[a-f0-9]{32}$/.test(cmd.favorite_as||'')?favoriteLink(cmd.favorite_as):fav);
           AcademyAssignments.action(h,{kind:'work',ref:cmd.ref,version:cmd.version});
         }
         (lastBody||log).append(h);
@@ -728,10 +730,12 @@
         entry.href='#/study-plan?version='+cmd.ref;
         const note=make('p',null,'muted');note.setAttribute('role','status');
         const adopt=make('button','采用整份学习计划','btn primary');
+        function adopted(id){adopt.disabled=true;adopt.dataset.accepted='1';adopt.textContent='已采用';entry.textContent='查看已采用的学习计划';entry.href='#/study-plan?version='+id;note.textContent='已采用，此处保留当时采用的版本。';}
+        if(/^[a-f0-9]{32}$/.test(cmd.adopted_as||''))adopted(cmd.adopted_as);
         adopt.onclick=async()=>{
           adopt.disabled=true;
           try{
-            const result=await api('/api/academy/plans/'+cmd.ref+'/adopt',{confirmed:true,merge:true});note.textContent='已采用，可从首页进入具体任务。';entry.href='#/study-plan?version='+result.active;entry.textContent='查看已采用的学习计划';adopt.textContent='已采用';adopt.dataset.accepted='1';
+            const result=await api('/api/academy/plans/'+cmd.ref+'/adopt',{confirmed:true,merge:true});adopted(result.active);note.textContent='已采用，可从首页进入具体任务。';
           }catch(e){note.textContent=e.message;}
           finally{adopt.disabled=adopt.dataset.accepted==='1';}
         };
@@ -795,7 +799,7 @@
       if(item.type==='resource')card(item.resource);
       if(item.type==='ui'){try{expected=offerUI(item.command,expected,snapshot);}catch(e){status.textContent=e.message;}}
       if(item.type==='error'){answerMsg.classList.remove('streaming');status.textContent=item.error.message;if(item.error.code==='auth_required'){lastFailedQuestion=question;renderAuth({status:'auth_required',message:item.error.message});}}
-      if(item.type==='done'){answerMsg.classList.remove('streaming');const model=answerMsg.querySelector('.coach-msg-model');if(item.model&&model)model.textContent=item.model;announce('回答完成');}
+      if(item.type==='done'){answerMsg.classList.remove('streaming');const model=answerMsg.querySelector('.coach-msg-model');if(item.model&&model)model.textContent=item.model;announce('回答完成');if(item.model&&lastAuthStatus==='unknown')void refreshAuth();}
       if(item.type==='cancelled'){answerMsg.classList.remove('streaming');status.textContent='已取消';}
     }
     try{const response=await fetch('/api/coach-v1/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({message:question,conversation_id:cid,context:snapshot,resource_scope:approval.scope,interactive:true,research_plan:approval.plan}),signal:active.controller.signal});
