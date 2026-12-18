@@ -16,7 +16,7 @@
     if(r.reason)card.append(el('p','推荐理由 · '+r.reason));
     if(r.merged)card.append(el('p','打开棋盘后，从起点选择各条变化。相同前缀已合并，分支末端有开局名称。'));
     else if(r.pgn)card.append(el('p',r.pgn));
-    const metadata=[r.platform,r.author,r.duration&&('时长 '+r.duration),r.view_count&&('播放 '+r.view_count)].filter(Boolean);
+    const metadata=[r.platform,r.author,r.duration&&('时长 '+r.duration),r.level,r.view_count&&('播放 '+r.view_count)].filter(Boolean);
     if(metadata.length)card.append(el('small',metadata.join(' · '),'muted'));
     if(r.thumbnail&&safeLink(r.thumbnail)?.startsWith('https://')){
       const cover=el('button','加载封面','btn sm');
@@ -26,12 +26,12 @@
     if(r.response_chars)card.append(el('small','网页工具返回约 '+r.response_chars+' 字符，含元数据，不能确认全文覆盖。','muted'));
     if(r.fetch_status)card.append(el('p',r.fetch_status==='returned'?'已取回内容，引用以实际片段为准':'已取得详情索引，正文较长未直接返回','muted'));
     else if(r.source==='WebSearch')card.append(el('p','依据搜索结果的标题和摘要，未核验完整内容。','muted'));
-    const status=el('p','','muted'),actions=el('div',null,'learning-actions');
+    const status=el('p','','muted'),actions=el('div',null,'learning-actions');status.setAttribute('role','status');
     let url=r.local_url||r.url;
     if(r.kind==='tutorial'&&r.local_url&&r.start_s==null&&r.positions?.[0]?.node_id){const u=new URL(r.local_url,location.origin);u.searchParams.set('tree',r.positions[0].tree_id);u.searchParams.set('node',r.positions[0].node_id);url=u.href;}
     if(r.kind==='tutorial'&&r.local_url&&r.start_s!=null){const u=new URL(r.local_url,location.origin);u.searchParams.set('t',String(r.start_s));const position=r.positions?.[0];if(position){u.searchParams.set('tree',position.tree_id);u.searchParams.set('node',position.node_id);}url=u.href;card.append(el('p',`片段 ${Math.floor(r.start_s/60)}:${String(Math.floor(r.start_s%60)).padStart(2,'0')} 起`,'muted'));}
     const href=safeLink(url||'');
-    if(url&&href){const open=el('a',r.kind==='tutorial'?'打开交互教程':'打开资源','btn sm');open.href=href;
+    if(url&&href){const open=el('a',r.kind==='tutorial'?'打开交互教程':r.kind==='video'?'观看原视频':'打开资源','btn sm');open.href=href;
       if(new URL(href).origin!==location.origin){open.target='_blank';open.rel='noopener noreferrer';}open.onclick=()=>api('/api/learning-v5/resources/'+r.id+'/opened',{}).catch(()=>{});actions.append(open);}
     if(r.source_url&&safeLink(r.source_url)){const source=el('a','原始来源','btn sm');source.href=safeLink(r.source_url);source.target='_blank';source.rel='noopener noreferrer';actions.append(source);}
     if(r.quality)card.append(el('p',({project_authored:'项目原创讲解',machine_generated_evidence_not_human_annotation:'机器生成的引擎证据，未经人工教学审校',needs_source_review:'来源与使用条件待审查',needs_review:'教程棋谱待复核',community_opinion_not_verified:'社区问答观点，需结合棋规和引擎证据判断',opening_reference_line_not_complete_theory:'开局库中的参考线路，并非完整理论讲解'})[r.quality]||'质量标记：'+r.quality,'muted'));
@@ -50,28 +50,30 @@
       if(!confirm(`加入学习计划：${goal}\n理由：${reason}\n预计 ${proposal?.minutes||15} 分钟？`))return;
       await api('/api/learning-v5/tasks',{resource_id:r.id,goal,reason,minutes:proposal?.minutes||15,confirmed:true});status.textContent='已加入学习计划。';
     }catch(e){note(status,e);}};actions.append(add);
-    if(r.kind==='video'&&r.url&&safeLink(r.url)&&['bilibili.com','www.bilibili.com'].includes(new URL(safeLink(r.url)).hostname)){
-      if(window.chessDesktop?.isDesktop && window.chessDesktop.edition !== "full"){
-        card.append(el('p','当前桌面环境仍可打开原视频。','muted'));
-      }else{
-      const probe=el('button','检测可转化性','btn sm');
-      probe.onclick=async()=>{
-        if(!confirm('允许获取少量视频画面检测棋盘？本次不会生成教程。'))return;
-        probe.disabled=true;status.textContent='检测中…';
+    const originalVideo=r.kind==='video'?r.url:r.kind==='tutorial'?r.source_url:null;
+    if(originalVideo&&safeLink(originalVideo)){
+      const convert=el('button','转换为本地棋谱','btn sm');
+      convert.type='button';
+      convert.onclick=async()=>{
+        convert.disabled=true;status.textContent='正在核对原站分集、模型与识谱组件，不会下载…';
         try{
-          const x=await api('/api/learning-v5/resources/'+r.id+'/probe?confirmed=true',{});
-          status.textContent=x.decision==='compatible'?'初步检测通过，完整识谱仍可能需要校正。':'暂未通过检测，可以直接观看原视频。';
-        }catch(e){note(status,e);}finally{probe.disabled=false;}
+          const pre=await api('/api/learning-v5/resources/'+r.id+'/conversion-preflight',{});
+          if(!pre.can_start){status.textContent=pre.reason;return;}
+          status.textContent=pre.reason;
+          const description=pre.pipeline+'。第 '+pre.part+' 集，原站标注 '+pre.duration_s+' 秒。'+
+             (window.chessDesktop?.isDesktop?'生成后保留本地播放副本。':'生成后清理本次下载的临时视频副本。')+
+             ' 请确认你有权处理该内容；任务可取消。';
+          if(!await window.CoachLibrary.confirm('确认转换为本地棋谱',description,'开始转换'))return;
+          const cid=(typeof conversationId==='function'?conversationId():conversationId)||'';
+          const j=await api('/api/learning-v5/video-jobs',{resource_id:r.id,conversation_id:cid,confirmed:true,
+            keep_video:!!window.chessDesktop?.isDesktop});
+          status.replaceChildren(document.createTextNode(j.reused?'已复用已有任务或结果。':'已在后台开始转换。'));
+          const link=el('a','打开视频工作台','btn sm');link.href='#/video';status.append(link);
+          window.dispatchEvent(new Event('learning-jobs-changed'));
+        }catch(e){note(status,e);}
+        finally{convert.disabled=false;}
       };
-      actions.append(probe);
-      const generate=el('button','生成交互教程','btn sm');generate.onclick=async()=>{try{
-        const cid=typeof conversationId==='function'?conversationId():conversationId;
-        if(!cid)throw Error('请先新建或选择会话。');
-        const retention=window.chessDesktop?.isDesktop?'桌面端保留本地播放副本。':'生成成功后清理本次下载的视频副本。';
-        if(!confirm('生成教程会检测、下载、提取字幕并识谱。'+retention+'请确认你有权处理该内容。任务可取消。'))return;
-        const j=await api('/api/learning-v5/video-jobs',{resource_id:r.id,conversation_id:cid,confirmed:true,keep_video:!!window.chessDesktop?.isDesktop});status.textContent=j.reused?'已复用已有任务或结果。':'任务已启动，可继续聊天。';window.dispatchEvent(new Event('learning-jobs-changed'));
-      }catch(e){note(status,e);}};actions.append(generate);
-      }
+      actions.append(convert);
     }
     if(r.compatibility==='unknown')card.append(el('p','识谱兼容性未知；链接可访问性尚未核验。','muted'));
     for(const w of r.warnings||[])card.append(el('p',typeof w==='string'?w:JSON.stringify(w),'muted'));

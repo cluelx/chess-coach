@@ -1,4 +1,5 @@
 """Application-owned phase-five actions; model tools can only propose changes."""
+import asyncio
 import json
 import time
 import uuid
@@ -193,10 +194,31 @@ def save_research(body:SaveResearch):
 
 class VideoIn(BaseModel):
     resource_id:str=Field(max_length=64)
-    conversation_id:str=Field(max_length=64)
+    conversation_id:str=Field(default='',max_length=64)
     confirmed:bool=False
     keep_video:bool=False
     review_subtitles:bool=False
+
+
+@router.post('/resources/{rid}/conversion-preflight')
+async def conversion_preflight(rid:str):
+    from .coach_media import conversion_preflight as inspect
+    r=call(store.get_resource,rid)
+    url=(r.get('url') or r.get('source_url') or '') if r['kind'] in ('video','tutorial') else ''
+    return await asyncio.to_thread(inspect,url,check=True)
+
+
+class LinkIn(BaseModel):
+    url:str=Field(min_length=1,max_length=2500)
+
+
+@router.post('/video-resources')
+def video_resource(body:LinkIn):
+    from .coach_media import video_link
+    p=video_link(body.url)
+    if not p:raise HTTPException(422,'请提供所支持的 B 站或 YouTube 单视频链接；短链可在原站展开。')
+    return store.resource(db.local_learner_id(),'video',p['platform']+' · '+p['native_id'],p['url'],
+        source='user_input',accessibility='not_verified',compatibility='unknown')
 
 
 @router.post('/resources/{rid}/probe')
@@ -233,7 +255,16 @@ async def video(body:VideoIn):
         except MissingComponent as exc: raise HTTPException(409,str(exc)) from exc
     if not body.confirmed:raise HTTPException(409,'需确认后才能下载并生成教程')
     from .learning_tasks import start
-    try:return await start(db.local_learner_id(),body.conversation_id,body.resource_id,body.keep_video,body.review_subtitles)
+    from .coach_media import video_link
+    r=call(store.get_resource,body.resource_id)
+    link=video_link(r.get('url') or r.get('source_url') or '')
+    if r['kind'] not in ('video','tutorial') or not link or not link['supported']:
+        raise HTTPException(422,'当前只能转换 B 站 BV 分集；其他视频可在原站观看。')
+    cid=body.conversation_id
+    if not cid:
+        from .coach_agent import new_conversation
+        cid=new_conversation()['id']
+    try:return await start(db.local_learner_id(),cid,body.resource_id,body.keep_video,body.review_subtitles)
     except ValueError as exc:raise HTTPException(400,str(exc)) from exc
 
 

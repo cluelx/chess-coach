@@ -373,9 +373,11 @@
         const origin=host.closest('.coach-msg');
         const messages=[...log.querySelectorAll('.coach-msg')];
         if(origin&&messages.at(-1)!==origin){showNotice('请在最新一轮补查，或用资料卡片定向追问');return;}
-        input.value='继续研究上一轮未覆盖的问题，保留相关候选，补充新的教学资料。';input.focus();autosize();
+        input.value='再找一些，保留上一轮的精选，补齐遗漏的教学资料。';input.focus();autosize();
       };
-      host.append(more);
+      const replace=make('button','换一批资料','btn sm');
+      replace.onclick=()=>{input.value='换一批资料，不重复推荐上一轮的选项。';input.focus();autosize();};
+      host.append(more,replace);
     }
     if(summary?.searches?.length){
       const panel=make('details');
@@ -385,8 +387,8 @@
       panel.append(make('p','网页返回内容 '+summary.web_returns+' 项，未保证全文覆盖。'));host.append(panel);
     }
     renderInterpretation(host,ctx.interpretation,ctx.original_question,ctx.resource_scope);
-    const items=ctx.resources||[];
-    if(items.length)host.append(course);
+    const items=(ctx.resources||[]).filter(r=>r.tier!=='candidate');
+    if(items.length&&(!ctx.interpretation||['lesson','research'].includes(ctx.interpretation.intent)))host.append(course);
     const feedback=make('div',null,'learning-actions');feedback.setAttribute('role','status');host.append(feedback);
     async function store(courseMode){
       save.disabled=course.disabled=true;
@@ -460,7 +462,7 @@
     const group=resGroup(host),list=group.querySelector('.coach-res-list');
     const kind=RES_KIND[r.kind]||'资源';
     const tier=r.tier||'source';
-    const title=[r.topic,labels[tier]||'用户与任务资源'].filter(Boolean).join(' · ');
+    const title=tier==='candidate'?'更多候选（未纳入课程或计划）':[r.topic,labels[tier]||'用户与任务资源'].filter(Boolean).join(' · ');
     let section=[...list.children].find(el=>el.dataset.title===title);
     if(!section){
       section=make('details');section.dataset.title=title;
@@ -487,7 +489,9 @@
       const seconds=Math.floor(r.start_s);
       row.querySelector('.coach-res-name').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+' '+(r.excerpt||r.title||'').slice(0,64);
     }
-    item.append(row);container.append(item);refreshMarks(r.id);
+    item.append(row);container.append(item);
+    if(['priority','source'].includes(tier)&&!timed&&r.kind==='video')item.open=true;
+    refreshMarks(r.id);
     section.firstChild.textContent=title+'（'+(section.children.length-1)+'）';
     item.ontoggle=()=>{
       if(!item.open||item.children.length>1)return;

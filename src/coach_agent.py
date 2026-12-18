@@ -15,7 +15,7 @@ from pydantic import BaseModel,Field
 from . import db,personal,analysis_contract,coach_auth,training,paths
 from .coach_api import decision,owned_review
 from .coach_compute import compute
-from . import coach_context as cc, coach_research as cr, coach_aux as aux
+from . import coach_context as cc, coach_research as cr, coach_aux as aux, coach_curate as curate
 from .academy import entries as academy_entries, init as academy_init
 from .coach_budget import ToolBudget, BudgetExceeded, QueryRejected, validate_arguments
 from .coach_extensions import extensions
@@ -595,7 +595,16 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
     async def study_sources(args):
         data=study.overview(lid)
         tasks=(data['draft'] or data['active'] or {}).get('tasks',[])
-        return {'revision':data['revision'],'sources':study.catalog(lid),'current_tasks':[{k:x.get(k) for k in ('id','day','stage','goal','minutes','key')} for x in tasks],'preferences':learning_store.preferences(lid).get('answers',{})}
+        sources=study.catalog(lid)
+        if resource_scope=='online':
+            sources=[r for r in sources if r.get('route','').startswith('https://') or
+                     r['kind'] in ('puzzle','personal','play','review','assessment')]
+        if candidates:
+            chosen=[r for r in candidates.values() if ratings and ratings.get(r['id'],{}).get('tier')=='priority'][:10]
+            learning_store.save_candidates(lid,chosen)
+            existing={r['key'] for r in sources}
+            sources += [r for r in study.catalog(lid) if r['key'] in {'resource:'+q['id'] for q in chosen} and r['key'] not in existing]
+        return {'revision':data['revision'],'sources':sources,'current_tasks':[{k:x.get(k) for k in ('id','day','stage','goal','minutes','key')} for x in tasks],'preferences':learning_store.preferences(lid).get('answers',{})}
     add('get_study_materials','读取学习档案、已有混合计划与真实材料键。制定、调整前先调用；不执行学习任务。',{},[],study_sources)
     async def study_draft(args):
         title=args['title']
@@ -811,7 +820,7 @@ async def ask(body:Ask):
     course=research and re.search('课程|学习路线|课程草案',body.message) and not re.search('战术题|训练计划',body.message)
     related=bool(context.get('fen') and re.search('相似|类似|同一局面|相同局面|同样局面|同样的局面|这个局面.*教程',body.message))
     bili_only=body.interactive and research and cc.bili_videos(body.message) and not re.search('其他平台|油管|YouTube|网页|文章|网站',body.research_plan,re.I)
-    aliases=cc.opening_aliases(extensions.terms,body.message) if research else ()
+    aliases=cc.opening_aliases(extensions.terms,body.message)
     if research and aliases and re.search('开局库|标准线路|标准变例|全部变例',body.research_plan) and re.search('系统|全面|全部|完整',body.message):
         budget.opening_aliases=aliases
     quick=body.interactive and not research and cc.quick_opening(body.message)
@@ -834,7 +843,7 @@ async def ask(body:Ask):
             kind=cc.link_kind(url)
             user_resources.append(learning_store.resource(lid,kind,host,url,source='user_input',compatibility='unknown',accessibility='not_verified'))
         except ValueError:continue
-    if ref and ref.get('url') and body.resource_scope!='local':
+    if ref and ref.get('url'):
         try:user_resources.append(learning_store.get_resource(lid,ref['id']))
         except ValueError:ref={'missing':True}
     def record(kind,**data):
@@ -881,8 +890,8 @@ async def ask(body:Ask):
                     if research and source['title'].strip().casefold()==host and not source.get('summary'):continue
                     collect(learning_store.resource(lid,kind,source['title'],url,persist=False,summary=source['summary'],platform=host,**{k:source[k] for k in ('author','duration','view_count','thumbnail') if k in source},source='WebSearch',compatibility='unknown' if kind=='video' else None,accessibility='not_verified'))
                 except ValueError:continue
-        if research:
-            record('research_checkpoint',**coverage.checkpoint(candidates,name,data.get('tool_input') or {},{}))
+        if name=='WebSearch' or research:
+            record('research_checkpoint',**coverage.checkpoint(candidates,name,data.get('tool_input') or {},{'returned':len(sources) if sources is not None else None}))
         record('tool_budget',**budget.snapshot())
         return {}
     async def run():
@@ -902,6 +911,20 @@ async def ask(body:Ask):
                              'created':v.get('created'),'version':v.get('version') or v.get('revision')})
             understood,auxiliary=await aux.interpret(body.message,context,history,artifacts,ref,model_config,sdk_options)
             interpretation=understood.model_dump(exclude={'title'})
+            carry=curate.continuation(body.message)
+            previous_picks=[]
+            if carry=='append':
+                old=db.one("SELECT context FROM coach_message WHERE conversation_id=? AND role='assistant' ORDER BY created_at DESC LIMIT 1",(cid,))
+                for item in (json.loads(old['context']).get('resources',[]) if old else []):
+                    if item.get('tier') not in ('priority','source') or item.get('merged'):continue
+                    if body.resource_scope=='online' and not item.get('url'):continue
+                    try:real=learning_store.get_resource(lid,item['id'])
+                    except ValueError:continue
+                    if real.get('source') in ('Bilibili','WebSearch','previous_search'):
+                        real={**real,'source':'previous_search'}
+                    collect(real)
+                    previous_picks.append(real['id'])
+            for item in user_resources:collect(item)
             record('auxiliary',**auxiliary)
             emit('interpretation',value=interpretation,scope=body.resource_scope)
             if understood.clarification and (ref and ref.get('missing') or
@@ -945,7 +968,8 @@ async def ask(body:Ask):
             record('configuration',model=model,allowed_tools=[*names,*native],resource_scope=body.resource_scope,timeout_s=timeout,persist_session=False)
             payload={'history':history,'message':body.message,'resource_scope':body.resource_scope,
                      'user_resources':user_resources,'context':cc.page_snapshot(context),'interpretation':interpretation,
-                     'interpretation_rule':'这是辅助解读；若与原请求冲突，优先原请求和工具权限。'}
+                     'interpretation_rule':'这是辅助解读；若与原请求冲突，优先原请求和工具权限。',
+                     'kept_previous_resources':previous_picks,'recommendation_rule':'普通推荐选 3–10 项证据充分的资料（有明确数量遵照用户）。不足就如实说明。按目的分组，给出依据、适合水平和可靠时长。优先用 organize_materials 标注，不填塞候选。只找视频时不写入任何课程或计划。'}
             if re.search('改善|进步|变化趋势|对比.*表现|相比|上周|上个月|最近.*表现|近期.*表现|学习进度|正在学',body.message):
                 payload['study_review']=learning_store.study_review(lid,training.today())
             if body.research_plan:
@@ -1101,7 +1125,7 @@ async def ask(body:Ask):
                     text+='暂无可核验的资料，无法给出可靠结论。'
                 budget.reason='user_finish'
                 emit('answer',text=text)
-            selected=cc.select_resources(candidates.values(),text,ratings)
+            selected=curate.pick(candidates.values(),text,ratings,intent=understood.intent,aliases=aliases,original=body.message,prior=previous_picks)
             if losses:
                 games=set()
                 compact=[]
@@ -1124,7 +1148,7 @@ async def ask(body:Ask):
                 if merged:selected.insert(0,merged)
             if getattr(coverage,'position_note',None):
                 record('verified_count',summary=coverage.position_note)
-            if research:
+            if research or any(e.get('tool') in ('WebSearch','WebFetch') for e in traces):
                 record('research_summary',searches=coverage.searches,web_returns=len(coverage.fetched),unique=len(selected))
             learning_store.save_candidates(lid,selected)
             for r in selected:emit_resource(r)
@@ -1142,7 +1166,7 @@ async def ask(body:Ask):
             record('tool_budget',**budget.snapshot())
             if first_title:
                 aux.save_first_title(cid,understood.title or body.message[:38])
-            message(cid,'assistant',answer_body or text,{'interpretation':interpretation,'resource_scope':body.resource_scope,'original_question':body.message,'auto_title':aux.clean_title(understood.title),**context,'preference_record':pref_record,'digest':digest,'position_note':getattr(coverage,'position_note',None),'research_summary':{'plan':coverage.plan,'searches':coverage.searches,'web_returns':len(coverage.fetched)} if research else None,'answer_status':answer_status,'stop_reason':budget.reason,'resources':resources,'ui_proposals':ui_proposals,'run_id':run_id})
+            message(cid,'assistant',answer_body or text,{'interpretation':interpretation,'resource_scope':body.resource_scope,'original_question':body.message,'auto_title':aux.clean_title(understood.title),**context,'preference_record':pref_record,'digest':digest,'position_note':getattr(coverage,'position_note',None),'research_summary':{'plan':coverage.plan,'searches':coverage.searches,'web_returns':len(coverage.fetched)} if research or coverage.searches else None,'answer_status':answer_status,'stop_reason':budget.reason,'resources':resources,'ui_proposals':ui_proposals,'run_id':run_id})
             job_update(run_id,status='completed',result={'text':text,'answer_status':answer_status,'candidate_count':len(candidates),'model':model,'conversation_id':cid,'resources':resources,'ui_proposals':ui_proposals,'budget':budget.snapshot(),'usage':usage,'usage_complete':len(usage_rounds)==attempt_count+planning_rounds,'attempts':attempt_count,'planning_rounds':planning_rounds})
             coach_auth.verified();emit('done',model=model)
         except asyncio.CancelledError:

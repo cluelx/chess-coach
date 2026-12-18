@@ -72,3 +72,50 @@ def test_interactive_nonresearch_web_permission(monkeypatch,prompt,scope,expecte
     events=asyncio.run(run())
     assert any(e['type']=='interpretation' for e in events)
     assert any(e['type']=='done' for e in events),events[-2:]
+
+
+from src import coach_media,coach_curate,learning_api
+from fastapi import HTTPException
+
+
+def test_shared_video_identity_and_no_conversion_until_confirmation():
+    url='https://m.bilibili.com/video/BV1Se411D7QD?spm_id_from=discard'
+    a=ls.resource('local','video','历史伦敦体系',url,source='previous_search')
+    b=learning_api.video_resource(learning_api.LinkIn(url='http://www.bilibili.com/video/BV1Se411D7QD/?p=1'))
+    c=ls.resource('local','video','在线伦敦体系','https://bilibili.com/video/BV1Se411D7QD',source='WebSearch')
+    assert a['id']==b['id']==c['id']
+    assert c['url']=='https://www.bilibili.com/video/BV1Se411D7QD?p=1'
+    with pytest.raises(HTTPException) as caught:
+        asyncio.run(learning_api.video(learning_api.VideoIn(resource_id=c['id'])))
+    assert caught.value.status_code==409
+    assert not db.one("SELECT 1 FROM coach_job WHERE kind='video_tutorial'")
+
+
+def test_video_preflight_is_metadata_only(monkeypatch):
+    from src import media_runtime,paths
+    from types import SimpleNamespace
+    monkeypatch.setattr(paths,'has_video_pipeline',lambda:True)
+    monkeypatch.setattr(media_runtime,'ffmpeg',lambda:None)
+    monkeypatch.setattr(media_runtime,'parser_environment',lambda:SimpleNamespace(model_source='fixture'))
+    monkeypatch.setattr(coach_media,'public_bili',lambda _:dict(status='public_metadata',duration_s=99,reason='fixture'))
+    link='https://www.bilibili.com/video/BV1Se411D7QD?p=2'
+    assert coach_media.conversion_preflight(link,check=False)['can_start'] is False
+    out=coach_media.conversion_preflight(link,check=True)
+    assert out['can_start'] and out['duration_s']==99 and out['part']==2
+    assert coach_media.conversion_preflight('https://youtu.be/ue7iVwKVGXg',check=True)['status']=='unsupported'
+    assert coach_media.video_link('https://bilibili.com@other.example/video/BV1Se411D7QD') is None
+    assert coach_media.video_link('https://bilibili.com/video/BV1Se411D7QD?p=0') is None
+    assert not db.one("SELECT 1 FROM coach_job WHERE kind='video_tutorial'")
+
+
+def test_curated_cap_honest_low_count_appending():
+    rows=[ls.resource('local','video',f'伦敦体系 {i} '+('入门','变例','实战')[i%3],
+        f'https://www.bilibili.com/video/BV1Se411D7QD?p={i}',persist=False) for i in range(1,15)]
+    ratings={r['id']:{'topic':'基础' if i%2 else '实战','reason':'主题命中','tier':'priority','order':i} for i,r in enumerate(rows)}
+    selected=coach_curate.pick(rows,'',ratings,intent='video',aliases=('伦敦体系',),prior=[rows[-1]['id']])
+    kept=[r for r in selected if r['tier']=='priority']
+    assert len(kept)==10 and kept[0]['id']==rows[-1]['id']
+    assert len({r['topic'] for r in kept})>=2 and len(selected)==14
+    unknown=ls.resource('local','video','随手一局','https://youtu.be/ue7iVwKVGXg',persist=False)
+    short=coach_curate.pick([rows[0],unknown],'',ratings,intent='video',aliases=('伦敦体系',))
+    assert [r['id'] for r in short if r['tier']=='priority']==[rows[0]['id']]

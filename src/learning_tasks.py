@@ -29,7 +29,7 @@ async def _start(lid,cid,rid,keep_video=False,review_subtitles=False):
     from .video_intake import canonical_url
     store.owned_conversation(lid,cid)
     resource=store.get_resource(lid,rid)
-    url=canonical_url(resource.get('url') or '')
+    url=canonical_url(resource.get('url') or resource.get('source_url') or '')
     if urlsplit(url).hostname!='www.bilibili.com':raise ValueError('本阶段仅接入已有 B站教程生成；其他平台可直接观看。')
     for row in db.query("SELECT id,input,status FROM coach_job WHERE learner_id=? AND kind='video_tutorial' ORDER BY created_at DESC",(lid,)):
         data=json.loads(row['input'])
