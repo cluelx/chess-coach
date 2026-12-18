@@ -213,6 +213,9 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
       reports.push(...v.parts.map(p=>[p.title,p.text,p.example,p.check].filter(Boolean).join(' ')));
     }
     const substance=[detailed.answer||detailed.stream||'',...reports].join('\n');
+    // In the observed position g1 is VACANT after Nf3. A textual list containing
+    // g1 as a friendly occupied square is not acceptable even if the core short answer is right.
+    for(const line of substance.split('\n'))if(/白马\s*(?:在)?\s*f3|f3\s*白马/.test(line)&&!/假设|如果|若|变例|替代/.test(line))assert.ok(!/(?:[a-h][1-8][、，,和与及]\s*)*g1\s*(?:[、，,和与及]\s*[a-h][1-8]\s*)*(?:是|均为|都是|全是)\s*(?:己方|白方)的?(?:棋子|子力|兵)/.test(line),'wrong current-board occupancy: knight left g1');
     assert.ok(substance.length>=60&&/f3|e5|三步马/i.test(substance)&&/对照|比较|相比|另一|改走|选择|替代|Bc4|Nc3|d4|f4/i.test(substance),
       'no material board-based research and comparison delivered');
     receipt.researchEvidence=substance.slice(0,5200);assert.ok(!detailed.artifacts?.some(x=>x.action==='propose_curriculum'));

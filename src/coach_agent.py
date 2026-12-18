@@ -12,7 +12,7 @@ import chess.pgn
 from fastapi import APIRouter,HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel,Field
-from . import db,personal,analysis_contract,coach_auth,training,paths
+from . import db,personal,analysis_contract,coach_auth,training,paths,coach_board_facts
 from .coach_api import decision,owned_review
 from .coach_compute import compute
 from . import coach_context as cc, coach_research as cr, coach_aux as aux, coach_curate as curate
@@ -212,7 +212,10 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
                 record("tool_failed",call_id=call_id,tool=name,error=error,elapsed_ms=round((time.monotonic()-start)*1000))
                 return {"isError":True,"content":[{"type":"text","text":json.dumps(error,ensure_ascii=False)}]}
         registered.append(wrapped);names.append("mcp__personal-coach__"+name)
-    async def current(args):return {k:v for k,v in context.items() if k not in ("source_pgn","source_session")}
+    async def current(args):
+        data={k:v for k,v in context.items() if k not in ("source_pgn","source_session")}
+        if coach_board_facts.grounded(context):data['verified_squares']=coach_board_facts.board_facts(context)
+        return data
     add("get_current_position","读取本轮真实页面、棋局、FEN和走法上下文。",{},[],current)
     async def position(args):
         if not context.get("initial"):raise ValueError("当前页面没有棋局局面")
@@ -603,6 +606,8 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
         return works.work(args['work_id'],0)
     add('read_teaching_work','读取本地教程、研究或报告；仅用户需要创建或修改时使用。',{'work_id':{'type':'string'}},[],get_work)
     async def write_work(args):
+        if args.get('kind')=='research' and coach_board_facts.grounded(context):
+            args={**args,'parts':[{k:(coach_board_facts.verify_occupancy(v,context)[0] if k in ('text','check','example') and isinstance(v,str) else v) for k,v in part.items()} for part in args['parts']]}
         proposal=works.Proposal(**args)
         if proposal.kind=='lesson':works.check_lesson(proposal)
         doc=works.propose(lid,proposal)
@@ -1157,6 +1162,9 @@ async def ask(body:Ask):
                 payload['board_facts']={'turn':side,'move_number':position.fullmove_number,
                                         'summary':f'当前为第{position.fullmove_number}回合，{side}走。FEN对应已走{position.ply()}个半回合，不可把半回合数当作回合数，不能唯一还原走法。',
                                         'learner_side':'未指定，棋盘朝向仅表示显示方向。不能据此推断用户执白或执黑。'}
+                if coach_board_facts.grounded(context):
+                    payload['board_facts']['verified_squares']=coach_board_facts.board_facts(context)
+                    payload['board_facts']['occupancy_rule']='列举棋子、空格、控制格或能吃的目标时以 verified_squares 为准，己方占格不是可吃目标；从某格走出的棋子不再留在原格。不要把假设变化当现存局面。'
                 payload['context'].pop('orientation',None)
             if related:payload['position_task']='直接用search_user_positions空参数查实战，勿逐条读取详情，勿用关键词代替当前FEN并用search_local_tutorials传入同一FEN跨教程定位。逐字使用count_summary区分全部与展示数。learner_side仅适用于该历史对局。exact=10表示同一局面（忽略计数器），不是盘数。只列出具体相似依据，不据此推定走法相同，不编造时间点。'
             if conflicts:payload['possible_conflict']='本轮明确偏好与档案有冲突。核对适用范围，仅提议修改冲突项，保留无关偏好。'
@@ -1331,6 +1339,9 @@ async def ask(body:Ask):
             learning_store.save_candidates(lid,selected)
             for r in selected:emit_resource(r)
             answer_status='partial' if budget.reason and not adequate else 'complete'
+            text,corrected=coach_board_facts.verify_occupancy(text,context)
+            if corrected:
+                record('verified_board_occupancy',corrected_claims=corrected);emit('answer',text=text)
             answer_body=text
             digest={'topics':list(dict.fromkeys(r['tool'] for r in budget.results))[:8],
                     'evidence_ids':list(dict.fromkeys(i for r in budget.results for i in r['evidence_ids'] if isinstance(i,str)))[:6],

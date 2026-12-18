@@ -18,14 +18,18 @@ run('stale-plan-receipt',async(s,p)=>{
  await p.reload();await s.route('agent','.coach-full'); const box=p.locator('.coach-full');
  const select=box.locator('.coach-sessions');await select.selectOption(cid);
  const adopt=box.getByRole('button',{name:'采用整份学习计划',exact:true}), entry=box.getByRole('link',{name:'查看已采用的学习计划',exact:true});
- let signal,release;const committed=new Promise(r=>signal=r),locked=new Promise(r=>release=r);
- await p.route('**/api/academy/plans/'+draft.id+'/adopt',async route=>{const response=await route.fetch();assert.equal(response.status(),200);signal();await locked;await route.fulfill({response});});
+ // Delay in the renderer, not Playwright's separate HTTP client: Electron's real
+ // HttpOnly session cookie must stay inside its normal request and never be exported.
+ await p.evaluate(ref=>{const actual=window.fetch.bind(window),probe=window.__staleReceipt={committed:false};const held=new Promise(ok=>probe.release=ok);
+  window.fetch=async(...args)=>{const response=await actual(...args);if(new URL(typeof args[0]==='string'?args[0]:args[0].url,location.href).pathname==='/api/academy/plans/'+ref+'/adopt'){
+    probe.status=response.status;probe.committed=true;await held;}return response;};},draft.id);
+ const release=()=>p.evaluate(()=>window.__staleReceipt?.release());
  try{
-   await adopt.click();await Promise.race([committed,new Promise((_,bad)=>{let t=setTimeout(()=>bad(Error('actual adopt not committed')),8000);t.unref()})]);
+   await adopt.click();await p.waitForFunction(()=>window.__staleReceipt.committed,null,{timeout:12000});assert.equal(await p.evaluate(()=>window.__staleReceipt.status),200);
    const saved=(await s.call('/api/academy/plans')).active;assert.equal(saved.id,draft.id);
    await select.selectOption(other);await adopt.waitFor({state:'hidden'});await select.selectOption(cid);await adopt.waitFor();
-   release();await entry.waitFor();assert.ok((await entry.getAttribute('href')).endsWith(draft.id));
+   await release();await entry.waitFor();assert.ok((await entry.getAttribute('href')).endsWith(draft.id));
    await select.selectOption(other);await entry.waitFor({state:'hidden'});await select.selectOption(cid);await entry.waitFor();
    await s.shot('stale-plan-receipt','adopted');output('stale-plan-receipt'+(s.native?'-desktop':'-source'),{synthetic:true,committed:true,shownAfterLateResponse:true,shownAfterStaleHistory:true});
- }finally{release()}
+ }finally{await release()}
 },{native:process.argv.includes('--native')}).catch(e=>{console.error(e.name,e.message);process.exitCode=1});

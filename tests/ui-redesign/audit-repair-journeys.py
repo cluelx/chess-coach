@@ -10,16 +10,20 @@ import chess
 def main():
     args=argparse.ArgumentParser()
     args.add_argument('qa',type=Path);args.add_argument('--attempt',default='full');args.add_argument('--partial',action='store_true')
-    a=args.parse_args();qa=a.qa.resolve(); assert qa.is_dir() and re.fullmatch('[a-z0-9-]{1,24}',a.attempt)
+    args.add_argument('--ledger',action='store_true');a=args.parse_args();qa=a.qa.resolve(); assert qa.is_dir() and re.fullmatch('[a-z0-9-]{1,24}',a.attempt)
     base=qa/'report'/'evidence';sha=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-    root={'run_commit':sha,'structural_only':True,'gaps':[],'checks':[]}
+    ledger=json.loads((base/'attempt-ledger.json').read_text(encoding='utf-8')) if a.ledger else None
+    if ledger:assert ledger['candidate']==sha and not ledger['unresolved'] and len(ledger['selection'])==24
+    root={'run_commit':sha,'structural_only':True,'gaps':[],'checks':[],'uses_attempt_ledger':bool(ledger)}
     for mode in ('source','desktop'):
      for topic in ('plan','video','opening','basic','london','position'):
       for round in (1,2):
        label=f'repair-{mode}-{topic}-{round}-{a.attempt}';f=base/(label+'.json')
+       if ledger:
+        chosen=ledger['selection'][label];f=base/(chosen['stem']+'.json');assert re.fullmatch(f'repair-{mode}-{topic}-{round}-(full|retry[1-3])',f.stem) and hashlib.sha256(f.read_bytes()).hexdigest()==chosen['sha256']
        if not f.is_file():root['gaps'].append([label,'absent']);continue
        buf=f.read_bytes();d=json.loads(buf.decode('utf-8-sig'));assert d['commit']==sha
-       tests=d.get('cases',[]);item={'journey':label,'sha256':hashlib.sha256(buf).hexdigest(),'ui_pass':d.get('pass') is True,
+       tests=d.get('cases',[]);item={'journey':label,'source_receipt':f.stem,'sha256':hashlib.sha256(buf).hexdigest(),'ui_pass':d.get('pass') is True,
           'steps':[{'id':t.get('id'),'model':t.get('model'),'status':t.get('http'),'searches':t.get('native'),'aux':(t.get('aux') or {}).get('status')} for t in tests]}
        root['checks'].append(item)
        if not item['ui_pass']:root['gaps'].append([label,d.get('detail') or d.get('pending') or 'incomplete']);continue
@@ -53,7 +57,7 @@ def main():
        else:
         item['answers']=[(t.get('answer') or t.get('stream') or '')[:3600] for t in tests]
         assert d.get('importedPGN') and tests[-1].get('native')==0
-    destination=base/('independent-review-'+a.attempt+'.json')
+    destination=base/('independent-review-'+a.attempt+('-resolved' if ledger else '')+'.json')
     destination.write_text(json.dumps(root,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('Receipts',len(root['checks']),'passing',sum(r['ui_pass'] for r in root['checks']),'gaps',len(root['gaps']))
     return 0 if a.partial or not root['gaps'] else 1

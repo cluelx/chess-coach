@@ -293,3 +293,22 @@ def test_only_one_day_is_a_transactional_boundary_not_a_model_promise():
     assert plans.scoped_day_rows(old,[rows[1]],2)[0][0] is old[0]
     with pytest.raises(ValueError,match='其他日期'):plans.scoped_day_rows(old,[dict(rows[0],day=2)],2)
     with pytest.raises(ValueError,match='具体任务'):plans.scoped_day_rows(old,[rows[0]],2)
+
+def test_position_grounding_uses_displayed_ply_and_separates_defenders_from_empty_squares():
+    import chess
+    from src.coach_board_facts import board_facts,verify_occupancy
+    b=chess.Board();uci=[]
+    for san in ('e4','e5','Nf3'):
+        m=b.parse_san(san);uci.append(m.uci());b.push(m)
+    ctx={'fen':b.fen(),'history':uci+['b8c6'],'ply':3};facts=board_facts(ctx)['last_move']
+    assert board_facts({**ctx,'ply':0,'history':uci,'route':'#/analysis'})['last_move']==facts
+    assert 'last_move' not in board_facts({**ctx,'history':['b1a3'],'ply':1})
+    assert facts['from']=='g1' and facts['from_now']=='空格'
+    assert 'g1' in facts['empty_controlled'] and 'e5:黑兵' in facts['enemy_occupied'] and 'd2:白兵' in facts['friendly_occupied']
+    original='白马 f3 攻击 **e5 黑兵**，并控制 d4、g5、h4；d2、e1、g1、h2 是己方棋子或兵，不属于可攻击的空格。'
+    fixed,n=verify_occupancy(original,ctx);assert n==1 and 'g1为空格' in fixed and '不属于可攻击的空格' not in fixed and 'e5 黑兵' in fixed
+    for text in ('假如改走 2.Bc4，f3、g1 都是白方棋子。','白马 f3 攻击 e5；d2、e1、h2 是己方棋子。'):
+        assert verify_occupancy(text,ctx)==(text,0)
+    assert 'last_move' not in board_facts({'fen':b.fen()})
+    assert board_facts({'fen':chess.STARTING_FEN,'route':'#/agent','history':[]})=={}
+    assert 'pieces' in board_facts({'fen':chess.STARTING_FEN,'route':'#/analysis','history':[]})
