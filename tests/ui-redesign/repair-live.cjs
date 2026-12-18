@@ -83,22 +83,28 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
       return response;
     };
   });
-  async function ask(id,text,scope,expected){
+  async function ask(id,text,scope,expected,confirmSteps=''){
     const i=receipt.cases.length;
     await c.locator('.coach-scope').selectOption(scope);
     receipt.pending=id;log();await input.fill(text);await sender.click();
+    if(confirmSteps){
+      const dlg=p.getByRole('dialog');await dlg.waitFor();
+      await dlg.getByLabel('修改执行步骤').fill(confirmSteps);
+      assert.equal(await p.evaluate(()=>actualCoach.length),i,'real request started before research confirmation');
+      await dlg.getByRole('button',{name:'确认并开始',exact:true}).click();
+    }
     await p.waitForFunction(i=>window.actualCoach[i]?.ended,i,{timeout:210000});
     const {started,...r}=await p.evaluate(i=>window.actualCoach[i],i);
     receipt.cases.push({id,...r});delete receipt.pending;log();
     if(r.model!=='deepseek-v4.1-flash')throw Error(r.error||'real_model_not_verified');
-    assert.equal(r.http,200);assert.equal(r.scope,scope);assert.equal(r.research,false);
+    assert.equal(r.http,200);assert.equal(r.scope,scope);assert.equal(r.research,!!confirmSteps);
     if(expected)assert.equal(r.intent,expected);
     console.log('PASS',mode,id,r.elapsedMs+' ms',r.aux?.status||'no-aux',r.native+' searches');
     return r;
   }
   const agent=async()=>{await s.route('agent','.coach-full');};
   const newChat=async()=>{await c.getByRole('button',{name:'新建对话',exact:true}).click();};
-  const checked=async(name)=>{await p.screenshot({path:path.join(s.folder,name+'.png'),animations:'disabled'});};
+  const checked=async(name)=>{await s.capture(path.join(s.folder,name+'.png'));};
   if(['opening','basic','london'].includes(scenario)){
     const topic={opening:'斯堪的纳维亚防御',basic:'如何识别对方没有保护的棋子',london:'伦敦体系'}[scenario];
     const msg=round==='1'?'我想学习'+topic+'，请教我。':'我希望有一堂适合初学者的'+topic+'课。最好能边看棋盘边做个小练习。';
@@ -136,6 +142,11 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     assert.equal(new Set(draft.tasks.map(t=>t.day)).size,7);assert.ok(draft.tasks.every(t=>t.material?.route&&t.goal));
     await c.getByRole('button',{name:'采用整份学习计划',exact:true}).last().click();await c.getByRole('link',{name:'查看已采用的学习计划',exact:true}).last().waitFor();await checked('adopted');
     const active=(await s.call('/api/academy/plans')).active;assert.ok(active?.tasks?.length);
+    await s.route('home','.home-direction');const onward=p.getByRole('button',{name:/^继续：/}).first();await onward.waitFor();
+    const firstTask=active.tasks.filter(t=>t.day===1)[0];assert.ok(firstTask);
+    await onward.click();await p.waitForFunction(()=>document.body.dataset.route!=='home'||document.querySelector('.desk-progress a[target=_blank]'));
+    receipt.openedTodayFromHome={material:firstTask.material.title,route:await p.evaluate(()=>location.hash)};
+    await agent();
     const q=await ask('revise-day-two','第二天只有十分钟，帮我只调整第二天，别重做其他六天。','local','plan');const revision=q.artifacts?.find(x=>x.action==='propose_curriculum');assert.ok(revision,'no revision');
     const changed=(await s.call('/api/academy/plans/'+revision.ref)).tasks;
     const fingerprint=rows=>rows.filter(t=>t.day!==2).sort((a,b)=>a.id.localeCompare(b.id)).map(t=>[t.id,t.key,t.day,t.minutes,t.goal]);
@@ -161,6 +172,10 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     assert.match((out.answer||out.stream||''),/e5/i);receipt.importedPGN=true;
     assert.ok(['position','answer'].includes(out.intent)&&!out.artifacts?.length);
     await checked('short-answer');
+    const detailed=await ask('research-from-game','请深入研究这局棋白方的开局发展：只用本地资料，对照一种常见选择，指出哪项是棋盘事实、哪项是判断。不要给我排学习计划。','local',null,'核对当前 PGN 与实存局面，比较一步发展选择；若证据不足说明，不联网。');
+    assert.equal(detailed.fen,out.fen);assert.equal(detailed.native,0);assert.ok((detailed.answer||detailed.stream||'').length>=36);
+    assert.ok(!detailed.artifacts?.some(x=>x.action==='propose_curriculum'));
+    await checked('research-reviewed');
   }
   receipt.pass=true;log();
  }catch(e){receipt.pass=false;receipt.failedStage=receipt.pending||receipt.cases.at(-1)?.id||'startup';receipt.failure=receipt.cases.at(-1)?.error||e.name;receipt.detail=require('./fixture.cjs').clean(e.message||'').slice(0,370);log();

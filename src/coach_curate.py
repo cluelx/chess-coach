@@ -66,9 +66,16 @@ async def finalize(rows, original, ratings, config, opts, aliases=(), prior=()):
 def pick(rows,text,ratings,*,intent,aliases=(),original='',prior=()):
     ranked=cc.select_resources(rows,text,ratings)
     if intent not in ('resources','video','lesson','plan','research'):return ranked
-    limit=10
+    # A beginner receiving seven links at once gains little from the fifth near
+    # duplicate. Keep the rest as real candidates for subsequent recommendations.
+    limit=3 if intent=='video' and re.search('入门|初学|新手|基础',original) else 5
     m=re.search(r'(?:找|推荐|给|选|留|保留).{0,15}?(10|[1-9])\s*(?:个|条|项|部|份)',original)
     if m:limit=min(10,int(m[1]))
+    else:
+        words={'一':1,'两':2,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10}
+        count=re.search(r'(?:找|推荐|给|选|留).{0,12}?([一两二三四五六七八九十])\s*(?:个|条|项|部|份)',original)
+        if count:limit=words[count[1]]
+    if prior:limit=min(10,max(limit,len(set(prior))))
     only_video=intent=='video'
     groups={};picked=[];remaining=[];prior=set(prior)
     for row in ranked:

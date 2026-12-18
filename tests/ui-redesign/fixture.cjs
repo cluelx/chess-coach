@@ -114,10 +114,26 @@ class Run {
   if(delayMs)await delay(delayMs);
   return ms;
  }
+ async capture(file,fullPage=false,page=this.page){
+  // Electron hidden/composited windows can hang in the DevTools captureScreenshot
+  // transport. Native capturePage reads the actual tested BrowserWindow, not a DOM
+  // reconstruction; only use the viewport path for viewport-sized requests.
+  if(this.native&&!fullPage){
+   const expected=page.url().split('?')[0].split('#')[0], png=await this.electron.evaluate(async({BrowserWindow},url)=>{
+    const w=BrowserWindow.getAllWindows().find(w=>!w.isDestroyed()&&w.webContents.getURL().split('?')[0].split('#')[0]===url);
+    if(!w)throw Error('Expected native test window not found');
+    const img=await Promise.race([w.webContents.capturePage(undefined,{stayHidden:true,stayAwake:true}),new Promise((_,reject)=>setTimeout(()=>reject(Error('native capture timed out')),9000))]);
+    const raw=img.toBitmap(),colors=new Set();for(let i=0;i+2<raw.length&&colors.size<40;i+=100)colors.add(raw[i]+','+raw[i+1]+','+raw[i+2]);
+    if(img.isEmpty()||img.getSize().width<260||img.getSize().height<180||colors.size<32)throw Error('native screenshot is blank, unpainted or too small');
+    return img.toPNG().toString('base64');
+   },expected);fs.writeFileSync(file,Buffer.from(png,'base64'));return;
+  }
+  await page.screenshot({path:file,fullPage,animations:'disabled',timeout:18000});
+ }
  async shot(group,name,fullPage=false){
   const dir=path.join(docs,'screenshots',this.native&&['p0','experience'].includes(group)?group+'-desktop':group); fs.mkdirSync(dir,{recursive:true});
   await this.page.evaluate(()=>document.fonts.ready);
-  await this.page.screenshot({path:path.join(dir,name+'.png'),fullPage,animations:'disabled',timeout:18000});
+  await this.capture(path.join(dir,name+'.png'),fullPage);
  }
  async inspect(){
    return this.page.evaluate(()=>{

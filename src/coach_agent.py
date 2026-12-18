@@ -879,6 +879,11 @@ async def ask(body:Ask):
         if name not in ('WebSearch','WebFetch'):return {}
         if budget.finish_requested:return {'decision':'block','reason':'停止检索，立即整理已有证据回答'}
         if body.resource_scope=='local':return {'decision':'block','reason':'用户选择仅本地资源'}
+        if name=='WebSearch' and not research and sum(e.get('type')=='native_tool_started' and e.get('tool')=='WebSearch' for e in traces)>=5:
+            # Stop the retrieval *phase*, not the answer generation. Do not count
+            # provider rows we have not received as verified evidence.
+            budget.reason='ordinary_search_limit';budget.stop.set()
+            return {'decision':'block','reason':'普通检索已做五次不同查询；请根据已取回资料整理，若不足明确说明。'}
         if name=='WebSearch' and not research and any(e.get('type')=='native_tool_completed' and e.get('tool')=='WebSearch' for e in traces) and curate.enough(candidates.values(),body.message,aliases,routing.get('intent')):
             record('sufficient_candidates',total=len(candidates))
             return {'decision':'block','reason':'已有足够不同的相关候选，请停止搜索，使用已有资料排序和交付。'}
@@ -955,6 +960,16 @@ async def ask(body:Ask):
                 if last_intent in ('video','resources') and not re.search(r'(?:改找|改学|改成|换成).{0,8}(?:文章|局面|课程|计划|棋谱)',body.message):
                     understood.intent=last_intent
                     understood.deliverable='延续上轮筛选，按明确保留/替换的项目给出名单'
+                # Preserve evidence that was seen by retrieval but never recommended.
+                # It is still eligible on 'more', but never implies a fresh fetch.
+                for item in earlier.get('resources',[])[:60]:
+                    if item.get('tier')!='candidate' or not item.get('id') or item.get('kind') not in ('video','tutorial','article','web'):continue
+                    if body.resource_scope=='online' and not item.get('url'):continue
+                    try:old_candidate=learning_store.get_resource(lid,item['id'])
+                    except ValueError:continue
+                    if old_candidate.get('source') in ('WebSearch','Bilibili','previous_search'):
+                        old_candidate={**old_candidate,'source':'previous_search'}
+                    collect(old_candidate)
                 for item in earlier.get('resources',[]):
                     if item.get('tier') not in ('priority','source') or item.get('merged'):continue
                     if carry in ('replace','new_only') and not (carry=='replace' and ref and ref.get('id')==item['id'] and re.search('保留|留下|不错|留着|其他|其余',body.message)):
@@ -1232,13 +1247,14 @@ async def ask(body:Ask):
             requested=re.search(r'(10|[1-9])\s*(?:个|条|部|份|项)',body.message)
             adequate=not budget.finish_requested and (understood.intent in ('video','resources') and len(prioritized)>=(int(requested[1]) if requested else 3)
                 or any(x.get('ref') and x.get('action') in ('propose_curriculum','propose_work') for x in ui_proposals))
-            if budget.reason and not text.strip() and selected:
+            progress_only=bool(re.search(r'(?:我会|我将|我再|接下来|继续|稍后|现在).{0,16}(?:检索|搜索|查找|搜寻|整理)|先从.{0,16}(?:检索|搜索)',text)) and len(text)<180
+            if budget.reason and (not text.strip() or progress_only) and selected:
                 picks=[r for r in selected if r.get('tier')=='priority']
                 if picks:
                     text=('下面是按用途筛出的资料。标题与摘要仅用于初筛，不代表已观看或读完。' if adequate else '以下是可核验的部分资料，尚未完成全面核对。')+'\n\n'+'\n'.join(
                         '- **'+r['topic']+'** · '+r['title']+' — '+r['reason'] for r in picks)
                 else:
-                    text='检索提前结束，尚未完成排序。已取回的候选可在相关资源中展开查看。'
+                    text='尚未找到可推荐的新材料，未选候选可展开。没有把旧链接冒充成新结果。'
             if body.interactive:
                 merged=cr.combined(selected,lid)
                 if merged:selected.insert(0,merged)

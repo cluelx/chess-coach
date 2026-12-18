@@ -104,3 +104,11 @@ def test_opening_fact_sheet_and_nonexistent_pawn():
     assert 'd5:q' in notes[4]['attacked_enemy_pieces']
     p=works.Part(title='交换后的中心',text='白马出动。此时d5兵弱且难守。',san='e4 d5 exd5 Qxd5 Nc3 Qa5')
     with pytest.raises(ValueError,match='d5'):works.verify_geometry(p)
+
+def test_intro_shortlist_keeps_real_overflow_for_followups_and_honors_explicit_count():
+    items=[dict(id=str(i),kind='video',title='伦敦体系入门 '+str(i),url='https://example.org/'+str(i),summary='国际象棋') for i in range(8)]
+    short=curate.pick(items,'',{},intent='video',original='找些伦敦体系入门视频')
+    assert len([r for r in short if r['tier']=='priority'])==3
+    assert len([r for r in short if r['tier']=='candidate'])==5
+    explicit=curate.pick(items,'',{},intent='video',original='找六部伦敦体系入门视频')
+    assert len([r for r in explicit if r['tier']=='priority'])==6

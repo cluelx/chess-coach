@@ -54,7 +54,7 @@ const result={scope:native?'desktop':'source',episode:'BV1LE411P73j p1',steps:[]
        const before=await board.innerHTML();await tutorial.getByRole('button',{name:'下一个局面'}).click();
        await tutorial.waitForFunction(old=>document.querySelector('#board').innerHTML!==old,before);
        const href=await tutorial.locator('#video-link').getAttribute('href');assert.ok(href?.includes('BV1LE411P73j'));
-       await tutorial.screenshot({path:s.folder+'/public-tutorial-linked.png',animations:'disabled'});
+       await s.capture(s.folder+'/public-tutorial-linked.png',false,tutorial);
        result.steps.push('real recognition; workbench link opened tutorial, playable media and next board');result.pass=true;break;
      }
      await delay(1500);
