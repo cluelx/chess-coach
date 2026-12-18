@@ -276,3 +276,20 @@ def test_local_intro_reads_real_bundled_chapters_without_optional_index():
     assert not curate.built_in_readings(query,{'chapters':[]})
     assert not curate.built_in_readings('仅找我的收藏，我的基础残局个人笔记')
     assert not curate.built_in_readings('讲菲利多车兵残局的高级细节')
+
+def test_only_one_day_is_a_transactional_boundary_not_a_model_promise():
+    q='第二天只有十分钟，帮我只调整第二天，别重做其他六天。'
+    assert plans.editable_day(q)==2
+    assert plans.editable_day('只把第十一天改成15分钟，其余不变')==11
+    for s in ['只调整第2天至第4天','只调整第二和第三天','请重新制定一周计划','为什么选第二天？']:
+        assert plans.editable_day(s) is None
+    material=plans.catalog('local')[0]['key']
+    original=plans.make_draft('local','初学周计划',[dict(day=n,key=material,minutes=20,goal='真实旧目标'+str(n)) for n in (1,2,3)],0)
+    old=original['tasks'];rows=[dict(t,goal='模型误改，包括非目标日期',minutes=10) for t in old]
+    newer=plans.make_draft('local','只改第二天',rows,original['revision'],edit_day=2)
+    assert newer['tasks'][0]==old[0] and newer['tasks'][2]==old[2]
+    assert newer['tasks'][1]['id']==old[1]['id'] and newer['tasks'][1]['minutes']==10
+    # Compact patches work too. Moving an unrelated task under the edited day is forbidden.
+    assert plans.scoped_day_rows(old,[rows[1]],2)[0][0] is old[0]
+    with pytest.raises(ValueError,match='其他日期'):plans.scoped_day_rows(old,[dict(rows[0],day=2)],2)
+    with pytest.raises(ValueError,match='具体任务'):plans.scoped_day_rows(old,[rows[0]],2)

@@ -119,15 +119,42 @@ async def compose_plan(lid,request,config,opts):
             packet.update(fix_error=str(exc),previous=result.model_dump())
     return None,{'status':'rejected_plan'}
 
-def make_draft(lid,title,rows,base_revision,source='coach'):
+def editable_day(request):
+    """A named day is an edit boundary only when explicitly exclusive. Avoid guessing ranges."""
+    request=request or ''
+    if not re.search(r'只(?:需|要|想)?(?:把|将|调整|修改|改动|改|动|缩短|压缩)|仅(?:把|将|调整|修改|改动|改|动|缩短|压缩)|(?:其[他余]|剩下).{0,8}(?:维持|不动|别动|保持|不变)|(?:别|不要|不用)(?:重做|改动|动)(?:其[他余]|剩下)',request):return None
+    # More than one independently named day, list, duration range or interval is not a single-day edit.
+    if re.search(r'第?[0-9一二两三四五六七八九十]+(?:天|日)?\s*[到至~～、和与及-]\s*第?[0-9一二两三四五六七八九十]+(?:天|日)',request):return None
+    dates={stated_duration(n+'天')[0] for n in re.findall(r'第\s*([0-9一二两三四五六七八九十]+)\s*[天日]',request)}
+    return dates.pop() if len(dates)==1 else None
+
+def scoped_day_rows(before,proposed,day):
+    """Use verbatim stored rows outside the authorized day, not model re-transcription."""
+    if not any(t['day']==day for t in before):raise ValueError('现有计划没有要调整的那一天，请核对')
+    additions=[t for t in proposed if t.get('day')==day]
+    if not additions:raise ValueError('请给出目标日期的具体任务；其余日期由系统原样保留')
+    untouched={t['id'] for t in before if t['day']!=day}
+    if any(t.get('id') in untouched for t in additions):raise ValueError('不能移动其他日期的原任务')
+    out=[];inserted=False
+    for t in before:
+        if t['day']!=day:out.append(t)
+        elif not inserted:out.extend(additions);inserted=True
+    if len(out)>160:raise ValueError('计划超过 160 项')
+    return out,untouched
+
+def make_draft(lid,title,rows,base_revision,source='coach',edit_day=None):
     if not isinstance(title,str) or not title.strip() or len(title)>180 or not 1<=len(rows)<=160:raise ValueError('计划需要标题及 1–160 个具体任务')
     pool={x['key']:x for x in catalog(lid)}
     with db.db() as c:
         init(c);c.execute('BEGIN IMMEDIATE');idx=current(c,lid)
         if idx['revision']!=base_revision:raise ValueError('计划已更新，请重开后修改')
         prior=get(c,lid,'curriculum-version',idx['draft'] or idx['active'] or '',{})
-        old={t['id']:t for t in prior.get('tasks',[])};tasks=[];seen=set()
+        old={t['id']:t for t in prior.get('tasks',[])};tasks=[];seen=set();untouched=set()
+        if edit_day is not None:
+            rows,untouched=scoped_day_rows(prior.get('tasks',[]),rows,edit_day)
         for item in rows:
+            if item.get('id') in untouched:
+                saved=old[item['id']];tasks.append(copy.deepcopy(saved));seen.add(saved['id']);continue
             ref=item['key'];material=pool.get(ref)
             token=item.get('id')
             if token and token not in old:raise ValueError('未知原任务标识')

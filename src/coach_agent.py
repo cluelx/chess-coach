@@ -89,7 +89,7 @@ def validate_context(context):
     return data
 
 
-def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,resource_scope='mixed',visible=None,candidates=None,ratings=None,study_tools=(),title_for=None):
+def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,resource_scope='mixed',visible=None,candidates=None,ratings=None,study_tools=(),title_for=None,plan_request=None):
     from codebuddy_agent_sdk import tool,create_sdk_mcp_server
     registered=[];names=[];comparisons={}
     cache={};drafts={};bad_drafts={};draft_locks={}
@@ -627,8 +627,7 @@ def register_tools(context,record,emit_ui,lid,budget=None,emit_resource=None,res
     add('get_study_materials','读取学习档案、已有混合计划与真实材料键。制定、调整前先调用；不执行学习任务。',{},[],study_sources)
     async def study_draft(args):
         title=args['title']
-        plan=study.overview(lid)
-        v=study.make_draft(lid,title,args['tasks'],args['base_revision'])
+        v=study.make_draft(lid,title,args['tasks'],args['base_revision'],edit_day=study.editable_day(plan_request))
         emit_ui({'action':'propose_curriculum','ref':v['id'],'title':v['title'],'preview':[{k:t[k] for k in ('day','stage','minutes','goal')} for t in v['tasks'][:5]]})
         return {'status':'draft_only','id':v['id'],'days':max(x['day'] for x in v['tasks']),'task_count':len(v['tasks']),'message':'已保存完整草稿，等待用户整份确认。'}
     add('draft_study_plan','根据用户意图创建完整混合计划草稿。可按 stage 指定阶段目标，每日任务使用已查到的 key，局部调整沿用未变任务 id；不采用。',
@@ -1061,7 +1060,7 @@ async def ask(body:Ask):
                     # Explicit deep research and requests for personal sources use normal retrieval.
                     visible={'list_materials'};study_tools=set()
             if visible is not None:visible=visible|study_tools
-            server,names=register_tools(context,record,emit_ui,lid,budget,collect,body.resource_scope,visible,candidates,ratings,study_tools,title_for)
+            server,names=register_tools(context,record,emit_ui,lid,budget,collect,body.resource_scope,visible,candidates,ratings,study_tools,title_for,body.message)
             native=[] if archive_only or body.resource_scope=='local' else ['WebSearch','WebFetch']
             if bili_only and native and not re.search('字幕|原文|详细阅读|逐个核实|深度|精读|https?://',body.message+body.research_plan):
                 native=['WebSearch']
