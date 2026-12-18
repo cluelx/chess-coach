@@ -44,7 +44,18 @@ const result={scope:native?'desktop':'source',episode:'BV1LE411P73j p1',steps:[]
        assert.match(await open.getAttribute('href'),/^\/tutorial\/[0-9a-f]{24}$/);
        const filename=await open.getAttribute('href');
        const site=await p.evaluate(async u=>(await fetch(u)).status,filename);
-       assert.equal(site,200);result.steps.push('real recognition and tutorial endpoint completed');result.pass=true;break;
+       assert.equal(site,200);
+       let tutorial=p;
+       if((await open.getAttribute('target'))==='_blank'){
+         const next=p.context().waitForEvent('page',{timeout:15000});await open.click();tutorial=await next;
+       }else await open.click();
+       await tutorial.waitForURL('**'+filename);const board=tutorial.locator('#board'),video=tutorial.locator('#player video');
+       await board.waitFor();await video.waitFor();await tutorial.waitForFunction(()=>document.querySelector('#player video')?.readyState>=1);
+       const before=await board.innerHTML();await tutorial.getByRole('button',{name:'下一个局面'}).click();
+       await tutorial.waitForFunction(old=>document.querySelector('#board').innerHTML!==old,before);
+       const href=await tutorial.locator('#video-link').getAttribute('href');assert.ok(href?.includes('BV1LE411P73j'));
+       await tutorial.screenshot({path:s.folder+'/public-tutorial-linked.png',animations:'disabled'});
+       result.steps.push('real recognition; workbench link opened tutorial, playable media and next board');result.pass=true;break;
      }
      await delay(1500);
    }

@@ -97,3 +97,10 @@ def test_impossible_queen_line_in_actual_scandinavian_example_rejected():
     p=works.Part(title='中心争夺',text='黑 Qa5 退到安全格并保留对 d4 的压力。',san='e4 d5 exd5 Qxd5 Nc3 Qa5 d4')
     with pytest.raises(ValueError,match='Qa5'):works.verify_geometry(p)
     works.verify_geometry(p.model_copy(update={'text':'黑 Qa5 攻击 c3 马，后仍可能被骚扰。'}))
+
+def test_opening_fact_sheet_and_nonexistent_pawn():
+    notes=works.board_notes('1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5')
+    assert notes[3]['san']=='Qxd5' and notes[3]['captured']=='P' and 'd5' not in notes[3]['black_pawns']
+    assert 'd5:q' in notes[4]['attacked_enemy_pieces']
+    p=works.Part(title='交换后的中心',text='白马出动。此时d5兵弱且难守。',san='e4 d5 exd5 Qxd5 Nc3 Qa5')
+    with pytest.raises(ValueError,match='d5'):works.verify_geometry(p)

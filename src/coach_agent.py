@@ -879,7 +879,7 @@ async def ask(body:Ask):
         if name not in ('WebSearch','WebFetch'):return {}
         if budget.finish_requested:return {'decision':'block','reason':'停止检索，立即整理已有证据回答'}
         if body.resource_scope=='local':return {'decision':'block','reason':'用户选择仅本地资源'}
-        if name=='WebSearch' and not research and curate.enough(candidates.values(),body.message,aliases,routing.get('intent')):
+        if name=='WebSearch' and not research and any(e.get('type')=='native_tool_completed' and e.get('tool')=='WebSearch' for e in traces) and curate.enough(candidates.values(),body.message,aliases,routing.get('intent')):
             record('sufficient_candidates',total=len(candidates))
             return {'decision':'block','reason':'已有足够不同的相关候选，请停止搜索，使用已有资料排序和交付。'}
         try:budget.before(name,data.get('tool_input') or {})
@@ -938,13 +938,17 @@ async def ask(body:Ask):
                              'created':v.get('created'),'version':v.get('version') or v.get('revision')})
             understood,auxiliary=await aux.interpret(body.message,context,history,artifacts,ref,model_config,sdk_options)
             carry=curate.continuation(body.message)
-            previous_picks=[];subject=body.message
+            previous_picks=[];subject=body.message;seen_recommendations=set();initial_subject=body.message
             if carry:
                 old=db.one("SELECT context FROM coach_message WHERE conversation_id=? AND role='assistant' ORDER BY created_at DESC LIMIT 1",(cid,))
                 earlier=json.loads(old['context']) if old else {}
                 last_intent=(earlier.get('interpretation') or {}).get('intent')
-                preceding=earlier.get('original_question') or (earlier.get('interpretation') or {}).get('rewritten') or ''
+                prior_keys=earlier.get('seen_recommendation_keys',[])
+                seen_recommendations.update(tuple(key) for key in prior_keys if isinstance(key,list) and 1<=len(key)<=6 and all(v is None or isinstance(v,(str,int,float)) for v in key))
+                if carry in ('replace','new_only'):excluded_previous.update(seen_recommendations)
+                preceding=earlier.get('original_subject') or earlier.get('original_question') or (earlier.get('interpretation') or {}).get('rewritten') or ''
                 if preceding:
+                    initial_subject=preceding
                     subject=body.message+'；上轮主题：'+preceding[:320]
                     aliases=aliases or cc.opening_aliases(extensions.terms,preceding)
 
@@ -955,6 +959,7 @@ async def ask(body:Ask):
                     if item.get('tier') not in ('priority','source') or item.get('merged'):continue
                     if carry in ('replace','new_only') and not (carry=='replace' and ref and ref.get('id')==item['id'] and re.search('保留|留下|不错|留着|其他|其余',body.message)):
                         excluded_previous.add(cc.source_key(item));continue
+                    excluded_previous.discard(cc.source_key(item))
                     if body.resource_scope=='online' and not item.get('url'):continue
                     try:real=learning_store.get_resource(lid,item['id'])
                     except ValueError:continue
@@ -1043,6 +1048,14 @@ async def ask(body:Ask):
                     record('study_plan',plan=coverage.plan)
                     payload['research_outline']=coverage.plan
                     payload['outline_rule']='提纲仅为建议，不能扩大确认范围。根据study_progress调整检索与阅读；标题未匹配不代表资料缺失。无增量则换来源或收口，说明缺口。'
+            # The offline index is only corroborating title-level evidence. It also works
+            # in ordinary video chats; it neither authorizes network requests nor claims a
+            # video was watched. Keep native WebSearch enabled for an actual mixed-scope search.
+            if not research and understood.intent=='video' and aliases and not budget.finish_requested:
+                for entry in cr.video_index(lid,aliases):
+                    collect(learning_store.resource(lid,'video',persist=False,platform='www.bilibili.com',compatibility='unknown',**entry))
+                payload['indexed_videos']=[{k:r[k] for k in ('title','url','id','source') if k in r} for r in candidates.values() if r['kind']=='video']
+                payload['index_rule']='目录是历史实存链接，仅标题可核对，不能假称本轮联网已验证。混合搜索仍须用 WebSearch 找新结果；替换/追加时检索未出现的同主题教学资源。'
             if (research and not archive_only and aliases and not budget.finish_requested and body.resource_scope!='local'
                     and re.search(r'B *站|哔哩哔哩|bilibili',body.research_plan,re.I)
                     and not re.search(r'(?:不用|不要|排除|不搜|不查|不要搜) *B *站|仅限YouTube',body.message+body.research_plan,re.I)):
@@ -1105,8 +1118,9 @@ async def ask(body:Ask):
                 payload['task_guidance']='先一次get_user_evidence带losses_only、用户指定范围、limit=10。eligible_games是符合筛选的总盘数，不能说都已分析。仅使用已保存的评分，不声称本轮另调引擎。coverage.by_phase已按全部决策统计，games_ge120是涉及盘数，errors_ge120是着数。用它计算比例，不逐页重算。items按损失降序，已含走法和最佳着，按需取少量典型例证，不逐条调详情。区分事实与推测，勿用全历史代替。'
             prompt=json.dumps(payload,ensure_ascii=False,separators=(',',':'))
             record('context_size',parts={k:cc.size(v) for k,v in payload.items()},prompt_bytes=len(prompt.encode()),tool_count=len(names))
+            delivery_model=None
             async def consume():
-                nonlocal text,usage
+                nonlocal text,usage,delivery_model
                 async with aclosing(query(prompt=prompt,options=options)) as stream:
                     async for item in stream:
                         if isinstance(item,ErrorMessage):raise RuntimeError(str(item.error))
@@ -1116,6 +1130,7 @@ async def ask(body:Ask):
                         elif isinstance(item,AssistantMessage):
                             if getattr(item,'error',None):raise RuntimeError(str(item.error))
                             if item.model and item.model!=model:raise RuntimeError('供应商返回模型与配置不符')
+                            if item.model:delivery_model=item.model
                             answer=''.join(b.text for b in item.content if isinstance(b,TextBlock))
                             if answer:text=answer;emit('answer',text=text)
                         elif isinstance(item,ResultMessage):
@@ -1130,7 +1145,6 @@ async def ask(body:Ask):
             watch=asyncio.create_task(budget.stop.wait())
             new_lesson=understood.intent=='lesson' and not research and not re.search('改写|修订|重写|修改.{0,8}(?:章节|课程|成果)|[0-9a-f]{32}',body.message)
             direct_lesson=new_lesson and body.resource_scope=='local' and body.interactive
-            delivery_model=model
             if direct_lesson:
                 # No unconstrained model/tool loop for an ordinary local authored course.
                 # A small real book excerpt can ground examples; it is not a lesson in itself.
@@ -1256,7 +1270,7 @@ async def ask(body:Ask):
                     if effective_title and len(answer_body)>=100 and model_config.assistant_enabled:
                         effective_title=await title_for('conversation',delivered[:1000],effective_title)
                 aux.save_first_title(cid,effective_title)
-            if answer_body or selected or ui_proposals:message(cid,'assistant',answer_body or text,{'interpretation':interpretation,'resource_scope':body.resource_scope,'original_question':body.message,'auto_title':aux.clean_title(effective_title),**context,'preference_record':pref_record,'digest':digest,'position_note':getattr(coverage,'position_note',None),'research_summary':{'plan':coverage.plan,'searches':coverage.searches,'web_returns':len(coverage.fetched)} if research or coverage.searches else None,'answer_status':answer_status,'stop_reason':budget.reason,'resources':resources,'ui_proposals':ui_proposals,'run_id':run_id})
+            if answer_body or selected or ui_proposals:message(cid,'assistant',answer_body or text,{'interpretation':interpretation,'resource_scope':body.resource_scope,'original_question':body.message,'original_subject':initial_subject,'seen_recommendation_keys':[list(k) for k in sorted(seen_recommendations|{cc.source_key(r) for r in prioritized},key=repr)[:100]],'auto_title':aux.clean_title(effective_title),**context,'preference_record':pref_record,'digest':digest,'position_note':getattr(coverage,'position_note',None),'research_summary':{'plan':coverage.plan,'searches':coverage.searches,'web_returns':len(coverage.fetched)} if research or coverage.searches else None,'answer_status':answer_status,'stop_reason':budget.reason,'resources':resources,'ui_proposals':ui_proposals,'run_id':run_id})
             job_update(run_id,status='completed',result={'text':text,'answer_status':answer_status,'candidate_count':len(candidates),'model':delivery_model,'conversation_id':cid,'resources':resources,'ui_proposals':ui_proposals,'budget':budget.snapshot(),'usage':usage,'usage_complete':len(usage_rounds)==attempt_count+planning_rounds,'attempts':attempt_count,'planning_rounds':planning_rounds})
             if delivery_model:coach_auth.verified()
             emit('done',model=delivery_model)

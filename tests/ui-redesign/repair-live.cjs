@@ -43,7 +43,7 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
   log();await s.launch();const p=s.page;
   const auth=await s.call('/api/coach-v1/auth');receipt.authBefore={status:auth.status,region:auth.region};log();
   await s.route('agent','.coach-full');
-  const c=p.locator('.coach-full'),sender=c.getByRole('button',{name:'发送',exact:true}),input=p.getByLabel('教练问题',{exact:true});
+  const c=p.locator('.coach-sidebar'),sender=c.getByRole('button',{name:'发送',exact:true}),input=p.getByLabel('教练问题',{exact:true});
   await c.getByRole('button',{name:'新建对话',exact:true}).click();
   await p.evaluate(()=>{
     window.actualCoach=[];
@@ -52,7 +52,7 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
       const response=await fetchNow(request,init);
       if(new URL(request,location.href).pathname!=='/api/coach-v1/agent')return response;
       const body=JSON.parse(init.body),record={scope:body.resource_scope,research:!!body.research_plan,
-        started:performance.now(),http:response.status,deltas:0,native:0,rids:[],ended:false};
+        fen:body.context?.fen||null,started:performance.now(),http:response.status,deltas:0,native:0,rids:[],ended:false};
       actualCoach.push(record);if(!response.ok){record.ended=true;return response;}
       void (async()=>{
         const reader=response.clone().body.getReader(),decoder=new TextDecoder();let buffer='';
@@ -118,6 +118,18 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     await c.getByRole('link',{name:/查看计划位置/}).last().waitFor();await checked('saved-and-scheduled');
     receipt.pedagogy='Await independent review of recorded chapters';
   }else if(scenario==='plan'){
+    await s.route('home','.home-direction');
+    const level=p.getByLabel('当前水平',{exact:true});
+    if(!await level.isVisible()){
+      const box=p.locator('.home-direction-box');
+      if(!await box.evaluate(n=>n.open))await box.locator('summary').click();
+      await box.getByRole('button',{name:'设置学习需求'}).click();
+    }
+    await level.selectOption('从零开始');await p.getByLabel('学习目标',{exact:true}).fill('一星期练习辨认威胁');
+    await p.getByLabel('每天可投入分钟数').fill('20');await p.getByRole('button',{name:'保存学习档案'}).click();
+    await p.getByRole('button',{name:'请教练为我制定计划'}).click();
+    await p.waitForFunction(()=>document.body.dataset.route==='agent');
+    assert.ok((await input.inputValue()).includes('20'),'invitation loses saved minutes');receipt.invitedFromSavedProfile=true;
     const msg=round==='1'?'我是刚入门的棋手，每天可以花20分钟。请给我排一个七天学习计划，从识别威胁开始，需要可操作的任务。':'我想每晚花二十分钟，用一星期把基础打牢。能不能把看课、练题和下一盘棋搭配起来，给我一份能直接用的安排？';
     const out=await ask('first-plan',msg,'local','plan');const ref=out.artifacts?.find(x=>x.action==='propose_curriculum')?.ref;assert.ok(ref,'no executable draft');
     const draft=await s.call('/api/academy/plans/'+ref);receipt.plan=draft.tasks.map(t=>({day:t.day,minutes:t.minutes,title:t.material.title,key:t.key,goal:t.goal}));
@@ -134,10 +146,19 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     const out=await ask('ordinary-web','帮我找些适合入门的伦敦体系视频，用途和推荐理由标清楚。','mixed','video');
     const picks=out.rids.filter(x=>x.kind==='video'&&x.tier==='priority');assert.ok(out.native>0&&picks.length>=3&&picks.length<=10&&picks.every(x=>x.url&&x.reason&&x.topic));
     await checked('shortlist');
-    const swap=await ask('keep-second','第二个不错，其他换一批。','mixed');const after=swap.rids.filter(x=>x.tier==='priority');assert.ok(after.some(x=>x.id===picks[1].id));assert.ok(!after.some(x=>picks.filter((_,i)=>i!==1).some(y=>x.id===y.id)),'repeated removed IDs');
-    const more=await ask('more','在已有的之外再找几部，避免重复。','mixed');const local=await ask('local-only','现在仅用本地资料介绍基础残局，不要联网。','local');assert.equal(local.native,0);assert.ok(more.rids.length);
+    const swap=await ask('keep-second','第二个不错，其他换一批。','mixed');const after=swap.rids.filter(x=>x.tier==='priority');assert.ok(after.some(x=>x.id===picks[1].id));assert.ok(after.some(x=>!picks.some(y=>y.id===x.id)),'no genuinely new replacement');assert.ok(!after.some(x=>picks.filter((_,i)=>i!==1).some(y=>x.id===y.id)),'repeated removed IDs');
+    const more=await ask('more','在已有的之外再找几部，避免重复。','mixed');const local=await ask('local-only','现在仅用本地资料介绍基础残局，不要联网。','local');assert.equal(local.native,0);const seen=new Set([...picks,...after].map(x=>x.id));assert.ok(more.rids.some(x=>x.tier==='priority'&&!seen.has(x.id)),'no distinct new recommendation');
   }else{
-    const out=await ask('specific-position','在初始局面走出 1.e4 e5 2.Nf3 后，为什么白马攻击 e5？不要制定计划，只回答这一步。','local');
+    await s.route('analysis','.analysis-board-page');
+    await p.getByLabel('来源类型',{exact:true}).selectOption('pgn');
+    await p.getByLabel('PGN 棋谱或棋谱树',{exact:true}).fill('[Event "Isolated QA"]\n\n1. e4 e5 2. Nf3 *');
+    await p.locator('.analysis-form').getByRole('button',{name:'打开',exact:true}).click();
+    const panel=p.locator('.analysis-board-layout');await panel.waitFor();
+    for(let n=0;n<3;n++)await panel.getByRole('button',{name:'前进',exact:true}).click();
+    if(!await c.isVisible())await p.locator('.coach-toggle').click();
+    const out=await ask('specific-position','根据分析棋盘，白方刚走出的马攻击哪一枚黑兵？说明两个格子就好，不要计划或课程。','local');
+    assert.equal(out.fen?.split(' ')[0],'rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R');
+    assert.match((out.answer||out.stream||''),/e5/i);receipt.importedPGN=true;
     assert.ok(['position','answer'].includes(out.intent)&&!out.artifacts?.length);
     await checked('short-answer');
   }
