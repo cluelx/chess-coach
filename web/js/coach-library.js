@@ -2,7 +2,7 @@
   'use strict';
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
   const api=(...args)=>window.LearningSystem.api(...args);
-  const kinds={research:'收藏回答',course:'课程',tutorial:'交互教程',video:'在线视频',article:'知识资料',opening:'开局参考',game:'棋局',puzzle:'习题',engine:'引擎推演'};
+  const kinds={collection:'资料集合',research:'收藏回答',course:'课程',tutorial:'交互教程',video:'在线视频',article:'知识资料',opening:'开局参考',game:'棋局',puzzle:'习题',engine:'引擎推演'};
   const url=id=>'#/favorites/'+encodeURIComponent(id);
   function a(text,href) {const n=el('a',text,'btn sm');n.href=href;return n;}
   function button(text,fn,cls='btn sm') {
@@ -48,17 +48,17 @@
     }
     const body=el('div');
     const input=el('input');
-    input.required=true;input.maxLength=200;input.autofocus=true;input.setAttribute('aria-label',course?'课程名称':'收藏标题');
+    input.required=true;input.maxLength=200;input.autofocus=true;input.setAttribute('aria-label',course?'资料集合名称':'收藏标题');
     input.value=String(message.content||'').trim().split('\n')[0].replace(/^#+\s*/,'').slice(0,80)||'国际象棋学习';
-    const row=el('label',course?'课程名称':'收藏标题');row.append(input);body.append(row);
+    const row=el('label',course?'资料集合名称':'收藏标题');row.append(input);body.append(row);
     const choices=[];
     if(course) {
-      body.append(el('p','为资料填写课次；相同数字会合为一课，留空表示跳过。保存现有回答和真实资源，不另行请求模型。'));
+      body.append(el('p','为资料指定阅读顺序；相同数字归为一组，留空表示跳过。这不会生成教学章节。保存现有回答和真实资源，不另行请求模型。'));
       for(const [i,item] of items.entries()){
         if(!item.id)continue;
         const label=el('label',(kinds[item.kind]||'资料')+' · '+(item.line_name||item.title));
         const n=el('input');n.type='number';n.min=1;n.max=10000;n.step=1;
-        n.setAttribute('aria-label','课次 '+item.title);
+        n.setAttribute('aria-label','资料组 '+item.title);
         n.value=i+1;label.append(n);body.append(label);choices.push({n,id:item.id});
       }
     }
@@ -129,9 +129,9 @@
       const actions=el('div',null,'learning-actions'),feedback=statusNode();
       const isSnapshot=['research','course'].includes(item.kind);
       const favorite=!!states[item.id]?.favorite;
-      const label=item.kind==='course'?'删除课程':'取消收藏';
+      const label=item.kind==='course'&&!item.work_route?'删除资料集合':item.kind==='course'?'删除课程':'取消收藏';
       const remove=button(label,async()=>{
-        if(!await confirm(label,item.kind==='course'?'只删除这份课程，不会删除原回答或学习资料。':
+        if(!await confirm(label,item.kind==='course'?'只删除这份已保存的编排，不会删除原回答或学习资料。':
           '只取消这份收藏，不会删除原回答、视频或解析产物。',label))return;
         remove.disabled=true;feedback.textContent='正在更新…';
         try{
@@ -173,13 +173,13 @@
     main.append(el('h1','收藏与课程'),el('p','保存的回答、课程和收藏的交互教程都在这里。','muted'));
     const nav=el('div',null,'learning-actions'),list=el('div'),status=statusNode();
     const destinations=el('div',null,'reading-links');
-    destinations.append(a('教程目录','#/courses'),a('我的学习资源','#/learning-plan'));
+    destinations.append(a('教程目录','#/courses'),a('我的学习计划','#/study-plan'));
     main.querySelector('h1').after(destinations);
     nav.classList.add('reading-tabs');nav.setAttribute('aria-label','资料分类');nav.setAttribute('role','group');
     list.className='reading-shelf';
     main.append(nav,status,list);
     let filter='all',all=[],states={},offset=0,more=true,loading=false;
-    const tabs={all:'全部',favorites:'仅收藏',research:'回答',course:'课程',tutorial:'交互教程',other:'其他资料'};
+    const tabs={all:'全部',favorites:'仅收藏',research:'回答',course:'课程',collection:'资料集合',tutorial:'交互教程',other:'其他资料'};
     function show(){
       if(!main.isConnected)return;
       nav.replaceChildren();list.replaceChildren();
@@ -189,7 +189,7 @@
         });
         n.setAttribute('aria-pressed',String(key===filter));nav.append(n);
       }
-      const items=all.filter(r=>filter==='all'||r.kind===filter||(filter==='favorites'&&(r.kind==='research'||states[r.id]?.favorite))||(filter==='other'&&!['research','course','tutorial'].includes(r.kind)));
+      const items=all.filter(r=>filter==='all'||(r.display_kind||r.kind)===filter||(filter==='favorites'&&(r.kind==='research'||states[r.id]?.favorite))||(filter==='other'&&!['research','course','tutorial'].includes(r.kind)));
       if(!items.length){
         const box=el('section',null,'reading-empty');
         box.append(Academy.icon('favorites'),el('h2',all.length?'这个分类暂无内容。':'还没有收藏。'),
@@ -201,7 +201,7 @@
       for(const item of items){
         const box=el('details',null,'card saved-resource');box.dataset.resourceId=item.id;
         const summary=el('summary');
-        summary.append(el('span',(states[item.id]?.favorite?'已收藏 · ':'')+(kinds[item.kind]||'资料'),'reading-type'),el('strong',item.title),Academy.icon('next'));
+        summary.append(el('span',(states[item.id]?.favorite?'已收藏 · ':'')+(kinds[item.display_kind||item.kind]||'资料'),'reading-type'),el('strong',item.title),Academy.icon('next'));
         box.append(summary);
         const content=el('div');
         const open=()=>detailsFor(content,item,states,async (id,change='removed')=>{

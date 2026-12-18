@@ -6,7 +6,8 @@ const native=process.argv.includes('--native');
 assert.ok(process.argv.includes('--authorized-live'),'Needs permission to call the real provider.');
 const scenario=process.argv.find(a=>a.startsWith('--journey='))?.slice(10),round=process.argv.find(a=>a.startsWith('--round='))?.slice(8)||'1';
 assert.ok(['opening','plan','video','basic','london','position'].includes(scenario)&&['1','2'].includes(round));
-const mode=native?'desktop':'source',label='repair-'+mode+'-'+scenario+'-'+round,s=new Run(label,{native});
+const attempt=(process.argv.find(a=>a.startsWith('--attempt='))||'').slice(10);assert.ok(!attempt||/^[a-z0-9-]{1,24}$/.test(attempt));
+const mode=native?'desktop':'source',label='repair-'+mode+'-'+scenario+'-'+round+(attempt?'-'+attempt:''),s=new Run(label,{native});
 const receipt={mode,commit:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),cases:[]};
 const log=()=>output(label,receipt);
 const localSDK=process.env.ACADEMY_SDK_LOCAL;
@@ -64,17 +65,17 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
                 const v=e.event;record.aux={status:v.status,model:v.actual_model,elapsedMs:v.wall_ms,tokens:v.tokens};
               }
               if(e.type==='interpretation'){record.intent=e.value.intent;}
-              if(e.type==='diagnostic'&&['tool_started','tool_failed','draft_replay','curation_finalizer','auxiliary_title','error'].includes(e.event.type)){
-                (record.trace??=[]).push({stage:e.event.type,name:e.event.tool,status:e.event.status,reason:e.event.error?.message?.slice(0,260),elapsed:e.event.wall_ms});
+              if(e.type==='diagnostic'&&['tool_started','tool_failed','draft_replay','curation_finalizer','teaching_finalizer','auxiliary_title','error'].includes(e.event.type)){
+                (record.trace??=[]).push({stage:e.event.type,name:e.event.tool,status:e.event.status,reason:(e.event.reason||e.event.error?.message||'').slice(0,260),elapsed:e.event.wall_ms});
               }
               if(e.type==='answer')record.answer=e.text?.slice(0,2200);
               if(e.type==='delta')record.stream=((record.stream||'')+(e.text||e.delta||'')).slice(0,2400);
               if(e.type==='ui')(record.artifacts??=[]).push({action:e.command?.action,ref:e.command?.ref,title:e.command?.title,version:e.command?.version});
               if(e.type==='diagnostic'&&e.event.type==='native_tool_started'&&e.event.tool==='WebSearch')record.native++;
-              if(e.type==='resource')record.rids.push({id:e.resource.id,kind:e.resource.kind,tier:e.resource.tier,title:e.resource.title,reason:e.resource.reason,topic:e.resource.topic,url:(e.resource.url||'').split('?')[0],source:e.resource.source});
+              if(e.type==='resource'){record.rids=record.rids.filter(r=>r.id!==e.resource.id);record.rids.push({id:e.resource.id,kind:e.resource.kind,tier:e.resource.tier,title:e.resource.title,reason:e.resource.reason,topic:e.resource.topic,url:(e.resource.url||'').split('?')[0],source:e.resource.source});}
               if(e.type==='delta'){record.deltas++;record.first??=Math.round(performance.now()-record.started)}
-              if(e.type==='done')record.model=e.model;
-              if(e.type==='error')record.error=e.error?.code||'error';
+              if(e.type==='done'){record.model=e.model;record.elapsedMs=Math.round(performance.now()-record.started);record.ended=true;}
+              if(e.type==='error'){record.error=e.error?.code||'error';record.elapsedMs=Math.round(performance.now()-record.started);record.ended=true;}
             }
           }
         }finally{record.elapsedMs=Math.round(performance.now()-record.started);record.ended=true}
@@ -86,7 +87,7 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     const i=receipt.cases.length;
     await c.locator('.coach-scope').selectOption(scope);
     receipt.pending=id;log();await input.fill(text);await sender.click();
-    await p.waitForFunction(i=>window.actualCoach[i]?.ended,i,{timeout:150000});
+    await p.waitForFunction(i=>window.actualCoach[i]?.ended,i,{timeout:210000});
     const {started,...r}=await p.evaluate(i=>window.actualCoach[i],i);
     receipt.cases.push({id,...r});delete receipt.pending;log();
     if(r.model!=='deepseek-v4.1-flash')throw Error(r.error||'real_model_not_verified');
@@ -123,7 +124,12 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     assert.equal(new Set(draft.tasks.map(t=>t.day)).size,7);assert.ok(draft.tasks.every(t=>t.material?.route&&t.goal));
     await c.getByRole('button',{name:'采用整份学习计划',exact:true}).last().click();await c.getByRole('link',{name:'查看已采用的学习计划',exact:true}).last().waitFor();await checked('adopted');
     const active=(await s.call('/api/academy/plans')).active;assert.ok(active?.tasks?.length);
-    const q=await ask('revise-day-two','第二天只有十分钟，帮我只调整第二天，别重做其他六天。','local','plan');assert.ok(q.artifacts?.some(x=>x.action==='propose_curriculum'),'no revision');
+    const q=await ask('revise-day-two','第二天只有十分钟，帮我只调整第二天，别重做其他六天。','local','plan');const revision=q.artifacts?.find(x=>x.action==='propose_curriculum');assert.ok(revision,'no revision');
+    const changed=(await s.call('/api/academy/plans/'+revision.ref)).tasks;
+    const fingerprint=rows=>rows.filter(t=>t.day!==2).sort((a,b)=>a.id.localeCompare(b.id)).map(t=>[t.id,t.key,t.day,t.minutes,t.goal]);
+    assert.deepEqual(fingerprint(draft.tasks),fingerprint(changed),'unrequested changes outside day two');
+    assert.equal(changed.filter(t=>t.day===2).reduce((total,t)=>total+t.minutes,0),10);
+    receipt.unrequestedDaysUnchanged=true;
   }else if(scenario==='video'){
     const out=await ask('ordinary-web','帮我找些适合入门的伦敦体系视频，用途和推荐理由标清楚。','mixed','video');
     const picks=out.rids.filter(x=>x.kind==='video'&&x.tier==='priority');assert.ok(out.native>0&&picks.length>=3&&picks.length<=10&&picks.every(x=>x.url&&x.reason&&x.topic));

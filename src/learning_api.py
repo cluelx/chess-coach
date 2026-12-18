@@ -147,7 +147,9 @@ def library(limit:int=100,offset:int=0):
         elif event in ('unseen','later','learning','learned','review','understood','unclear'):
             states.setdefault(row['resource_id'],{})['state']=event
     items=[]
-    for row in db.query("""SELECT id,title,kind,created_at FROM learning_resource WHERE learner_id=?
+    for row in db.query("""SELECT id,title,kind,created_at,CASE WHEN kind='course' AND json_valid(payload)
+                AND coalesce(json_extract(payload,'$.work_route'),'')='' THEN 'collection' ELSE kind END AS display_kind
+                FROM learning_resource WHERE learner_id=?
                            ORDER BY created_at DESC,id DESC""",(lid,)):
         if row["kind"] in ("research","course","tutorial") or states.get(row["id"],{}).get("favorite"):
             items.append(dict(row))

@@ -953,7 +953,7 @@ async def ask(body:Ask):
                     understood.deliverable='延续上轮筛选，按明确保留/替换的项目给出名单'
                 for item in earlier.get('resources',[]):
                     if item.get('tier') not in ('priority','source') or item.get('merged'):continue
-                    if carry=='replace' and not (ref and ref.get('id')==item['id'] and re.search('保留|留下|不错|留着|其他|其余',body.message)):
+                    if carry in ('replace','new_only') and not (carry=='replace' and ref and ref.get('id')==item['id'] and re.search('保留|留下|不错|留着|其他|其余',body.message)):
                         excluded_previous.add(cc.source_key(item));continue
                     if body.resource_scope=='online' and not item.get('url'):continue
                     try:real=learning_store.get_resource(lid,item['id'])
@@ -1010,7 +1010,7 @@ async def ask(body:Ask):
             payload={'history':history,'message':body.message,'resource_scope':body.resource_scope,
                      'user_resources':user_resources,'context':cc.page_snapshot(context),'interpretation':interpretation,
                      'interpretation_rule':'这是辅助解读；若与原请求冲突，优先原请求和工具权限。',
-                     'kept_previous_resources':previous_picks,'replacement_count':len(excluded_previous),'recommendation_rule':'普通推荐选 3–10 项证据充分的资料（有明确数量遵照用户）。不足就如实说明。按目的分组，给出依据、适合水平和可靠时长。优先用 organize_materials 标注，不填塞候选。只找视频时不写入任何课程或计划。'}
+                     'kept_previous_resources':previous_picks,'replacement_count':len(excluded_previous),'search_topic_with_context':subject,'continue_mode':carry,'omitted_previous_titles':[r.get('title','')[:100] for r in earlier.get('resources',[]) if cc.source_key(r) in excluded_previous][:12] if carry else [],'recommendation_rule':'普通推荐选 3–10 项证据充分的资料（有明确数量遵照用户）。不足就如实说明。按目的分组，给出依据、适合水平和可靠时长。优先用 organize_materials 标注，不填塞候选。只找视频时不写入任何课程或计划。'}
             if re.search('改善|进步|变化趋势|对比.*表现|相比|上周|上个月|最近.*表现|近期.*表现|学习进度|正在学',body.message):
                 payload['study_review']=learning_store.study_review(lid,training.today())
             if body.research_plan:
@@ -1129,8 +1129,24 @@ async def ask(body:Ask):
                             if item.result and not text:text=item.result;emit('answer',text=text)
             watch=asyncio.create_task(budget.stop.wait())
             new_lesson=understood.intent=='lesson' and not research and not re.search('改写|修订|重写|修改.{0,8}(?:章节|课程|成果)|[0-9a-f]{32}',body.message)
-            deadline=time.monotonic()+(min(timeout,32) if new_lesson else timeout)
-            for attempt in range(2):
+            direct_lesson=new_lesson and body.resource_scope=='local' and body.interactive
+            delivery_model=model
+            if direct_lesson:
+                # No unconstrained model/tool loop for an ordinary local authored course.
+                # A small real book excerpt can ground examples; it is not a lesson in itself.
+                if aliases and extensions.openings is not None:
+                    for alias in sorted(aliases,key=len,reverse=True)[:4]:
+                        try:lines=extensions.openings.search(alias,4,0).get('items',[])
+                        except (ValueError,KeyError):continue
+                        for row in lines:
+                            if row.get('pgn') and row.get('name'):
+                                collect(learning_store.resource(lid,'opening',row.get('opening_name_zh') or row['name'],persist=False,
+                                    pgn=row['pgn'],line_name=row['name'],source_id=analysis_contract.identifier([row.get('eco'),row['name'],row['pgn']])))
+                        if lines:break
+                record('local_lesson_materials',count=len(candidates),scope='local')
+            deadline=time.monotonic()+(min(timeout,18) if new_lesson else timeout)
+            attempt=0
+            for attempt in range(0 if direct_lesson else 2):
                 if attempt:
                     previous_text=text
                     text=''
@@ -1172,11 +1188,15 @@ async def ask(body:Ask):
                 from . import academy_works as works
                 lesson,meta=await works.compose_lesson(lid,body.message,candidates.values(),model_config,sdk_options)
                 record('teaching_finalizer',**meta)
+                if direct_lesson:delivery_model=meta.get('actual_model')
+                if direct_lesson and not lesson:
+                    text='尚未完成一份通过教学结构和棋谱校验的课程。已保留可用的参考材料，没有把它们冒充成课。'
+                    budget.reason='teaching_'+str(meta.get('status') or 'unavailable')
                 if lesson:
                     emit_ui({'action':'propose_work','ref':lesson['id'],'title':lesson['title'],'kind':'lesson','version':lesson['version']})
                     text='课程《'+lesson['title']+'》已编好，共 '+str(len(lesson['parts']))+' 节。打开草稿即可按棋盘学习；尚未自动采用。'
                     emit('answer',text=text)
-            if (not budget.finish_requested and candidates and understood.intent in ('resources','video','research','lesson','plan')
+            if (not budget.finish_requested and candidates and understood.intent in ('resources','video','research')
                     and not ui_proposals and not any(r.get('tier')=='priority' for r in ratings.values())):
                 choices,meta=await curate.finalize(list(candidates.values()),subject,ratings,model_config,sdk_options,aliases,previous_picks)
                 ratings.update(choices);record('curation_finalizer',chosen=len(choices),**meta)
@@ -1237,8 +1257,9 @@ async def ask(body:Ask):
                         effective_title=await title_for('conversation',delivered[:1000],effective_title)
                 aux.save_first_title(cid,effective_title)
             if answer_body or selected or ui_proposals:message(cid,'assistant',answer_body or text,{'interpretation':interpretation,'resource_scope':body.resource_scope,'original_question':body.message,'auto_title':aux.clean_title(effective_title),**context,'preference_record':pref_record,'digest':digest,'position_note':getattr(coverage,'position_note',None),'research_summary':{'plan':coverage.plan,'searches':coverage.searches,'web_returns':len(coverage.fetched)} if research or coverage.searches else None,'answer_status':answer_status,'stop_reason':budget.reason,'resources':resources,'ui_proposals':ui_proposals,'run_id':run_id})
-            job_update(run_id,status='completed',result={'text':text,'answer_status':answer_status,'candidate_count':len(candidates),'model':model,'conversation_id':cid,'resources':resources,'ui_proposals':ui_proposals,'budget':budget.snapshot(),'usage':usage,'usage_complete':len(usage_rounds)==attempt_count+planning_rounds,'attempts':attempt_count,'planning_rounds':planning_rounds})
-            coach_auth.verified();emit('done',model=model)
+            job_update(run_id,status='completed',result={'text':text,'answer_status':answer_status,'candidate_count':len(candidates),'model':delivery_model,'conversation_id':cid,'resources':resources,'ui_proposals':ui_proposals,'budget':budget.snapshot(),'usage':usage,'usage_complete':len(usage_rounds)==attempt_count+planning_rounds,'attempts':attempt_count,'planning_rounds':planning_rounds})
+            if delivery_model:coach_auth.verified()
+            emit('done',model=delivery_model)
         except asyncio.CancelledError:
             if text or resources or ui_proposals:message(cid,'assistant',text+'\n\n[用户取消，回答未完成；已生成的草案尚未应用]',{**context,'resources':resources,'ui_proposals':ui_proposals})
             record('cancelled');job_update(run_id,status='cancelled');emit('cancelled');raise

@@ -63,3 +63,37 @@ def test_enough_checks_distinct_topic_evidence_not_raw_count():
     assert curate.enough(items,'伦敦体系',(), 'resources')
     assert not curate.enough(items*10,'西西里防御',(), 'resources')
     assert not curate.enough(items,'伦敦体系',(), 'video')
+
+
+def test_lesson_finalizer_persists_only_valid_structured_teaching(monkeypatch):
+    payload=dict(title='斯堪的纳维亚：带节奏出子',parts=[dict(title='交换并发展',objective='指出白方出马的两个作用',text='黑后过早来到棋盘中央。白马从后翼出动既控制中心又攻击后，逼对手花一拍移动同一枚棋子。',san='e4 d5 exd5 Qxd5 Nc3',activity='回放到黑后吃兵，请先猜白棋下一着。',check='白走 Nc3，同时发展并攻击 d5 的黑后。')])
+    async def fake(cfg,prompt,body,schema,opts):
+        assert cfg.assistant_model==cfg.coach_model and 'saved_evidence' in body
+        return schema.model_validate(payload),{'status':'ok','actual_model':'test-double'}
+    monkeypatch.setattr(aux,'call',fake)
+    def invoke():return asyncio.run(works.compose_lesson('local','请教我斯堪的纳维亚防御',[],aux.ModelSettings(assistant_enabled=False),{}))
+    valid,meta=invoke();assert valid and valid['parts'][0]['san'].endswith('Nc3')
+    payload['parts'][0]['san']='e4 e4'
+    invalid,meta=invoke();assert invalid is None and meta['status']=='rejected_quality'
+    assert len(works.works()['items'])==1
+
+
+def test_starting_board_is_not_evidence_of_position_intent(monkeypatch):
+    prompt='我想学习如何识别对方没有保护的棋子，请教我。'
+    async def fake(*args):return aux.Intent(intent='position',deliverable='分析棋盘',rewritten=prompt),{'status':'ok'}
+    monkeypatch.setattr(aux,'call',fake);ctx={'fen':'starting fixture'}
+    assert aux.rule(prompt,ctx).intent=='lesson'
+    result,_=asyncio.run(aux.interpret(prompt,ctx,{},[],None,aux.ModelSettings()))
+    assert result.intent=='lesson' and aux.rule('你好',ctx).intent=='answer'
+
+
+def test_follow_up_only_new_separate_from_retaining_prior_selections():
+    assert curate.continuation('在已有的之外再找几部，避免重复。')=='new_only'
+    assert curate.continuation('继续找一些，保留以前推荐的版本。')=='append'
+    assert curate.continuation('第二个不错，其他换一批。')=='replace'
+
+
+def test_impossible_queen_line_in_actual_scandinavian_example_rejected():
+    p=works.Part(title='中心争夺',text='黑 Qa5 退到安全格并保留对 d4 的压力。',san='e4 d5 exd5 Qxd5 Nc3 Qa5 d4')
+    with pytest.raises(ValueError,match='Qa5'):works.verify_geometry(p)
+    works.verify_geometry(p.model_copy(update={'text':'黑 Qa5 攻击 c3 马，后仍可能被骚扰。'}))

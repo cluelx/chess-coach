@@ -94,12 +94,16 @@ def draft_denied(message, kind):
         or re.search(noun+r'[^，。；！？,;!?\n]{0,5}'+deny+r'(?:修改|重做|重排|生成|制定|动)',message))
 
 
+def asks_for_lesson(message):
+    if draft_denied(message,'lesson') or re.search('只.{0,4}(?:解释这步|问这一着|回答这一步)',message):return False
+    return bool(LESSON.search(message) or re.search('(?:我想学[习会]?|我希望学[习会]?|想系统学|教我如何|教我怎么|一堂.{0,22}课)|有(?:一|几)节.{0,22}课',message))
+
 def rule(message,context,reference=None):
     if RESEARCH.search(message) and not draft_denied(message,'research'):kind='research'
     elif PLAN.search(message) and not draft_denied(message,'plan'):kind='plan'
-    elif LESSON.search(message) and not draft_denied(message,'lesson'):kind='lesson'
+    elif asks_for_lesson(message):kind='lesson'
     elif VIDEO.search(message):kind='video'
-    elif FEN.search(message) or context.get('fen'):kind='position'
+    elif FEN.search(message) or context.get('fen') and re.search('这里|这手|上一步|下一步|谁优|谁差',message):kind='position'
     elif SEARCH.search(message):kind='resources'
     else:kind='answer'
     return Intent(intent=kind,deliverable={'plan':'学习计划或已有计划说明','lesson':'可回放的课程草稿',
@@ -152,8 +156,8 @@ async def call(config,prompt,data,shape,opts=None):
         if not config.assistant_enabled:
             metadata['status']='disabled'
         else:
-            from codebuddy_agent_sdk import AssistantMessage, CodeBuddyAgentOptions, ErrorMessage, ResultMessage, TextBlock, query
-            per_call={'Shortlist':24,'LessonBundle':72}.get(shape.__name__,TIMEOUT)
+            from codebuddy_agent_sdk import AssistantMessage, CodeBuddyAgentOptions, ErrorMessage, ResultMessage, StreamEvent, TextBlock, query
+            per_call={'Shortlist':24,'LessonBundle':105}.get(shape.__name__,TIMEOUT)
             async with asyncio.timeout(per_call):
                 if opts is None:
                     if paths.is_desktop():
@@ -162,22 +166,36 @@ async def call(config,prompt,data,shape,opts=None):
                     else:opts={}
                 options=CodeBuddyAgentOptions(**opts,model=config.assistant_model,effort=config.assistant_effort,
                     tools=[],allowed_tools=[],mcp_servers={},setting_sources=[],permission_mode='dontAsk',
-                    persist_session=False,max_turns=1,request_timeout_ms=per_call*1000,system_prompt=prompt)
-                text=''
+                    include_partial_messages=shape.__name__=='LessonBundle',persist_session=False,max_turns=1,request_timeout_ms=per_call*1000,system_prompt=prompt)
+                text='';parts=''
                 async with aclosing(query(prompt=json.dumps(data,ensure_ascii=False),options=options)) as stream:
                     async for event in stream:
+                        if isinstance(event,StreamEvent) and shape.__name__=='LessonBundle':
+                            delta=(event.event or {}).get('delta') or {}
+                            if delta.get('type')=='text_delta':
+                                parts+=delta.get('text','');metadata.setdefault('first_text_ms',round((time.monotonic()-started)*1000));metadata['received_chars']=len(parts)
                         if isinstance(event,ErrorMessage):raise RuntimeError('SDK error')
                         if isinstance(event,AssistantMessage):
                             if event.model:metadata['actual_model']=event.model if re.fullmatch(r'[A-Za-z0-9_.-]{1,80}',event.model) else None
                             if event.model and event.model!=config.assistant_model:raise ValueError('Unexpected model')
                             text=''.join(x.text for x in event.content if isinstance(x,TextBlock)) or text
+                            if shape.__name__=='LessonBundle' and text:
+                                metadata['received_chars']=len(text)
+                                try:value=decode(text,shape)
+                                except (ValidationError,ValueError,TypeError):pass
+                                else:break
                         if isinstance(event,ResultMessage):
                             metadata['tokens']=token_counts(event.usage)
                             if event.is_error:raise RuntimeError('Unsuccessful response')
                             value=decode(event.structured_output or event.result or text,shape)
                 if value is None:raise ValueError('Response missing')
                 metadata['status']='ok'
-    except TimeoutError:metadata['status']='timeout'
+    except TimeoutError:
+        metadata['status']='timeout'
+        if shape.__name__=='LessonBundle' and locals().get('parts'):
+            try:value=decode(parts,shape)
+            except (ValidationError,ValueError,TypeError):pass
+            else:metadata['status']='ok'
     except (ValidationError,ValueError,TypeError):metadata['status']='invalid_output'
     except ImportError:metadata['status']='sdk_unavailable'
     except Exception:metadata['status']='unavailable'
@@ -196,6 +214,8 @@ async def interpret(message,context,history,artifacts,reference,config,opts=None
     if result.intent in ('plan','lesson','research') and draft_denied(message,result.intent):
         result.intent=fallback.intent
         result.deliverable=fallback.deliverable
+    if result.intent=='position' and asks_for_lesson(message) and not FEN.search(message):
+        result.intent='lesson';result.deliverable='可操作的教学课程，不是对首页默认棋盘的一步分析'
     if reference and reference.get('id'):result.clarification=''
     return result,meta
 

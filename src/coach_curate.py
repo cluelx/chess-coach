@@ -6,6 +6,7 @@ from . import coach_context as cc
 
 
 def continuation(question):
+    if re.search(r'已有.{0,6}之外|之前.{0,5}以外|只.{0,3}新的|不同于上次|再找.{0,14}(?:不重复|避免重复)',question):return 'new_only'
     if re.search(r'替换|换掉|换一批|都换|不要上次|不重复.{0,8}上[一轮次]',question):return 'replace'
     if re.search(r'再找|再来|补查|继续.{0,6}(?:搜|找|推荐)|更多.{0,6}(?:视频|资源)|\bmore\b',question,re.I):return 'append'
     return None

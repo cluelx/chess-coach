@@ -731,9 +731,9 @@
         adopt.onclick=async()=>{
           adopt.disabled=true;
           try{
-            const result=await api('/api/academy/plans/'+cmd.ref+'/adopt',{confirmed:true,merge:true});note.textContent='已采用，可从首页进入具体任务。';entry.href='#/study-plan?version='+result.active;entry.textContent='查看已采用的学习计划';
+            const result=await api('/api/academy/plans/'+cmd.ref+'/adopt',{confirmed:true,merge:true});note.textContent='已采用，可从首页进入具体任务。';entry.href='#/study-plan?version='+result.active;entry.textContent='查看已采用的学习计划';adopt.textContent='已采用';adopt.dataset.accepted='1';
           }catch(e){note.textContent=e.message;}
-          finally{adopt.disabled=false;}
+          finally{adopt.disabled=adopt.dataset.accepted==='1';}
         };
         for(const t of (cmd.preview||[]))h.append(make('p','第 '+t.day+' 天 · '+t.goal+' · '+t.minutes+' 分钟'));h.append(adopt,entry,note);(lastBody||log).append(h);
       }return expected;}
