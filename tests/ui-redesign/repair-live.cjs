@@ -18,10 +18,18 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     const stamp=path.join(profile,'.academy-live-fixture');
     assert.equal(path.basename(profile),'live-approved-desktop');
     assert.equal(fs.readFileSync(stamp,'utf8'),'private-academy live QA\n');assert.equal(fs.realpathSync(profile),profile);
-    s.profile=profile;s.db=path.join(profile,'database','chess_coach.db');
-    for(const key of ['HOME','USERPROFILE','APPDATA','LOCALAPPDATA'])s.env[key]=profile;
-    const prefs=path.join(profile,'data','codebuddy-preferences.json');
-    if(!fs.existsSync(prefs))fs.writeFileSync(prefs,JSON.stringify({source:'local',local_path:localSDK,region:'cn'}),{flag:'wx'});
+    // The model account is shared, not learning records. Each execution keeps
+    // its own truly new native DB. Do not read/copy/export credential bytes.
+    const data=path.join(s.profile,'data'),auth=path.join(profile,'data','codebuddy-profile-cn');
+    assert.ok(fs.existsSync(auth)&&fs.realpathSync(auth)===auth);
+    const privateLink=path.join(data,'codebuddy-profile-cn');
+    assert.ok(!fs.existsSync(privateLink)&&path.dirname(privateLink)===data);
+    fs.symlinkSync(auth,privateLink,'junction');s.testAuthLink={privateLink,auth};
+    const prefs=JSON.parse(fs.readFileSync(path.join(profile,'data','codebuddy-preferences.json'),'utf8'));
+    assert.equal(prefs.region,'cn');assert.equal(prefs.source,'local');
+    assert.ok(typeof prefs.local_path==='string'&&path.isAbsolute(prefs.local_path)&&fs.existsSync(prefs.local_path));
+    fs.writeFileSync(path.join(data,'codebuddy-preferences.json'),JSON.stringify({source:'local',region:'cn',local_path:prefs.local_path}),{flag:'wx'});
+    receipt.freshNativeProfile=true;
   }else{
     assert.ok(process.env.ACADEMY_LIVE_PROFILE,'a marked isolated authentication profile is required');
     // After the owner signs in within the isolated native app, reuse that
@@ -122,6 +130,7 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     await c.getByRole('link',{name:'查看收藏课程',exact:true}).last().waitFor();
     await c.getByRole('button',{name:/^(加入学习计划|创建学习安排并加入)$/}).last().click();
     await c.getByRole('link',{name:/查看计划位置/}).last().waitFor();await checked('saved-and-scheduled');
+    await s.route('home','.home-direction');await agent();await c.getByRole('link',{name:'查看收藏课程',exact:true}).last().waitFor();receipt.favoriteSurvivesNavigation=true;
     receipt.pedagogy='Await independent review of recorded chapters';
   }else if(scenario==='plan'){
     await s.route('home','.home-direction');
@@ -152,7 +161,13 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
     const fingerprint=rows=>rows.filter(t=>t.day!==2).sort((a,b)=>a.id.localeCompare(b.id)).map(t=>[t.id,t.key,t.day,t.minutes,t.goal]);
     assert.deepEqual(fingerprint(draft.tasks),fingerprint(changed),'unrequested changes outside day two');
     assert.equal(changed.filter(t=>t.day===2).reduce((total,t)=>total+t.minutes,0),10);
-    receipt.unrequestedDaysUnchanged=true;
+    const previous=c.getByRole('link',{name:'查看已采用的学习计划',exact:true}).first();await previous.waitFor();
+    assert.ok((await previous.getAttribute('href')).includes(active.id),'adoption receipt lost when history is re-opened');
+    await c.getByRole('button',{name:'采用整份学习计划',exact:true}).last().click();
+    await p.waitForFunction(()=>document.querySelectorAll('.coach-full button[data-accepted="1"]').length>=2);
+    const revisionActive=(await s.call('/api/academy/plans')).active;assert.deepEqual(fingerprint(active.tasks),fingerprint(revisionActive.tasks));
+    assert.equal(revisionActive.tasks.filter(t=>t.day===2).reduce((total,t)=>total+t.minutes,0),10);
+    receipt.revisionAdopted=true;receipt.historicalAdoptionPreserved=true;receipt.unrequestedDaysUnchanged=true;
   }else if(scenario==='video'){
     const out=await ask('ordinary-web','帮我找些适合入门的伦敦体系视频，用途和推荐理由标清楚。','mixed','video');
     const picks=out.rids.filter(x=>x.kind==='video'&&x.tier==='priority');assert.ok(out.native>0&&picks.length>=3&&picks.length<=10&&picks.every(x=>x.url&&x.reason&&x.topic));
@@ -180,5 +195,5 @@ const localSDK=process.env.ACADEMY_SDK_LOCAL;
   receipt.pass=true;log();
  }catch(e){receipt.pass=false;receipt.failedStage=receipt.pending||receipt.cases.at(-1)?.id||'startup';receipt.failure=receipt.cases.at(-1)?.error||e.name;receipt.detail=require('./fixture.cjs').clean(e.message||'').slice(0,370);log();
   console.error(mode,'not accepted:',receipt.failedStage,receipt.failure);process.exitCode=1;
- }finally{await s.stop()}
+ }finally{try{await s.stop()}finally{const l=s.testAuthLink;if(l&&fs.lstatSync(l.privateLink).isSymbolicLink()&&fs.realpathSync(l.privateLink)===l.auth)fs.unlinkSync(l.privateLink)}}
 })();

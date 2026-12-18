@@ -73,7 +73,7 @@ const pass=id=>{results.checks.push(id);console.log('PASS',id);};
   await p.getByText(/当前转换支持 B 站/).waitFor();
   assert.equal((await s.call('/api/coach-v1/jobs')).items.filter(r=>r.kind==='video_tutorial').length,0);pass('non-supported video keeps watch link; no background writes');
   assert.deepEqual(s.errors,[]);
-  output('agent-iteration-'+results.mode,{...results,pass:true});await p.screenshot({path:s.folder+'/agent-learning.png'});
+  output('agent-iteration-'+results.mode,{...results,pass:true});await s.capture(s.folder+'/agent-learning.png');
  }catch(e){output('agent-iteration-'+results.mode,{...results,pass:false});console.error(e);process.exitCode=1}
  finally{await s.stop()}
 })();

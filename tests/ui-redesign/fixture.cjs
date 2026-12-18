@@ -119,6 +119,10 @@ class Run {
   // transport. Native capturePage reads the actual tested BrowserWindow, not a DOM
   // reconstruction; only use the viewport path for viewport-sized requests.
   if(this.native&&!fullPage){
+   // CSS/accessibility can update one compositor frame before the Windows
+   // backing surface; capture the settled, displayed interaction state.
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   await delay(160);
    const expected=page.url().split('?')[0].split('#')[0], png=await this.electron.evaluate(async({BrowserWindow},url)=>{
     const w=BrowserWindow.getAllWindows().find(w=>!w.isDestroyed()&&w.webContents.getURL().split('?')[0].split('#')[0]===url);
     if(!w)throw Error('Expected native test window not found');
