@@ -164,7 +164,7 @@
         sourceBar.append(reveal);
       }
       if (session.return_context?.route) {
-        const back = label("button", "btn sm", "返回打开位置");
+        const back = label("button", "btn sm", session.return_context.label?.trim() || "返回打开位置");
         back.onclick = () => {
           const context = session.return_context;
           sessionStorage.setItem("cc-review-context",JSON.stringify(context));

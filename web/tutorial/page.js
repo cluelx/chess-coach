@@ -783,10 +783,21 @@
   $('flip').parentElement.append(analyse);
   analyse.onclick=()=>{
     const original=DATA.trees[activeTree],nodes={};
-    for(const [id,n] of Object.entries(original.nodes))nodes[id]={...n,uci:n.move_uci,parent_id:n.parentId,fen:effectiveFen(id)};
+    let hasCorrection=false;
+    for(const [id,n] of Object.entries(original.nodes)){
+      nodes[id]={...n,uci:n.move_uci,parent_id:n.parentId};
+      if(store.has(id))hasCorrection=true;
+    }
     const history=[];for(let id=String(activeNode);nodes[id]?.parent_id;id=nodes[id].parent_id)history.unshift(nodes[id].uci);
-    sessionStorage.setItem('cc-analysis-source',JSON.stringify({source:{type:'tree',tree:{root_id:original.root,nodes},selected_history:history},orientation:board.orientation,
-      return_context:{route:location.href,label:'返回视频棋谱',source_id:String(activeNode)}}));
+    // A manual correction does not establish new legal edges. Open a corrected
+    // position by itself rather than silently rewriting an immutable source tree.
+    const source=hasCorrection?{type:'fen',fen:effectiveFen(activeNode)}:
+      {type:'tree',tree:{root_id:original.root,nodes},selected_history:history};
+    const target=new URL(location.pathname,location.origin);
+    if(activePos?.time_s!=null)target.searchParams.set('t',activePos.time_s);
+    target.searchParams.set('tree',activeTree);target.searchParams.set('node',activeNode);
+    sessionStorage.setItem('cc-analysis-source',JSON.stringify({source,orientation:board.orientation,
+      return_context:{route:target.pathname+target.search,label:'返回视频棋谱',source_id:String(activeNode)}}));
     sessionStorage.setItem('cc-tutorial-return',JSON.stringify({page:location.pathname,tree:activeTree,node:activeNode,orientation:board.orientation}));
     location.href='/#/analysis';
   };
