@@ -85,6 +85,7 @@ def material(lid,t,live=False):
         from .unified_media import local_entry
         ch=local_entry(lid,e["evidence_id"])
         if ch.get("chapter")!=t.chapter_id:raise Rejected("CHAPTER","本地课程与实际分集不一致")
+        if ch.get("plan_ready") is not True:raise Rejected("CHAPTER_REVIEW","本地棋谱仍待复核，请按原视频安排；仍可打开棋谱核对",field="chapter_id")
     return {"label":r["title"]+" · P"+str(t.part)+" "+e["title"],"url":url,"original_url":url,
             "duration_s":e["duration_s"],"evidence_id":e["evidence_id"],
             "evidence":"已读取相交的字幕片段，未核实完整画面" if evidence else "按目录和时长安排，未核实片段内容"}
