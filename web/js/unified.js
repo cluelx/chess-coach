@@ -339,7 +339,7 @@
   async function calendar(root) {
     const q=params(), ver=q.get('version');
     if(q.get('legacy')==='1'||(ver&&!/^[1-9]\d*$/.test(ver))){
-      await window.AcademyPlans.render(root);
+      await window.AcademyPlans.render(root,{readOnly:true});
       if(active(root))root.prepend(line(link('返回新学习计划',route(),'btn sm')));
       return;
     }
@@ -434,10 +434,23 @@
         if(d?.tasks.length)for(const t of d.tasks)elements.push(await planTask(t,data.completed,history,reload,selected));
         if(seq!==paintSeq||!active(page))return;
         taskPage.replaceChildren(...elements);
-        if(focus)calendarGrid.querySelector('[aria-pressed="true"]')?.focus();
+        const selectedButton=calendarGrid.querySelector('[aria-pressed="true"]');
+        if(focus)selectedButton?.focus();
+        if(selectedButton&&calendarGrid.scrollWidth>calendarGrid.clientWidth){
+          const item=selectedButton.getBoundingClientRect(), extent=calendarGrid.getBoundingClientRect();
+          if(item.right>extent.right)calendarGrid.scrollLeft+=item.right-extent.right;
+          else if(item.left<extent.left)calendarGrid.scrollLeft-=extent.left-item.left;
+        }
       }
       function jump(date){selected=date;week=monday(date);return paint();}
       toolbar.prepend(btn('返回今天',()=>jump(today),note));
+      if(left&&!history)toolbar.prepend(btn('去做今天的下一项',async()=>{
+        await jump(today);
+        const firstPending=todayDay.tasks.find(t=>!data.completed[t.id]);
+        const first=taskPage.querySelector('[data-task="'+firstPending.id+'"] .primary');
+        if(first)first.focus();
+        else taskPage.scrollIntoView({block:'start'});
+      },note,true));
       if(next&&next!==today)toolbar.append(btn('跳到下一天待学',()=>jump(next),note));
       const picker=N('input');picker.type='date';picker.setAttribute('aria-label','指定学习日期');picker.value=selected;
       picker.onchange=()=>{if(supportedDate(picker.value))jump(picker.value).catch(e=>error(note,e));};
