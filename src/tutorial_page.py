@@ -278,7 +278,7 @@ def ensure_page(intake_id):
     }
 
 
-def render_page(intake_id):
+def render_page(intake_id, *, episode_id=None):
     """HTML for GET /tutorial/<id>: the shared template with this page's data inlined."""
     meta_path = PAGES / str(intake_id) / "meta.json"
     data_path = PAGES / str(intake_id) / "tutorial-data.json"
@@ -289,9 +289,7 @@ def render_page(intake_id):
         raise RuntimeError("教程页模板缺少数据占位符")
     payload = data_path.read_text(encoding="utf-8").replace("</", "<\\/")
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    from .tutorial_routes import media_path
-    available = media_path(str(intake_id)) is not None
-    metadata = json.dumps({"intake_id": str(intake_id), "local_media": available,
+    metadata = json.dumps({"intake_id": str(intake_id), "episode_id": episode_id,
                            **{k: meta.get(k) for k in ("built_at", "cache_key")}}, ensure_ascii=False)
     values = {DATA_TOKEN: payload, "__TUTORIAL_META__": metadata}
     html = re.sub(r"__TUTORIAL_(?:DATA|META)__",

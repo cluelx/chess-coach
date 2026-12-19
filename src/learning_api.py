@@ -273,19 +273,13 @@ async def video(body:VideoIn):
         try: ffmpeg()
         except MissingComponent as exc: raise HTTPException(409,str(exc)) from exc
     if not body.confirmed:raise HTTPException(409,'需确认后才能下载并生成教程')
-    from .learning_tasks import start
     from .coach_media import video_link
     r=call(store.get_resource,body.resource_id)
     link=video_link(r.get('url') or r.get('source_url') or '')
     if not link or not link['supported']:
         raise HTTPException(422,'当前只能转换 B 站 BV 分集；其他视频可在原站观看。')
-    cid=body.conversation_id
-    if not cid:
-        from .coach_agent import new_conversation
-        cid=new_conversation()['id']
-    try:return await start(db.local_learner_id(),cid,body.resource_id,body.keep_video,body.review_subtitles)
-    except ValueError as exc:raise HTTPException(400,str(exc)) from exc
-
+    from .unified_media import from_url
+    return await from_url(link["url"])
 
 @router.get('/resources/{rid}')
 def resource(rid:str):return call(store.get_resource,rid)

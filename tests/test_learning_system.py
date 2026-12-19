@@ -25,6 +25,18 @@ def client(database,tmp_path,monkeypatch):
     from fastapi.testclient import TestClient
     with TestClient(app) as c:yield c
 
+@pytest.fixture
+def legacy_client(client):
+    """Historical implementation contract only; production must not mount this router."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    legacy = FastAPI()
+    legacy.router.routes.extend(client.app.routes)
+    legacy.include_router(coach_agent.router)
+    with TestClient(legacy) as c:
+        yield c
+
+
 
 def test_migration_backup_idempotence(database):
     from pathlib import Path
@@ -99,7 +111,8 @@ def test_resource_tasks_confirm_and_preserve_missing_history(client):
     with pytest.raises(ValueError):store.get_resource('other',r['id'])
 
 
-def test_conversation_crud_and_history_paging(client):
+def test_conversation_crud_and_history_paging(legacy_client):
+    client = legacy_client
     cid=client.post('/api/coach-v1/conversations',json={}).json()['id']
     for i in range(3):coach_agent.message(cid,'user',str(i),{})
     assert client.patch('/api/coach-v1/conversations/'+cid,json={'title':'开局学习'}).status_code==200
@@ -132,7 +145,8 @@ def test_knowledge_structured_positions_and_pgn_validation(database):
     with pytest.raises(ValueError):kb.import_record(r)
 
 
-def test_budget_hard_stop_independent_of_sdk_error_handling(client,monkeypatch):
+def test_budget_hard_stop_independent_of_sdk_error_handling(legacy_client,monkeypatch):
+    client = legacy_client
     import codebuddy_agent_sdk as sdk
     async def query(**kwargs):
         tools=kwargs['options'].mcp_servers['personal-coach']['server'].tools
@@ -166,7 +180,8 @@ def test_navigation_disconnect_does_not_cancel_server_task(database,monkeypatch)
     asyncio.run(run())
 
 
-def test_native_search_resources_are_from_tool_output_and_local_disables_search(client,monkeypatch):
+def test_native_search_resources_are_from_tool_output_and_local_disables_search(legacy_client,monkeypatch):
+    client = legacy_client
     import codebuddy_agent_sdk as sdk
     async def query(**kwargs):
         opts=kwargs['options']
@@ -184,7 +199,8 @@ def test_native_search_resources_are_from_tool_output_and_local_disables_search(
         if cards:assert cards[0]['resource']['compatibility']=='unknown'
 
 
-def test_video_requires_confirm_and_registered_owned_resource(client):
+def test_video_requires_confirm_and_registered_owned_resource(legacy_client):
+    client = legacy_client
     cid=client.post('/api/coach-v1/conversations',json={}).json()['id']
     assert client.post('/api/learning-v5/video-jobs',json={'conversation_id':cid,'resource_id':'fake'}).status_code==409
     assert client.post('/api/learning-v5/video-jobs',json={'conversation_id':cid,'resource_id':'fake','confirmed':True}).status_code==400
@@ -195,7 +211,8 @@ def test_external_modules_are_integrated(client):
     assert all(v['status']=='ready' for v in d.values())
 
 
-def test_sdk_usage_dataclass_is_saved(client,monkeypatch):
+def test_sdk_usage_dataclass_is_saved(legacy_client,monkeypatch):
+    client = legacy_client
     import codebuddy_agent_sdk as sdk
     from codebuddy_agent_sdk.types import Usage
     async def query(**kwargs):
@@ -308,7 +325,8 @@ def test_deleted_tutorial_is_archived_and_cannot_regenerate_on_visit(client,tmp_
     assert client.get('/tutorial/'+'a'*24).status_code==404
 
 
-def test_user_link_is_registered_without_network_and_provided_to_agent(client,monkeypatch):
+def test_user_link_is_registered_without_network_and_provided_to_agent(legacy_client,monkeypatch):
+    client = legacy_client
     import codebuddy_agent_sdk as sdk
     async def query(**kwargs):
         prompt=json.loads(kwargs['prompt']);assert not kwargs['options'].tools
@@ -343,7 +361,8 @@ def test_invalid_tool_arguments_do_not_execute_but_count_toward_budget(database,
     asyncio.run(run())
 
 
-def test_plan_proposals_persist_without_applying(client,monkeypatch):
+def test_plan_proposals_persist_without_applying(legacy_client,monkeypatch):
+    client = legacy_client
     import codebuddy_agent_sdk as sdk
     async def query(**kwargs):
         tools=kwargs['options'].mcp_servers['personal-coach']['server'].tools

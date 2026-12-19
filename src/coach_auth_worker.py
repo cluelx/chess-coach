@@ -9,19 +9,16 @@ def emit(**data):
 
 
 async def authorize():
-    from . import desktop_sdk, paths
-    if paths.is_desktop():
-        desktop_sdk.scrub_environment()
-    region = next((arg.partition("=")[2] for arg in sys.argv if arg.startswith("--region=")), None)
-    options = desktop_sdk.auth_options(region)
-    from codebuddy_agent_sdk import authenticate, logout
+    import os
+    from . import unified_env
+    unified_env.setup()
+    from .unified_sdk import runtime
+    os.chdir(unified_env.local("sdk"))
+    options = runtime()
+    from codebuddy_agent_sdk import authenticate
     flow = None
     try:
-        # Only launched after the user explicitly confirms reauthorization.
-        # authenticate() alone short-circuits on stale local credentials.
-        if "--reset" in sys.argv or not paths.is_desktop():
-            await logout(**options)
-        flow = await authenticate(timeout=300, **options)
+        flow = await authenticate(timeout=300, environment="internal", **options)
         if flow.auth_url:
             emit(type="url", url=flow.auth_url)
         await flow

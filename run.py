@@ -12,6 +12,7 @@ if __name__ == "__main__":
     # Source browsing remains loopback-only. A different local port allows
     # isolated QA without stopping a user's running instance.
     host, port = "127.0.0.1", int(os.environ.get("CHESS_COACH_PORT", "8765"))
+    os.environ["CHESS_COACH_PORT"]=str(port)
     with socket.socket() as probe:
         probe.settimeout(0.5)
         if probe.connect_ex((host, port)) == 0:

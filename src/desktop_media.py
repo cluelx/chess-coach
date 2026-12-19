@@ -242,6 +242,14 @@ def jobs():
                            ORDER BY updated_at DESC LIMIT 25""",(db.local_learner_id(),)):
         try:items.append(online_status(row["id"]))
         except (OSError,ValueError,HTTPException):pass
+    from .unified_media import workbench
+    lid=db.local_learner_id()
+    # Older data and tests may open this read surface before the new schema is initialized.
+    owned_episodes=(db.query("SELECT id FROM unified_episode WHERE lid=? ORDER BY updated DESC LIMIT 35",(lid,))
+                    if db.one("SELECT 1 FROM sqlite_master WHERE type='table' AND name='unified_episode'") else ())
+    for row in owned_episodes:
+        try:items.append(workbench(lid,row[0]))
+        except (ValueError,HTTPException):pass
     items.sort(key=lambda data:data.get("updated_at",0),reverse=True)
     return {"items":items[:35]}
 
@@ -336,23 +344,8 @@ async def start_online(body:OnlineVideo):
     except (ValueError,MissingComponent) as exc:
         raise HTTPException(409,str(exc)) from exc
     if body.mode=="tutorial":
-        from . import db, coach_agent, learning_system, learning_tasks
-        lid=db.local_learner_id()
-        resource=learning_system.resource(lid,"video","工作台提交的 B 站视频",url,source="desktop-workbench")
-        existing=db.one("""SELECT c.id FROM coach_conversation c
-                         JOIN coach_conversation_meta m ON m.id=c.id
-                         WHERE c.learner_id=? AND m.title='视频工作台' LIMIT 1""",(lid,))
-        if existing:cid=existing["id"]
-        else:
-            cid=coach_agent.new_conversation()["id"]
-            with db.db() as conn:
-                conn.execute("INSERT INTO coach_conversation_meta(id,title,updated_at) VALUES(?,?,?)",
-                             (cid,"视频工作台",time.time()))
-        try:
-            launched=await learning_tasks.start(lid,cid,resource["id"],keep_video=True,review_subtitles=body.review_subtitles)
-        except ValueError as exc:
-            raise HTTPException(400,str(exc)) from exc
-        return {**online_status(launched["id"]),"reused":launched.get("reused",False)}
+        from .unified_media import from_url
+        return await from_url(url)
     for jid in RUNNING:
         active=_job(jid)
         if active.get("source_url")==url and active.get("mode")==body.mode:
@@ -373,6 +366,10 @@ async def start_online(body:OnlineVideo):
 def online_status(jid:str):
     from . import db, learning_tasks
     if not JOB_ID.fullmatch(jid):raise HTTPException(404)
+    from .unified_media import workbench
+    if db.one("SELECT 1 FROM sqlite_master WHERE type='table' AND name='unified_episode'") and db.one(
+            "SELECT 1 FROM unified_episode WHERE id=? AND lid=?",(jid,db.local_learner_id())):
+        return workbench(db.local_learner_id(),jid)
     try:
         j=learning_tasks.job(db.local_learner_id(),jid)
     except ValueError as exc:

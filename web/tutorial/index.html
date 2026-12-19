@@ -19,7 +19,8 @@
     <button id="theme-toggle" class="btn secondary" type="button" aria-label="切换主题">切换主题</button>
     <a id="tutorial-library" class="btn secondary" href="/#/favorites">收藏与课程</a>
     <button id="tutorial-favorite" type="button" class="btn secondary" disabled>收藏教程</button>
-    <a id="video-link" class="btn" href="#" target="_blank" rel="noopener">打开原视频</a>
+    <a id="video-link" class="btn" href="#" target="_blank" rel="noopener noreferrer">打开原视频</a>
+    <a id="export-pgn" class="btn secondary" hidden>导出注释 PGN</a>
     <button id="prev" class="btn secondary">上一个局面</button>
     <button id="next" class="btn secondary">下一个局面</button>
     <button id="flip" class="btn secondary">翻转棋盘</button>
@@ -63,7 +64,7 @@
   </section>
 
   <section class="panel narration-panel">
-    <div id="player"></div>
+
     <div class="section-head">
       <h2>讲解字幕</h2>
       <label class="chk"><input type="checkbox" id="only-positions">只看有局面的段落</label>

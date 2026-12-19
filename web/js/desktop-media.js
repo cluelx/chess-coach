@@ -124,7 +124,7 @@
       await run(()=>startOnline(job.source_url,job.online_tutorial?'tutorial':job.mode,false),queued);
     }
     async function cancel(job) {
-      const value=job.online_tutorial?await post('/api/coach-v1/jobs/'+job.id+'/cancel'):
+      const value=job.unified?await post('/api/coach/episodes/'+job.id+'/cancel'):job.online_tutorial?await post('/api/coach-v1/jobs/'+job.id+'/cancel'):
         desktop?await desktop.cancelMediaJob(job.id):await post(base+'/jobs/'+job.id+'/cancel');
       return value;
     }
@@ -188,7 +188,7 @@
           if(j.mode==='subtitles')actions.append(btn('保存字幕 JSON',()=>run(()=>saveResult(j,true),()=>{status.textContent=desktop?'字幕已保存。':'已请求下载字幕。';})));
           link(actions,'打开交互教程',j.tutorial_url);favorite(j,actions);
         }
-        if(isBusy(j)&&j.status!=='cancel_requested'&&(j.online_tutorial||!j.source_url)){
+        if(!j.unified&&isBusy(j)&&j.status!=='cancel_requested'&&(j.online_tutorial||!j.source_url)){
           const hold=['pause_requested','paused'].includes(j.status);actions.append(btn(hold?'继续处理':'阶段结束后暂停',()=>run(()=>desktop?desktop.pauseMediaJob(j.id,hold):post(base+'/jobs/'+j.id+'/'+(hold?'resume':'pause')),refreshJobs)));
         }
         if(isBusy(j)&&j.status!=='cancel_requested')actions.append(btn('取消任务',()=>run(()=>cancel(j),refreshJobs)));

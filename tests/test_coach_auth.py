@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from starlette.requests import Request
-from src import coach_auth as auth, coach_auth_worker as worker, coach_agent
+from src import coach_auth as auth, coach_auth_worker as worker, unified_runtime
 
 
 def request(origin=None):
@@ -31,14 +31,18 @@ def test_worker_uses_real_sdk_api_without_model(monkeypatch):
     async def authenticate(**kwargs):calls.append("authenticate");return Flow()
     monkeypatch.setattr(sdk,"logout",logout)
     monkeypatch.setattr(sdk,"authenticate",authenticate)
+    from src import unified_env, unified_sdk
+    monkeypatch.setattr(unified_env, "setup", lambda:None)
+    monkeypatch.setattr(unified_env, "local", lambda *x:".")
+    monkeypatch.setattr(unified_sdk, "runtime", lambda:{})
     monkeypatch.setattr(worker,"emit",lambda **data:calls.append(data))
     asyncio.run(worker.authorize())
-    assert calls==["logout","authenticate",{"type":"url","url":"https://example.com/authorize"},"wait",{"type":"done"},"close"]
+    assert calls==["authenticate",{"type":"url","url":"https://example.com/authorize"},"wait",{"type":"done"},"close"]
 
 
 def test_confirm_origin_and_single_active_flow(monkeypatch):
     calls=[]
-    async def authorize():calls.append("started");await asyncio.Event().wait()
+    async def authorize(reset,region):calls.append((reset,region));await asyncio.Event().wait()
     monkeypatch.setattr(auth,"_authorize",authorize)
     async def run():
         with pytest.raises(Exception) as err:await auth.start(auth.Start(),request())
@@ -51,8 +55,8 @@ def test_confirm_origin_and_single_active_flow(monkeypatch):
         await auth.start(auth.Start(confirmed=True),request())
         assert auth.TASK is first
         await asyncio.sleep(0)
-        assert calls==["started"]
-        with pytest.raises(Exception) as err:await coach_agent.ask(coach_agent.Ask(message="blocked"))
+        assert calls==[(False,"cn")]
+        with pytest.raises(Exception) as err:await unified_runtime.message(unified_runtime.Message(message="blocked",request_id="test-request-01"))
         assert err.value.status_code==409
         await auth.shutdown()
         assert first.cancelled() and auth.TASK is None

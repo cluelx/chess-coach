@@ -39,24 +39,17 @@ def media_path(intake_id):
         return None
 
 
-@router.get("/tutorial/{intake_id}/media")
-def serve_media(intake_id:str):
-    p=media_path(intake_id)
-    if not p:
-        raise HTTPException(404,"本地视频未保留。")
-    from . import db
-    if db.one("SELECT source_id FROM learning_deleted_tutorial WHERE source_id=?",(intake_id,)):
-        raise HTTPException(404)
-    from mimetypes import guess_type
-    return FileResponse(p,media_type=guess_type(p.name)[0] or "application/octet-stream",
-                        headers={"Cache-Control":"private, no-store"})
-
-
 @router.get("/tutorial/{intake_id}", response_class=HTMLResponse)
 def tutorial_page(intake_id: str):
     if not INTAKE_RE.fullmatch(intake_id):
         raise HTTPException(404)
     from . import db
+    episode_id=None
+    if db.one("SELECT 1 FROM sqlite_master WHERE type='table' AND name='unified_episode'"):
+        owners=db.query("SELECT lid,status,id FROM unified_episode WHERE artifact=?",(intake_id,))
+        episode_id=next((o["id"] for o in owners if o["lid"]==db.local_learner_id() and o["status"]=="completed"),None)
+        if owners and not episode_id:
+            raise HTTPException(404)
     if db.one('SELECT source_id FROM learning_deleted_tutorial WHERE source_id=?',(intake_id,)):
         raise HTTPException(404,'教程已删除；原始下载与识谱产物保留，可确认后重新生成。')
     from .tutorial_page import PAGES, ensure_page, render_page
@@ -68,7 +61,7 @@ def tutorial_page(intake_id: str):
             raise HTTPException(404, detail=str(exc))
         except ValueError as exc:
             raise HTTPException(409, detail=str(exc))
-    html = render_page(intake_id)
+    html = render_page(intake_id, episode_id=episode_id) if episode_id else render_page(intake_id)
     if html is None:
         raise HTTPException(404)
     return HTMLResponse(html, headers={"Cache-Control": "no-store"})

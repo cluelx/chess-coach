@@ -119,7 +119,15 @@
         (last.headers?.White||'白方')+' vs '+(last.headers?.Black||'黑方')+' · 第 '+last.ply+' 手'));
     }).catch(()=>{review.querySelector('small').textContent='复盘记录暂不可用，仍可以导入新对局'});
     LearningSystem.home(root); // First-run questionnaire remains independent of the curriculum summary.
-    api('/api/academy/plans').then(data=>{
+    api('/api/coach/plan').then(async plan=>{
+      if(plan.revision){
+        if(!view.isConnected)return;
+        const tasks=Object.values(plan.days).flatMap(d=>d.tasks),done=tasks.filter(t=>plan.completed[t.id]).length;
+        target.append(href('#/study-plan','学习计划 · 已完成 '+done+' / '+tasks.length));
+        if(again.isConnected)again.replaceWith(line('training','#/study-plan','继续当前计划','第 '+plan.revision+' 版'));
+        return;
+      }
+      const data=await api('/api/academy/plans');
       if(!view.isConnected)return;
       const current=data.active;
       if(current){

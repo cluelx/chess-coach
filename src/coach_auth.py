@@ -33,9 +33,8 @@ def _reported():
 
 
 def changing_sdk_allowed():
-    from .coach_agent import ACTIVE
-    from .sdk_chat import ACTIVE_RUNS
-    return not (TASK is not None and not TASK.done() or ACTIVE or ACTIVE_RUNS)
+    active = getattr(sys.modules.get("src.unified_runtime"), "ACTIVE", {})
+    return not (TASK is not None and not TASK.done() or active)
 
 
 def reset_state():
@@ -102,10 +101,11 @@ async def start(body: Start, request: Request):
         return _reported()
     if not changing_sdk_allowed():
         raise HTTPException(409, "请先停止正在运行的 Agent，再重新授权")
+    if body.reset:
+        raise HTTPException(403, "当前不提供重置登录")
     STATE.clear()
     STATE.update(status="starting", message="正在启动授权…")
-    region = desktop_sdk.selected_region() if paths.is_desktop() else None
-    TASK = asyncio.create_task(_authorize(body.reset, region) if region else _authorize())
+    TASK = asyncio.create_task(_authorize(False,"cn"))
     return _reported()
 
 
@@ -115,8 +115,7 @@ async def _authorize(reset=False, region=None):
         # Isolate the CLI tree: SDK 0.3.303 does not close its transport on
         # cancellation during authenticate() before it has returned an AuthFlow.
         process = await asyncio.create_subprocess_exec(
-            *runtime.worker_command("coach-auth", *(["--reset"] if reset else []),
-                                    *([f"--region={region}"] if region else [])),
+            sys.executable, "-B", "-X", "utf8", "-m", "src.coach_auth_worker",
             cwd=str(paths.app_root()),
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
             creationflags=(subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW) if os.name == "nt" else 0)

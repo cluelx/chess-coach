@@ -10,6 +10,14 @@ BLACK = '[White "Bob"]\n[Black "Alice"]\n\n1. d4 d5 *'
 
 
 class ImportTests(unittest.TestCase):
+    def setUp(self):
+        data = tempfile.TemporaryDirectory()
+        self.addCleanup(data.cleanup)
+        isolated_db = patch.object(db, 'DB_PATH', str(Path(data.name) / 'test.db'))
+        isolated_db.start()
+        self.addCleanup(isolated_db.stop)
+        db.init_db()
+
     def test_castling_spellings_and_annotations(self):
         fen = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1'
         for move, uci in [('O-O', 'e1g1'), ('O-O-O', 'e1c1'),

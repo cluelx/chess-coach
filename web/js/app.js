@@ -55,36 +55,6 @@
     api(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 
   // 流式接口：进度用 stage 事件，结果在 done 事件里。
-  async function apiStream(path, body, { signal, onEvent } = {}) {
-    const res = await fetch(path, { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify(body), signal });
-    if (!res.ok) throw await responseError(res);
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let result = null;
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      let cut;
-      while ((cut = buffer.indexOf("\n\n")) >= 0) {
-        const chunk = buffer.slice(0, cut);
-        buffer = buffer.slice(cut + 2);
-        const line = chunk.split("\n").find(part => part.startsWith("data: "));
-        if (!line) continue;
-        let event;
-        try { event = JSON.parse(line.slice(6)); } catch { continue; }
-        if (event.type === "stage") onEvent?.(event.text);
-        else if (event.type === "done") result = event.data;
-        else if (event.type === "error") throw requestError(event.message, event.error);
-      }
-    }
-    if (!result) throw requestError("没有收到可用的回复，请重试",
-      {message: "没有收到可用的回复，请重试", code: "empty_stream", stage: "stream", retryable: true});
-    return result;
-  }
-
   function el(tag, cls, html) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -136,7 +106,7 @@
     [/^#\/video$/, () => window.DesktopMedia.render(app)],
     [/^#\/home$/, viewHome],
     [/^#\/first-game(?:\?.*)?$/, () => window.FirstGame.mount(app)],
-    [/^#\/task-puzzle\?.+$/,()=>AcademyPlans.puzzle(app,openPuzzleModal)],
+    [/^#\/task-puzzle\?.+$/,()=>location.hash.includes('receipt=')?Unified.puzzle(app,openPuzzleModal):AcademyPlans.puzzle(app,openPuzzleModal)],
     [/^#\/study-material\?.+$/,()=>AcademyPlans.material(app)],
     [/^#\/academy-courses(?:\/([a-z0-9-]+))?$/, id => window.FieldGuide.mount(app,id)],
     [/^#\/learning$/, () => {location.hash='#/agent';}],
@@ -154,7 +124,7 @@
     [/^#\/analysis$/, () => window.AnalysisBoard.render(app)],
     [/^#\/review(?:\?.*)?$/, viewReview],
     [/^#\/diagnostics$/,()=>AcademyExperience.diagnostics(app)],
-    [/^#\/study-plan(?:\?.*)?$/,()=>AcademyPlans.render(app)],
+    [/^#\/study-plan(?:\?.*)?$/,()=>Unified.calendar(app)],
     [/^#\/growth$/,()=>AcademyPlans.growth(app)],
     [/^#\/background-tasks$/,()=>AcademyExperience.jobs(app)],
     [/^#\/study-works(?:\?.*)?$/,()=>AcademyWorks.render(app)],
@@ -166,7 +136,7 @@
       // learner first sees the same current curriculum as on the home desk.
       const hub=document.createElement('div'),exercises=document.createElement('div');
       app.replaceChildren(hub,exercises);
-      if(!new URLSearchParams(location.hash.split('?')[1]||'').has('legacy'))await AcademyPlans.render(hub);
+      if(!new URLSearchParams(location.hash.split('?')[1]||'').has('legacy'))await Unified.calendar(hub);
       await window.TrainingPage.render(exercises,openPuzzleModal);
     }],
   ];
@@ -708,265 +678,6 @@
     }
   }
 
-  async function viewLearning() {
-    location.hash = "#/agent"; return;
-
-    const page = el("section");
-    const review = state.learningReview;
-    state.learningReview = null;
-    const form = el("form", "learning-composer");
-    const input = el("textarea");
-    input.placeholder = "例如：我想学怎么识别牵制";
-    input.setAttribute("aria-label", "学习需求");
-    input.maxLength = 500;
-    const submit = label("button", "btn primary", "找学习资料");
-    const results = el("div", "learning-grid");
-    const status = label("p", "learning-composer-status", "");
-    status.setAttribute("role", "status");
-    const photo = el("input");
-    photo.type = "file";
-    photo.accept = "image/png,image/jpeg,image/webp,.pgn,.fen";
-    photo.setAttribute("aria-label", "添加学习附件");
-    const attachmentName = label("span", "", "添加附件");
-    const attachment = el("label", "learning-attachment");
-    attachment.append(attachmentName, photo);
-    page.append(label("h1", "", "学习助手"),
-                label("p", "lead", "输入想学的知识点，先找本站资料，再补充网络来源。"));
-    app.append(page);
-    if (review) {
-      const item = {id: crypto.randomUUID(), title: "复盘 · 第 " + review.move_no + " 回合",
-                    fen: review.fen, moves: [], review: {played: review.uci, recommended: review.best?.uci}};
-      learningCards(results, [item]);
-      status.textContent = "已带入这步复盘。";
-      page.append(status, results);
-      page.append(link("返回复盘", "#/review"));
-      if (item.review.recommended && item.review.recommended !== item.review.played) {
-        status.textContent = "正在核对本地历史复盘…";
-        try {
-          const matches = await apiPost("/api/learning/review-matches",
-            {fen: item.fen, ...item.review, review_id: review.reviewId});
-          status.textContent = matches.length ? "找到局面和错误走法均一致的历史复盘。" :
-            "本地历史复盘里未找到局面和错误走法均一致的案例。";
-          learningCards(results, matches.map(match => ({...match, id: crypto.randomUUID()})));
-        } catch (error) {
-          status.textContent = error.message;
-        }
-      }
-      return;
-    }
-
-    document.body.classList.add("learning-mode");
-    page.classList.add("learning-workspace");
-    const head = el("header", "learning-head");
-    const heading = el("div");
-    heading.append(label("h1", "", "学习助手"),
-                   label("p", "learning-head-sub", "先查本站资料，再按需读取网页。棋盘与解释会并排显示。"));
-    head.append(heading, link("模型与搜索设置", "#/settings"));
-    const conversation = el("div", "learning-conversation");
-    conversation.setAttribute("role", "log");
-    conversation.setAttribute("aria-live", "polite");
-    if (!state.learningTurns) {
-      try { state.learningTurns = JSON.parse(sessionStorage.getItem("chess-learning-turns") || "[]"); }
-      catch { state.learningTurns = []; }
-    }
-    const turns = state.learningTurns;
-    const stop = label("button", "btn", "停止");
-    stop.type = "button";
-    stop.hidden = true;
-    let activeRequest;
-    stop.onclick = () => activeRequest?.abort();
-    const composerFoot = el("div", "learning-composer-foot");
-    input.placeholder = "说说你想学什么，也可以粘贴网页链接、PGN 或 FEN";
-    input.maxLength = 100000;
-    submit.textContent = "发送 ↑";
-    photo.addEventListener("change", () => {
-      attachmentName.textContent = photo.files[0]?.name || "添加附件";
-    });
-    input.addEventListener("input", () => {
-      input.style.height = "auto";
-      input.style.height = Math.min(input.scrollHeight, 150) + "px";
-    });
-    composerFoot.append(attachment, status, stop, submit);
-    form.append(input, composerFoot);
-    page.replaceChildren(head, conversation, form);
-    if (!turns.length) {
-      const empty = el("div", "learning-empty");
-      empty.append(label("p", "learning-empty-title", "从一个问题开始"),
-                   label("p", "", "例如：解释牵制怎么识别，或粘贴一个开局课程网页。"));
-      conversation.append(empty);
-    }
-
-    function persistTurns() {
-      try {
-        sessionStorage.setItem("chess-learning-turns", JSON.stringify(turns.slice(-8).map(entry => ({
-          ...entry, items: (entry.items || []).map(({original, ...item}) => item)
-        }))));
-      } catch { /* The conversation remains available in memory. */ }
-    }
-
-    function scrollToLatest() {
-      requestAnimationFrame(() => {
-        conversation.scrollTop = conversation.scrollHeight;
-      });
-    }
-
-    function retryQuestion(question) {
-      input.value = question;
-      input.focus();
-      form.requestSubmit();
-    }
-
-    function showTurn(turn, options = {}) {
-      conversation.querySelector(".learning-empty")?.remove();
-      const block = el("section", "learning-turn");
-      const question = el("div", "learning-question");
-      question.append(label("span", "learning-question-mark", "你"),
-                      label("p", "", turn.question));
-      block.append(question);
-
-      if (turn.error) {
-        block.append(learningErrorPanel(turn.error,
-          options.onRetry || (() => retryQuestion(turn.question))));
-        conversation.append(block);
-        scrollToLatest();
-        return block;
-      }
-
-      const items = turn.items || [];
-      const positionItems = items.filter(item => item?.kind === "position" ||
-        /^棋盘\s*\d/.test(item?.title || ""));
-      const resources = items.filter(item => !positionItems.includes(item));
-      const answer = el("div", "learning-answer");
-      const copy = el("div", "learning-result-copy");
-      const split = el("div", positionItems.length ? "learning-result-split" : "learning-result-single");
-
-      if (positionItems.length) {
-        const boardPane = el("div", "learning-board-pane");
-        const gallery = learningBoardGallery(positionExamples(positionItems));
-        boardPane.append(gallery);
-        split.append(boardPane);
-      }
-      if (turn.cache) copy.append(sourceCacheBadge(turn.cache));
-      if (turn.reply) copy.append(label("p", "learning-reply", turn.reply));
-      if (turn.notice) copy.append(label("p", "learning-notice", turn.notice));
-      if (positionItems.length > 1) {
-        const index = el("div", "learning-board-index");
-        index.append(label("p", "learning-block-title", "本页图示"));
-        positionItems.forEach((item, i) => {
-          const jump = label("button", "learning-board-jump",
-            (i + 1) + " · " + (positionExamples([item])[0]?.title || "图示"));
-          jump.type = "button";
-          jump.onclick = () => {
-            split.querySelector(".learning-board-browser")?.goTo?.(i);
-          };
-          index.append(jump);
-        });
-        copy.append(index);
-      }
-      if (resources.length) {
-        const resourceList = el("div", "learning-resources");
-        learningCards(resourceList, resources);
-        copy.append(resourceList);
-      }
-      split.append(copy);
-      answer.append(split);
-      block.append(answer);
-      conversation.append(block);
-      scrollToLatest();
-      return block;
-    }
-
-    turns.forEach(turn => showTurn(turn));
-    scrollToLatest();
-    input.addEventListener("keydown", event => {
-      if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
-        event.preventDefault();
-        form.requestSubmit();
-      }
-    });
-    form.onsubmit = async event => {
-      event.preventDefault();
-      const question = input.value.trim();
-      const file = photo.files[0];
-      if (!question && !file) return;
-      if (file?.size > 5000000) {
-        status.textContent = "请选择 5 MB 以下的附件。";
-        return;
-      }
-      submit.disabled = true;
-      stop.hidden = false;
-      activeRequest = new AbortController();
-      status.textContent = "正在理解需求…";
-      try {
-        const catalog = new Map(Object.values(await learningItems()).map(item => [item.id, item]));
-        for (const [topic, topics] of SOURCE_TOPICS) {
-          for (const [title, url, theme, source] of topics) {
-            const id = "topic-" + encodeURIComponent(title).replaceAll("%", "");
-            catalog.set(id, catalog.get(id) || {id, title, url, topic, summary: source,
-              practice: state.boot.practice_themes.includes(theme) ? "#/library?theme=" + encodeURIComponent(theme) : null});
-          }
-        }
-        if (!file && !/^https?:/.test(question)) {
-          const openings = await api("/api/openings").catch(() => []);
-          for (const opening of openings) {
-            const id = "opening-" + opening.id;
-            catalog.set(id, catalog.get(id) || {id, title: opening.name, topic: "开局",
-              summary: opening.summary, fen: opening.branches[0]?.fen, moves: opening.branches[0]?.moves,
-              practice: "#/openings/" + opening.id});
-          }
-        }
-        let message = question;
-        let original;
-        if (file) {
-          if (/\.(pgn|fen)$/i.test(file.name)) message = (await file.text()).trim();
-          else original = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
-        }
-        const url = /^https?:\/\/\S+$/.test(message) ? message : undefined;
-        const data = await apiStream("/api/learning/chat/stream", {
-          message: message || file?.name, image: original?.split(",")[1],
-          history: turns.filter(turn => !turn.error).slice(-8).map(turn => ({user: turn.question, assistant: turn.reply})),
-          catalog: [...catalog.values()].slice(0, 120).map(({id,title,topic}) => ({id,title,topic}))
-        }, {signal: activeRequest.signal, onEvent: text => { status.textContent = text; }});
-        const items = (data.ids || []).map(id => catalog.get(id)).filter(Boolean);
-        items.push(...(data.sources || []).map(item => ({...item, id: crypto.randomUUID(), remote: true})));
-        if (url) {
-          items.push({id: crypto.randomUUID(), title: "来源资料", url, summary: data.reply});
-        }
-        items.push(...(data.positions || []).map((item, index) => ({...item, kind: "position", original,
-          id: crypto.randomUUID(), title: "棋盘 " + (index + 1), url})));
-        const turn = {question: question || file.name, reply: data.reply, items,
-          notice: data.notice, cache: data.cache, sourceUrl: url};
-        turns.push(turn);
-        persistTurns();
-        showTurn(turn);
-        input.value = "";
-        photo.value = "";
-        attachmentName.textContent = "添加附件";
-        input.style.height = "";
-        status.textContent = "";
-      } catch (error) {
-        if (error.name === "AbortError") {
-          status.textContent = "已停止等待。";
-        } else {
-          const turn = {question: question || file?.name || "本次请求", reply: "", items: [],
-                        error: errorInfo(error)};
-          turns.push(turn);
-          persistTurns();
-          showTurn(turn, {onRetry: () => retryQuestion(turn.question)});
-          status.textContent = "";
-        }
-      } finally {
-        submit.disabled = false;
-        stop.hidden = true;
-      }
-    };
-  }
-
   async function viewLearningSettings() {
     const app = $("#app");
     const page = el("section");
@@ -974,34 +685,6 @@
     app.append(page);
     const config = await api("/api/learning/settings");
     const settingsView=AcademySettings.mount(page,api,config.desktop);
-    const mdl=await api("/api/coach-v1/models");
-    const models=el("form","card learning-settings");
-    models.append(label("h2","","教练与辅助模型"),label("p","muted","两者共用已登录的 CodeBuddy。辅助模型只理解请求和生成标题，不联网搜索、不操作棋盘和资料。此设置不会安装未接入模型。"));
-    const inputs={};
-    for(const [name,title,options] of [
-      ["coach_model","主教练模型 ID"],["coach_effort","主教练思考档位",["low","medium","high","xhigh"]],
-      ["assistant_model","辅助模型 ID"],["assistant_effort","辅助模型思考档位",["low","medium","high","xhigh"]]
-    ]){
-      const wrapper=label("label","",title);const input=el(options?"select":"input");input.setAttribute("aria-label",title);
-      if(options)options.forEach(v=>input.add(new Option(v==="low"?"low（最低）":v,v)));
-      else {input.required=true;input.maxLength=80;input.pattern="[A-Za-z0-9_.-]{1,80}";input.spellcheck=false;}
-      input.value=mdl[name];inputs[name]=input;wrapper.append(input);models.append(wrapper);
-    }
-    const option=label("label","","启用轻量意图识别和自动标题"), enabled=el("input");enabled.type="checkbox";enabled.checked=mdl.assistant_enabled;
-    option.prepend(enabled);models.append(option);
-    const modelStatus=label("p","muted","");modelStatus.setAttribute("role","status");
-    const modelSave=label("button","btn primary","保存教练模型");
-    models.append(modelSave,modelStatus);page.append(models);
-    models.onsubmit=async event=>{
-      event.preventDefault();modelSave.disabled=true;modelStatus.textContent="";
-      try{
-        const r=await fetch("/api/coach-v1/models",{method:"PUT",headers:{"content-type":"application/json"},
-          body:JSON.stringify({...Object.fromEntries(Object.entries(inputs).map(([k,e])=>[k,e.value.trim()])),assistant_enabled:enabled.checked})});
-        if(!r.ok)throw Error("未能保存，请检查模型 ID 或重试。");
-        modelStatus.textContent="已保存。新请求使用所选设置，辅助调用失败时仍继续回答。";
-      }catch(error){modelStatus.textContent=error.message;}
-      finally{modelSave.disabled=false;}
-    };
     const form = el("form", "card learning-settings");
     if (config.desktop) {
       // No API fields are constructed in a desktop webContents.
@@ -1108,82 +791,15 @@
       region.onchange = () => act(() => window.chessDesktop.configureCodeBuddy(region.value));
       await refresh();
     } else {
-    const provider = el("select");
-    provider.add(new Option("CodeBuddy CLI", "codebuddy"));
-    provider.add(new Option("自定义 API", "api"));
-    provider.value = config.provider;
-    function field(parent, title, value = "", password = false, placeholder = "") {
-      const wrapper = label("label", "", title);
-      const input = el("input");
-      input.value = value;
-      input.type = password ? "password" : "text";
-      input.placeholder = placeholder;
-      if (password) input.autocomplete = "new-password";
-      wrapper.append(input);
-      parent.append(wrapper);
-      return input;
-    }
-    const providerLabel = label("label", "", "接入方式");
-    providerLabel.append(provider);
-    const cli = el("fieldset");
-    cli.append(label("legend", "", "CodeBuddy CLI"));
-    const cliModel = field(cli, "模型", config.cli_model);
-    const effortLabel = label("label", "", "推理档位");
-    const cliEffort = el("select");
-    for (const level of ["minimal", "low", "medium", "high", "xhigh", "max"]) cliEffort.add(new Option(level, level));
-    cliEffort.value = config.cli_effort || "high";
-    effortLabel.append(cliEffort);
-    cli.append(effortLabel,
-      label("p", "muted", config.cli_detected ? "已检测到本机 CLI。一次运行里可联网搜索、读取网页、查本地资料并核验棋谱。" : "未检测到 CodeBuddy CLI。"),
-      label("p", "muted", "模型 ID 需与 CLI 支持列表一致，如 deepseek-v4.1-flash、deepseek-v4-pro。"));
-    const custom = el("fieldset");
-    custom.append(label("legend", "", "自定义 API"));
-    const base = field(custom, "API Base URL", config.api_base);
-    const model = field(custom, "模型", config.api_model);
-    const apiKey = field(custom, "模型 API Key", "", true, config.has_api_key ? "已配置，留空保留" : "请输入密钥");
-    const brave = field(custom, "Brave Search API Key", "", true, config.has_brave_key ? "已配置，留空保留" : "需要联网时填写");
-    const status = label("p", "muted", "");
-    status.setAttribute("role", "status");
-    function update() {
-      cli.hidden = provider.value !== "codebuddy";
-      custom.hidden = provider.value !== "api";
-    }
-    provider.onchange = update;
-    update();
-    async function save() {
-      const typedApiKey = apiKey.value || null;
-      const typedBrave = brave.value || null;
-      const settings = { provider: provider.value, cli_model: cliModel.value.trim(),
-        cli_effort: cliEffort.value, api_base: base.value.trim(), api_model: model.value.trim() };
-      const saved = await apiPost("/api/learning/settings", {...settings, api_key: typedApiKey, brave_key: typedBrave});
-      apiKey.placeholder = saved.has_api_key ? "已配置，留空保留" : "请输入密钥";
-      brave.placeholder = saved.has_brave_key ? "已配置，留空保留" : "需要联网时填写";
-      apiKey.value = brave.value = "";
-    }
-    const saveButton = label("button", "btn primary", "保存设置");
-    form.onsubmit = async event => {
-      event.preventDefault();
-      if(saveButton.disabled)return;
-      saveButton.disabled=true;
-      try { await save(); status.textContent = "已保存，新请求立即生效。"; }
-      catch (error) { status.textContent = error.message; }
-      finally { saveButton.disabled=false; }
-    };
-    form.append(label("h2","","AI 服务"),providerLabel, cli, custom, saveButton);
-    for (const [name, title] of [["model", "保存并测试模型"], ["search", "保存并测试搜索"]]) {
-      const button = label("button", "btn", title);
-      button.type = "button";
-      button.onclick = async () => {
-        button.disabled = true;
-        status.textContent = "正在测试…";
-        try { await save(); status.textContent = (await apiPost("/api/learning/test/" + name, {})).message; }
-        catch (error) { status.textContent = error.message; }
-        finally { button.disabled = false; }
-      };
-      form.append(button);
-    }
-    form.append(status);
-    settingsView.add(form,"AI 服务","agent");
+      const login=label("a","btn","登录 CodeBuddy 国内版");
+      login.href="/login";login.target="_blank";login.rel="noopener";
+      const privacy=await LearningSystem.api("/api/coach/privacy");
+      const memory=label("label","","在新请求中使用已确认记忆和学习偏好");
+      const toggle=el("input");toggle.type="checkbox";toggle.checked=privacy.enabled;
+      toggle.onchange=async()=>{try{await LearningSystem.api("/api/coach/privacy",{enabled:toggle.checked},"PUT")}catch(e){toggle.checked=!toggle.checked;toast(e.message)}};
+      memory.prepend(toggle);
+      form.append(label("h2","","私人教练"),label("p","muted","CodeBuddy · DeepSeek V4.1 Flash · high"),login,memory);
+      settingsView.add(form,"AI 服务","agent");
     }
 
     const identityCard = el("section", "card");
@@ -1253,6 +869,7 @@
   async function viewFavorites(focusId) {
     const app = $("#app");
     await window.CoachLibrary.render(app,focusId);
+    if(!focusId)await Unified.library(app);
     if(!focusId&&location.hash==="#/favorites") {
       const academyEntry=link("私人棋院 · 本地课程中心","#/academy-courses");
       const entry=link("入门棋谱课：只吃一个兵，怎么就赢了？","#/first-game");
@@ -1469,81 +1086,6 @@
       reading.append(generate, evidence, draft, saveDraft);
     }
     app.append(page);
-  }
-
-  // 已废弃：导航不再暴露，路由 #/coach 现重定向到 #/agent。保留实现待第四批清理。
-  async function viewCoach() {
-    const page=el("section");
-    page.append(label("h1","","我的学习教练"));
-    const form=el("form","card learning-card");
-    const input=el("textarea");
-    const request=new URLSearchParams(location.hash.split("?")[1]||"").get("ask");
-    if(request) input.value=request.slice(0,1500);
-    input.rows=3; input.maxLength=1500; input.required=true;
-    input.placeholder="例如：我在 Lichess 快棋约 1400 分，想用四周学开局和残局，每天 20 分钟";
-    const send=label("button","btn primary","发送给教练");
-    const mode=label("p","muted","");
-    const result=el("div","learning-coach");
-    form.append(input,send,mode); page.append(form,result); app.append(page);
-    const data=await api("/api/coach");
-    mode.textContent=data.ai_available?(data.ai_provider==="codebuddy"?(window.chessDesktop?.isDesktop ? "CodeBuddy SDK · DeepSeek" : "WorkBuddy / CodeBuddy · DeepSeek"):"已配置 AI 教练"):(window.chessDesktop?.isDesktop ? "本地规划模式 · 可在设置中获取 CodeBuddy" : "本地规划模式 · 可在服务端配置 AI 教练");
-    function render(data) {
-      result.replaceChildren();
-      const memory=el("details","card learning-card");
-      memory.append(label("summary","","教练记忆与对话"));
-      const goal=data.goals||{};
-      if(goal.request) memory.append(label("p","","学习要求："+goal.request));
-      if(goal.rating_note) memory.append(label("p","","水平说明："+goal.rating_note));
-      const reads=(data.read_lessons||[]).map(id=>state.boot.levels.flatMap(l=>l.lessons).find(l=>l.id===id)?.title||id);
-      memory.append(label("p","muted","已读课程："+(reads.join("、")||"暂无")));
-      for(const r of data.review_observations||[]) memory.append(label("p","muted",r.topic+"：最近 "+r.sample+" 局中有 "+r.games+" 局出现已验证的关联事件"));
-      for(const r of data.opening_observations||[]) memory.append(label("p","muted","执"+(r.side==="white"?"白":"黑")+"时，近期导入棋局有 "+r.games+" 局匹配 "+r.opening));
-      for(const row of data.conversation||[]) memory.append(label("p","","你："+row.request),label("p","muted","教练："+row.reply));
-      const clear=label("button","btn sm","清除教练对话、目标与计划");
-      clear.onclick=async()=>{try{await api("/api/coach/memory",{method:"DELETE"});render(await api("/api/coach"));}catch(e){toast(e.message);}};
-      memory.append(clear); result.append(memory);
-      if(!data.plan)return;
-      function showPlan(plan, editable, title) {
-        const list=el("div","learning-coach");
-        list.append(label("h2","",title),label("p","muted",plan.reply));
-        if(plan.source==="fallback") list.append(label("p","muted",plan.provider_status==="login_required"?"CodeBuddy CLI 尚未登录，本次使用本地规划。":"AI 暂不可用，本次使用本地规划。"));
-        for(const t of plan.tasks){
-          const row=el("div","card learning-card");
-          row.append(label("strong","",(plan.mode==="plan"?"第 "+t.day+" 天 · ":"")+t.minutes+" 分钟 · "+(t.done?"已完成":"待学习")),
-            label("p","muted",t.activity),link(t.title,t.href), ...t.kps.slice(0,1).map(k=>link("相关题目","#/library?kp="+k)));
-          if(editable){
-            const done=label("button","btn sm",t.done?"撤销完成":"标记完成");
-            done.onclick=async()=>{done.disabled=true;try{render(await apiPost("/api/coach/task",{task_id:t.task_id,done:!t.done}));}
-              catch(e){toast(e.message);done.disabled=false;}};
-            row.append(done);
-          }
-          list.append(row);
-        }
-        return list;
-      }
-      result.append(showPlan(data.plan,true,data.plan.mode==="plan"?"我的长期计划":"本次学习"));
-      if(data.plan.mode==="single"&&data.long_plan){
-        const prior=el("details","card learning-card");
-        const resume=label("button","btn sm primary","继续长期计划");
-        resume.onclick=async()=>{try{render(await apiPost("/api/coach/resume",{level:state.boot.learner.level}));}catch(e){toast(e.message);}};
-        prior.append(label("summary","","保留的长期计划"),resume,showPlan(data.long_plan,false,"长期计划"));result.append(prior);
-      }
-      if(data.versions?.length){
-        const history=el("details","card learning-card");
-        history.append(label("summary","","历史计划"));
-        data.versions.slice().reverse().forEach((p,i)=>history.append(showPlan(p,false,"历史版本 "+(i+1))));
-        result.append(history);
-      }
-    }
-    render(data);
-    form.onsubmit=async e=>{
-      e.preventDefault();
-      if(!input.value.trim())return;
-      send.disabled=true;send.textContent="正在规划…";
-      try{render(await apiPost("/api/coach",{message:input.value}));input.value="";}
-      catch(e){toast(e.message);}
-      finally{send.disabled=false;send.textContent="发送给教练";}
-    };
   }
 
   function viewHome() {
@@ -3719,7 +3261,10 @@
           turnBody.append(practice);
         }
         const learn = label("button", "btn sm", "围绕这步学习");
-        learn.onclick = () => { state.learningReview = {...t, reviewId:res.id}; location.hash = "#/learning"; };
+        learn.onclick = () => {
+          renderPly(t.ply);
+          window.CoachChat?.draft("请根据这盘已存复盘第 "+t.ply+" 半回合的实战着 "+t.san+"，说明为什么值得复习、推荐一组选练方向。");
+        };
         turnBody.append(learn);
       }
     }

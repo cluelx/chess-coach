@@ -5,6 +5,13 @@
   const $ = (id) => document.getElementById(id);
   const DATA = JSON.parse($('window.TUTORIAL_DATA').textContent);
   const META = JSON.parse($('window.TUTORIAL_META').textContent);
+  if(/^[a-f0-9]{32}$/.test(META?.episode_id||'')){
+    const pgn=$('export-pgn');
+    pgn.href='/api/coach/chapters/'+META.episode_id+'/pgn';
+    pgn.download='';
+    pgn.hidden=false;
+    pgn.title='导出机器识谱原稿；棋盘修正是本地覆盖层，未自动合成到原稿。';
+  }
   const favorite=$('tutorial-favorite'),library=$('tutorial-library'),libraryStatus=$('tutorial-library-status');
   if(favorite&&META?.intake_id&&/^[a-f0-9]{24}$/.test(META.intake_id)){
     const endpoint='/api/learning-v5/tutorials/'+META.intake_id+'/favorite';
@@ -812,25 +819,28 @@
     if(target>=0)selectPosition(target);
   }
   const intakeId=META?.intake_id;
-  if(META?.local_media !== false && /^[a-f0-9]{24}$/.test(intakeId||'')){
-    const media=document.createElement('video');media.controls=true;media.preload='metadata';media.setAttribute('aria-label','本地视频');
-    media.src='/tutorial/'+intakeId+'/media';
-    const hint=document.createElement('p');hint.className='muted';hint.textContent='按时间联动棋盘与字幕，待复核标记保留。';
-    let mediaFailed=false;media.onerror=()=>{mediaFailed=true;hint.textContent=DATA.video.source_url?'浏览器无法播放此媒体格式，请使用上方原视频链接。':'浏览器无法播放此格式。可在原播放器查看视频，或继续阅读棋谱与字幕。';};
-    $('player').append(media,hint);
-    const noteUrl='/api/academy/notes/position/video:'+intakeId;let ready=false,timer=0,last='',lastTime=0;
-    const saveHere=(keepalive=false)=>{if(!ready||mediaFailed)return;const value={seconds:Math.round(media.currentTime*10)/10,node:String(activeNode??''),tree:String(activeTree??''),title:String(DATA.video?.title||'视频棋谱').slice(0,120)},key=JSON.stringify(value);
-      if(key===last)return;last=key;lastTime=performance.now();fetch(noteUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({value}),keepalive}).then(r=>{if(!r.ok)throw Error()}).catch(()=>{if(last===key)last='';hint.textContent='当前进度未保存，可继续播放或暂停后重试。'})};
-    recordStudyPlace=()=>{if(!ready)return;clearTimeout(timer);timer=setTimeout(saveHere,450)};
-    const restore=async()=>{try{if(!deepLink.has('t')&&!deepLink.has('node')&&!deepLink.has('tree')){const r=await fetch(noteUrl,{cache:'no-store'});if(r.ok){const value=(await r.json()).value;if(value&&Number.isFinite(value.seconds)&&value.seconds>=0&&media.paused&&media.currentTime<.1){const i=allPositions.findIndex(x=>String(x.node_id)===value.node&&String(x.tree)===value.tree&&positionVisible(x));if(i>=0)selectPosition(i);media.currentTime=Math.min(value.seconds,media.duration||value.seconds);hint.textContent='已恢复上次视频时间与可用分支；可从这里继续。';}}}}finally{ready=true}};
-    media.addEventListener('loadedmetadata',()=>restore().catch(()=>{ready=true}),{once:true});media.addEventListener('pause',()=>saveHere());media.addEventListener('seeked',recordStudyPlace);media.addEventListener('timeupdate',()=>{if(!media.paused&&performance.now()-lastTime>5000)saveHere()});window.addEventListener('pagehide',()=>{clearTimeout(timer);saveHere(true)});
-    const askHere=document.createElement('button');askHere.type='button';askHere.className='btn secondary';askHere.textContent='询问这一段';askHere.onclick=()=>{const n=DATA.trees?.[activeTree]?.nodes?.[activeNode];const fen=String(n?.fen||'');saveHere(true);const question='请解释这段视频约 '+Math.round(media.currentTime)+' 秒的局面'+(fen?'，FEN：'+fen:'')+'。';try{sessionStorage.setItem('academy-media-question',JSON.stringify({question,route:'/tutorial/'+intakeId}))}catch{}location.assign('/#/agent')};$('player').append(askHere);
-    if(deepLink.has('t')&&Number.isFinite(requestedTime)&&requestedTime>=0)media.addEventListener('loadedmetadata',()=>{media.currentTime=Math.min(requestedTime,Number.isFinite(media.duration)?media.duration:requestedTime);},{once:true});
-    let previous=-1;
-    media.addEventListener('timeupdate',()=>{
-      const i=allPositions.findIndex(p=>p.time_s>=media.currentTime-1&&p.time_s<=media.currentTime+1&&positionVisible(p));
-      if(i>=0&&i!==previous&&!editor.isOpen){previous=i;selectPosition(i);}
-    });
-    document.addEventListener('click',event=>{const link=event.target.closest('a');if(mediaFailed||!link?.href||!DATA.video.source_url||!link.href.startsWith(DATA.video.source_url))return;const params=new URL(link.href).searchParams;if(!params.has('t'))return;const t=Number(params.get('t'));if(Number.isFinite(t)&&t>=0){event.preventDefault();if(media.readyState)media.currentTime=t;else{media.addEventListener('loadedmetadata',()=>{media.currentTime=t;},{once:true});media.load();}media.scrollIntoView({block:'nearest'});}});
+  if(/^[a-f0-9]{24}$/.test(intakeId||'')){
+    const url='/api/academy/notes/position/video:'+intakeId;
+    const toolbar=$('title').parentNode;
+    const hint=document.createElement('span'),ask=document.createElement('button');
+    ask.className='btn secondary';ask.textContent='询问这一段';hint.setAttribute('role','status');
+    toolbar.append(ask,hint);
+    let timer,changed=false;
+    const seconds=()=>Math.max(0,Math.round(activePos?.time_s||0));
+    const save=()=>fetch(url,{method:'PUT',headers:{'Content-Type':'application/json'},keepalive:true,
+      body:JSON.stringify({value:{seconds:seconds(),node:String(activeNode),tree:String(activeTree),title:String(DATA.video.title||'棋谱').slice(0,120)}})})
+      .then(r=>{if(!r.ok)throw Error()}).catch(()=>hint.textContent='阅读位置未保存');
+    recordStudyPlace=()=>{changed=true;clearTimeout(timer);timer=setTimeout(save,450)};
+    window.addEventListener('pagehide',()=>{clearTimeout(timer);if(changed)save()});
+    if(!deepLink.has('t')&&!requestedNode)fetch(url).then(r=>r.json()).then(({value})=>{
+      if(changed||!value)return;
+      const i=allPositions.findIndex(p=>String(p.node_id)===value.node&&String(p.tree)===value.tree&&positionVisible(p));
+      if(i>=0)selectPosition(i);
+    }).catch(()=>{});
+    ask.onclick=()=>{
+      const fen=DATA.trees[activeTree]?.nodes[activeNode]?.fen;
+      sessionStorage.setItem('academy-media-question',JSON.stringify({question:'请解释视频约 '+seconds()+' 秒的局面。'+(fen||''),route:location.pathname}));
+      location.assign('/#/agent');
+    };
   }
 })();

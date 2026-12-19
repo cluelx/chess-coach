@@ -1,0 +1,29 @@
+.unified-calendar{display:grid;gap:16px;max-width:1120px;margin-inline:auto;min-width:0}
+.unified-overview,.unified-box,.unified-delivery{overflow-wrap:anywhere}
+.unified-overview>strong{font-size:1.05em;display:block;margin-block:10px}
+.unified-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-block:8px}
+.unified-actions .btn{white-space:normal;text-align:start;max-width:100%}
+.unified-delivery{margin-block:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.unified-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-block:12px}
+.unified-week .btn{min-width:0;display:grid;align-content:center;min-height:59px;padding:8px;text-align:start;white-space:normal;background:var(--card)}
+.unified-week .btn[aria-pressed=true]{outline:2px solid var(--green);outline-offset:-2px;background:color-mix(in srgb,var(--green) 12%,var(--card))}
+.unified-week small{display:block;font-weight:400}
+.unified-task{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.unified-task h3,.unified-task p{margin-block:4px}
+.unified-excerpt{border-inline-start:2px solid var(--line);padding-inline-start:10px}
+.unified-error{font-weight:650;color:var(--danger,inherit)}
+.unified-done{font-weight:650;color:var(--green)}
+.unified-status:empty{display:none}
+.unified-calendar summary,.unified-box summary{padding:8px 2px;cursor:pointer;font-weight:650}
+.unified-dialog{width:min(640px,calc(100% - 32px));max-height:85dvh;overflow:auto;overflow-wrap:anywhere;color:var(--ink);background:var(--card);border:1px solid var(--line)}
+.unified-dialog::backdrop{background:#0008}
+.unified-dialog>header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.unified-resource-part{display:flex;gap:10px;margin-block:7px;align-items:flex-start}
+@media(max-width:650px){.unified-week{grid-template-columns:repeat(4,minmax(0,1fr))}.unified-week .btn{font-size:.85em;padding:6px}}
+@media(max-width:420px){
+  .unified-calendar .card{padding:14px}
+  .unified-calendar .unified-overview>p{margin-block:6px}
+  .unified-week{display:flex;overflow:auto;scroll-snap-type:x mandatory;padding-bottom:5px;scrollbar-width:thin}
+  .unified-week .btn{flex:0 0 76px;scroll-snap-align:start;min-height:54px}
+  .unified-calendar .unified-actions{gap:6px}
+}

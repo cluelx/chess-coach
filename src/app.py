@@ -61,16 +61,24 @@ async def lifespan(application):
             model_manager.ensure_seeded()
         except Exception:
             logging.getLogger("chess_coach").exception("模型种子初始化失败")
-    yield
+    unified_runtime.recover()
+    unified_resources.init()
+    unified_plans.init()
+    unified_media.init()
+    anchor=db.connect()
+    try:
+        yield
+    finally:
+        await unified_runtime.shutdown()
+        await unified_media.shutdown()
+        anchor.close()
     from . import coach_auth
     await coach_auth.shutdown()
     from . import desktop_media
     await desktop_media.shutdown()
-    from .coach_agent import ACTIVE
     from .coach_api import JOBS
-    from .sdk_chat import ACTIVE_RUNS
     import asyncio
-    tasks=[item["task"] for item in list(ACTIVE.values())]+list(JOBS.values())+list(ACTIVE_RUNS.values())
+    tasks=list(JOBS.values())
     for task in tasks:task.cancel()
     if tasks:await asyncio.gather(*tasks,return_exceptions=True)
     sessions=list(engine_service.REALTIME.sessions.values())
@@ -96,7 +104,21 @@ async def local_token_guard(request, call_next):
     from fastapi.responses import JSONResponse
 
     if not _LOCAL_TOKEN:
-        return await call_next(request)
+        if os.environ.get("CHESS_COACH_PORT"):
+            port=int(os.environ["CHESS_COACH_PORT"])
+            host=request.headers.get("host","").lower()
+            origin=request.headers.get("origin")
+            if host not in {f"127.0.0.1:{port}",f"localhost:{port}"} or (origin and origin!="http://"+host):
+                return JSONResponse({"detail":"仅限本机同源访问"},status_code=403)
+            if request.method not in {"GET","HEAD"} and not origin:
+                return JSONResponse({"detail":"缺少同源确认"},status_code=403)
+            if request.headers.get("sec-fetch-site")=="cross-site" and request.url.path not in {"/","/login"}:
+                return JSONResponse({"detail":"仅限本机访问"},status_code=403)
+        response=await call_next(request)
+        response.headers["Referrer-Policy"]="no-referrer"
+        response.headers["X-Frame-Options"]="DENY"
+        response.headers["X-Content-Type-Options"]="nosniff"
+        return response
     port = request.scope.get("server", (None, None))[1]
     host = request.headers.get("host", "").lower()
     if host not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
@@ -124,10 +146,32 @@ async def local_token_guard(request, call_next):
     return response
 
 
-app.include_router(learning.router)
-from .sdk_chat import router as sdk_chat_router
-if not paths.is_desktop():
-    app.include_router(sdk_chat_router)  # Legacy video-only development workflow.
+from . import unified_runtime, unified_resources, unified_media, unified_plans
+from .unified_tools import Rejected
+from fastapi.responses import JSONResponse
+
+@app.exception_handler(Rejected)
+async def rejection(request, exc):
+    return JSONResponse({"detail":exc.detail},status_code=409 if "CONFLICT" in exc.detail["code"] else 422)
+
+for service in (unified_runtime,unified_resources,unified_media,unified_plans):
+    app.include_router(service.router)
+for route in learning.router.routes:
+    if route.path.rsplit("/",1)[-1] in {"position","image","review-matches","favorites"}:
+        app.router.routes.append(route)
+
+@app.get("/api/learning/settings")
+def source_settings():
+    return {"desktop":paths.is_desktop(),"provider":"codebuddy","model":unified_runtime.MODEL}
+
+@app.get("/login")
+def login():
+    return FileResponse(paths.resource_path("web","login.html"),media_type="text/html")
+
+@app.get("/login.js")
+def loginjs():
+    return FileResponse(paths.resource_path("web","login.js"),media_type="text/javascript")
+
 from .academy_progress import router as academy_progress_router
 app.include_router(academy_progress_router)
 from .academy_assignments import router as academy_assignments_router
@@ -140,11 +184,7 @@ db.ensure_learner(db.local_learner_id())
 from . import personal
 personal.migrate()
 from .coach_api import router as coach_v1_router
-from .coach_agent import router as coach_agent_router
 app.include_router(coach_v1_router)
-app.include_router(coach_agent_router)
-from .coach_aux import router as coach_models_router
-app.include_router(coach_models_router)
 from .coach_auth import router as coach_auth_router
 app.include_router(coach_auth_router)
 from .training_api import router as training_router
@@ -159,7 +199,9 @@ from . import academy_growth  # register growth before copying routes
 from .academy import router as academy_router
 app.include_router(academy_router)
 from .academy_plans import router as academy_plan_router
-app.include_router(academy_plan_router)
+for route in academy_plan_router.routes:
+    if "GET" in route.methods or route.path.endswith("/tasks/{tid}"):
+        app.router.routes.append(route)
 from .academy_works import router as academy_works_router
 app.include_router(academy_works_router)
 from .academy_play import router as academy_play_router
@@ -687,63 +729,12 @@ def concept(kp_id: str):
     return {"kp": item, "lessons": [l for l in coach.catalog() if kp_id in l["kps"]]}
 
 
-class CoachIn(BaseModel):
-    message: str = Field(min_length=1,max_length=1500)
-
-
-class TaskIn(BaseModel):
-    task_id: str
-    done: bool
-
-
-@app.get("/api/coach")
-def coach_state():
-    if not knowledge.TUTORIALS_PUBLISHED:
-        return {"tutorials_published": False, "ai_available": False}
-    return {**coach.load(db.local_learner_id()), "ai_available": coach.available(), "ai_provider": coach.provider()}
-
-
-@app.post("/api/coach")
-def coach_message(body: CoachIn):
-    if not knowledge.TUTORIALS_PUBLISHED:
-        raise HTTPException(409, "课程推荐暂时关闭")
-    if not body.message.strip():
-        raise HTTPException(400, "请输入学习需求")
-    return coach.request(db.local_learner_id(), body.message)
-
-
-@app.post("/api/coach/task")
-def coach_task(body: TaskIn):
-    if not knowledge.TUTORIALS_PUBLISHED:
-        raise HTTPException(409, "课程推荐暂时关闭")
-    try:
-        return coach.complete(db.local_learner_id(), body.task_id, body.done)
-    except ValueError as exc:
-        raise HTTPException(400,str(exc)) from exc
-
-
 @app.post("/api/lessons/{lesson_id}/read")
 def mark_read(lesson_id: str, body: LevelIn):
     if lesson_id not in knowledge.LESSON_BY_ID:
         raise HTTPException(404,"没有这一课")
     lid = db.local_learner_id()
     db.execute("INSERT OR IGNORE INTO lesson_read VALUES(?,?,?)", (lid,lesson_id,time.time()))
-    return {"ok":True}
-
-
-@app.post("/api/coach/resume")
-def resume_coach(body: LevelIn):
-    if not knowledge.TUTORIALS_PUBLISHED:
-        raise HTTPException(409, "课程推荐暂时关闭")
-    try:
-        return coach.resume(db.local_learner_id())
-    except ValueError as exc:
-        raise HTTPException(400,str(exc)) from exc
-
-
-@app.delete("/api/coach/memory")
-def clear_coach():
-    db.execute("DELETE FROM coach_state WHERE learner_id=?", (db.local_learner_id(),))
     return {"ok":True}
 
 

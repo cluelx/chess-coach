@@ -180,6 +180,18 @@ def client(store,monkeypatch,tmp_path):
     from fastapi.testclient import TestClient
     with TestClient(app) as client:yield client
 
+@pytest.fixture
+def legacy_client(client):
+    """Historical implementation contract only; production must not mount this router."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    legacy = FastAPI()
+    legacy.router.routes.extend(client.app.routes)
+    legacy.include_router(coach_agent.router)
+    with TestClient(legacy) as c:
+        yield c
+
+
 
 def test_api_confirmation_and_backward_compatibility(client):
     assert client.get("/api/bootstrap").status_code==200
@@ -242,7 +254,8 @@ def test_context_rejects_mismatched_game_or_illegal_fen(store):
     with pytest.raises(ValueError):coach_agent.validate_context(coach_agent.Context(fen="invalid"))
 
 
-def test_agent_stream_session_delta_and_fixed_model(client,monkeypatch):
+def test_agent_stream_session_delta_and_fixed_model(legacy_client,monkeypatch):
+    client = legacy_client
     import codebuddy_agent_sdk as sdk
     async def query(**kwargs):
         opts=kwargs["options"]
@@ -261,7 +274,8 @@ def test_agent_stream_session_delta_and_fixed_model(client,monkeypatch):
     assert not coach_agent.ACTIVE
 
 
-def test_agent_error_is_persisted(client,monkeypatch):
+def test_agent_error_is_persisted(legacy_client,monkeypatch):
+    client = legacy_client
     import codebuddy_agent_sdk as sdk
     async def query(**kwargs):
         raise RuntimeError("Authentication required")
@@ -275,7 +289,8 @@ def test_agent_error_is_persisted(client,monkeypatch):
 
 
 @pytest.mark.parametrize("assistant",[False,True])
-def test_sdk_auth_error_events_show_reauthorization(client,monkeypatch,assistant):
+def test_sdk_auth_error_events_show_reauthorization(legacy_client,monkeypatch,assistant):
+    client = legacy_client
     import codebuddy_agent_sdk as sdk
     from src import coach_auth
     monkeypatch.setattr(coach_auth,"STATE",{"status":"unknown"})
@@ -330,7 +345,8 @@ def test_agent_cancel_before_first_sdk_event(store,monkeypatch):
     asyncio.run(run())
 
 
-def test_agent_timeout(client,monkeypatch):
+def test_agent_timeout(legacy_client,monkeypatch):
+    client = legacy_client
     import codebuddy_agent_sdk as sdk
     monkeypatch.setattr(coach_agent,"TIMEOUT",.02)
     async def query(**kwargs):

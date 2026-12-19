@@ -146,6 +146,9 @@ CREATE TABLE IF NOT EXISTS game_identity_resolution(
 
 
 def connect() -> sqlite3.Connection:
+    if os.environ.get("COACH_TEST_PROFILE"):
+        from .qa_guard import check_connection
+        check_connection(DB_PATH)
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     conn = sqlite3.connect(DB_PATH, timeout=30)
     conn.row_factory = sqlite3.Row
