@@ -66,3 +66,6 @@ desktop-resources/notices/
 desktop-resources/seed/*.db-wal
 desktop-resources/seed/*.db-shm
 .trae-html-share-packages/
+
+# Local model API credentials
+/.env.model-api.local

@@ -1,7 +1,7 @@
 {
   "name": "chess-coach",
   "productName": "Chess Coach",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "description": "棋课 · 国际象棋个性化 AI 教练桌面客户端",
   "main": "main.js",
   "private": true,

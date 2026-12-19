@@ -16,7 +16,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+from .static_files import WebStaticFiles
 from pydantic import BaseModel, Field
 
 from . import coach, db, demos, engine, knowledge, motifs, openings, puzzles, review, similar
@@ -761,7 +761,7 @@ def healthz(challenge: str = Query(default="", max_length=64)):
 
 @app.get("/")
 def index():
-    return FileResponse(INDEX)
+    return FileResponse(INDEX, media_type="text/html")
 
 
-app.mount("/static", StaticFiles(directory=WEB), name="static")
+app.mount("/static", WebStaticFiles(directory=WEB), name="static")
