@@ -311,7 +311,7 @@
           else if(local)location.assign(next.href);
           else {actions.append(next);next.focus();}
           if(!stamp&&s.querySelector('[data-task-completion]'))s.querySelector('[data-task-completion]').disabled=false;
-          note.textContent='已打开学习材料；只有你登记完成才计入进度。';
+          note.textContent=local?'已打开本地棋谱；学完后再登记。':'已发起原站跳转。若页面要求登录、验证或无法阅读，请不要登记完成。';
         }catch(e){if(tab)tab.close();throw e;}
       },note,true);
     }
@@ -335,8 +335,11 @@
     }
     s.append(actions,note); return s;
   }
-  const lastDates=new WeakMap();
+  const lastDates=new WeakMap(), calendarListeners=new WeakMap();
   async function calendar(root) {
+    calendarListeners.get(root)?.abort();
+    const listeners=new AbortController();
+    calendarListeners.set(root,listeners);
     const q=params(), ver=q.get('version');
     if(q.get('legacy')==='1'||(ver&&!/^[1-9]\d*$/.test(ver))){
       await window.AcademyPlans.render(root,{readOnly:true});
@@ -396,8 +399,9 @@
         toolbar.append(btn('刷新本地棋谱状态',reload,note));
         watch();
         document.addEventListener('visibilitychange',()=>{
-          if(document.visibilityState==='visible'&&active(page)&&location.hash===currentHash)watch();
-        },{once:true});
+          if(!active(page)){listeners.abort();return;}
+          if(document.visibilityState==='visible'&&location.hash===currentHash)watch();
+        },{signal:listeners.signal});
       }
       if(!history&&current.drafts.length)toolbar.append(link('查看草稿（'+current.drafts.length+'）',route('draft',current.drafts[0]),'btn sm primary'));
       if(draftID) {

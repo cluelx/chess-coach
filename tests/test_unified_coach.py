@@ -183,3 +183,101 @@ def test_selected_review_uses_exact_saved_pre_move_fen_and_checks_learner(qa_db)
     assert info["selected_matches"]==["before"] and info["before"]==board.fen()
     with pytest.raises(Rejected):
         unified_personal.selected_review("other",rid,2)
+
+
+def test_plan_dual_entry_arrival_and_loss_do_not_change_receipt(qa_db,source,monkeypatch):
+    from types import SimpleNamespace
+    lid=qa_db.local_learner_id()
+    monkeypatch.setattr(r,"check",lambda lid,rs:rs)
+    monkeypatch.setattr(m,"local_entry",lambda *args:{})
+    target={"date":"2026-12-30","budget":2,"mode":"exact","tasks":[video()]}
+    d=p.Day(**target)
+    ctx=SimpleNamespace(lid=lid,online=True,card=lambda *x:None)
+    first=p.draft_study_plan(ctx,0,[d],"只安排原视频")
+    assert p.adopt(first["id"])=={"revision":1}
+    before=p.current()
+    v=before["days"][d.date]["tasks"][0]
+    assert not v.get("local_url") and v["original_url"].endswith("?p=1&t=0")
+    assert p.open_task(v["id"])["original_url"]==v["original_url"]
+    assert p.complete(v["id"])["done"]
+    done=p.current()["completed"]
+    monkeypatch.setattr(m,"local_entry",lambda lid,evidence_id,start=0:
+        {"local_url":"/tutorial/"+"a"*24+"?t="+str(start),"chapter":"c"*32,"plan_ready":True}
+        if evidence_id=="ver1" else {})
+    with_local=p.current()
+    after=with_local["days"][d.date]["tasks"][0]
+    assert after["local_url"] and after["original_url"]==v["original_url"]
+    assert after["id"]==v["id"] and after["input"]==v["input"]
+    assert with_local["revision"]==before["revision"] and with_local["completed"]==done
+    assert p.open_task(v["id"],local=True)["url"]==after["local_url"]
+    monkeypatch.setattr(m,"local_entry",lambda *args:{})
+    late=p.current()
+    assert not late["days"][d.date]["tasks"][0].get("local_url")
+    assert late["completed"]==done and late["revision"]==before["revision"]
+    still=late["days"][d.date]["tasks"][0]
+    assert still["original_url"]==v["original_url"]
+    with pytest.raises(Rejected):
+        p.draft_study_plan(ctx,1,[p.Day(**{**target,"tasks":[video(minutes=2,goal="改变已完成任务")]})],"尝试改动完成项")
+
+
+def test_adoption_revalidates_and_leaves_old_plan_unchanged(qa_db,source,monkeypatch):
+    from types import SimpleNamespace
+    ctx=SimpleNamespace(lid=qa_db.local_learner_id(),online=True,card=lambda *args:None)
+    monkeypatch.setattr(r,"check",lambda lid,rs:rs)
+    a=p.draft_study_plan(ctx,0,[p.Day(date="2026-12-30",budget=2,mode="exact",tasks=[video()])],"正常来源")
+    b=p.draft_study_plan(ctx,0,[p.Day(date="2026-12-31",budget=2,mode="exact",tasks=[video()])],"另一候选")
+    assert p.adopt(a["id"])["revision"]==1
+    old=p.current()
+    with pytest.raises(Rejected) as err:
+        p.adopt(b["id"])
+    assert err.value.detail["code"]=="REVISION_CONFLICT"
+    c=p.draft_study_plan(ctx,1,[p.Day(date="2026-12-31",budget=2,mode="exact",tasks=[video()])],"改为同源")
+    def unavailable(*args):
+        raise Rejected("HTTP","原站暂时不可读",actual=404)
+    monkeypatch.setattr(r,"check",unavailable)
+    with pytest.raises(Rejected) as err:
+        p.adopt(c["id"])
+    assert err.value.detail["code"]=="HTTP"
+    new=p.current()
+    assert old["days"]==new["days"] and old["revision"]==new["revision"]
+
+
+def test_reading_needs_exact_section_and_no_fabricated_puzzle(monkeypatch,qa_db):
+    rs={"tier":"read","checked":1,"title":"示例资料","final_url":"https://example.org/coach",
+        "sections":[{"section_id":"verified","heading":"兵残局示例","text":"Examples of pawn opposition in a real paragraph.","anchor":""}]}
+    monkeypatch.setattr(r,"resolve",lambda lid,material:rs)
+    t=p.Task(kind="reading",material="example",goal="核对正文",minutes=7,section_id="fabricated")
+    with pytest.raises(Rejected) as s:
+        p.material(qa_db.local_learner_id(),t)
+    assert s.value.detail["code"]=="SECTION"
+    assert "#:~:text=" in p.material(qa_db.local_learner_id(),t.model_copy(update={"section_id":"verified"}))["url"]
+    with pytest.raises(Rejected) as pu:
+        p.material(qa_db.local_learner_id(),p.Task(kind="puzzle",material="ZZZZNOTREAL",goal="选一道题",minutes=3))
+    assert pu.value.detail["code"]=="PUZZLE_NOT_FOUND"
+
+
+def test_only_local_free_text_disables_network_even_with_mixed_ui(qa_db,monkeypatch):
+    import asyncio
+    from contextlib import asynccontextmanager
+    from src import unified_runtime as live
+    from src.unified_tools import build,Context
+    observed=[]
+    class Fake:
+        async def wait(self):pass
+    @asynccontextmanager
+    async def worker(name,jid):
+        import json
+        info=json.loads(live.owned(qa_db.local_learner_id(),jid)["input"])
+        ctx=Context(qa_db.local_learner_id(),info["conversation_id"],jid,info["online"])
+        _,names=build(ctx)
+        observed.append((info["online"],names))
+        live.finish(ctx.lid,jid,"completed","只用本地")
+        yield Fake()
+    monkeypatch.setattr(live,"worker",worker)
+    async def validate():
+        result=await live.message(live.Message(message="不要联网，找本地习题",request_id="limit-website-01",online=True))
+        await asyncio.gather(*list(live.ACTIVE.values()))
+        assert result["online"] is False
+        online,names=observed[0]
+        assert online is False and all(not n.endswith(("inspect_resource","search_bilibili","inspect_video")) for n in names)
+    asyncio.run(validate())
