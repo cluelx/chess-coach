@@ -60,6 +60,20 @@ def test_reading_fragment_is_grounded():
         "#:~:text=%E7%A9%BA%20%E6%A0%BC%E6%A0%87%E6%B3%A8%E3%80%82")
 
 
+def test_readable_fragment_preserves_visible_inline_text(monkeypatch):
+    paragraph=("在<strong>国际象棋</strong>中制定致胜的计划，是棋手为了推进子力、压制对手而构思的一系列行动的集合。"
+               "研究兵形与不同子力时，需要了解局面的开放程度、双方计划与能够形成实际威胁的进攻方向，不能仅靠名字判断。"
+               "选择方向前，应说明兵形、目标、最差的一只棋子及对手迫切计划，再检查是否有一步棋的直接战术。")
+    html="<article><h1>国象局面讲解</h1><p>"+paragraph+"</p></article>"
+    monkeypatch.setattr(r,"fetch",lambda _:("https://example.org/learning",html,"text/html"))
+    record=r._web(None,{"url":"https://example.org/learning","title":"文章"})
+    section=record["sections"][0]
+    assert section["text"].startswith("在 国际象棋 中")
+    assert section["fragment_text"].startswith("在国际象棋中制定")
+    from urllib.parse import unquote
+    assert "#:~:text=在国际象棋中制定" in unquote(p.section_url(record["final_url"],section))
+
+
 def test_distinct_learners_and_no_legacy_runtime_mount(qa_db):
     from src.app import app
     from src import unified_runtime as live

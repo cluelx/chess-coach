@@ -52,7 +52,12 @@ def section_url(url, section):
     # First-party anchors take priority. For articles without an id, use actual
     # verified text, not a generated anchor; Chromium can select the excerpt.
     anchor = section.get("anchor")
-    excerpt = " ".join(section["text"].split()[:12]).strip()
+    visible = section.get("fragment_text") or section["text"]
+    excerpt = " ".join(visible.split()[:12]).strip()
+    if len(excerpt)>80:
+        prefix=excerpt[:80]
+        boundary=max(prefix.rfind(" "),prefix.rfind("。"),prefix.rfind("，"),prefix.rfind("；"))
+        excerpt=prefix[:boundary] if boundary>=24 else prefix
     fragment = quote(anchor, safe="") if anchor else ":~:text=" + quote(excerpt, safe="").replace("-", "%2D")
     return urlunsplit(parts._replace(fragment=fragment))
 

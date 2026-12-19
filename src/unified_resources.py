@@ -156,7 +156,10 @@ def _web(ctx,r):
         if re.search(r"cookie policy|enable javascript|please log in|privacy policy|需要登录|同意.*隐私",text,re.I):continue
         seen.add(text)
         section_id=digest(heading+"\n"+text)[:12]
-        blocks.append({"section_id":section_id,"heading":heading,"text":text,"anchor":clip(anchor,120)})
+        # Section IDs keep their historical text; the fragment uses browser-visible spacing.
+        fragment_text=" ".join(tag.get_text(separator="",strip=False).split())[:280]
+        blocks.append({"section_id":section_id,"heading":heading,"text":text,"anchor":clip(anchor,120),
+                       "fragment_text":fragment_text})
         if len(blocks)>=160:break
     if not blocks or sum(len(b["text"]) for b in blocks)<120:
         raise Rejected("NO_BODY","未取得可定位正文。可能为动态页面、登录墙或短摘要，不能列作阅读任务。")
