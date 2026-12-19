@@ -123,7 +123,9 @@ def pgn(data):
         for pos in s["positions"]:
             if pos.get("status") not in ("unattached","flagged_distant_jump"):
                 comments.setdefault((pos["tree"],pos["node_id"]),[]).append(f'{s["start_s"]:.1f}s · '+text(s["text"]))
-    stream=io.StringIO();total=0;games=0
+    stream=io.StringIO();total=0;exported=[]
+    source_trees=len(data["tree_order"])
+    source_edges=sum(len(n.get("children") or ()) for tid in data["tree_order"] for n in data["trees"][tid]["nodes"].values())
     for tid in data["tree_order"]:
         tr=data["trees"][tid];nodes=tr["nodes"];root=tr["root"]
         if root is None or not nodes[root]["children"]:continue
@@ -150,8 +152,14 @@ def pgn(data):
                 except (ValueError,TypeError):continue
                 child=parent.add_variation(move);count+=1;queue.append((cid,child,after))
         if count:
-            total+=count;games+=1;print(g,file=stream,end="\n\n")
+            total+=count
+            g.headers["SourceTree"]=text(tid)
+            exported.append(g)
     if not total:raise Rejected("NO_LEGAL_LINE","没有能逐步验证且局面相符的棋谱")
+    games=len(exported)
+    for g in exported:
+        g.headers["Coverage"]=f"{games}/{source_trees} trees; {total}/{source_edges} edges; invalid/isolated fragments omitted"
+        print(g,file=stream,end="\n\n")
     buf=io.StringIO(stream.getvalue());got=0;gcount=0
     while (g:=chess.pgn.read_game(buf)) is not None:
         if g.errors:raise Rejected("PGN_INVALID","导出后回读失败")

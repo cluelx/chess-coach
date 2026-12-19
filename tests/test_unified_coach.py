@@ -181,6 +181,8 @@ def test_pgn_reads_legal_branch_and_preserves_cn_comment():
     assert [v.move.uci() for v in g.variations]==["e2e4","d2d4"]
     assert "3.5s · 这里控制中心" in g.variations[0].comment
     assert g.headers["CommentSource"]=="asr"
+    assert g.headers["Coverage"].startswith("1/1 trees; 2/2 edges")
+    assert g.headers["SourceTree"]=="match"
 
 
 
@@ -295,3 +297,97 @@ def test_only_local_free_text_disables_network_even_with_mixed_ui(qa_db,monkeypa
         online,names=observed[0]
         assert online is False and all(not n.endswith(("inspect_resource","search_bilibili","inspect_video")) for n in names)
     asyncio.run(validate())
+
+
+def test_public_transport_refuses_private_dns_and_redirect(monkeypatch):
+    from src import unified_net as net
+    monkeypatch.setattr(net.socket,"getaddrinfo",lambda *a,**kw:[(None,None,None,None,("127.0.0.1",443))])
+    with pytest.raises(Rejected) as dns:
+        net.addresses("public.example.org")
+    assert dns.value.detail["code"]=="PRIVATE_NETWORK"
+    called=[]
+    class Reply:
+        status=302
+        def getheader(self,k,default=None):
+            return "https://127.0.0.1/private" if k=="Location" else default
+    class Connection:
+        def __init__(self,host,**kw):called.append(host)
+        def request(self,*a,**kw):pass
+        def getresponse(self):return Reply()
+        def close(self):pass
+    monkeypatch.setattr(net,"addresses",lambda _s:["93.184.215.14"])
+    monkeypatch.setattr(net.http.client,"HTTPSConnection",Connection)
+    with pytest.raises(Rejected) as redirect:
+        net.fetch("https://public.example.org/fixture")
+    assert redirect.value.detail["code"]=="URL"
+    assert called==["public.example.org"]
+
+
+def test_synthetic_media_failure_cleans_before_retry_and_does_not_touch_sibling(qa_db,monkeypatch,source):
+    """Controlled worker fault, not evidence that the public video failed."""
+    import asyncio
+    import time
+    from contextlib import asynccontextmanager
+    from src import media_lease
+    lid=qa_db.local_learner_id()
+    for id in ("a"*32,"b"*32):
+        qa_db.execute("INSERT INTO unified_episode VALUES (?,?,?,1,'queued',NULL,'pending',NULL,1,?)",
+                      (id,lid,source["id"],time.time()))
+    attempts=[]
+    class Fake:
+        async def wait(self):pass
+    @asynccontextmanager
+    async def worker(name,id,token):
+        assert name=="media"
+        folder=media_lease.owned(token,id)
+        (folder/"tmp").mkdir()
+        (folder/"tmp"/"fixture.mp4").write_bytes(b"explicit synthetic placeholder")
+        attempts.append(token)
+        if len(attempts)==1:
+            m.mark(id,"failed","controlled failure","simulated decoder error")
+        else:
+            m.mark(id,"completed","controlled success")
+        yield Fake()
+    monkeypatch.setattr(m,"worker",worker)
+    ep="a"*32
+    async def cycle():
+        await m.drive(ep)
+        first=qa_db.one("SELECT status,attempt FROM unified_episode WHERE id=?",(ep,))
+        assert tuple(first)==("failed",1)
+        assert not media_lease.folder(attempts[0]).exists()
+        status=await m.change(ep,"retry")
+        assert status["operation"]=="retry"
+        await asyncio.gather(*list(m.ACTIVE.values()))
+        second=qa_db.one("SELECT status,attempt FROM unified_episode WHERE id=?",(ep,))
+        assert tuple(second)==("completed",2)
+        assert not media_lease.folder(attempts[1]).exists()
+    asyncio.run(cycle())
+    assert attempts[0]!=attempts[1]
+    assert qa_db.one("SELECT status FROM unified_episode where id=?",("b"*32,))[0]=="queued"
+    assert [row[0] for row in qa_db.query("SELECT status FROM unified_scratch")]==["clean","clean"]
+
+
+def test_timeout_and_restart_keep_single_terminal_record(qa_db,monkeypatch):
+    import asyncio
+    from contextlib import asynccontextmanager
+    from src import unified_runtime as live
+    cleaned=[]
+    class Fake:
+        async def wait(self):
+            raise TimeoutError("synthetic timeout")
+    @asynccontextmanager
+    async def worker(name,jid):
+        try:yield Fake()
+        finally:cleaned.append(jid)
+    monkeypatch.setattr(live,"worker",worker)
+    async def timed():
+        asked=await live.message(live.Message(message="模拟超时",request_id="unified-fixture-timeout"))
+        await asyncio.gather(*list(live.ACTIVE.values()))
+        assert live.progress(asked["run"])["status"]=="timeout"
+        assert cleaned==[asked["run"]]
+        assert live.messages(asked["conversation_id"])["total"]==2
+        live.recover()
+        live.recover()
+        assert live.messages(asked["conversation_id"])["total"]==2
+        assert not live.ACTIVE
+    asyncio.run(timed())

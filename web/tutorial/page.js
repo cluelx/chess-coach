@@ -10,7 +10,7 @@
     pgn.href='/api/coach/chapters/'+META.episode_id+'/pgn';
     pgn.download='';
     pgn.hidden=false;
-    pgn.title='导出机器识谱原稿；棋盘修正是本地覆盖层，未自动合成到原稿。';
+    pgn.title='仅导出可逐步验证的主线与变化。无合法着法的树和断枝不收入，范围见 PGN Coverage；本地修正覆盖层不改写原稿。';
   }
   const favorite=$('tutorial-favorite'),library=$('tutorial-library'),libraryStatus=$('tutorial-library-status');
   if(favorite&&META?.intake_id&&/^[a-f0-9]{24}$/.test(META.intake_id)){
