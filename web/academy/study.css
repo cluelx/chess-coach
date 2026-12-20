@@ -1,0 +1,88 @@
+.daily-layout {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(350px, .9fr);gap:clamp(28px,5vw,80px);align-items:start}
+.daily-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.daily-links .desk-link {display:grid;grid-template-columns:1fr auto;gap:24px;padding:clamp(16px,2vw,30px);border:1px solid var(--line);border-radius:14px;background:var(--card);align-items:start;color:var(--ink);text-decoration:none}
+.daily-links .desk-link>span {grid-area:2/1/3/3;display:grid;gap:6px}
+.daily-links .desk-link strong {font:700 23px/1.4 var(--book)}
+.daily-links .desk-link small {font-size:14px;line-height:1.6;color:var(--ink-2);white-space:normal}
+.daily-links .desk-link:first-child {background:#234c3d;color:#fff;border-color:#234c3d}
+.daily-links .desk-link:first-child :is(small,strong,svg) {color:#f6f6ec}
+.daily-links .desk-link:hover {border-color:var(--green);box-shadow:0 3px 10px #16362615}
+.daily-links .desk-link>svg:first-child {width:28px;height:28px;color:var(--green)}
+.daily-left .home-direction {margin-top:24px}
+.daily-exercise .exercise-desk {display:flex;flex-direction:column;width:100%;background:transparent;padding:0;gap:12px}
+.daily-exercise .exercise-board {width:min(100%,54vh,470px);margin:auto}
+.daily-exercise .exercise-guide {display:contents}
+.daily-exercise .puzzle-head {order:-1;display:flex;align-items:center;gap:12px;width:100%;justify-content:center}
+.daily-exercise .puzzle-head .eyebrow {font:700 22px var(--book);letter-spacing:0}
+.daily-exercise .puzzle-head h2 {font:600 15px var(--font);font-size:15px;margin:0}
+.daily-exercise .puzzle-meta,.daily-exercise .exercise-prompt[hidden] {display:none}
+.daily-exercise :is(.exercise-prompt,.board-tools,.feedback,.exercise-answer) {margin:0}
+.daily-exercise .board-tools {justify-content:center}
+.daily-exercise .feedback {max-width:100%}
+.academy-app[data-route=agent] .coach-full {position:relative;inset:auto;max-width:1000px;width:100%;margin:auto;height:calc(100dvh - 100px)}
+.coach-full .coach-chip {gap:20px}
+.coach-full .coach-chip-meta {white-space:normal;text-align:left}
+.profile-page .game-shelf {margin-block:20px 32px}
+.batch-import {border:1px solid var(--line);padding:16px 20px;border-radius:12px;background:var(--card)}
+.batch-import summary {cursor:pointer;font-weight:650;color:var(--green)}
+.batch-import[open] summary {margin-bottom:18px}
+.batch-import textarea,.profile-notes textarea {width:100%;margin:12px 0;min-height:100px}
+.shelf-tools,.batch-state:not(:empty) {display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:20px 0}
+.shelf-tools input {flex:1;min-width:150px}
+.game-list {overflow:auto;max-height:60vh}
+.game-list table {width:100%;border-collapse:collapse;text-align:left;font-size:15px}
+.game-list :is(th,td) {border-bottom:1px solid var(--line);padding:14px 12px;white-space:nowrap}
+.game-list th {position:sticky;top:0;background:var(--subtle);font-weight:600;color:var(--ink-2)}
+.game-list tr:hover {background:var(--card)}
+.game-list td:first-child {font-weight:600}
+.game-list :is(td,th):last-child {text-align:right}
+.game-list td>*+* {margin-left:12px}
+.game-list .analysed {color:var(--green);background:var(--green-soft);padding:4px 9px;border-radius:6px;font-size:14px}
+.game-list .in-progress {color:var(--amber)}
+.episode-progress,.media-progress:not([hidden]) {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-block:12px}
+.episode-progress progress,.media-progress progress {accent-color:var(--green);width:min(100%,240px);height:12px}
+.media-progress strong,.media-progress p {flex-basis:100%;margin:0}
+.media-progress progress {width:100%}
+@media(max-width:960px){
+ .daily-layout {grid-template-columns:1fr}
+ .daily-links .desk-link {gap:12px}
+ .daily-links .desk-link strong {font-size:19px}
+ .coach-full .coach-chip {flex-wrap:wrap;gap:5px}
+}
+@media(max-width:520px){
+ .daily-links {gap:8px}
+ .daily-links .desk-link {padding:12px}
+ .daily-links .desk-link small {display:none}
+ .daily-links .desk-link strong {font-size:17px}
+}
+
+.daily-links .desk-link {margin:0}
+.daily-links .desk-link:first-child>svg:first-child {color:#fff}
+.daily-left .desk-more {margin-top:14px}
+.coach-full :is(.coach-context-chip,.coach-context-details) {display:none}
+.coach-full .coach-chips {grid-template-columns:1fr;grid-auto-rows:auto}
+.coach-full .coach-chip {padding:16px 18px;display:grid;grid-template-columns:145px 1fr;gap:12px;align-items:center}
+.coach-full .coach-chip-text {font-size:16px;font-weight:650}
+.coach-full .coach-chip-meta {font-size:14px;color:var(--ink-2)}
+.coach-full .coach-welcome h4 {font:700 28px/1.4 var(--book)}
+@media(max-width:720px){
+ .coach-full .coach-chip {grid-template-columns:1fr;gap:4px}
+}
+.daily-level {display:flex;align-items:center;gap:12px;margin-top:12px}
+
+.training-page .training-task[hidden] {display:none}
+.training-page .training-task>span:first-child {flex:1 1 340px}
+
+.daily-layout>* {min-width:0}
+.daily-exercise .exercise-board {max-width:100%}
+@media(max-width:960px){
+ .daily-layout {grid-template-columns:minmax(0,1fr)}
+ .daily-left .hd-hint {white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:560px){
+ .study-home .desk-heading {display:block}
+ .study-home .desk-heading h1 {font-size:23px}
+ .daily-left .hd-hint {display:none}
+ .daily-links .desk-link {grid-template-columns:minmax(0,1fr) auto;gap:10px}
+ .daily-links .desk-link strong {white-space:normal}
+}

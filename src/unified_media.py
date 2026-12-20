@@ -342,10 +342,19 @@ async def from_url(url):
     if item["status"] in ("failed","cancelled","interrupted"):await change(item["id"],"retry")
     return workbench(lid,item["id"])
 
+@router.get("/episodes/{id}")
+def episode_progress(id:str):
+    return workbench(db.local_learner_id(),id)
+
 def workbench(lid,ep):
     row=db.one("SELECT * FROM unified_episode WHERE lid=? AND id=?",(lid,ep))
     if not row:raise HTTPException(404)
     res=r.resolve(lid,row["rid"])
-    return {"id":ep,"unified":True,"online_tutorial":True,"status":row["status"],"name":res["title"]+" · P"+str(row["part"]),
+    batch=db.one("""SELECT COUNT(*) total, SUM(e.status='completed') done
+        FROM unified_conversion_part p JOIN unified_episode e ON e.id=p.ep
+        WHERE e.lid=? AND p.proposal=(SELECT c.id FROM unified_conversion c
+          JOIN unified_conversion_part cp ON c.id=cp.proposal
+          WHERE c.lid=? AND cp.ep=? AND c.confirmed=1 ORDER BY c.created DESC LIMIT 1)""",(lid,lid,ep))
+    return {"batch":dict(batch),"stage":row["stage"],"id":ep,"unified":True,"online_tutorial":True,"status":row["status"],"name":res["title"]+" · P"+str(row["part"]),
             "updated_at":row["updated"],"message":row["error"] or row["stage"],"source_url":r.watch_url(res,row["part"]),
             "tutorial_url":"/tutorial/"+row["artifact"] if row["status"]=="completed" else None}

@@ -186,7 +186,7 @@ def get_plan_draft(ctx,draft_id:str,offset:Annotated[int,Field(ge=0,le=61)]=0,li
 
 @router.get("/plan")
 def current(version:int|None=None):
-    from .unified_media import local_entry
+    from .unified_media import local_entry, episode_id
     from .training import today
     lid=db.local_learner_id()
     plan=get_plan(lid)
@@ -203,7 +203,12 @@ def current(version:int|None=None):
     for d in plan["days"].values():
         for t in d["tasks"]:
             t["opened"]=t["id"] in opened
-            if t.get("evidence_id"):t.update(local_entry(lid,t["evidence_id"],t["input"]["start_s"]))
+            if t.get("evidence_id"):
+                t.update(local_entry(lid,t["evidence_id"],t["input"]["start_s"]))
+                job=db.one("SELECT id,status,stage FROM unified_episode WHERE lid=? AND id=?",
+                           (lid,episode_id(lid,t)))
+                if job:
+                    t["conversion"]=dict(job)
     return plan
 
 @router.post("/drafts/{id}/discard")

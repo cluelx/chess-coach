@@ -1,47 +1,37 @@
 (function(){
-  const labels={opening:"开局",middlegame:"中局",endgame:"残局",tactics:"战术",strategy:"战略",decision_habits:"决策习惯"};
   const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
   async function api(path,body,method){const r=await fetch("/api/coach-v1"+path,body?{method:method||"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:method?{method}:{});const j=await r.json();if(!r.ok)throw Error(typeof j.detail==="string"?j.detail:JSON.stringify(j.detail||j));return j;}
   window.CoachProfile={async render(host){
-    host.replaceChildren();host.classList.add("profile-page");host.append(make("h1","画像与长期记忆"),make("p","统计候选保留原始棋局和失误证据；至少三个不同棋局的重复证据才形成弱点候选。","lead"));
+    host.replaceChildren();host.classList.add("profile-page");host.append(make("h1","棋谱库与记忆"));
     const status=make("p","正在读取本地数据…");status.setAttribute("role","status");host.append(status);
-    const imported=make("section",null,"profile-import");
-    window.GameImport.mount(imported, null, () => refresh());
-    const metrics=make("div",null,"profile-grid"),memory=make("section",null,"card"),history=make("section",null,"card"),search=make("section",null,"card"),jobs=make("section",null,"card");status.className="room-status";
-    const outline=make("div",null,"profile-outline");
-    for(const [node,cls] of [[memory,'profile-notes'],[history,'profile-history'],[search,'profile-search'],[jobs,'profile-jobs']]){
-      node.className='profile-section '+cls;
-    }
-    outline.append(memory,imported);
-    host.append(metrics,outline,history,search,jobs);
+    const memory=make('section',null,'profile-section profile-notes');
+    const history=make('section',null,'profile-section game-shelf');
+    const jobs=make('div',null,'batch-state');
+    status.className='room-status';
+    host.append(history,memory);
     const safe=fn=>async(event)=>{
       const button=event?.currentTarget;
       if(button?.disabled)return;
       if(button)button.disabled=true;
       try{await fn();}catch(e){status.textContent=e.message;}
-      finally{if(button)button.disabled=false;}
+      finally{if(button)button.disabled=button===analyse&&runningIds.size>0;}
     };
-    const evidenceLink=(item,title)=>{const a=make("a",title||`第 ${item.ply} 半步 · ${item.loss_cp??"未知"} 厘兵损失`,"evidence");a.href="#/review?review_id="+item.review_id+"&ply="+item.ply;const row=make('span');row.append(a);const board=make('button','分析棋盘','btn sm');board.onclick=()=>window.AnalysisBoard.openReference('review',item.review_id,item.ply||0,{route:location.hash,label:'返回画像证据'});row.append(board);return row;};
     let current=null,revision=0;
     async function refresh(){
       const version=++revision,result=await api("/profile");
       if(version!==revision||!host.isConnected)return;
-      current=result;metrics.replaceChildren();
-      const reviewIds=new Map(current.games.map(g=>[g.id,g.review_id]));
-      for(const metric of current.metrics){const card=make("section",null,"profile-measure");card.dataset.signal=metric.status;card.append(make("h3",labels[metric.name]),make("p",{candidate:"重复弱点候选",insufficient_evidence:"证据不足",no_repeated_signal:"暂无重复信号"}[metric.status]),make("p",`${metric.samples} 个可评估决策 · ${metric.games} 盘 · ${metric.affected_games} 盘出现问题 · 置信度 ${metric.confidence}（启发式）`));
-        const details=make("details");details.append(make("summary",`证据与更新时间（${metric.evidence.length}）`),make("p",metric.updated_at?new Date(metric.updated_at*1000).toLocaleString():"尚无分析证据"));
-        for(const e of metric.evidence){const id=reviewIds.get(e.game_id);if(id)details.append(evidenceLink({...e,review_id:id}));else details.append(make("p",e.position_id));}card.append(details);metrics.append(card);}
-      status.textContent=`${current.games.length} 盘去重棋局 · ${current.practice.n} 次练习 · ${current.training?.unassisted_correct||0} 次独立完成（新版逐步校验，旧记录为客户端上报）`;
+      current=result;
+      status.textContent=current.games.length+' 盘棋局 · 已分析 '+current.games.filter(g=>g.analysed).length+' 盘';
       renderMemories();renderGames();
     }
     // Keep the editor across job polling and history imports; a refresh must not erase a draft.
     const savedMemories=make("div");
-    memory.append(make("h2","用户确认的长期记忆"));
+    memory.append(make("h2","长期记忆"));
       const kind=make("select"),text=make("textarea"),save=make("button","确认保存记忆","btn primary");
       for(const [id,label]of [["preference","学习偏好"],["goal","学习目标"],["important_dialogue","重要对话"]])kind.add(new Option(label,id));
       kind.setAttribute('aria-label','长期记忆类型');text.setAttribute('aria-label','记忆内容');
       text.placeholder="明确填写希望教练记住的内容；聊天不会自动写入长期记忆。";
-      memory.append(make("p","只有你确认的内容才会保存，与上方统计推断分开。","muted"),kind,text,save,savedMemories);save.onclick=safe(async()=>{if(!text.value.trim())return;if(!confirm("将这段内容保存为长期记忆？"))return;const draft=text.value;await api("/memories",{kind:kind.value,text:draft,confirmed:true});
+      memory.append(make("p","保存学习目标和偏好，供教练在后续对话中参考。","muted"),kind,text,save,savedMemories);save.onclick=safe(async()=>{if(!text.value.trim())return;if(!confirm("将这段内容保存为长期记忆？"))return;const draft=text.value;await api("/memories",{kind:kind.value,text:draft,confirmed:true});
         if(text.value===draft)text.value="";
         await refresh();
       });
@@ -65,7 +55,18 @@
     player.setAttribute("aria-label","批量导入执子方");
     pgn.setAttribute("aria-label","多盘 PGN");
     importStatus.setAttribute("role","status");
-    history.append(make("h2","历史棋局：去重导入与增量分析"),file,pgn,player,preview,importButton,sync,importStatus,analyse,gameList);
+    const batch=make('details',null,'batch-import'),tools=make('div',null,'board-tools');
+    tools.append(player,preview,importButton,sync);
+    batch.append(make('summary','批量导入 PGN'),file,pgn,tools,importStatus);
+    const filters=make('div',null,'shelf-tools'),query=make('input'),filter=make('select');
+    query.type='search';query.placeholder='搜索棋手或赛事';query.setAttribute('aria-label',query.placeholder);
+    filter.setAttribute('aria-label','分析状态');
+    for(const [k,t] of [['all','全部棋局'],['wait','未分析'],['done','已分析']])filter.add(new Option(t,k));
+    query.oninput=filter.onchange=renderGames;
+    analyse.textContent='批量分析未分析棋局';
+    filters.append(query,filter,analyse);
+    gameList.className='game-list';
+    history.append(batch,filters,jobs,gameList);
     let editVersion=0,lastPreview=null;
     function invalidate(){
       ++editVersion;
@@ -105,36 +106,71 @@
       }catch(e){if(version===editVersion)importStatus.textContent=e.message;}
     };
     sync.onclick=safe(async()=>{
-      if(!confirm("将当前档案已保存的完整复盘纳入画像？重复棋局不会重复统计。"))return;
+      if(!confirm("将当前档案已保存的完整复盘纳入棋谱库？重复棋局不会重复统计。"))return;
       invalidate();const version=editVersion;
       const result=await api("/history/sync",{confirmed:true});
       if(version===editVersion)showImport("同步完成",result);
       await refresh();
     });
-    function renderGames(){gameList.replaceChildren();for(const g of current.games){const row=make("p",`${g.headers.White||"白方"} vs ${g.headers.Black||"黑方"} · ${g.analysed?"已分析（深度 "+g.analysis_depth+"）":"尚未分析"}`);if(g.review_id)row.append(" ",evidenceLink({review_id:g.review_id,ply:0},"打开复盘"));else if(!g.analysed){const b=make("button","分析此盘","btn sm");b.onclick=()=>start([g.id]);row.append(b);}if(g.analysed){const redo=make('button','按当前设置重新分析','btn sm');redo.onclick=()=>start([g.id],true);row.append(redo);}const open=make('button','分析棋盘','btn sm');open.onclick=safe(async()=>{const r=await fetch('/api/analysis-board/source/history/'+g.id);
+    let runningIds=new Set();
+    function renderGames(){
+      if(!current)return;
+      const table=make('table'),head=table.createTHead().insertRow(),body=table.createTBody();
+      for(const title of ['对手','执方','结果','分析状态','操作'])head.append(make('th',title));
+      for(const g of current.games){
+        const h=g.headers,white=g.player==='white',busy=runningIds.has(g.id);
+        if(filter.value!=='all' && !!g.analysed!==(filter.value==='done'))continue;
+        if(![h.White,h.Black,h.Event].join(' ').toLowerCase().includes(query.value.trim().toLowerCase()))continue;
+        const result={'1-0':white?'胜':'负','0-1':white?'负':'胜','1/2-1/2':'和'}[h.Result]||'—';
+        const row=body.insertRow();
+        for(const text of [h[white?'Black':'White']||'未知棋手',white?'白':'黑',result])row.insertCell().textContent=text;
+        const state=busy?'分析中':g.analysed?'已分析 · 深度 '+g.analysis_depth:'未分析';
+        row.insertCell().append(make('span',state,busy?'in-progress':g.analysed?'analysed':'muted'));
+        const actions=row.insertCell();
+        if(g.review_id){
+          const link=make('a','查看复盘');link.href='#/review?review_id='+g.review_id;actions.append(link);
+        }
+        if(!busy){
+          const run=make('button',g.analysed?'重新分析':'开始分析','btn sm');
+          run.onclick=()=>start([g.id],!!g.analysed);actions.append(run);
+        }
+        const open=make('button','分析棋盘','btn sm');
+        open.onclick=safe(async()=>{const r=await fetch('/api/analysis-board/source/history/'+g.id);
       if(!r.ok)throw Error("暂时无法打开历史棋局，请重试。");
-      const session=await r.json();if(!host.isConnected)return;session.return_context={route:location.hash,source_id:g.id,label:'返回历史棋局'};sessionStorage.setItem('cc-analysis-source',JSON.stringify({session}));location.hash='#/analysis';});row.append(open);gameList.append(row);}}
-    async function start(ids,force=false){if(!ids.length){status.textContent="没有待分析棋局";return;}if(!confirm(`运行 ${ids.length} 盘 Stockfish 按设置深度分析？可能耗时，可在任务列表取消。`))return;try{await api("/history/analyse",{game_ids:ids,depth:(await fetch("/api/analysis-board/settings").then(r=>r.json())).review_depth,confirmed:true,force});await refreshJobs();}catch(e){status.textContent=e.message;}}
+      const session=await r.json();if(!host.isConnected)return;session.return_context={route:location.hash,source_id:g.id,label:'返回历史棋局'};sessionStorage.setItem('cc-analysis-source',JSON.stringify({session}));location.hash='#/analysis';});
+        actions.append(open);
+      }
+      gameList.replaceChildren(body.rows.length?table:make('p',current.games.length?'没有符合筛选条件的棋局。':'还没有棋局。展开上方批量导入，或纳入已有复盘。','muted'));
+    }
+    async function start(ids,force=false){if(!ids.length){status.textContent="没有待分析棋局";return;}if(!confirm(`运行 ${ids.length} 盘 Stockfish 按设置深度分析？可能耗时，可在本页取消。`))return;try{submitted=(await api("/history/analyse",{game_ids:ids,depth:(await fetch("/api/analysis-board/settings").then(r=>r.json())).review_depth,confirmed:true,force})).id;await refreshJobs();}catch(e){status.textContent=e.message;}}
     // A PGN import can be committed before its asynchronous list refresh has rendered.
 // Snapshot the authoritative history at the user's click, then confirm that exact batch.
     analyse.onclick=safe(async()=>{
       const latest=await api("/profile");if(!host.isConnected)return;
       await start(latest.games.filter(g=>!g.analysed).slice(0,20).map(g=>g.id));
     });
-    const searchInput=make("input"),phase=make("select"),searchButton=make("button","检索历史局面","btn sm"),searchResults=make("div");searchInput.placeholder="开局名、战术或失误标签";phase.add(new Option("全部阶段",""));for(const key of ["opening","middlegame","endgame"])phase.add(new Option(labels[key],key));
-    phase.setAttribute('aria-label','棋局阶段');searchInput.setAttribute('aria-label','检索关键词');searchResults.setAttribute('role','status');
-    search.append(make("h2","历史相似局面"),searchInput,phase,searchButton,searchResults);
-    searchButton.onclick=safe(async()=>{const ctx=window.CoachBridge.snapshot(),r=await api("/history/search",{fen:ctx.fen||null,query:searchInput.value,phase:phase.value||null});searchResults.replaceChildren();
-      if(!r.items.length)searchResults.append(make("p","没有找到匹配的历史局面。","muted"));
-      const ids=new Map(current.games.map(g=>[g.id,g.review_id]));for(const p of r.items){const id=ids.get(p.game_id);searchResults.append(id?evidenceLink({...p,review_id:id},`${p.opening} · 第 ${p.ply} 半步 · 结构分 ${p.score}`):make("p",`${p.opening} · ${p.id}（尚未分析）`));}if(!r.items.length)searchResults.append(make("p","没有符合条件的历史局面。"));});
-    let timer;
-    async function refreshJobs(){if(!host.isConnected){clearTimeout(timer);return;}const r=await api("/jobs");if(!host.isConnected)return;jobs.replaceChildren(make("h2","任务与开发者诊断"));let running=false;
-      if(!r.items.length)jobs.append(make("p","尚无后台分析记录。","muted"));
-      for(const j of r.items){const row=make("div"),label=make("p",`${j.kind} · ${j.status}`),detail=make("details"),pre=make("pre",JSON.stringify(j,null,2),"profile-diagnostics");detail.append(make("summary","输入、进度、错误与结果"),pre);row.append(label,detail);jobs.append(row);
-        if(j.kind==="history_analysis"&&["queued","running","cancel_requested"].includes(j.status)){running=true;const cancel=make("button","取消","btn sm");cancel.onclick=safe(async()=>{await api("/jobs/"+j.id+"/cancel",{});await refreshJobs();await refresh();});row.append(cancel);}
-        if(j.kind==="history_analysis"&&["failed","interrupted","cancelled"].includes(j.status)){const retry=make("button","重试（需确认）","btn sm");retry.onclick=()=>start(JSON.parse(j.input).game_ids);row.append(retry);}}
-      clearTimeout(timer);if(running)timer=setTimeout(()=>{if(host.isConnected)refreshJobs().then(()=>host.isConnected&&refresh()).catch(e=>status.textContent=e.message)},1500);
+    let timer,submitted;
+    async function refreshJobs(){
+      clearTimeout(timer);
+      const {items}=await api('/jobs');
+      if(!jobs.isConnected)return;
+      jobs.replaceChildren();runningIds.clear();
+      for(const j of items){
+        if(j.id===submitted&&['failed','interrupted','cancelled'].includes(j.status)){
+          jobs.append(make('p',j.status==='cancelled'?'已取消本批分析。':'分析未完成，请检查引擎设置后重试。'));
+        }
+        if(j.kind!=='history_analysis'||!['queued','running','cancel_requested'].includes(j.status))continue;
+        const ids=JSON.parse(j.input).game_ids;
+        const done=j.progress?.done||0;
+        ids.slice(done).forEach(id=>runningIds.add(id));
+        const cancel=make('button','取消分析','btn sm');
+        cancel.onclick=safe(async()=>{await api('/jobs/'+j.id+'/cancel',{});await refreshJobs();});
+        jobs.append(make('span','本批分析进度 · '+done+' / '+ids.length+' 盘'),cancel);
+      }
+      analyse.disabled=runningIds.size>0;
+      if(runningIds.size)timer=setTimeout(()=>{if(jobs.isConnected)refreshJobs().catch(e=>status.textContent=e.message)},1800);
+      await refresh();
     }
-    try{await refresh();await refreshJobs();}catch(e){status.textContent=e.message;}
+    try{await refreshJobs();}catch(e){status.textContent=e.message;}
   }};
 })();

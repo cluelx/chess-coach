@@ -9,7 +9,7 @@
   }
   window.GameImport = {mount(host, onSelect, onSaved) {
     const panel = make('section', null, 'card game-import');
-    panel.append(make('h2', '棋谱导入与同步'), make('p', '下载公开对局，重复导入自动去重。导入后可选一盘复盘，或前往画像与记忆批量分析。', 'muted'));
+    panel.append(make('h2', '棋谱导入与同步'), make('p', '下载公开对局，重复导入自动去重。导入后可选一盘复盘，或前往棋谱库与记忆批量分析。', 'muted'));
     const source = make('select', null, 'btn'), username = make('input'), count = make('select', null, 'btn'), file = make('input'), side = make('select', null, 'btn');
     source.setAttribute('aria-label', '棋谱来源'); username.setAttribute('aria-label', '平台用户名'); count.setAttribute('aria-label', '导入范围'); side.setAttribute('aria-label', '本地棋谱执子颜色');
     source.add(new Option('Lichess', 'lichess')); source.add(new Option('Chess.com', 'chesscom')); source.add(new Option('本地 PGN 文件', 'local'));
@@ -80,7 +80,7 @@
           saved.games.forEach((g,i)=>select.add(new Option(`${g.headers.Date || ''} · ${g.headers.White || '白方'} vs ${g.headers.Black || '黑方'} · ${g.headers.Result || '*'}`,i)));
           const open = make('button', '载入复盘', 'btn'); open.onclick = () => onSelect(saved.games[Number(select.value)]); results.append(select, open);
         }
-        const link = make('a','前往画像与记忆分析棋局','btn'); link.href = '#/profile'; results.append(link);
+        const link = make('a','前往棋谱库与记忆分析棋局','btn'); link.href = '#/profile'; results.append(link);
         if (onSaved) await onSaved();
       } catch (e) { status.textContent = e.message; }
       finally { button.disabled = false; for (const c of [source, username, count, file, side]) c.disabled = false; }

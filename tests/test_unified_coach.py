@@ -214,6 +214,13 @@ def test_plan_dual_entry_arrival_and_loss_do_not_change_receipt(qa_db,source,mon
     before=p.current()
     v=before["days"][d.date]["tasks"][0]
     assert not v.get("local_url") and v["original_url"].endswith("?p=1&t=0")
+    assert not v.get("conversion")
+    episode = m.episode_id(lid, v)
+    qa_db.execute("INSERT INTO unified_episode VALUES(?,?,?,1,'running',NULL,'兼容性探测',NULL,1,0)",
+                  (episode,lid,source["id"]))
+    task = p.current()["days"][d.date]["tasks"][0]
+    assert task["conversion"] == {"id":episode,"status":"running","stage":"兼容性探测"}
+    assert m.episode_progress(episode)["id"] == episode
     assert p.open_task(v["id"])["original_url"]==v["original_url"]
     assert p.complete(v["id"])["done"]
     done=p.current()["completed"]

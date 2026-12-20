@@ -113,7 +113,10 @@
       actions.prepend(btn('采用这个计划',async()=>{
         const result=await api('/drafts/'+rid(id)+'/adopt',{});
         actions.replaceChildren(N('strong','已采用 · 第 '+result.revision+' 版'),link('打开当前计划',route(),'btn sm primary'));
-        if(location.hash.startsWith('#/study-plan')) {location.hash=route(); await calendar(document.getElementById('app'));}
+        if(location.hash.startsWith('#/study-plan')){
+          if(location.hash!==route())location.hash=route();
+          else await calendar(document.querySelector('#app .plan-calendar-host'));
+        }
       },note,true));
       actions.append(btn('放弃草稿',async()=>{
         await api('/drafts/'+rid(id)+'/discard',{});
@@ -121,6 +124,18 @@
       },note));
     }
     host.append(actions,note,details);
+  }
+  function showProgress(node,job){
+    const box=N('div',null,'episode-progress');
+    const running=['queued','running'].includes(job.status);
+    const label=[...new Set([stages[job.status],job.stage].filter(Boolean))].join(' · ');
+    box.append(N('span',label));
+    if(running){
+      const bar=N('progress');bar.setAttribute('aria-label',label);box.append(bar);
+    }
+    const jump=link('在视频工作台查看 →','#/video?job='+rid(job.id),'btn sm');
+    jump.onclick=()=>node.closest('dialog')?.close();
+    box.append(jump);node.replaceChildren(box);
   }
   async function episodeBox(host, proposalId) {
     let timer;
@@ -136,7 +151,10 @@
       for (const e of [...d.episodes].sort((a,b)=>a.part-b.part)) {
         const ep=N('div',null,'unified-task');
         ep.dataset.episode=e.part;
-        ep.append(N('strong','P'+e.part+' · '+e.title),N('p',minutes(e.duration_s)+' · '+(stages[e.status]||'状态未知')+(e.stage?' · '+e.stage:''),'muted'));
+        ep.append(N('strong','P'+e.part+' · '+e.title),N('p',minutes(e.duration_s)+(d.confirmed?'':' · 待确认'),'muted'));
+        if(d.confirmed && e.id){
+          const progress=N('div');ep.append(progress);showProgress(progress,e);
+        }
         if(e.error)ep.append(N('p',e.error,'unified-error'));
         const a=line();
         if(e.local_url) a.append(link('查看本地棋谱'+(e.plan_ready?'':'（待复核）'),e.local_url,'btn sm primary'),
@@ -317,13 +335,16 @@
     }
     actions.append(openMaterial(kind==='puzzle'?'进入练习':kind==='video'?'打开原视频 ↗':'打开正文小节 ↗'));
     if(kind==='video'){
+      if(t.conversion){
+        const progress=N('div');s.append(progress);showProgress(progress,t.conversion);
+      }
       if(t.local_url)actions.append(openMaterial('查看本地棋谱'+(t.plan_ready?'':'（待复核）'),true));
-      else if(!historical && /^https:\/\/www\.bilibili\.com\/video\/BV/.test(t.original_url||'')){
+      else if(!historical && !['queued','running','failed','interrupted','cancelled'].includes(t.conversion?.status) && /^https:\/\/www\.bilibili\.com\/video\/BV/.test(t.original_url||'')){
         actions.append(btn('转换为棋谱',async()=>{
           const d=dialog('转换本计划分集'),holder=N('div');d.append(holder);
           const prop=await api('/resources/'+rid(material)+'/propose',{parts:[part]});
           await episodeBox(holder,prop.id);
-          d.addEventListener('close',reload,{once:true});
+          d.addEventListener('close',()=>{if(s.isConnected)reload();},{once:true});
         },note));
       }
     }
@@ -386,15 +407,25 @@
       }
       const liveCandidates=all.filter(t=>t.evidence_id&&!t.local_url);
       if(liveCandidates.length&&!history){
+        let timer;
         const watch=async()=>{
+          clearTimeout(timer);
+          if(!active(page)||location.hash!==currentHash)return;
           try{
             const jobs=await api('/conversions');
             if(!active(page)||location.hash!==currentHash)return;
-            const evidence=new Set(liveCandidates.map(t=>t.evidence_id));
-            const related=jobs.items.flatMap(j=>j.episodes).filter(e=>evidence.has(e.evidence_id));
-            if(related.some(e=>e.local_url)){await reload();return;}
-            if(related.some(e=>['queued','running'].includes(e.status)))setTimeout(watch,4500);
-          }catch{/* Do not interrupt learning. The learner can request refresh explicitly. */}
+            const episodes=new Map(jobs.items.flatMap(j=>j.episodes).filter(e=>e.id).map(e=>[e.evidence_id,e]));
+            let running=false;
+            for(const task of liveCandidates){
+              const e=episodes.get(task.evidence_id);
+              if(!e)continue;
+              if(e.local_url||e.status!==task.conversion?.status||e.stage!==task.conversion?.stage){
+                await reload();return;
+              }
+              running ||= ['queued','running'].includes(e.status);
+            }
+            if(running)timer=setTimeout(watch,2500);
+          }catch{if(active(page))timer=setTimeout(watch,6500);}
         };
         toolbar.append(btn('刷新本地棋谱状态',reload,note));
         watch();

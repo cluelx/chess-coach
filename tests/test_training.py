@@ -265,3 +265,14 @@ def test_old_plan_history_retained_and_only_matching_proposal_applied(store):
     old=db.one('SELECT status FROM training_proposal WHERE reason=?',('test',))
     assert old['status']=='superseded'
     assert db.one("SELECT COUNT(*) n FROM training_proposal WHERE reason='user_confirmed_plan' AND status='applied'")['n']==1
+
+
+def test_daily_puzzle_rotates_without_a_plan(store,monkeypatch):
+    from src.training_api import daily
+    monkeypatch.setattr(training, 'today', lambda: '2026-12-31')
+    first = daily()
+    assert first['day'] == '2026-12-31'
+    assert first['puzzle']['solution']
+    assert daily() == first
+    monkeypatch.setattr(training, 'today', lambda: '2027-01-01')
+    assert daily()['puzzle']['id'] != first['puzzle']['id']

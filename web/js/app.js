@@ -103,7 +103,7 @@
 
   document.getElementById('desktop-video-nav').hidden = false;
   const routes = [
-    [/^#\/video$/, () => window.DesktopMedia.render(app)],
+    [/^#\/video(?:\?.*)?$/, () => window.DesktopMedia.render(app)],
     [/^#\/home$/, viewHome],
     [/^#\/first-game(?:\?.*)?$/, () => window.FirstGame.mount(app)],
     [/^#\/task-puzzle\?.+$/,()=>location.hash.includes('receipt=')?Unified.puzzle(app,openPuzzleModal):AcademyPlans.puzzle(app,openPuzzleModal)],
@@ -124,22 +124,21 @@
     [/^#\/analysis$/, () => window.AnalysisBoard.render(app)],
     [/^#\/review(?:\?.*)?$/, viewReview],
     [/^#\/diagnostics$/,()=>AcademyExperience.diagnostics(app)],
-    [/^#\/study-plan(?:\?.*)?$/,()=>Unified.calendar(app)],
+    [/^#\/study-plan(?:\?.*)?$/,viewPlan],
     [/^#\/growth$/,()=>AcademyPlans.growth(app)],
     [/^#\/background-tasks$/,()=>AcademyExperience.jobs(app)],
     [/^#\/study-works(?:\?.*)?$/,()=>AcademyWorks.render(app)],
     [/^#\/play(?:\?.*)?$/,()=>AcademyPlay.render(app)],
     [/^#\/repertoire(?:\?.*)?$/,()=>AcademyPlay.library(app)],
     [/^#\/profile$/, () => window.CoachProfile.render(app)],
-    [/^#\/training(?:\?.*)?$/, async () => {
-      // Keep the public training deep link and its original exercise controls. The
-      // learner first sees the same current curriculum as on the home desk.
-      const hub=document.createElement('div'),exercises=document.createElement('div');
-      app.replaceChildren(hub,exercises);
-      if(!new URLSearchParams(location.hash.split('?')[1]||'').has('legacy'))await Unified.calendar(hub);
-      await window.TrainingPage.render(exercises,openPuzzleModal);
-    }],
+    [/^#\/training(?:\?.*)?$/,viewPlan],
   ];
+
+  async function viewPlan(){
+    const hub=el('div','plan-calendar-host'),exercises=el('div');
+    app.replaceChildren(hub,exercises);
+    await Promise.all([Unified.calendar(hub),TrainingPage.render(exercises,openPuzzleModal)]);
+  }
 
   function presentFailure(host, error, retry, title="页面暂时无法加载") {
     const box = el("section", "failure");
@@ -177,7 +176,7 @@
     previousRoute=location.hash||'#/home';
     app.querySelector('.desktop-media')?.dispose?.();
     window.CoachChat?.mount(null);
-    document.querySelector('.training-puzzle-overlay')?.dismiss?.();
+    document.querySelectorAll('.training-puzzle-overlay,.daily-exercise').forEach(node=>node.dismiss?.());
     window.__analysisDispose?.();
     window.__analysisDispose=null;
     window.__reviewKeys?.(); window.__reviewKeys=null;
@@ -1429,19 +1428,19 @@
   function openPuzzleModal(puzzle, opts = {}) {
     let tracker=null,trackedDone=false,disposed=false,trackedPending=Promise.resolve();
     if(document.querySelector('.training-puzzle-overlay'))return;
-    const overlay=el("dialog","training-puzzle-overlay"),card=el("div","exercise-desk");
+    const overlay=opts.inline?el("section","daily-exercise"):el("dialog","training-puzzle-overlay"),card=el("div","exercise-desk");
     overlay.setAttribute("aria-label","战术练习");
     overlay.append(card);
-    document.body.append(overlay);
+    (opts.inline||document.body).append(overlay);
     const close=()=>{
       if(disposed)return;
       disposed=true;
       if(tracker&&!trackedDone)trackedPending.finally(()=>window.TrainingTracker.action(tracker.id,'abandon').catch(()=>{}));
-      overlay.close();overlay.remove();
+      overlay.close?.();overlay.remove();
     };
     overlay.dismiss=close;
     overlay.oncancel=e=>{e.preventDefault();close()};
-    overlay.onclick=e=>{if(e.target===overlay)close()};
+    overlay.onclick=e=>{if(!opts.inline&&e.target===overlay)close()};
     const guide=el("section","exercise-guide"),head=el("header","puzzle-head");
     const turn=el("h2"),meta=el("div","puzzle-meta");
     const difficulty=puzzle.rating===null?'个人复习题 · 难度未标定':'难度 '+puzzle.rating;
@@ -1462,13 +1461,22 @@
       prompt.hidden=true;
       if(opts.next)btnNext.hidden=false;
       if(!puzzle.solution?.length)return;
-      const line=new Chess(startFen),moves=[];
+      const line=new Chess(startFen),moves=[],explanations=[];
+      const names={p:'兵',n:'马',b:'象',r:'车',q:'后',k:'王'};
       for(const uci of puzzle.solution){
         const ply=line.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]});
         if(!ply)return;
         moves.push(ply.san);
+        if(opts.inline){
+          const side=ply.color==='w'?'白':'黑';
+          const action=ply.captured?'吃掉'+ply.to+'的'+names[ply.captured]:'走到'+ply.to;
+          const effect=line.in_checkmate()?'，将死':line.in_check()?'，将军':'';
+          explanations.push(side+names[ply.piece]+action+(ply.promotion?'，升变为'+names[ply.promotion]:'')+effect);
+        }
       }
       answer.replaceChildren(label('summary','','查看参考走法'),label('p','mono',moves.join('   ')));
+      if(opts.inline)answer.append(label('p','',explanations.join('。')+'。'),
+        label('p','muted','战术主题 · '+puzzle.themes.map(themeCN).join('、')));
       answer.hidden=false;
     }
     const btnHint = el("button", "btn sm", "提示");
@@ -1508,7 +1516,7 @@
       fb.className="feedback";fb.textContent="";
       prompt.textContent="你执"+side+"。请找出最佳着法，点击或拖动棋子。";
     };
-    overlay.showModal();
+    if(opts.inline){btnClose.remove();head.firstChild.textContent="每日一题";}else overlay.showModal();
     let idx = 0;
     let solved = false;
     let errors = 0;
@@ -1610,6 +1618,10 @@
       const action=async(kind,uci=null,requestId=window.TrainingTracker.requestId())=>{
         if(busy||trackedDone||disposed)return;busy=true;trainingControls(false);retry.hidden=true;
         try {
+          fb.className='feedback show tip';
+          fb.textContent=kind==='move'?'正在核对走法…':'正在读取题目…';
+          if(!tracker)tracker=await window.TrainingTracker.start(puzzle,opts.taskId);
+          if(disposed){await window.TrainingTracker.action(tracker.id,'abandon');return;}
           const result=await window.TrainingTracker.action(tracker.id,kind,uci,requestId);
           if(disposed)return;
           if(kind==='move') {
@@ -1626,13 +1638,14 @@
       };
       const sendAction=(...args)=>{trackedPending=action(...args);return trackedPending;};
       board.onMove=mv=>{if(busy||trackedDone)return;const uci=mv.from+mv.to+(mv.promotion||'');board.undo();board.render();sendAction('move',uci);};
-      btnHint.onclick=()=>sendAction('hint');reveal.onclick=()=>{if(tracker&&!busy&&!trackedDone)sendAction('reveal');};
+      btnHint.onclick=()=>sendAction('hint');reveal.onclick=()=>{if(!busy&&!trackedDone)sendAction('reveal');};
       const initialize=async()=>{
         try{tracker=await window.TrainingTracker.start(puzzle,opts.taskId);if(disposed){window.TrainingTracker.action(tracker.id,'abandon').catch(()=>{});return;}trainingControls(true);instruction();retry.hidden=true;
           if(document.activeElement===btnAnalysis||document.activeElement===overlay)boardHost.querySelector('[tabindex="0"]')?.focus({preventScroll:true});}
         catch(e){fb.className='feedback show bad';fb.textContent='练习初始化失败：'+e.message;retry.textContent='重试初始化';retry.hidden=false;retry.onclick=initialize;}
       };
-      fb.className='feedback show tip';fb.textContent='正在创建可追溯的练习记录…';initialize();
+      fb.className='feedback show tip';fb.textContent='正在创建可追溯的练习记录…';
+      if(opts.inline){trainingControls(true);instruction();}else initialize();
     } else {
       board.setInteractive(true);instruction();reveal.disabled=!puzzle.solution?.length;
       reveal.onclick=()=>{if(reveal.disabled)return;reveal.disabled=true;btnHint.disabled=true;board.setInteractive(false);demo.hidden=false;completed();answer.open=true;fb.className='feedback show tip';fb.textContent='已查看完整解答，不计解题完成。可逐步演示或从头重做。';};
@@ -1882,7 +1895,7 @@
       if (board._reviewEvidenceDispose) board._reviewEvidenceDispose();
       stopPlay();
       document.removeEventListener("keydown", onKey);
-      overlay.close();overlay.remove();
+      overlay.close?.();overlay.remove();
       rvModalOpen = Math.max(0, rvModalOpen - 1);
       if (rvCloser === close) rvCloser = null;
     }
@@ -2075,7 +2088,7 @@
       const player = el("div");
       out.replaceChildren(player);
       const trainingBox=el('section','rv-practice review-training-feedback');
-      trainingBox.append(label('h3','','围绕本盘练习'),link('查看本盘练习与训练计划','#/training?review_id='+entry.res.id));
+      trainingBox.append(label('h3','','围绕本盘练习'),link('学习计划与错题复习','#/training'));
       // Keep the working board in a stable position while suggested exercises load.
       out.append(trainingBox);
       if (entry.pgn) {
@@ -2224,6 +2237,9 @@
     try {
       const version = selection;
       const items = await refreshGames();
+      if(new URLSearchParams(location.hash.split('?')[1]).has('import')){
+        importDetails.open=true;importDetails.scrollIntoView({block:'start'});return;
+      }
       importDetails.open = !items.length;
       const requested = Number(new URLSearchParams(location.hash.split("?")[1] || "").get("review_id"));
       if (items.length && selection === version && wrap.isConnected) await openGame(items.some(item => item.id === requested) ? requested : items[0].id);
@@ -2633,14 +2649,13 @@
       tagBadge.className = "tag " + (tag || "");
       tagBadge.textContent = tagText;
 
-      // 如果是转折点，画两条箭头
-      if (m && tpByPly[cur] != null && !opts2.noArrows) {
-        const t = tps[tpByPly[cur]];
-        const list = [{ from: t.from, to: t.to, color: "red" }];
-        if (t.best && t.best.uci && !t.best_is_played) {
-          list.push({ from: t.best.uci.slice(0, 2), to: t.best.uci.slice(2, 4), color: "green" });
-        }
-        board.setArrows(list);
+      if (m && !opts2.noArrows) {
+        const best = m.best?.uci || tps[tpByPly[cur]]?.best?.uci;
+        const same = best && best === m.uci;
+        const arrows = [{from:m.from, to:m.to, color:same?'green':'red'}];
+        if (best && !same) arrows.push({from:best.slice(0,2),to:best.slice(2,4),color:'green'});
+        board.setArrows(arrows);
+        tagBadge.title = best ? '绿色为引擎一选，红色为实战走法' : '实战走法';
       }
 
       posText.textContent = `${cur} / ${moves.length}`;
@@ -3341,7 +3356,7 @@
     host.parentElement?.classList.add("rv-results-container");
     host.append(navigation, leftCol, rightCol);
     rightCol.prepend(chartCard);
-    rightCol.prepend(window.AcademyReviewDecisions.create(res,ply=>renderPly(ply,{noArrows:true})));
+
 
     applyPerspectiveFilter();
     drawChart();

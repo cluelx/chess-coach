@@ -41,7 +41,7 @@
     const banner=el('div',null,'card media-progress');banner.setAttribute('aria-live','polite');banner.hidden=true;main.append(banner);
     const list=el('section',null,'media-history'),recent=el('div');
     list.append(el('h2','任务历史与进度'),recent);
-    let updatePending=false,mountedTimer,busy=false,tracked=null,serial='',states={};
+    let updatePending=false,mountedTimer,busy=false,tracked=new URLSearchParams(location.hash.split('?')[1]).get('job'),serial='',states={};
     const buttons=new Set();
     function btn(text,fn,submit=false) {
       const n=el('button',text,'btn');n.type='button';n.onclick=fn;
@@ -121,6 +121,10 @@
     }
     async function retry(job){
       if(!await window.CoachLibrary.confirm('重试视频任务？','重新检查并处理同一个公开 B 站分集。','重试'))return;
+      if(job.unified){
+        tracked=job.id;
+        return run(()=>post('/api/coach/episodes/'+job.id+'/retry'),refreshJobs);
+      }
       await run(()=>startOnline(job.source_url,job.online_tutorial?'tutorial':job.mode,false),queued);
     }
     async function cancel(job) {
@@ -152,13 +156,24 @@
     function draw(jobs) {
       const key=JSON.stringify([jobs,states,tracked]);
       if(key===serial)return;serial=key;
-      const top=jobs.find(j=>j.id===tracked)||jobs.find(isBusy)||jobs[0];
+      const top=tracked?jobs.find(j=>j.id===tracked):jobs.find(isBusy)||jobs[0];
+      if(top&&tracked)jobs=[top,...jobs.filter(j=>j!==top)];
       banner.replaceChildren();banner.hidden=!top;
       if(top){
         banner.dataset.state=top.status;
-        if(isBusy(top))banner.append(el('span',null,'video-pulse'));
         banner.append(el('strong',(names[top.status]||top.status)+' · '+(readable(top.name)||'视频任务')),
                       el('p',taskMessage(top)||'正在等待进度。','muted'));
+        if(isBusy(top)){
+          const bar=el('progress');bar.setAttribute('aria-label','当前视频处理进度');
+          banner.append(bar);
+        }
+        if(top.batch?.total>1){
+          const count=el('progress');count.max=top.batch.total;count.value=top.batch.done;
+          count.setAttribute('aria-label','分集完成进度');
+          banner.append(el('span','本批已完成 '+top.batch.done+' / '+top.batch.total+' 集'),count);
+        }
+        if(top.unified && ['failed','cancelled','interrupted'].includes(top.status))
+          banner.append(btn('重试该集',()=>retry(top)));
         if(top.status==='completed')link(banner,'打开刚保存的教程',top.tutorial_url);
       }
       recent.replaceChildren();
@@ -206,7 +221,10 @@
       if(!main.isConnected){window.removeEventListener('coach-library-changed',libraryChanged);return;}
       if(updatePending)return;
       updatePending=true;
-      try{const data=await request(base+'/jobs');draw(data.items||[]);}
+      try{const data=await request(base+'/jobs');const jobs=data.items||[];
+        if(/^[a-f0-9]{32}$/.test(tracked)&&!jobs.some(j=>j.id===tracked))
+          jobs.unshift(await request('/api/coach/episodes/'+tracked));
+        draw(jobs);}
       catch(e){
         banner.hidden=false;banner.replaceChildren(el('p','任务历史暂不可用：'+e.message),btn('重新读取',refreshJobs));
       } finally {

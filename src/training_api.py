@@ -12,6 +12,18 @@ def run(fn,*args,**kwargs):
     except ValueError as exc:raise HTTPException(400,str(exc)) from exc
 
 
+@router.get('/daily')
+def daily():
+    # A stable rotation independent of practice results and plan revisions.
+    from datetime import date
+    today = date.fromisoformat(training.today())
+    count = db.one('SELECT COUNT(*) n FROM puzzle')['n']
+    if not count:
+        raise HTTPException(404, '本地题库暂无练习')
+    row = db.one('SELECT id FROM puzzle ORDER BY id LIMIT 1 OFFSET ?', (today.toordinal() % count,))
+    return {'day': today.isoformat(), 'puzzle': run(training.exercise, 'lichess:' + row['id'])}
+
+
 @router.get('/recommendations')
 def recommendations(themes:str='',rating_min:int|None=None,rating_max:int|None=None,mode:str='mixed',limit:int=8,review_id:int|None=None):
     return run(training.recommendations,themes=[t for t in themes.split(',') if t] or None,
