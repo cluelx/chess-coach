@@ -1,0 +1,757 @@
+{
+ "approximate": true,
+ "model": "Systran faster-whisper tiny / local d90ca5fe260221311c53c58e660288d3deb8d356",
+ "language": "zh",
+ "decodedAudioSeconds": 291.2,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 2.8000000000000003,
+   "asr": "你看白奇只吃了一个冰",
+   "overlappingCaptions": "你看，白棋只吃了一个兵，怎么就赢了呢？",
+   "roughSimilarity": 0.615
+  },
+  {
+   "start": 2.8000000000000003,
+   "end": 4.32,
+   "asr": "怎么就饮了呢",
+   "overlappingCaptions": "你看，白棋只吃了一个兵，怎么就赢了呢？",
+   "roughSimilarity": 0.455
+  },
+  {
+   "start": 4.32,
+   "end": 6.24,
+   "asr": "黑王就在旁边",
+   "overlappingCaptions": "黑王就在旁边，为什么不能把白后吃掉？",
+   "roughSimilarity": 0.545
+  },
+  {
+   "start": 6.24,
+   "end": 8.64,
+   "asr": "为什么不能把白后吃掉",
+   "overlappingCaptions": "黑王就在旁边，为什么不能把白后吃掉？",
+   "roughSimilarity": 0.769
+  },
+  {
+   "start": 8.64,
+   "end": 10.64,
+   "asr": "先记住这条写线",
+   "overlappingCaptions": "先记住这条斜线。等你认识了六种棋子，答案就出来了。",
+   "roughSimilarity": 0.414
+  },
+  {
+   "start": 10.64,
+   "end": 12.84,
+   "asr": "等你认识了六种奇紫",
+   "overlappingCaptions": "先记住这条斜线。等你认识了六种棋子，答案就出来了。",
+   "roughSimilarity": 0.452
+  },
+  {
+   "start": 12.84,
+   "end": 14.48,
+   "asr": "答案就出来了",
+   "overlappingCaptions": "先记住这条斜线。等你认识了六种棋子，答案就出来了。",
+   "roughSimilarity": 0.429
+  },
+  {
+   "start": 14.48,
+   "end": 16.88,
+   "asr": "国际上奇两个人下",
+   "overlappingCaptions": "国际象棋，两个人下。棋盘横竖各八格。",
+   "roughSimilarity": 0.522
+  },
+  {
+   "start": 16.88,
+   "end": 19.0,
+   "asr": "奇盘恒数各八格",
+   "overlappingCaptions": "国际象棋，两个人下。棋盘横竖各八格。",
+   "roughSimilarity": 0.364
+  },
+  {
+   "start": 19.0,
+   "end": 22.080000000000002,
+   "asr": "白好奇盘又下脚应该是钱色格",
+   "overlappingCaptions": "摆好棋盘，右下角应该是浅色格。",
+   "roughSimilarity": 0.615
+  },
+  {
+   "start": 22.080000000000002,
+   "end": 24.92,
+   "asr": "开举时装方各有两排奇紫",
+   "overlappingCaptions": "开局时，双方各有两排棋子。前面一排是八个兵。",
+   "roughSimilarity": 0.467
+  },
+  {
+   "start": 24.92,
+   "end": 27.0,
+   "asr": "前面一排是八个冰",
+   "overlappingCaptions": "开局时，双方各有两排棋子。前面一排是八个兵。",
+   "roughSimilarity": 0.519
+  },
+  {
+   "start": 27.0,
+   "end": 31.08,
+   "asr": "後排兩腳放車 王理事馬在王理事項",
+   "overlappingCaptions": "后排两角放车，往里是马，再往里是象。",
+   "roughSimilarity": 0.133
+  },
+  {
+   "start": 31.08,
+   "end": 36.4,
+   "asr": "中間是王河後 記住白後站前隔 黑後站身隔",
+   "overlappingCaptions": "中间是王和后。记住，白后站浅格，黑后站深格。",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 36.4,
+   "end": 41.64,
+   "asr": "白起先走 接著是黑起 雙方輪流依然一步",
+   "overlappingCaptions": "白棋先走。接着是黑棋，双方轮流，一人一步。",
+   "roughSimilarity": 0.588
+  },
+  {
+   "start": 41.64,
+   "end": 45.64,
+   "asr": "這顆白兵衣上來 就送到了黑兵嘴邊",
+   "overlappingCaptions": "这颗白兵一上来，就送到了黑兵嘴边。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 45.64,
+   "end": 50.879999999999995,
+   "asr": "看黑兵站住 他的隔子白兵就退場了 這叫吃子",
+   "overlappingCaptions": "看！黑兵占住它的格子，白兵就退场了。这叫吃子。",
+   "roughSimilarity": 0.737
+  },
+  {
+   "start": 50.879999999999995,
+   "end": 54.08,
+   "asr": "王最重要 平常美不只走一隔",
+   "overlappingCaptions": "王最重要，平常每步只走一格。",
+   "roughSimilarity": 0.75
+  },
+  {
+   "start": 54.08,
+   "end": 55.96,
+   "asr": "航述邪都能走",
+   "overlappingCaptions": "横、竖、斜，都能走。可这格不行，黑兵正盯着呢。",
+   "roughSimilarity": 0.261
+  },
+  {
+   "start": 55.96,
+   "end": 59.0,
+   "asr": "可这格不行 黑饼正丁者呢",
+   "overlappingCaptions": "横、竖、斜，都能走。可这格不行，黑兵正盯着呢。",
+   "roughSimilarity": 0.571
+  },
+  {
+   "start": 59.0,
+   "end": 60.879999999999995,
+   "asr": "白王改走右边",
+   "overlappingCaptions": "白王改走右边。",
+   "roughSimilarity": 1.0
+  },
+  {
+   "start": 60.879999999999995,
+   "end": 63.12,
+   "asr": "黑饼也网钱 磨了一个",
+   "overlappingCaptions": "黑兵也往前挪了一格。谁能保护它？",
+   "roughSimilarity": 0.348
+  },
+  {
+   "start": 63.12,
+   "end": 64.6,
+   "asr": "谁能保护他",
+   "overlappingCaptions": "黑兵也往前挪了一格。谁能保护它？",
+   "roughSimilarity": 0.421
+  },
+  {
+   "start": 64.6,
+   "end": 66.12,
+   "asr": "没人保护他",
+   "overlappingCaptions": "没人保护它，白王可以把它吃掉。",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 66.12,
+   "end": 68.12,
+   "asr": "白王可以把他吃掉",
+   "overlappingCaptions": "没人保护它，白王可以把它吃掉。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 68.6,
+   "end": 70.8,
+   "asr": "后能走的方向跟网一样",
+   "overlappingCaptions": "后能走的方向跟王一样，步子却大得多。",
+   "roughSimilarity": 0.692
+  },
+  {
+   "start": 70.8,
+   "end": 72.44,
+   "asr": "不子确大得多",
+   "overlappingCaptions": "后能走的方向跟王一样，步子却大得多。",
+   "roughSimilarity": 0.364
+  },
+  {
+   "start": 72.44,
+   "end": 74.68,
+   "asr": "一条线上前面空着",
+   "overlappingCaptions": "一条线上，前面空着，想走几格都行。",
+   "roughSimilarity": 0.727
+  },
+  {
+   "start": 74.68,
+   "end": 76.48,
+   "asr": "相走几格都行",
+   "overlappingCaptions": "一条线上，前面空着，想走几格都行。",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 76.48,
+   "end": 78.03999999999999,
+   "asr": "等黑齐走完",
+   "overlappingCaptions": "等黑棋走完，",
+   "roughSimilarity": 0.8
+  },
+  {
+   "start": 78.03999999999999,
+   "end": 80.36,
+   "asr": "白后再写着吃掉黑车",
+   "overlappingCaptions": "等黑棋走完，白后再斜着吃掉黑车。一步里可不能拐弯。",
+   "roughSimilarity": 0.516
+  },
+  {
+   "start": 80.36,
+   "end": 82.36,
+   "asr": "一步离可不能怪完",
+   "overlappingCaptions": "白后再斜着吃掉黑车。一步里可不能拐弯。",
+   "roughSimilarity": 0.4
+  },
+  {
+   "start": 82.36,
+   "end": 87.26,
+   "asr": "車的路線向一個十字只能很早獲著數早",
+   "overlappingCaptions": "车的路线，像一个十字。只能横走，或者竖走。",
+   "roughSimilarity": 0.412
+  },
+  {
+   "start": 87.26,
+   "end": 89.5,
+   "asr": "往上有自己的兵黨路",
+   "overlappingCaptions": "往上有自己的兵挡路，车不能越过去吃象。",
+   "roughSimilarity": 0.615
+  },
+  {
+   "start": 89.5,
+   "end": 91.6,
+   "asr": "車不能越過去吃香",
+   "overlappingCaptions": "往上有自己的兵挡路，车不能越过去吃象。",
+   "roughSimilarity": 0.4
+  },
+  {
+   "start": 91.6,
+   "end": 93.84,
+   "asr": "像用碰到對方的嘛",
+   "overlappingCaptions": "向右呢？碰到对方的马，可以吃，但就停在这儿。",
+   "roughSimilarity": 0.308
+  },
+  {
+   "start": 93.84,
+   "end": 96.0,
+   "asr": "可以吃蛋就停在這",
+   "overlappingCaptions": "向右呢？碰到对方的马，可以吃，但就停在这儿。",
+   "roughSimilarity": 0.462
+  },
+  {
+   "start": 96.0,
+   "end": 99.24,
+   "asr": "向正好相反直走鞋線",
+   "overlappingCaptions": "象正好相反，只走斜线。",
+   "roughSimilarity": 0.556
+  },
+  {
+   "start": 99.24,
+   "end": 101.8,
+   "asr": "看腳下從深色隔出發",
+   "overlappingCaptions": "看脚下，从深色格出发，落点还是深色格。",
+   "roughSimilarity": 0.4
+  },
+  {
+   "start": 101.8,
+   "end": 103.76,
+   "asr": "落點還是深色隔",
+   "overlappingCaptions": "看脚下，从深色格出发，落点还是深色格。",
+   "roughSimilarity": 0.348
+  },
+  {
+   "start": 103.76,
+   "end": 105.44,
+   "asr": "黑兵往前走",
+   "overlappingCaptions": "黑兵往前走。",
+   "roughSimilarity": 1.0
+  },
+  {
+   "start": 105.44,
+   "end": 107.8,
+   "asr": "白像換條鞋線吃車",
+   "overlappingCaptions": "白象换条斜线吃车。这只象始终走在深色格上。",
+   "roughSimilarity": 0.148
+  },
+  {
+   "start": 107.8,
+   "end": 110.6,
+   "asr": "這只向使中都在深色隔上",
+   "overlappingCaptions": "白象换条斜线吃车。这只象始终走在深色格上。",
+   "roughSimilarity": 0.333
+  },
+  {
+   "start": 110.60000000000001,
+   "end": 115.42000000000002,
+   "asr": "回到开局,后排几层这样,水能先出来",
+   "overlappingCaptions": "回到开局。后排挤成这样，谁能先出来？",
+   "roughSimilarity": 0.8
+  },
+  {
+   "start": 115.42000000000002,
+   "end": 120.60000000000001,
+   "asr": "马就能先很走或者住走两个,再怪个直角走一个",
+   "overlappingCaptions": "马就能！先横走或者竖走两格，再拐个直角走一格。",
+   "roughSimilarity": 0.75
+  },
+  {
+   "start": 120.60000000000001,
+   "end": 124.76,
+   "asr": "和起来才是一步,马可以越过等路的旗子",
+   "overlappingCaptions": "合起来才是一步。马可以越过挡路的棋子。",
+   "roughSimilarity": 0.824
+  },
+  {
+   "start": 124.76,
+   "end": 128.26000000000002,
+   "asr": "黑兵一上来,正好到了马的落点",
+   "overlappingCaptions": "黑兵一上来，正好到了马的落点。",
+   "roughSimilarity": 1.0
+  },
+  {
+   "start": 128.26000000000002,
+   "end": 131.96,
+   "asr": "马再跳一次,只吃落点上的旗子",
+   "overlappingCaptions": "马再跳一次，只吃落点上的棋子。",
+   "roughSimilarity": 0.923
+  },
+  {
+   "start": 131.96,
+   "end": 137.48000000000002,
+   "asr": "最容易弄反的士兵,它走路和吃子,方向不一样",
+   "overlappingCaptions": "最容易弄反的是兵。它走路和吃子，方向不一样。",
+   "roughSimilarity": 0.947
+  },
+  {
+   "start": 137.48,
+   "end": 139.28,
+   "asr": "平时前进一步",
+   "overlappingCaptions": "平时前进一步。第一次动，前面两格都空，也能走两格。",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 139.28,
+   "end": 141.6,
+   "asr": "第一次动前面两个都空",
+   "overlappingCaptions": "平时前进一步。第一次动，前面两格都空，也能走两格。",
+   "roughSimilarity": 0.581
+  },
+  {
+   "start": 141.6,
+   "end": 143.11999999999998,
+   "asr": "也能走两个",
+   "overlappingCaptions": "平时前进一步。第一次动，前面两格都空，也能走两格。",
+   "roughSimilarity": 0.308
+  },
+  {
+   "start": 143.11999999999998,
+   "end": 145.32,
+   "asr": "正前方要试读上了",
+   "overlappingCaptions": "正前方要是堵上了，就过不去，也不能直着吃。",
+   "roughSimilarity": 0.462
+  },
+  {
+   "start": 145.32,
+   "end": 147.72,
+   "asr": "就过不去也不能直这吃",
+   "overlappingCaptions": "正前方要是堵上了，就过不去，也不能直着吃。",
+   "roughSimilarity": 0.643
+  },
+  {
+   "start": 147.72,
+   "end": 150.2,
+   "asr": "要是对手走到写前方呢",
+   "overlappingCaptions": "要是对手走到斜前方呢？",
+   "roughSimilarity": 0.9
+  },
+  {
+   "start": 150.2,
+   "end": 152.2,
+   "asr": "这才轮到冰出手",
+   "overlappingCaptions": "这才轮到兵出手。斜着一步，吃掉它。",
+   "roughSimilarity": 0.571
+  },
+  {
+   "start": 152.2,
+   "end": 154.0,
+   "asr": "写着一步吃掉它",
+   "overlappingCaptions": "这才轮到兵出手。斜着一步，吃掉它。",
+   "roughSimilarity": 0.571
+  },
+  {
+   "start": 154.0,
+   "end": 156.2,
+   "asr": "白冰朝上黑冰朝下",
+   "overlappingCaptions": "白兵朝上，黑兵朝下。谁也不能后退。",
+   "roughSimilarity": 0.545
+  },
+  {
+   "start": 156.2,
+   "end": 157.92,
+   "asr": "谁也不能后退",
+   "overlappingCaptions": "白兵朝上，黑兵朝下。谁也不能后退。",
+   "roughSimilarity": 0.6
+  },
+  {
+   "start": 158.39999999999998,
+   "end": 160.64,
+   "asr": "现在白车恒着一走",
+   "overlappingCaptions": "现在，白车横着一走，瞄准了黑王。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 160.64,
+   "end": 162.04,
+   "asr": "描准了黑王",
+   "overlappingCaptions": "现在，白车横着一走，瞄准了黑王。",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 162.04,
+   "end": 163.51999999999998,
+   "asr": "这就叫将军",
+   "overlappingCaptions": "这就叫将军。黑棋这一手，必须先救王。",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 163.51999999999998,
+   "end": 166.44,
+   "asr": "黑奇这一手必须先救王",
+   "overlappingCaptions": "这就叫将军。黑棋这一手，必须先救王。",
+   "roughSimilarity": 0.72
+  },
+  {
+   "start": 166.44,
+   "end": 169.28,
+   "asr": "可以多把王挪到安全的格子",
+   "overlappingCaptions": "可以躲，把王挪到安全的格子。",
+   "roughSimilarity": 0.917
+  },
+  {
+   "start": 169.28,
+   "end": 172.0,
+   "asr": "也可以吃 让黑车吃掉白车",
+   "overlappingCaptions": "也可以吃，让黑车吃掉白车。",
+   "roughSimilarity": 1.0
+  },
+  {
+   "start": 172.0,
+   "end": 174.07999999999998,
+   "asr": "这一局黑方选择党",
+   "overlappingCaptions": "这一局，黑方选择挡。黑象封住路线，王就安全了。",
+   "roughSimilarity": 0.519
+  },
+  {
+   "start": 174.07999999999998,
+   "end": 177.16,
+   "asr": "可以向风柱路线 王就安全了",
+   "overlappingCaptions": "这一局，黑方选择挡。黑象封住路线，王就安全了。",
+   "roughSimilarity": 0.452
+  },
+  {
+   "start": 177.68,
+   "end": 181.16,
+   "asr": "在看这里白后将军黑王往哪儿躲",
+   "overlappingCaptions": "再看这里。白后将军，黑王往哪儿躲？",
+   "roughSimilarity": 0.929
+  },
+  {
+   "start": 181.16,
+   "end": 183.28,
+   "asr": "退路都被白后风柱",
+   "overlappingCaptions": "退路都被白后封住。黑王也不能吃白后，因为白王在保护她。",
+   "roughSimilarity": 0.375
+  },
+  {
+   "start": 183.28,
+   "end": 185.2,
+   "asr": "黑王也不能吃白后",
+   "overlappingCaptions": "退路都被白后封住。黑王也不能吃白后，因为白王在保护她。",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 185.2,
+   "end": 187.28,
+   "asr": "因为白王在保护他",
+   "overlappingCaptions": "退路都被白后封住。黑王也不能吃白后，因为白王在保护她。",
+   "roughSimilarity": 0.438
+  },
+  {
+   "start": 187.28,
+   "end": 189.88,
+   "asr": "王被将军又没有办法解为",
+   "overlappingCaptions": "王被将军，又没有办法解围，这叫将死。棋局就此结束。",
+   "roughSimilarity": 0.625
+  },
+  {
+   "start": 189.88,
+   "end": 193.12,
+   "asr": "这叫江死 其局叫此结束",
+   "overlappingCaptions": "王被将军，又没有办法解围，这叫将死。棋局就此结束。",
+   "roughSimilarity": 0.452
+  },
+  {
+   "start": 193.12,
+   "end": 196.16,
+   "asr": "克白后要是少走一格呢?",
+   "overlappingCaptions": "可白后要是少走一格呢？",
+   "roughSimilarity": 0.9
+  },
+  {
+   "start": 196.16,
+   "end": 199.6,
+   "asr": "黑奇媒体可走,王却没贝攻击",
+   "overlappingCaptions": "黑棋没棋可走，王却没被攻击。这叫逼和，双方打平。",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 199.6,
+   "end": 201.88,
+   "asr": "这叫逼合双方打平",
+   "overlappingCaptions": "黑棋没棋可走，王却没被攻击。这叫逼和，双方打平。",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 201.88,
+   "end": 204.20000000000002,
+   "asr": "实战中,也有人会认输",
+   "overlappingCaptions": "实战中，也有人会认输，或者和对手商量和棋。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 204.20000000000002,
+   "end": 206.68,
+   "asr": "或者合对手商量合起",
+   "overlappingCaptions": "实战中，也有人会认输，或者和对手商量和棋。",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 206.68,
+   "end": 210.68,
+   "asr": "还有三招特别的第一招王彻以为",
+   "overlappingCaptions": "还有三招特别的。第一招，王车易位。",
+   "roughSimilarity": 0.786
+  },
+  {
+   "start": 210.68,
+   "end": 212.64000000000001,
+   "asr": "王合彻都没动过",
+   "overlappingCaptions": "王和车都没动过，中间没有棋子。王沿途的三个格子都安全。",
+   "roughSimilarity": 0.323
+  },
+  {
+   "start": 212.64000000000001,
+   "end": 216.92000000000002,
+   "asr": "中间没有其字,王盐图的三个格子都安全",
+   "overlappingCaptions": "王和车都没动过，中间没有棋子。王沿途的三个格子都安全。",
+   "roughSimilarity": 0.634
+  },
+  {
+   "start": 216.92000000000002,
+   "end": 218.88,
+   "asr": "王向彻走两格",
+   "overlappingCaptions": "王向车走两格，车放到王刚跨过的格子。合起来算一步。",
+   "roughSimilarity": 0.357
+  },
+  {
+   "start": 218.88,
+   "end": 222.92,
+   "asr": "车放到王刚跨过的隔子和起来算一步",
+   "overlappingCaptions": "王向车走两格，车放到王刚跨过的格子。合起来算一步。",
+   "roughSimilarity": 0.737
+  },
+  {
+   "start": 223.56,
+   "end": 225.28,
+   "asr": "第二招持过路兵",
+   "overlappingCaptions": "第二招，吃过路兵。黑兵一下走两格，停在白兵身旁。",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 225.28,
+   "end": 229.12,
+   "asr": "黑兵一下走两格停在白兵深旁",
+   "overlappingCaptions": "第二招，吃过路兵。黑兵一下走两格，停在白兵身旁。",
+   "roughSimilarity": 0.727
+  },
+  {
+   "start": 229.12,
+   "end": 232.0,
+   "asr": "白兵协着走到黑兵经过的空格",
+   "overlappingCaptions": "白兵斜着走到黑兵经过的空格，就能把它吃掉。",
+   "roughSimilarity": 0.75
+  },
+  {
+   "start": 232.0,
+   "end": 233.68,
+   "asr": "就能把他吃掉",
+   "overlappingCaptions": "白兵斜着走到黑兵经过的空格，就能把它吃掉。",
+   "roughSimilarity": 0.4
+  },
+  {
+   "start": 233.68,
+   "end": 236.04,
+   "asr": "只有紧接着的这一步能吃",
+   "overlappingCaptions": "只有紧接着的这一步能吃。错过就没了。",
+   "roughSimilarity": 0.815
+  },
+  {
+   "start": 236.04,
+   "end": 237.44,
+   "asr": "错过就没了",
+   "overlappingCaptions": "只有紧接着的这一步能吃。错过就没了。",
+   "roughSimilarity": 0.476
+  },
+  {
+   "start": 238.0,
+   "end": 240.64,
+   "asr": "第三招拼走到最远那一排",
+   "overlappingCaptions": "第三招，兵走到最远那一排，就必须升变。",
+   "roughSimilarity": 0.741
+  },
+  {
+   "start": 240.64,
+   "end": 242.16,
+   "asr": "就必须省便",
+   "overlappingCaptions": "第三招，兵走到最远那一排，就必须升变。",
+   "roughSimilarity": 0.286
+  },
+  {
+   "start": 242.16,
+   "end": 244.48,
+   "asr": "后车向马任选一个",
+   "overlappingCaptions": "后、车、象、马，任选一个。场上有两个后，也没问题。",
+   "roughSimilarity": 0.538
+  },
+  {
+   "start": 244.48,
+   "end": 246.16,
+   "asr": "尝尚有两个后",
+   "overlappingCaptions": "后、车、象、马，任选一个。场上有两个后，也没问题。",
+   "roughSimilarity": 0.333
+  },
+  {
+   "start": 246.16,
+   "end": 247.28,
+   "asr": "也没问题",
+   "overlappingCaptions": "后、车、象、马，任选一个。场上有两个后，也没问题。",
+   "roughSimilarity": 0.364
+  },
+  {
+   "start": 247.28,
+   "end": 252.28,
+   "asr": "現在從頭走一遍白期先把王前面的冰退出去",
+   "overlappingCaptions": "后、车、象、马，任选一个。场上有两个后，也没问题。现在从头走一遍。白棋先把王前面的兵推出去。",
+   "roughSimilarity": 0.464
+  },
+  {
+   "start": 252.28,
+   "end": 255.28,
+   "asr": "黑方也走冰雙方爭奪中心",
+   "overlappingCaptions": "现在从头走一遍。白棋先把王前面的兵推出去。黑方也走兵，双方争夺中心。",
+   "roughSimilarity": 0.341
+  },
+  {
+   "start": 255.28,
+   "end": 259.28,
+   "asr": "白象出來了還記得開場那條寫線嗎",
+   "overlappingCaptions": "黑方也走兵，双方争夺中心。白象出来了。还记得开场那条斜线吗？",
+   "roughSimilarity": 0.293
+  },
+  {
+   "start": 259.28,
+   "end": 262.28,
+   "asr": "黑馬跳出來 保護中間的冰",
+   "overlappingCaptions": "白象出来了。还记得开场那条斜线吗？黑马跳出来，保护中间的兵。",
+   "roughSimilarity": 0.324
+  },
+  {
+   "start": 262.28,
+   "end": 266.28,
+   "asr": "白後葉來了看後和向丁上了同一個冰",
+   "overlappingCaptions": "黑马跳出来，保护中间的兵。白后也来了。看，后和象盯上了同一个兵。",
+   "roughSimilarity": 0.372
+  },
+  {
+   "start": 266.28,
+   "end": 270.28,
+   "asr": "黑馬來趕白後卻沒防助這個冰",
+   "overlappingCaptions": "白后也来了。看，后和象盯上了同一个兵。黑马来赶白后，却没防住这个兵。",
+   "roughSimilarity": 0.095
+  },
+  {
+   "start": 270.28,
+   "end": 274.28,
+   "asr": "白後吃冰將軍黑王能把它吃掉嗎",
+   "overlappingCaptions": "黑马来赶白后，却没防住这个兵。白后吃兵，将军！黑王能把它吃掉吗？",
+   "roughSimilarity": 0.439
+  },
+  {
+   "start": 274.28000000000003,
+   "end": 278.44000000000005,
+   "asr": "不能白像一直在遠處保護著白後",
+   "overlappingCaptions": "白后吃兵，将军！黑王能把它吃掉吗？不能！白象一直在远处保护着白后。黑王无路可走。",
+   "roughSimilarity": 0.333
+  },
+  {
+   "start": 278.44000000000005,
+   "end": 280.40000000000003,
+   "asr": "黑王五路可走",
+   "overlappingCaptions": "不能！白象一直在远处保护着白后。黑王无路可走。",
+   "roughSimilarity": 0.385
+  },
+  {
+   "start": 280.40000000000003,
+   "end": 282.00000000000006,
+   "asr": "這就是為什麼",
+   "overlappingCaptions": "这就是为什么，只吃一个兵也能赢。",
+   "roughSimilarity": 0.3
+  },
+  {
+   "start": 282.00000000000006,
+   "end": 284.00000000000006,
+   "asr": "只吃一個冰眼能陽",
+   "overlappingCaptions": "这就是为什么，只吃一个兵也能赢。",
+   "roughSimilarity": 0.364
+  },
+  {
+   "start": 284.00000000000006,
+   "end": 286.88000000000005,
+   "asr": "國際像奇比的不是誰吃的多",
+   "overlappingCaptions": "国际象棋比的不是谁吃得多，而是谁能将死对方的王。",
+   "roughSimilarity": 0.353
+  },
+  {
+   "start": 286.88000000000005,
+   "end": 289.56000000000006,
+   "asr": "而是誰能將死對方的王",
+   "overlappingCaptions": "国际象棋比的不是谁吃得多，而是谁能将死对方的王。",
+   "roughSimilarity": 0.438
+  }
+ ]
+}

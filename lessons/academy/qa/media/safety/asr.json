@@ -1,0 +1,463 @@
+{
+ "approximate": true,
+ "model": "Systran faster-whisper tiny / local d90ca5fe260221311c53c58e660288d3deb8d356",
+ "language": "zh",
+ "decodedAudioSeconds": 210.5,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 5.92,
+   "asr": "黑冰擺在後面這條直線上白後能吃旁邊還有白冰解應",
+   "overlappingCaptions": "黑兵摆在后面这条直线上，白后能吃，旁边还有白兵接应。",
+   "roughSimilarity": 0.478
+  },
+  {
+   "start": 5.92,
+   "end": 11.0,
+   "asr": "亮條理由聽起來都對 那你願不願意下這一步",
+   "overlappingCaptions": "两条理由听起来都对。那你愿不愿意下这一步？",
+   "roughSimilarity": 0.579
+  },
+  {
+   "start": 12.0,
+   "end": 17.0,
+   "asr": "後真的吃到了冰 現在如果打開一張價格表",
+   "overlappingCaptions": "后真的吃到了兵。现在如果打开一张价格表，",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 17.0,
+   "end": 23.0,
+   "asr": "這一秒白方賺了一冰 先別急著節仗 輪到對手 走起了",
+   "overlappingCaptions": "后真的吃到了兵。现在如果打开一张价格表，这一秒白方赚了一兵。先别急着结账，轮到对手走棋了。",
+   "roughSimilarity": 0.387
+  },
+  {
+   "start": 23.0,
+   "end": 27.68,
+   "asr": "黑像從遠處嚴著空鞋線過來 把白後吃掉",
+   "overlappingCaptions": "这一秒白方赚了一兵。先别急着结账，轮到对手走棋了。黑象从远处沿着空斜线过来，把白后吃掉。",
+   "roughSimilarity": 0.214
+  },
+  {
+   "start": 27.68,
+   "end": 30.68,
+   "asr": "這只像在偏頭就在那裡",
+   "overlappingCaptions": "黑象从远处沿着空斜线过来，把白后吃掉。这只象在片头就在那里，只是离目标比较远，特别容易被漏看。",
+   "roughSimilarity": 0.192
+  },
+  {
+   "start": 30.68,
+   "end": 34.88,
+   "asr": "只是黎木標比教員特別容易被漏看",
+   "overlappingCaptions": "这只象在片头就在那里，只是离目标比较远，特别容易被漏看。",
+   "roughSimilarity": 0.45
+  },
+  {
+   "start": 34.88,
+   "end": 39.2,
+   "asr": "保護確實發揮了作用 白兵收回了黑箱",
+   "overlappingCaptions": "保护确实发挥了作用，白兵收回了黑象。",
+   "roughSimilarity": 0.625
+  },
+  {
+   "start": 39.2,
+   "end": 43.96,
+   "asr": "但白方叫出去的時候 拿回來的是像核兵",
+   "overlappingCaptions": "但白方交出去的是后，拿回来的是象和兵。",
+   "roughSimilarity": 0.647
+  },
+  {
+   "start": 43.96,
+   "end": 48.92,
+   "asr": "一場用粗略價值算 這比交換名顯不合算",
+   "overlappingCaptions": "以常用粗略价值算，这笔交换明显不合算。",
+   "roughSimilarity": 0.529
+  },
+  {
+   "start": 48.92,
+   "end": 52.480000000000004,
+   "asr": "所以有人保護回答的是能不能吃回來",
+   "overlappingCaptions": "所以“有人保护”回答的是能不能吃回来，",
+   "roughSimilarity": 0.824
+  },
+  {
+   "start": 52.480000000000004,
+   "end": 56.06,
+   "asr": "卻没回答换回来的是不是等价的东西",
+   "overlappingCaptions": "却没回答换回来的是不是等价的东西。",
+   "roughSimilarity": 0.938
+  },
+  {
+   "start": 56.06,
+   "end": 58.620000000000005,
+   "asr": "暴护不是 连损郑书",
+   "overlappingCaptions": "保护不是免损证书。",
+   "roughSimilarity": 0.625
+  },
+  {
+   "start": 58.620000000000005,
+   "end": 61.24,
+   "asr": "回到幼儿还在的时刻",
+   "overlappingCaptions": "回到诱饵还在的时刻。如果一定要考虑吃这个兵，",
+   "roughSimilarity": 0.483
+  },
+  {
+   "start": 61.24,
+   "end": 63.86000000000001,
+   "asr": "如果一定要考虑吃这个兵",
+   "overlappingCaptions": "回到诱饵还在的时刻。如果一定要考虑吃这个兵，",
+   "roughSimilarity": 0.71
+  },
+  {
+   "start": 63.86000000000001,
+   "end": 67.08,
+   "asr": "有没有一件便宜的多的工具能线上",
+   "overlappingCaptions": "有没有一件便宜得多的工具能先上？用眼睛走一遍，不用动棋盘。",
+   "roughSimilarity": 0.634
+  },
+  {
+   "start": 67.08,
+   "end": 70.14,
+   "asr": "用眼睛走一遍 不用动其盘",
+   "overlappingCaptions": "有没有一件便宜得多的工具能先上？用眼睛走一遍，不用动棋盘。",
+   "roughSimilarity": 0.541
+  },
+  {
+   "start": 71.68,
+   "end": 74.5,
+   "asr": "兵先吃后仍再远处照应",
+   "overlappingCaptions": "兵先吃，后仍在远处照应。这次即使黑象决定拿走白兵，",
+   "roughSimilarity": 0.562
+  },
+  {
+   "start": 74.5,
+   "end": 77.46000000000001,
+   "asr": "这次即使黑想决定拿走白兵",
+   "overlappingCaptions": "兵先吃，后仍在远处照应。这次即使黑象决定拿走白兵，",
+   "roughSimilarity": 0.647
+  },
+  {
+   "start": 77.46000000000001,
+   "end": 79.74000000000001,
+   "asr": "他要停在哪个格子",
+   "overlappingCaptions": "它要停在哪个格子？那是白后看得见的地方。",
+   "roughSimilarity": 0.538
+  },
+  {
+   "start": 79.74,
+   "end": 82.53999999999999,
+   "asr": "那是白后看得见的地方",
+   "overlappingCaptions": "它要停在哪个格子？那是白后看得见的地方。",
+   "roughSimilarity": 0.714
+  },
+  {
+   "start": 84.14,
+   "end": 86.22,
+   "asr": "在这条演示分植",
+   "overlappingCaptions": "在这条演示分支，黑象选择回吃。注意，对手完全可以不配合，",
+   "roughSimilarity": 0.387
+  },
+  {
+   "start": 86.22,
+   "end": 87.97999999999999,
+   "asr": "黑项选择回持",
+   "overlappingCaptions": "在这条演示分支，黑象选择回吃。注意，对手完全可以不配合，",
+   "roughSimilarity": 0.267
+  },
+  {
+   "start": 87.97999999999999,
+   "end": 90.66,
+   "asr": "注意对手完全可以不配合",
+   "overlappingCaptions": "在这条演示分支，黑象选择回吃。注意，对手完全可以不配合，",
+   "roughSimilarity": 0.629
+  },
+  {
+   "start": 90.66,
+   "end": 92.14,
+   "asr": "我们只是检查",
+   "overlappingCaptions": "我们只是检查他如果这样走会怎样。",
+   "roughSimilarity": 0.571
+  },
+  {
+   "start": 92.14,
+   "end": 94.22,
+   "asr": "他如果这样走会怎样",
+   "overlappingCaptions": "我们只是检查他如果这样走会怎样。",
+   "roughSimilarity": 0.75
+  },
+  {
+   "start": 94.22,
+   "end": 96.17999999999999,
+   "asr": "结果完全变了",
+   "overlappingCaptions": "结果完全变了。最后站在中心的是白后，而不是把后交给对方。",
+   "roughSimilarity": 0.387
+  },
+  {
+   "start": 96.17999999999999,
+   "end": 98.74,
+   "asr": "最后站在中心的是白后",
+   "overlappingCaptions": "结果完全变了。最后站在中心的是白后，而不是把后交给对方。",
+   "roughSimilarity": 0.571
+  },
+  {
+   "start": 98.74,
+   "end": 101.34,
+   "asr": "而不是把后交给对方",
+   "overlappingCaptions": "结果完全变了。最后站在中心的是白后，而不是把后交给对方。",
+   "roughSimilarity": 0.529
+  },
+  {
+   "start": 101.34,
+   "end": 104.17999999999999,
+   "asr": "判断交换的最好办法之一",
+   "overlappingCaptions": "判断交换的最好办法之一，是把最后的棋盘也看一眼。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 104.17999999999999,
+   "end": 106.97999999999999,
+   "asr": "是把最后的旗盘也看一眼",
+   "overlappingCaptions": "判断交换的最好办法之一，是把最后的棋盘也看一眼。",
+   "roughSimilarity": 0.606
+  },
+  {
+   "start": 106.98,
+   "end": 109.66000000000001,
+   "asr": "出略的兵職並不預測一切",
+   "overlappingCaptions": "粗略的兵值并不预测一切。若吃完以后自己的王被将死，",
+   "roughSimilarity": 0.353
+  },
+  {
+   "start": 109.66000000000001,
+   "end": 112.62,
+   "asr": "若吃完以後自己的王被江死",
+   "overlappingCaptions": "粗略的兵值并不预测一切。若吃完以后自己的王被将死，",
+   "roughSimilarity": 0.571
+  },
+  {
+   "start": 112.62,
+   "end": 115.34,
+   "asr": "在漂亮的物質上也毫無意義",
+   "overlappingCaptions": "再漂亮的物质账也毫无意义。先过合法性和王的安全这两关。",
+   "roughSimilarity": 0.378
+  },
+  {
+   "start": 115.34,
+   "end": 118.46000000000001,
+   "asr": "先過合法性和王的安全這兩關",
+   "overlappingCaptions": "再漂亮的物质账也毫无意义。先过合法性和王的安全这两关。",
+   "roughSimilarity": 0.474
+  },
+  {
+   "start": 118.46000000000001,
+   "end": 121.26,
+   "asr": "回到接近直站的旗盤",
+   "overlappingCaptions": "回到接近实战的棋盘。黑兵刚迈了两步。",
+   "roughSimilarity": 0.4
+  },
+  {
+   "start": 121.26,
+   "end": 123.30000000000001,
+   "asr": "黑兵鋼麥了兩部",
+   "overlappingCaptions": "回到接近实战的棋盘。黑兵刚迈了两步。",
+   "roughSimilarity": 0.261
+  },
+  {
+   "start": 123.30000000000001,
+   "end": 125.9,
+   "asr": "請只看他的兩個邪潛風",
+   "overlappingCaptions": "请只看它的两个斜前方：一边有白象，另一边是白兵。",
+   "roughSimilarity": 0.194
+  },
+  {
+   "start": 125.9,
+   "end": 127.42,
+   "asr": "一邊有白相",
+   "overlappingCaptions": "请只看它的两个斜前方：一边有白象，另一边是白兵。",
+   "roughSimilarity": 0.231
+  },
+  {
+   "start": 127.42,
+   "end": 129.26,
+   "asr": "另一邊是白兵",
+   "overlappingCaptions": "请只看它的两个斜前方：一边有白象，另一边是白兵。",
+   "roughSimilarity": 0.37
+  },
+  {
+   "start": 129.26,
+   "end": 130.9,
+   "asr": "假設白方馬族余",
+   "overlappingCaptions": "假设白方满足于“我要尽早易位”这条原则，先把王搬走。",
+   "roughSimilarity": 0.194
+  },
+  {
+   "start": 130.9,
+   "end": 132.9,
+   "asr": "我要僅早一位這條原則",
+   "overlappingCaptions": "假设白方满足于“我要尽早易位”这条原则，先把王搬走。",
+   "roughSimilarity": 0.294
+  },
+  {
+   "start": 132.9,
+   "end": 134.5,
+   "asr": "先把王搬走",
+   "overlappingCaptions": "假设白方满足于“我要尽早易位”这条原则，先把王搬走。",
+   "roughSimilarity": 0.345
+  },
+  {
+   "start": 134.5,
+   "end": 139.5,
+   "asr": "何歸常見很有原則,可他並沒有回答剛才那一首,",
+   "overlappingCaptions": "合规、常见、很有原则，可它并没有回答刚才那一手。",
+   "roughSimilarity": 0.55
+  },
+  {
+   "start": 139.5,
+   "end": 147.5,
+   "asr": "黑兵協吃白像,即使白方的兵能回遲,也只是一個兵幻走了原本更有價值的像,",
+   "overlappingCaptions": "合规、常见、很有原则，可它并没有回答刚才那一手。黑兵斜吃白象。即使白方的兵能回吃，也只是一个兵换走了原本更有价值的象。",
+   "roughSimilarity": 0.595
+  },
+  {
+   "start": 147.5,
+   "end": 151.5,
+   "asr": "意味本身沒錯,錯的是這個時機。",
+   "overlappingCaptions": "也只是一个兵换走了原本更有价值的象。易位本身没错，错的是这个时机。",
+   "roughSimilarity": 0.186
+  },
+  {
+   "start": 151.5,
+   "end": 160.5,
+   "asr": "把吃掉的旗子同腦子裡拿走,再清點霜方,白方線再的後悔,來自一步之前沒有轉過事件,",
+   "overlappingCaptions": "把吃掉的棋子从脑子里拿走，再清点双方。白方现在的后悔，来自一步之前没有转过视线，",
+   "roughSimilarity": 0.583
+  },
+  {
+   "start": 160.5,
+   "end": 163.5,
+   "asr": "而不是不會被開局",
+   "overlappingCaptions": "白方现在的后悔，来自一步之前没有转过视线，而不是不会背开局。",
+   "roughSimilarity": 0.286
+  },
+  {
+   "start": 163.5,
+   "end": 166.5,
+   "asr": "同一局面還有另一條路",
+   "overlappingCaptions": "同一局面还有另一条路。先看看对方最后动的棋子，",
+   "roughSimilarity": 0.516
+  },
+  {
+   "start": 166.5,
+   "end": 169.5,
+   "asr": "先看看對方罪厚動的旗子",
+   "overlappingCaptions": "同一局面还有另一条路。先看看对方最后动的棋子，再找受攻击的己子，最后预演对方最有力的一次回应。",
+   "roughSimilarity": 0.222
+  },
+  {
+   "start": 169.5,
+   "end": 171.5,
+   "asr": "再找受攻擊的幾則",
+   "overlappingCaptions": "再找受攻击的己子，最后预演对方最有力的一次回应。",
+   "roughSimilarity": 0.333
+  },
+  {
+   "start": 171.5,
+   "end": 174.5,
+   "asr": "最後遇演對方罪有利的一次回應",
+   "overlappingCaptions": "再找受攻击的己子，最后预演对方最有力的一次回应。",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 174.5,
+   "end": 177.5,
+   "asr": "白方可以先吃掉發動攻擊的兵",
+   "overlappingCaptions": "白方可以先吃掉发动攻击的兵。黑方仍然有继续争夺中心的办法；",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 177.5,
+   "end": 180.5,
+   "asr": "黑方仍然有繼續爭奪中心的辦法",
+   "overlappingCaptions": "白方可以先吃掉发动攻击的兵。黑方仍然有继续争夺中心的办法；",
+   "roughSimilarity": 0.439
+  },
+  {
+   "start": 180.5,
+   "end": 182.5,
+   "asr": "這一首的教學目標",
+   "overlappingCaptions": "白方可以先吃掉发动攻击的兵。黑方仍然有继续争夺中心的办法；这一手的教学目标，是别把眼前的威胁留着不管。",
+   "roughSimilarity": 0.145
+  },
+  {
+   "start": 182.5,
+   "end": 185.5,
+   "asr": "是別把眼前的威脅留著不管",
+   "overlappingCaptions": "这一手的教学目标，是别把眼前的威胁留着不管。",
+   "roughSimilarity": 0.562
+  },
+  {
+   "start": 185.5,
+   "end": 187.5,
+   "asr": "黑馬回遲之後",
+   "overlappingCaptions": "这一手的教学目标，是别把眼前的威胁留着不管。黑马回吃之后，又到了新的回合。别把刚才的检查永久打上对勾，",
+   "roughSimilarity": 0.115
+  },
+  {
+   "start": 187.5,
+   "end": 189.5,
+   "asr": "又到了新的回合",
+   "overlappingCaptions": "黑马回吃之后，又到了新的回合。别把刚才的检查永久打上对勾，",
+   "roughSimilarity": 0.424
+  },
+  {
+   "start": 189.5,
+   "end": 192.82,
+   "asr": "別把剛才的建差永久打上對購",
+   "overlappingCaptions": "黑马回吃之后，又到了新的回合。别把刚才的检查永久打上对勾，",
+   "roughSimilarity": 0.359
+  },
+  {
+   "start": 192.82,
+   "end": 194.7,
+   "asr": "每次期旁改變",
+   "overlappingCaptions": "每次棋盘改变，受攻击和受保护的格子也可能改变。",
+   "roughSimilarity": 0.222
+  },
+  {
+   "start": 194.7,
+   "end": 198.26,
+   "asr": "受攻機和受保護的格子也可能改變",
+   "overlappingCaptions": "每次棋盘改变，受攻击和受保护的格子也可能改变。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 198.26,
+   "end": 201.78,
+   "asr": "真正要帶到下一盤的不是一條定事",
+   "overlappingCaptions": "真正要带到下一盘的不是一条定式，而是一个问题：",
+   "roughSimilarity": 0.611
+  },
+  {
+   "start": 201.78,
+   "end": 203.58,
+   "asr": "而是一個問題",
+   "overlappingCaptions": "真正要带到下一盘的不是一条定式，而是一个问题：",
+   "roughSimilarity": 0.222
+  },
+  {
+   "start": 203.58,
+   "end": 205.78,
+   "asr": "如果現在輪到對方",
+   "overlappingCaptions": "如果现在轮到对方，他最希望我忽略哪一步？",
+   "roughSimilarity": 0.385
+  },
+  {
+   "start": 205.78,
+   "end": 208.18,
+   "asr": "他最希望我忽略哪一步",
+   "overlappingCaptions": "如果现在轮到对方，他最希望我忽略哪一步？",
+   "roughSimilarity": 0.714
+  }
+ ]
+}

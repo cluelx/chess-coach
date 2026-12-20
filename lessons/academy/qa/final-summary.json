@@ -1,0 +1,89 @@
+{
+ "courseCount": 25,
+ "scenes": 59,
+ "nodes": 214,
+ "regression": "256 passed, 5 skipped, 4 warnings in 100.80s (0:01:40)",
+ "films": {
+  "first-game": {
+   "frames": 8736,
+   "audioSamples": 13977600,
+   "duration": 291.2,
+   "srt": 68,
+   "asrSeconds": 291.2,
+   "asrSegments": 107,
+   "playbackWall": 291.6866999999881,
+   "drop": 4,
+   "pictures": 17
+  },
+  "safety": {
+   "frames": 6315,
+   "audioSamples": 10104000,
+   "duration": 210.5,
+   "srt": 40,
+   "asrSeconds": 210.5,
+   "asrSegments": 65,
+   "playbackWall": 210.82209999996422,
+   "drop": 8,
+   "pictures": 10
+  },
+  "queen-box": {
+   "frames": 6083,
+   "audioSamples": 9732800,
+   "duration": 202.76666666666668,
+   "srt": 42,
+   "asrSeconds": 202.7666875,
+   "asrSegments": 69,
+   "playbackWall": 203.19589999997615,
+   "drop": 7,
+   "pictures": 10
+  },
+  "opening-choices": {
+   "frames": 6332,
+   "audioSamples": 10131200,
+   "duration": 211.06666666666666,
+   "srt": 41,
+   "asrSeconds": 211.0666875,
+   "asrSegments": 61,
+   "playbackWall": 211.66310000002383,
+   "drop": 2,
+   "pictures": 10
+  },
+  "italian": {
+   "frames": 6732,
+   "audioSamples": 10771200,
+   "duration": 224.4,
+   "srt": 43,
+   "asrSeconds": 224.4,
+   "asrSegments": 60,
+   "playbackWall": 224.5583000000119,
+   "drop": 0,
+   "pictures": 10
+  },
+  "london": {
+   "frames": 6940,
+   "audioSamples": 11104000,
+   "duration": 231.33333333333334,
+   "srt": 43,
+   "asrSeconds": 231.3333125,
+   "asrSegments": 72,
+   "playbackWall": 231.97220000004768,
+   "drop": 2,
+   "pictures": 10
+  },
+  "caro": {
+   "frames": 6513,
+   "audioSamples": 10420800,
+   "duration": 217.1,
+   "srt": 44,
+   "asrSeconds": 217.1,
+   "asrSegments": 79,
+   "playbackWall": 217.35130000001192,
+   "drop": 2,
+   "pictures": 10
+  }
+ },
+ "staticBytes": 192770,
+ "totalSeconds": 1588.3666666666668,
+ "totalFrames": 47651,
+ "cues": 321
+}

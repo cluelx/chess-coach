@@ -1,0 +1,15 @@
+{
+ "id": "london",
+ "originalSha256": "eece06d27d330ae7984871218d7cab87c847629787f16acbafc4e2189cce69b6",
+ "rebuildSha256": "eece06d27d330ae7984871218d7cab87c847629787f16acbafc4e2189cce69b6",
+ "equal": {
+  "london.mp4": true,
+  "london.srt": true,
+  "london.pgn": true,
+  "script.md": true,
+  "storyboard.md": true,
+  "cover.jpg": true,
+  "timeline.json": true
+ },
+ "input": "Fresh isolated folder; source JSON and cached per-cue narration, freshly mixed score/foley and complete new images, encoding and mux; no old MP4 fed to rebuild."
+}

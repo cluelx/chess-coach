@@ -1,0 +1,41 @@
+{
+ "cache_key": "f938cb38cb4c03a0d0984e70a2570093d1f6ef0f2336f351cca09988114749f7",
+ "page_schema": "tutorial-page-v1",
+ "build_version": "tutorial-page-build-v1",
+ "intake_id": "053fe853e218617a4623c1cd",
+ "media_sha256": "fa746eba8754ab23128c5dcc10341e2ba892830288ce19683a1041db3b988686",
+ "video_id": "BV1qh4y1R7Bd_p1",
+ "title": "最适合国际象棋初学者的布局--伦敦体系（介绍）",
+ "graph_revision": "4a99316124c97744cf38442338c58e8d5f85f7c4bea6debfb7f2264e773b1fe4",
+ "params": {
+  "min_tree_nodes": 3,
+  "gap_tolerance_s": 2.5,
+  "lead_in_s": 2.5,
+  "branch_backtrack_limit": 8
+ },
+ "stats": {
+  "positions_total": 110,
+  "positions_selected": 102,
+  "positions_unattached": 0,
+  "trees_total": 11,
+  "trees_selected": 4,
+  "trees_excluded": 7,
+  "nodes_total": 88,
+  "nodes_with_issues": 18,
+  "segments_total": 331,
+  "segments_with_positions": 82,
+  "issue_counts": {
+   "root_not_at_start": 9,
+   "isolated_tree": 8,
+   "inferred_move": 7,
+   "single_node_tree": 6
+  },
+  "suspected_flipped_trees": 0
+ },
+ "warnings": [
+  "board_verified=false：二维棋盘属性未经严格核验",
+  "识谱状态 completed_with_pending：存在待复核项，不代表识谱全部正确"
+ ],
+ "built_at": "2026-12-11T16:21:02+0800",
+ "data_bytes": 112094
+}

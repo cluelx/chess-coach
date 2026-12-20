@@ -1,0 +1,35 @@
+{
+ "id": "first-game",
+ "path": "lessons\\first-game\\out\\first-game.mp4",
+ "sha256": "3c2796f5a290c8378b16a4f9fbb7b1efb6e92fee9cb537e3916f80634d670d31",
+ "bytes": 82755198,
+ "frames": 8736,
+ "duration": 291.2,
+ "audioSamples": 13977600,
+ "audioEnd": 291.20000000000005,
+ "cues": 68,
+ "snapshotFrames": [
+  1,
+  57,
+  1120,
+  1803,
+  2214,
+  2787,
+  3018,
+  3522,
+  4247,
+  4806,
+  5391,
+  5849,
+  6613,
+  6805,
+  7209,
+  7519,
+  8726
+ ],
+ "listeningExcerptStarts": [
+  0.35,
+  142.688,
+  286.4
+ ]
+}

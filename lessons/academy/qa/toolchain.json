@@ -1,0 +1,20 @@
+{
+ "platform": "Windows-11-10.0.26300-SP0",
+ "python": "3.13.5 | packaged by Anaconda, Inc. | (main, Jun 12 2025, 16:37:03) [MSC v.1929 64 bit (AMD64)]",
+ "packages": {
+  "python-chess": "1.999",
+  "imageio-ffmpeg": "0.8.2",
+  "skia-python": "144.1",
+  "sherpa-onnx": "2.0.4",
+  "numpy": "2.5.5",
+  "soundfile": "0.13.1",
+  "av": "19.0.2"
+ },
+ "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+ "stockfish": {
+  "name": "Stockfish 17.1",
+  "author": "the Stockfish developers (see AUTHORS file)"
+ },
+ "compiler": "18cbb2736ca7fd55615786e3daf5711d2cd3653881c846d5dd227d9cc51c131f",
+ "renderer": "dee1250ff455f3f3951523211fabb0a4284a777baa75d4a7d4d909cc60b446fa"
+}

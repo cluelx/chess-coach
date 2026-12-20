@@ -69,3 +69,10 @@ desktop-resources/seed/*.db-shm
 
 # Local model API credentials
 /.env.model-api.local
+
+# Local historical source / private evidence archive
+/backup/
+
+# 本地运行态（SDK 登录态、临时二进制，含会话/日志/本地存储，不入库）
+/data/sdk-login/
+/data/codebuddy/

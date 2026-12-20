@@ -1,0 +1,428 @@
+{
+ "approximate": true,
+ "model": "Systran faster-whisper tiny / local d90ca5fe260221311c53c58e660288d3deb8d356",
+ "language": "zh",
+ "decodedAudioSeconds": 224.4,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 3.88,
+   "asr": "開局裡有一刻兵 距離白方很遠",
+   "overlappingCaptions": "开局里有一颗兵，距离白方很远，身旁却站着最重要的棋子。",
+   "roughSimilarity": 0.432
+  },
+  {
+   "start": 3.88,
+   "end": 6.72,
+   "asr": "身旁確站著最重要的旗子",
+   "overlappingCaptions": "开局里有一颗兵，距离白方很远，身旁却站着最重要的棋子。",
+   "roughSimilarity": 0.457
+  },
+  {
+   "start": 6.72,
+   "end": 9.68,
+   "asr": "如果白像和白後都衝他去",
+   "overlappingCaptions": "如果白象和白后都冲它去，会发生什么？",
+   "roughSimilarity": 0.519
+  },
+  {
+   "start": 9.68,
+   "end": 11.120000000000001,
+   "asr": "會發生什麼",
+   "overlappingCaptions": "如果白象和白后都冲它去，会发生什么？",
+   "roughSimilarity": 0.19
+  },
+  {
+   "start": 11.120000000000001,
+   "end": 14.120000000000001,
+   "asr": "今天先只派向過去看看",
+   "overlappingCaptions": "今天先只派象过去看看。",
+   "roughSimilarity": 0.8
+  },
+  {
+   "start": 15.4,
+   "end": 17.68,
+   "asr": "白方庭 起王前兵",
+   "overlappingCaptions": "白方挺起王前兵。看看白象面前，现在有一条空斜线了。",
+   "roughSimilarity": 0.414
+  },
+  {
+   "start": 17.68,
+   "end": 19.52,
+   "asr": "看看白像面前",
+   "overlappingCaptions": "白方挺起王前兵。看看白象面前，现在有一条空斜线了。",
+   "roughSimilarity": 0.357
+  },
+  {
+   "start": 19.52,
+   "end": 22.0,
+   "asr": "現在有一條空血線了",
+   "overlappingCaptions": "白方挺起王前兵。看看白象面前，现在有一条空斜线了。",
+   "roughSimilarity": 0.323
+  },
+  {
+   "start": 22.0,
+   "end": 25.240000000000002,
+   "asr": "兵開了門 但向進門以後站在哪裡",
+   "overlappingCaptions": "兵开了门，但象进门以后站在哪里，还要看它能做什么。",
+   "roughSimilarity": 0.389
+  },
+  {
+   "start": 25.240000000000002,
+   "end": 27.44,
+   "asr": "還要看他能做什麼",
+   "overlappingCaptions": "兵开了门，但象进门以后站在哪里，还要看它能做什么。",
+   "roughSimilarity": 0.333
+  },
+  {
+   "start": 27.44,
+   "end": 32.96,
+   "asr": "黑方也建立一個直點,雙方都能選擇很多發展方式",
+   "overlappingCaptions": "黑方也建立一个支点。双方都能选择很多发展方式，",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 32.96,
+   "end": 38.96,
+   "asr": "我們只追蹤其中一條經典線路,這不是開局前就約好的劇本",
+   "overlappingCaptions": "我们只追踪其中一条经典线路。这不是开局前就约好的剧本。",
+   "roughSimilarity": 0.64
+  },
+  {
+   "start": 38.96,
+   "end": 45.040000000000006,
+   "asr": "白馬上廠攻擊重新的黑兵,他沒有將軍,也沒有立即吃東西",
+   "overlappingCaptions": "白马上场攻击中心的黑兵。它没有将军，也没有立即吃东西，",
+   "roughSimilarity": 0.542
+  },
+  {
+   "start": 45.040000000000006,
+   "end": 48.760000000000005,
+   "asr": "只是在給對手制造虛要回答的問題",
+   "overlappingCaptions": "只是在给对手制造需要回答的问题。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 48.760000000000005,
+   "end": 54.400000000000006,
+   "asr": "黑馬從後排跳出,即保護兵也準備繼續參與中心爭奪",
+   "overlappingCaptions": "黑马从后排跳出，既保护兵，也准备继续参与中心争夺。",
+   "roughSimilarity": 0.409
+  },
+  {
+   "start": 54.4,
+   "end": 57.64,
+   "asr": "現在看看白芳王旁邊還站著水",
+   "overlappingCaptions": "现在看看白方王旁边还站着谁，哪只棋子最想得到空间？",
+   "roughSimilarity": 0.389
+  },
+  {
+   "start": 57.64,
+   "end": 60.199999999999996,
+   "asr": "拿紙其子最想得到空間",
+   "overlappingCaptions": "现在看看白方王旁边还站着谁，哪只棋子最想得到空间？",
+   "roughSimilarity": 0.364
+  },
+  {
+   "start": 61.8,
+   "end": 63.96,
+   "asr": "白像踏上這條血線",
+   "overlappingCaptions": "白象踏上这条斜线，远处就是黑王前方偏侧的兵。",
+   "roughSimilarity": 0.214
+  },
+  {
+   "start": 63.96,
+   "end": 66.88,
+   "asr": "遠處就是黑王前方偏側的冰",
+   "overlappingCaptions": "白象踏上这条斜线，远处就是黑王前方偏侧的兵。",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 66.88,
+   "end": 69.88,
+   "asr": "此時直接保護這個冰的世王",
+   "overlappingCaptions": "此时直接保护这个兵的是王。白方获得了压力，",
+   "roughSimilarity": 0.387
+  },
+  {
+   "start": 69.88,
+   "end": 71.88,
+   "asr": "白芳獲得樂壓力",
+   "overlappingCaptions": "此时直接保护这个兵的是王。白方获得了压力，",
+   "roughSimilarity": 0.231
+  },
+  {
+   "start": 71.88,
+   "end": 74.84,
+   "asr": "卻不是拿到一張免費吃冰圈",
+   "overlappingCaptions": "却不是拿到一张免费吃兵券。",
+   "roughSimilarity": 0.583
+  },
+  {
+   "start": 75.24,
+   "end": 78.36,
+   "asr": "黑芳也選擇把向放到活躍位置",
+   "overlappingCaptions": "黑方也选择把象放到活跃位置。从白方看是瞄着对方的薄弱点，",
+   "roughSimilarity": 0.41
+  },
+  {
+   "start": 78.36,
+   "end": 81.52,
+   "asr": "從白芳看示苗著對方的薄弱點",
+   "overlappingCaptions": "黑方也选择把象放到活跃位置。从白方看是瞄着对方的薄弱点，",
+   "roughSimilarity": 0.308
+  },
+  {
+   "start": 81.52,
+   "end": 84.72,
+   "asr": "各從黑方看也是同樣一幅圖",
+   "overlappingCaptions": "可从黑方看也是同样一幅图。千万别只看一半。",
+   "roughSimilarity": 0.516
+  },
+  {
+   "start": 84.72,
+   "end": 86.75999999999999,
+   "asr": "千萬別只看一半",
+   "overlappingCaptions": "可从黑方看也是同样一幅图。千万别只看一半。",
+   "roughSimilarity": 0.385
+  },
+  {
+   "start": 86.75999999999999,
+   "end": 90.44,
+   "asr": "白方並沒有去摸納刻看市 可口的冰",
+   "overlappingCaptions": "白方并没有去摸那颗看似可口的兵，",
+   "roughSimilarity": 0.6
+  },
+  {
+   "start": 90.44,
+   "end": 93.39999999999999,
+   "asr": "而是先把旁邊的小冰推進一步",
+   "overlappingCaptions": "而是先把旁边的小兵推进一步。它的目的，",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 93.39999999999999,
+   "end": 94.8,
+   "asr": "它的目的",
+   "overlappingCaptions": "而是先把旁边的小兵推进一步。它的目的，",
+   "roughSimilarity": 0.381
+  },
+  {
+   "start": 94.8,
+   "end": 98.08,
+   "asr": "是為以後在中心挺兵提供致稱",
+   "overlappingCaptions": "是为以后在中心挺兵提供支撑。",
+   "roughSimilarity": 0.692
+  },
+  {
+   "start": 98.08,
+   "end": 101.72,
+   "asr": "黑馬發展時順手向中心時壓",
+   "overlappingCaptions": "黑马发展时，顺手向中心施压。原本的计划需要再进行一次核查：",
+   "roughSimilarity": 0.316
+  },
+  {
+   "start": 101.72,
+   "end": 104.92,
+   "asr": "原本的計劃需要再進行一次合查",
+   "overlappingCaptions": "黑马发展时，顺手向中心施压。原本的计划需要再进行一次核查：",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 104.92,
+   "end": 107.32,
+   "asr": "立即打開放大衝突好",
+   "overlappingCaptions": "立即打开放大冲突好，还是暂时把中心稳住？",
+   "roughSimilarity": 0.519
+  },
+  {
+   "start": 107.32,
+   "end": 109.67999999999999,
+   "asr": "還是暫時把中心穩住",
+   "overlappingCaptions": "立即打开放大冲突好，还是暂时把中心稳住？",
+   "roughSimilarity": 0.37
+  },
+  {
+   "start": 109.68,
+   "end": 116.48,
+   "asr": "這條是犯選責先保護中心,準備繼續出自和意外。",
+   "overlappingCaptions": "这条示范选择先保护中心，准备继续出子和易位。",
+   "roughSimilarity": 0.3
+  },
+  {
+   "start": 116.48,
+   "end": 124.58000000000001,
+   "asr": "之後,有沒有機會停令一個中心兵,要看雙方的部署,不是聽到口令就往前重。",
+   "overlappingCaptions": "之后有没有机会挺另一个中心兵，要看双方的部署，不是听到口令就往前冲。",
+   "roughSimilarity": 0.677
+  },
+  {
+   "start": 124.58000000000001,
+   "end": 130.48000000000002,
+   "asr": "霸黑方的選擇蓋成出馬,局面就是常說的雙馬防禦。",
+   "overlappingCaptions": "把黑方的选择改成出马，局面就是常说的双马防御。",
+   "roughSimilarity": 0.571
+  },
+  {
+   "start": 130.48000000000002,
+   "end": 136.78,
+   "asr": "這只馬值接威脅白方中心兵,故事不再只是楊紙像格空描準。",
+   "overlappingCaptions": "这只马直接威胁白方中心兵，故事不再只是两只象隔空瞄准。",
+   "roughSimilarity": 0.6
+  },
+  {
+   "start": 136.78,
+   "end": 141.78,
+   "asr": "白方可已用冰稳固中心留出稍後短意味的機會",
+   "overlappingCaptions": "白方可以用兵稳固中心，留出稍后短易位的机会。",
+   "roughSimilarity": 0.65
+  },
+  {
+   "start": 141.78,
+   "end": 144.62,
+   "asr": "這個辦法沒有華麗的將軍",
+   "overlappingCaptions": "白方可以用兵稳固中心，留出稍后短易位的机会。这个办法没有华丽的将军，但很容易说清每一枚棋子在做什么。",
+   "roughSimilarity": 0.035
+  },
+  {
+   "start": 144.62,
+   "end": 147.9,
+   "asr": "但很容易說清美 因為其次在做什麼",
+   "overlappingCaptions": "这个办法没有华丽的将军，但很容易说清每一枚棋子在做什么。",
+   "roughSimilarity": 0.39
+  },
+  {
+   "start": 147.9,
+   "end": 154.74,
+   "asr": "黑方隨後照樣可以出現 開局名邦你認路不是藍災路口的強",
+   "overlappingCaptions": "黑方随后照样可以出象。开局名帮你认路，不是拦在路口的墙。",
+   "roughSimilarity": 0.6
+  },
+  {
+   "start": 154.74,
+   "end": 158.54,
+   "asr": "同一類旗盤可能通過不同走法順序到達",
+   "overlappingCaptions": "同一类棋盘可能通过不同走法顺序到达。",
+   "roughSimilarity": 0.647
+  },
+  {
+   "start": 158.54,
+   "end": 161.3,
+   "asr": "亮條分枝看起來很像",
+   "overlappingCaptions": "两条分支看起来很像，但在黑方先出马时，",
+   "roughSimilarity": 0.385
+  },
+  {
+   "start": 161.3,
+   "end": 163.54,
+   "asr": "但在黑方先出馬時",
+   "overlappingCaptions": "两条分支看起来很像，但在黑方先出马时，",
+   "roughSimilarity": 0.48
+  },
+  {
+   "start": 163.54,
+   "end": 167.26,
+   "asr": "白方更早与到了中心兵备描准的问题",
+   "overlappingCaptions": "白方更早遇到了中心兵被瞄准的问题。",
+   "roughSimilarity": 0.812
+  },
+  {
+   "start": 167.26,
+   "end": 171.73999999999998,
+   "asr": "能指出那个问题比被出变化的名字使用",
+   "overlappingCaptions": "能指出那个问题，比背出变化的名字实用。",
+   "roughSimilarity": 0.882
+  },
+  {
+   "start": 171.73999999999998,
+   "end": 177.01999999999998,
+   "asr": "现在如果白像不顾一切直接吃黑王旁边的兵",
+   "overlappingCaptions": "现在如果白象不顾一切，直接吃黑王旁边的兵，",
+   "roughSimilarity": 0.947
+  },
+  {
+   "start": 177.01999999999998,
+   "end": 180.01999999999998,
+   "asr": "会不会像样板科纳样立刻营奇",
+   "overlappingCaptions": "会不会像样板课那样立刻赢棋？请先只回答：接下来是谁走？",
+   "roughSimilarity": 0.486
+  },
+  {
+   "start": 180.01999999999998,
+   "end": 183.54,
+   "asr": "请先指回答接下来是水走",
+   "overlappingCaptions": "会不会像样板课那样立刻赢棋？请先只回答：接下来是谁走？",
+   "roughSimilarity": 0.514
+  },
+  {
+   "start": 184.82,
+   "end": 187.42,
+   "asr": "白像吃兵却实将军了",
+   "overlappingCaptions": "白象吃兵确实将军了。可对手可以检查逃走、挡住、吃掉进攻者。",
+   "roughSimilarity": 0.412
+  },
+  {
+   "start": 187.42,
+   "end": 191.82,
+   "asr": "可对手可以检查逃走当住吃掉进攻者",
+   "overlappingCaptions": "白象吃兵确实将军了。可对手可以检查逃走、挡住、吃掉进攻者。",
+   "roughSimilarity": 0.732
+  },
+  {
+   "start": 191.82,
+   "end": 195.62,
+   "asr": "這裡的象身邊有沒有足夠的有軍保護",
+   "overlappingCaptions": "这里的象身边有没有足够的友军保护？",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 196.9,
+   "end": 202.45999999999998,
+   "asr": "黑王可以和法吃回這只像白方破壞了對方意味的可能",
+   "overlappingCaptions": "黑王可以合法吃回这只象。白方破坏了对方易位的可能，",
+   "roughSimilarity": 0.696
+  },
+  {
+   "start": 202.45999999999998,
+   "end": 206.98,
+   "asr": "但也交出了一整個想 不能說是不條件轉兵",
+   "overlappingCaptions": "但也交出了一整个象，不能说是无条件赚兵，",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 206.98,
+   "end": 209.57999999999998,
+   "asr": "更不能當成固定殺法",
+   "overlappingCaptions": "更不能当成固定杀法。",
+   "roughSimilarity": 0.778
+  },
+  {
+   "start": 209.57999999999998,
+   "end": 212.98,
+   "asr": "留著象就保留了對那條鞋線的影響",
+   "overlappingCaptions": "留着象就保留了对那条斜线的影响。真准备动手时，",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 212.98,
+   "end": 214.98,
+   "asr": "真準備動手時",
+   "overlappingCaptions": "留着象就保留了对那条斜线的影响。真准备动手时，",
+   "roughSimilarity": 0.148
+  },
+  {
+   "start": 214.98,
+   "end": 219.38,
+   "asr": "先找第二個攻擊者在查對面所有應對",
+   "overlappingCaptions": "先找第二个攻击者，再查对面所有应对。",
+   "roughSimilarity": 0.625
+  },
+  {
+   "start": 219.38,
+   "end": 223.34,
+   "asr": "沒有衝足理由就回到發展和重新",
+   "overlappingCaptions": "没有充足理由，就回到发展和中心。",
+   "roughSimilarity": 0.643
+  }
+ ]
+}

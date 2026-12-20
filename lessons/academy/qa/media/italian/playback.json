@@ -1,0 +1,44 @@
+{
+  "duration": 224.4,
+  "ended": true,
+  "width": 1920,
+  "height": 1080,
+  "rate": 1,
+  "wall": 224.5583000000119,
+  "markers": [
+    {
+      "quarter": 0,
+      "time": 0.124044,
+      "wall": 0.2766999999880791
+    },
+    {
+      "quarter": 1,
+      "time": 56.169679,
+      "wall": 56.32419999998808
+    },
+    {
+      "quarter": 2,
+      "time": 112.21744,
+      "wall": 112.37060000002384
+    },
+    {
+      "quarter": 3,
+      "time": 168.529602,
+      "wall": 168.68230000001194
+    },
+    {
+      "quarter": 4,
+      "time": 224.4,
+      "wall": 224.5548000000119
+    }
+  ],
+  "events": [
+    [
+      "waiting",
+      0
+    ]
+  ],
+  "dropped": 0,
+  "total": 6732,
+  "muted": true
+}

@@ -1,0 +1,435 @@
+{
+ "approximate": true,
+ "model": "Systran faster-whisper tiny / local d90ca5fe260221311c53c58e660288d3deb8d356",
+ "language": "zh",
+ "decodedAudioSeconds": 211.0666875,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 4.9,
+   "asr": "如果其盤是一座城市,最忙的十字路口在哪里。",
+   "overlappingCaptions": "如果棋盘是一座城市，最忙的十字路口在哪里？",
+   "roughSimilarity": 0.895
+  },
+  {
+   "start": 4.9,
+   "end": 12.24,
+   "asr": "現在白期可以隨便選一個冰走,可有些冰一洞,身後的兩善門一期開了。",
+   "overlappingCaptions": "如果棋盘是一座城市，最忙的十字路口在哪里？现在白棋可以随便选一个兵走，可有些兵一动，身后的两扇门一起开了。",
+   "roughSimilarity": 0.39
+  },
+  {
+   "start": 12.24,
+   "end": 19.900000000000002,
+   "asr": "8王前冰推進兩個,白方戰了一格,協前方海受他影響。",
+   "overlappingCaptions": "把王前兵推进两格。白方占了一格，斜前方还受它影响。",
+   "roughSimilarity": 0.545
+  },
+  {
+   "start": 19.900000000000002,
+   "end": 25.5,
+   "asr": "這個冰病不攻擊,正前方的格子,別被見頭的位置騙了。",
+   "overlappingCaptions": "把王前兵推进两格。白方占了一格，斜前方还受它影响。这个兵并不攻击正前方的格子，别被箭头的位置骗了。",
+   "roughSimilarity": 0.394
+  },
+  {
+   "start": 25.5,
+   "end": 28.08,
+   "asr": "黑方馬上争同一塊的",
+   "overlappingCaptions": "这个兵并不攻击正前方的格子，别被箭头的位置骗了。黑方马上争同一块地。两边并不是在各自搭积木，你看中的位置，",
+   "roughSimilarity": 0.246
+  },
+  {
+   "start": 28.08,
+   "end": 30.68,
+   "asr": "兩邊並不是在各自搭機母",
+   "overlappingCaptions": "黑方马上争同一块地。两边并不是在各自搭积木，你看中的位置，",
+   "roughSimilarity": 0.324
+  },
+  {
+   "start": 30.68,
+   "end": 32.34,
+   "asr": "你看重的位置",
+   "overlappingCaptions": "黑方马上争同一块地。两边并不是在各自搭积木，你看中的位置，",
+   "roughSimilarity": 0.312
+  },
+  {
+   "start": 32.34,
+   "end": 35.42,
+   "asr": "對手同樣可以從彭施加影響",
+   "overlappingCaptions": "对手同样可以从旁施加影响。",
+   "roughSimilarity": 0.583
+  },
+  {
+   "start": 35.42,
+   "end": 37.5,
+   "asr": "白馬地依次出門",
+   "overlappingCaptions": "白马第一次出门，就问黑兵一个问题：如果它不受保护，",
+   "roughSimilarity": 0.207
+  },
+  {
+   "start": 37.5,
+   "end": 39.58,
+   "asr": "就問黑兵一個問題",
+   "overlappingCaptions": "白马第一次出门，就问黑兵一个问题：如果它不受保护，",
+   "roughSimilarity": 0.267
+  },
+  {
+   "start": 39.58,
+   "end": 41.58,
+   "asr": "如果他不受保護",
+   "overlappingCaptions": "白马第一次出门，就问黑兵一个问题：如果它不受保护，",
+   "roughSimilarity": 0.345
+  },
+  {
+   "start": 41.58,
+   "end": 43.78,
+   "asr": "不能不能把它吃掉",
+   "overlappingCaptions": "我能不能把它吃掉？这比在角落里闲逛，多办了一件事。",
+   "roughSimilarity": 0.467
+  },
+  {
+   "start": 43.78,
+   "end": 45.94,
+   "asr": "這比再角落離閒光",
+   "overlappingCaptions": "我能不能把它吃掉？这比在角落里闲逛，多办了一件事。",
+   "roughSimilarity": 0.2
+  },
+  {
+   "start": 45.94,
+   "end": 47.58,
+   "asr": "多半了一件事",
+   "overlappingCaptions": "我能不能把它吃掉？这比在角落里闲逛，多办了一件事。",
+   "roughSimilarity": 0.357
+  },
+  {
+   "start": 49.18,
+   "end": 50.94,
+   "asr": "黑方不必後退",
+   "overlappingCaptions": "黑方不必后退，它也能通过发展来保护兵。",
+   "roughSimilarity": 0.435
+  },
+  {
+   "start": 50.94,
+   "end": 53.66,
+   "asr": "他也能通過發展來保護兵",
+   "overlappingCaptions": "黑方不必后退，它也能通过发展来保护兵。",
+   "roughSimilarity": 0.429
+  },
+  {
+   "start": 53.660000000000004,
+   "end": 55.980000000000004,
+   "asr": "一手奇蹟一樣對了對手",
+   "overlappingCaptions": "一手棋既应对了对手，又请自己的棋子加入比赛，",
+   "roughSimilarity": 0.267
+  },
+  {
+   "start": 55.980000000000004,
+   "end": 58.7,
+   "asr": "又請自己的旗子加入比賽",
+   "overlappingCaptions": "一手棋既应对了对手，又请自己的棋子加入比赛，",
+   "roughSimilarity": 0.516
+  },
+  {
+   "start": 58.7,
+   "end": 61.42,
+   "asr": "這種回答值得優先考慮",
+   "overlappingCaptions": "这种回答值得优先考虑。",
+   "roughSimilarity": 0.6
+  },
+  {
+   "start": 61.42,
+   "end": 63.5,
+   "asr": "白像走出以後",
+   "overlappingCaptions": "白象走出以后，白王与王翼的车之间空出来了。",
+   "roughSimilarity": 0.32
+  },
+  {
+   "start": 63.5,
+   "end": 66.5,
+   "asr": "白王與王毅的車支監控出來了",
+   "overlappingCaptions": "白象走出以后，白王与王翼的车之间空出来了。",
+   "roughSimilarity": 0.375
+  },
+  {
+   "start": 66.5,
+   "end": 69.66,
+   "asr": "出則不是單純把旗子搬離原味",
+   "overlappingCaptions": "出子不是单纯把棋子搬离原位，",
+   "roughSimilarity": 0.538
+  },
+  {
+   "start": 69.66,
+   "end": 73.30000000000001,
+   "asr": "也可能為下一手更大的動作騰地方",
+   "overlappingCaptions": "也可能为下一手更大的动作腾地方。",
+   "roughSimilarity": 0.8
+  },
+  {
+   "start": 73.30000000000001,
+   "end": 76.02000000000001,
+   "asr": "黑像同樣對著白方王测",
+   "overlappingCaptions": "黑象同样对着白方王侧。不要因为一直从白方视角看盘，",
+   "roughSimilarity": 0.303
+  },
+  {
+   "start": 76.02000000000001,
+   "end": 79.26,
+   "asr": "不要因為以直從白方式角看盤",
+   "overlappingCaptions": "黑象同样对着白方王侧。不要因为一直从白方视角看盘，",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 79.26,
+   "end": 82.22,
+   "asr": "就把深色旗子當作沉默的背景",
+   "overlappingCaptions": "就把深色棋子当作沉默的背景。现在能完成安全转移吗？",
+   "roughSimilarity": 0.611
+  },
+  {
+   "start": 82.22,
+   "end": 84.94,
+   "asr": "現在能完成安全轉移嗎?",
+   "overlappingCaptions": "就把深色棋子当作沉默的背景。现在能完成安全转移吗？",
+   "roughSimilarity": 0.424
+  },
+  {
+   "start": 86.34,
+   "end": 90.22,
+   "asr": "白王一次走兩個車換道他另一邊",
+   "overlappingCaptions": "白王一次走两格，车换到它另一边。王身前还有兵遮护，",
+   "roughSimilarity": 0.389
+  },
+  {
+   "start": 90.22,
+   "end": 92.58,
+   "asr": "王身前還有冰哲戶",
+   "overlappingCaptions": "白王一次走两格，车换到它另一边。王身前还有兵遮护，",
+   "roughSimilarity": 0.267
+  },
+  {
+   "start": 92.58,
+   "end": 94.34,
+   "asr": "車離中行更建",
+   "overlappingCaptions": "车离中心更近。这里王没有被将，",
+   "roughSimilarity": 0.211
+  },
+  {
+   "start": 94.34,
+   "end": 96.18,
+   "asr": "這裡王沒有被將",
+   "overlappingCaptions": "车离中心更近。这里王没有被将，",
+   "roughSimilarity": 0.3
+  },
+  {
+   "start": 96.18,
+   "end": 99.62,
+   "asr": "也沒有經過或停在被攻擊的格子",
+   "overlappingCaptions": "也没有经过或停在被攻击的格子。",
+   "roughSimilarity": 0.714
+  },
+  {
+   "start": 99.62,
+   "end": 102.98,
+   "asr": "意味之後車前面仍有自己的冰",
+   "overlappingCaptions": "易位之后，车前面仍有自己的兵。",
+   "roughSimilarity": 0.615
+  },
+  {
+   "start": 102.98,
+   "end": 104.58,
+   "asr": "別把車餐加戰鬥力",
+   "overlappingCaptions": "别把“车参加战斗”理解成车下一手必然要冲出去。",
+   "roughSimilarity": 0.133
+  },
+  {
+   "start": 104.58,
+   "end": 106.78,
+   "asr": "階層車下一手必然要充",
+   "overlappingCaptions": "别把“车参加战斗”理解成车下一手必然要冲出去。",
+   "roughSimilarity": 0.375
+  },
+  {
+   "start": 106.78,
+   "end": 107.74,
+   "asr": "出去",
+   "overlappingCaptions": "别把“车参加战斗”理解成车下一手必然要冲出去。",
+   "roughSimilarity": 0.167
+  },
+  {
+   "start": 107.74,
+   "end": 111.34,
+   "asr": "好位置長長是為了由出未來的選擇",
+   "overlappingCaptions": "好位置常常是为了留出未来的选择。",
+   "roughSimilarity": 0.533
+  },
+  {
+   "start": 111.34,
+   "end": 117.98,
+   "asr": "這次換一張圖,白像剛出動,黑方的邊編就像他發出邀請",
+   "overlappingCaptions": "这次换一张图。白象刚刚出动，黑方的边兵就向它发出邀请：",
+   "roughSimilarity": 0.426
+  },
+  {
+   "start": 117.98,
+   "end": 122.74000000000001,
+   "asr": "你走不走,別總動同一個旗子還能遠樣照班嗎?",
+   "overlappingCaptions": "你走不走？“别总动同一个棋子”还能原样照搬吗？",
+   "roughSimilarity": 0.45
+  },
+  {
+   "start": 124.02000000000001,
+   "end": 129.66,
+   "asr": "像第二次移動,退到安全處,走第二次不是為背奇力",
+   "overlappingCaptions": "象第二次移动，退到安全处。走第二次不是违背棋理，",
+   "roughSimilarity": 0.714
+  },
+  {
+   "start": 129.66,
+   "end": 134.9,
+   "asr": "因為黑方花了一步來追他,雙方的節奏必須一起算",
+   "overlappingCaptions": "因为黑方花了一步来追它。双方的节奏必须一起算。",
+   "roughSimilarity": 0.714
+  },
+  {
+   "start": 134.9,
+   "end": 139.5,
+   "asr": "黑馬又對中心時亞,剛才我們選擇退向",
+   "overlappingCaptions": "黑马又对中心施压。刚才我们选择退象，",
+   "roughSimilarity": 0.438
+  },
+  {
+   "start": 139.5,
+   "end": 143.42,
+   "asr": "但這不意味著這一盤接下來都要忙著腿",
+   "overlappingCaptions": "但这不意味着这一盘接下来都要忙着退。",
+   "roughSimilarity": 0.588
+  },
+  {
+   "start": 143.42,
+   "end": 148.5,
+   "asr": "上一手解決的問題要和眼前的新聞提分開",
+   "overlappingCaptions": "上一手解决的问题，要和眼前的新问题分开。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 148.5,
+   "end": 151.5,
+   "asr": "白方剛才也可以選擇用項換嗎",
+   "overlappingCaptions": "白方刚才也可以选择用象换马，棋局会走向不同的结构。",
+   "roughSimilarity": 0.389
+  },
+  {
+   "start": 151.5,
+   "end": 154.5,
+   "asr": "奇距會走向不同的結構",
+   "overlappingCaptions": "白方刚才也可以选择用象换马，棋局会走向不同的结构。",
+   "roughSimilarity": 0.303
+  },
+  {
+   "start": 154.5,
+   "end": 157.02,
+   "asr": "記住的是比較代價的習慣",
+   "overlappingCaptions": "记住的是比较代价的习惯，不是一个孤零零的标准答案。",
+   "roughSimilarity": 0.353
+  },
+  {
+   "start": 157.02,
+   "end": 159.9,
+   "asr": "不是一個孤零零的標準答案",
+   "overlappingCaptions": "记住的是比较代价的习惯，不是一个孤零零的标准答案。",
+   "roughSimilarity": 0.514
+  },
+  {
+   "start": 159.9,
+   "end": 163.5,
+   "asr": "這個局面看起來也具備短一位條件",
+   "overlappingCaptions": "这个局面看起来也具备短易位条件。可是黑兵刚碰到白象。",
+   "roughSimilarity": 0.462
+  },
+  {
+   "start": 163.5,
+   "end": 165.9,
+   "asr": "可是黑餅剛碰到白相",
+   "overlappingCaptions": "这个局面看起来也具备短易位条件。可是黑兵刚碰到白象。",
+   "roughSimilarity": 0.364
+  },
+  {
+   "start": 165.9,
+   "end": 169.38,
+   "asr": "请停一下,拿件事晚一回合就会出问题",
+   "overlappingCaptions": "请停一下：哪件事晚一回合就会出问题？",
+   "roughSimilarity": 0.938
+  },
+  {
+   "start": 170.98000000000002,
+   "end": 175.46,
+   "asr": "白方选,则吃掉这个兵,去消他吃,向的可能",
+   "overlappingCaptions": "白方选择吃掉这个兵，取消它吃象的可能。",
+   "roughSimilarity": 0.765
+  },
+  {
+   "start": 175.74,
+   "end": 178.98000000000002,
+   "asr": "这个选择并不等于放弃王的安全",
+   "overlappingCaptions": "这个选择并不等于放弃王的安全，只是把更急迫的任务排在前面。",
+   "roughSimilarity": 0.683
+  },
+  {
+   "start": 178.98000000000002,
+   "end": 181.98000000000002,
+   "asr": "只是把更极破的任务排在前面",
+   "overlappingCaptions": "这个选择并不等于放弃王的安全，只是把更急迫的任务排在前面。",
+   "roughSimilarity": 0.55
+  },
+  {
+   "start": 182.34,
+   "end": 187.38,
+   "asr": "黑马重新占聚中心,其盘没有被依据原则动节",
+   "overlappingCaptions": "黑马重新占据中心。棋盘没有被一句原则冻结，",
+   "roughSimilarity": 0.684
+  },
+  {
+   "start": 187.38,
+   "end": 194.54000000000002,
+   "asr": "双方还在继续争夺,接下来白方采重新考虑出自,换则或者意味",
+   "overlappingCaptions": "双方还在继续争夺。接下来白方才重新考虑出子、换子或者易位。",
+   "roughSimilarity": 0.808
+  },
+  {
+   "start": 194.54,
+   "end": 198.45999999999998,
+   "asr": "回到你自己的对局谁影响中心",
+   "overlappingCaptions": "回到你自己的对局：谁影响中心？",
+   "roughSimilarity": 1.0
+  },
+  {
+   "start": 198.45999999999998,
+   "end": 201.94,
+   "asr": "那个没参加的旗子能带着任务出动",
+   "overlappingCaptions": "哪个没参加的棋子能带着任务出动？王安全吗？",
+   "roughSimilarity": 0.765
+  },
+  {
+   "start": 201.94,
+   "end": 203.29999999999998,
+   "asr": "王安全吗",
+   "overlappingCaptions": "哪个没参加的棋子能带着任务出动？王安全吗？",
+   "roughSimilarity": 0.348
+  },
+  {
+   "start": 203.29999999999998,
+   "end": 205.78,
+   "asr": "最后再加一道保险",
+   "overlappingCaptions": "最后再加一道保险，对手刚刚有什么直接威胁？",
+   "roughSimilarity": 0.593
+  },
+  {
+   "start": 205.78,
+   "end": 208.66,
+   "asr": "对手刚刚有什么直接威胁",
+   "overlappingCaptions": "最后再加一道保险，对手刚刚有什么直接威胁？",
+   "roughSimilarity": 0.733
+  }
+ ]
+}

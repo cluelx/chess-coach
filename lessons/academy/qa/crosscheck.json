@@ -1,0 +1,290 @@
+{
+ "films": {
+  "first-game": {
+   "trueChapters": 15,
+   "independentMuxTime": 291.2,
+   "minSeparation": 17.22,
+   "medianSeparation": 19.16,
+   "peak": -1.28,
+   "coverPixels": [
+    1920,
+    1080
+   ],
+   "sameBindings": true
+  },
+  "safety": {
+   "trueChapters": 4,
+   "independentMuxTime": 210.5,
+   "minSeparation": 17.8,
+   "medianSeparation": 19.53,
+   "peak": -1.37,
+   "coverPixels": [
+    1920,
+    1080
+   ],
+   "sameBindings": true
+  },
+  "queen-box": {
+   "trueChapters": 4,
+   "independentMuxTime": 202.767,
+   "minSeparation": 15.94,
+   "medianSeparation": 19.51,
+   "peak": -1.35,
+   "coverPixels": [
+    1920,
+    1080
+   ],
+   "sameBindings": true
+  },
+  "opening-choices": {
+   "trueChapters": 4,
+   "independentMuxTime": 211.067,
+   "minSeparation": 17.25,
+   "medianSeparation": 19.5,
+   "peak": -1.43,
+   "coverPixels": [
+    1920,
+    1080
+   ],
+   "sameBindings": true
+  },
+  "italian": {
+   "trueChapters": 4,
+   "independentMuxTime": 224.4,
+   "minSeparation": 17.22,
+   "medianSeparation": 19.56,
+   "peak": -1.35,
+   "coverPixels": [
+    1920,
+    1080
+   ],
+   "sameBindings": true
+  },
+  "london": {
+   "trueChapters": 4,
+   "independentMuxTime": 231.333,
+   "minSeparation": 17.44,
+   "medianSeparation": 19.42,
+   "peak": -1.32,
+   "coverPixels": [
+    1920,
+    1080
+   ],
+   "sameBindings": true
+  },
+  "caro": {
+   "trueChapters": 4,
+   "independentMuxTime": 217.1,
+   "minSeparation": 17.96,
+   "medianSeparation": 19.52,
+   "peak": -1.3,
+   "coverPixels": [
+    1920,
+    1080
+   ],
+   "sameBindings": true
+  }
+ },
+ "teaching": [
+  {
+   "id": "first-game",
+   "task": "这次多了一匹已出动的白马，黑 a 兵也动过。用白后和白象配合一步将死。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "notation",
+   "task": "按棋谱 dxe5 走出这一步。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "movement",
+   "task": "中心已有两兵。请把仍在 b1 的白马向中心跳到 c3。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "check",
+   "task": "用 c1 象挡住来自 b4 的将军。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "ends",
+   "task": "让后走到 b7，使黑方无路可走且正在被将。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "castle",
+   "task": "白方安全地完成短易位。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "special",
+   "task": "在另一局面，把 a 兵升变为车。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "draw",
+   "task": "历史从 1.d4 d5 后起算。此刻哪步能使当时的相同局面出现第三次？",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "exchange",
+   "task": "试走 exd5，比较这次净赚一兵的说法还对不对。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "safety",
+   "task": "在这个新摆例中，用较低价值的棋子吃下 e4 兵，并让后留作后援。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "mate-one",
+   "task": "白方走，找一种一步将死。等价的一步杀也接受。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "queen-box",
+   "task": "换到另一侧角落，走一步受到白王保护的贴身将死。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "rook-box",
+   "task": "在另一边完成同类的一步将死。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "ladder",
+   "task": "保留第七排的车，另一辆车完成将死。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "fork",
+   "task": "这次不是马：找白象带将、又瞄准黑车的那一手。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "pin",
+   "task": "黑方走：把象放到能隔着白后指向白王的格子。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "skewer",
+   "task": "在新的 f 线上重复同一机制：白车从哪个格子将军？",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "discovery",
+   "task": "白方走：挪走挡路的 c 兵，揭开 b3 后通向 g8 的斜线。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "backrank",
+   "task": "白方走：让后先登上底线，引开防守车。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "opening-choices",
+   "task": "在这个新局面，用一手棋完成王翼安全转移并调整车的位置。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "italian",
+   "task": "这个意大利局面多走了 a3。黑马已看住 e4；用一步兵棋同时保护 e4、给 c1 象腾路。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "london",
+   "task": "双方比影片多出一匹马。若要用后挡在 b2 前并让 a 兵保留回吃能力，该怎么走？",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "caro",
+   "task": "双方各多出一匹马。用最早前进一步的黑兵回吃，恢复 d5 据点。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "four-knights",
+   "task": "双方各多走了一步边兵。既然白象再走 b5 会被 a6 兵攻击，用哪一步兵棋立刻挑战 e5？",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  },
+  {
+   "id": "qgd",
+   "task": "把黑方深格象走到 e7，打通短易位通道。",
+   "visiblyObservable": true,
+   "unseenBoard": true,
+   "kind": "new board",
+   "learnerOutcomesTested": false
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "london",
+ "path": "lessons\\academy\\out\\london\\london.mp4",
+ "sha256": "eece06d27d330ae7984871218d7cab87c847629787f16acbafc4e2189cce69b6",
+ "bytes": 19674173,
+ "frames": 6940,
+ "duration": 231.33333333333334,
+ "audioSamples": 11104000,
+ "audioEnd": 231.33333333333331,
+ "cues": 43,
+ "snapshotFrames": [
+  1,
+  848,
+  866,
+  2198,
+  2216,
+  3795,
+  3813,
+  5199,
+  5217,
+  6930
+ ],
+ "listeningExcerptStarts": [
+  0.35,
+  113.35333333333334,
+  226.53333333333333
+ ]
+}

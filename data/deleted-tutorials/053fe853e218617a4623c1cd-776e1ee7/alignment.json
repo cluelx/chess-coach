@@ -1,0 +1,9868 @@
+{
+ "schema": "alignment-v1",
+ "method": "deterministic: occurrence->owning subtitle segment + per-tree path consistency + move text evidence (no LLM)",
+ "graph_revision": "4a99316124c97744cf38442338c58e8d5f85f7c4bea6debfb7f2264e773b1fe4",
+ "inputs": {
+  "intake_artifact_id": "053fe853e218617a4623c1cd",
+  "media": {
+   "platform": "BiliBili",
+   "video_id": "BV1qh4y1R7Bd_p1",
+   "title": "最适合国际象棋初学者的布局--伦敦体系（介绍）",
+   "source_url": "https://www.bilibili.com/video/BV1qh4y1R7Bd?p=1",
+   "duration_s": 649.509,
+   "sha256": "fa746eba8754ab23128c5dcc10341e2ba892830288ce19683a1041db3b988686",
+   "board_verified": false
+  },
+  "transcript": {
+   "path": "D:\\py\\chess-projects\\chess-coach\\data\\video-intake\\053fe853e218617a4623c1cd\\transcript.json",
+   "segments": 331,
+   "source": "faster-whisper",
+   "model": "small",
+   "language": "zh",
+   "language_probability": null
+  },
+  "graph": {
+   "path": "D:\\py\\chess-projects\\chess-coach\\data\\video-parses\\fa746eba8754ab23128c5dcc10341e2ba892830288ce19683a1041db3b988686\\result\\graph.json",
+   "nodes": 88
+  }
+ },
+ "params": {
+  "min_tree_nodes": 3,
+  "gap_tolerance_s": 2.5,
+  "lead_in_s": 2.5,
+  "branch_backtrack_limit": 8
+ },
+ "selected_trees": [
+  1,
+  5,
+  7,
+  8
+ ],
+ "excluded_trees": [
+  {
+   "tree": 0,
+   "node_count": 1
+  },
+  {
+   "tree": 2,
+   "node_count": 1
+  },
+  {
+   "tree": 13,
+   "node_count": 1
+  },
+  {
+   "tree": 14,
+   "node_count": 1
+  },
+  {
+   "tree": 15,
+   "node_count": 1
+  },
+  {
+   "tree": 16,
+   "node_count": 2
+  },
+  {
+   "tree": 17,
+   "node_count": 1
+  }
+ ],
+ "nodes": {
+  "0": {
+   "tree": 0,
+   "parent": null,
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": false,
+   "tree_size": 1,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    2.0
+   ]
+  },
+  "1": {
+   "tree": 1,
+   "parent": null,
+   "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    64.8,
+    263.5
+   ]
+  },
+  "2": {
+   "tree": 1,
+   "parent": 1,
+   "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 1",
+   "san": "d4",
+   "ply": 1,
+   "abs_ply": 1,
+   "san_path": [
+    "d4"
+   ],
+   "move_uci": "d2d4",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    66.8,
+    266.1,
+    420.8,
+    541.3,
+    620.6
+   ]
+  },
+  "3": {
+   "tree": 2,
+   "parent": null,
+   "fen": "rnbqkbnr/ppp1pppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR w - - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": false,
+   "tree_size": 1,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    88.2
+   ]
+  },
+  "4": {
+   "tree": 1,
+   "parent": 2,
+   "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq d6 0 2",
+   "san": "d5",
+   "ply": 2,
+   "abs_ply": 2,
+   "san_path": [
+    "d4",
+    "d5"
+   ],
+   "move_uci": "d7d5",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    88.6,
+    100.0,
+    263.1,
+    379.6,
+    414.9
+   ]
+  },
+  "5": {
+   "tree": 1,
+   "parent": 81,
+   "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 2",
+   "san": "d4",
+   "ply": 3,
+   "abs_ply": 3,
+   "san_path": [
+    "d3",
+    "Nf6",
+    "d4"
+   ],
+   "move_uci": "d3d4",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [
+    "inferred_move"
+   ],
+   "inferred": true,
+   "occurrence_times": [
+    90.7,
+    400.5
+   ]
+  },
+  "6": {
+   "tree": 1,
+   "parent": 5,
+   "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 3",
+   "san": "Ng8",
+   "ply": 4,
+   "abs_ply": 4,
+   "san_path": [
+    "d3",
+    "Nf6",
+    "d4",
+    "Ng8"
+   ],
+   "move_uci": "f6g8",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    98.7,
+    409.5
+   ]
+  },
+  "7": {
+   "tree": 1,
+   "parent": 4,
+   "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq - 1 2",
+   "san": "Nf3",
+   "ply": 3,
+   "abs_ply": 3,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3"
+   ],
+   "move_uci": "g1f3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    102.1,
+    268.1
+   ]
+  },
+  "8": {
+   "tree": 1,
+   "parent": 7,
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R w KQkq - 2 3",
+   "san": "Nf6",
+   "ply": 4,
+   "abs_ply": 4,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6"
+   ],
+   "move_uci": "g8f6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    104.2,
+    268.7
+   ]
+  },
+  "9": {
+   "tree": 1,
+   "parent": 8,
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 3 3",
+   "san": "Bf4",
+   "ply": 5,
+   "abs_ply": 5,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4"
+   ],
+   "move_uci": "c1f4",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    105.2,
+    269.4
+   ]
+  },
+  "10": {
+   "tree": 1,
+   "parent": 9,
+   "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq - 0 4",
+   "san": "e6",
+   "ply": 6,
+   "abs_ply": 6,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6"
+   ],
+   "move_uci": "e7e6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    110.3
+   ]
+  },
+  "11": {
+   "tree": 1,
+   "parent": 10,
+   "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 0 4",
+   "san": "e3",
+   "ply": 7,
+   "abs_ply": 7,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3"
+   ],
+   "move_uci": "e2e3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    111.0
+   ]
+  },
+  "12": {
+   "tree": 1,
+   "parent": 11,
+   "fen": "rnbqkb1r/pp3ppp/4pn2/2pp4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq c6 0 5",
+   "san": "c5",
+   "ply": 8,
+   "abs_ply": 8,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5"
+   ],
+   "move_uci": "c7c5",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    112.9,
+    130.9
+   ]
+  },
+  "13": {
+   "tree": 1,
+   "parent": 12,
+   "fen": "rnbqkb1r/pp3ppp/4pn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R b KQkq - 0 5",
+   "san": "c3",
+   "ply": 9,
+   "abs_ply": 9,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3"
+   ],
+   "move_uci": "c2c3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    114.0,
+    126.8
+   ]
+  },
+  "14": {
+   "tree": 1,
+   "parent": 13,
+   "fen": "rnb1kb1r/pp3ppp/1q2pn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq - 1 6",
+   "san": "Qb6",
+   "ply": 10,
+   "abs_ply": 10,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Qb6"
+   ],
+   "move_uci": "d8b6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    122.3
+   ]
+  },
+  "15": {
+   "tree": 1,
+   "parent": 14,
+   "fen": "rnb1kb1r/pp3ppp/1q2pn2/2pp4/3P1B2/1QP1PN2/PP3PPP/RN2KB1R b KQkq - 2 6",
+   "san": "Qb3",
+   "ply": 11,
+   "abs_ply": 11,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Qb6",
+    "Qb3"
+   ],
+   "move_uci": "d1b3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    123.9
+   ]
+  },
+  "16": {
+   "tree": 1,
+   "parent": 13,
+   "fen": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq - 1 6",
+   "san": "Nc6",
+   "ply": 10,
+   "abs_ply": 10,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6"
+   ],
+   "move_uci": "b8c6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    131.8
+   ]
+  },
+  "17": {
+   "tree": 1,
+   "parent": 16,
+   "fen": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN1P/PP3PP1/RN1QKB1R b KQkq - 0 6",
+   "san": "h3",
+   "ply": 11,
+   "abs_ply": 11,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3"
+   ],
+   "move_uci": "h2h3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    134.0
+   ]
+  },
+  "18": {
+   "tree": 1,
+   "parent": 17,
+   "fen": "r1bqk2r/pp2bppp/2n1pn2/2pp4/3P1B2/2P1PN1P/PP3PP1/RN1QKB1R w KQkq - 1 7",
+   "san": "Be7",
+   "ply": 12,
+   "abs_ply": 12,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3",
+    "Be7"
+   ],
+   "move_uci": "f8e7",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    150.1
+   ]
+  },
+  "19": {
+   "tree": 1,
+   "parent": 18,
+   "fen": "r1bqk2r/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN1P/PP3PP1/RN1QK2R b KQkq - 2 7",
+   "san": "Bd3",
+   "ply": 13,
+   "abs_ply": 13,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3",
+    "Be7",
+    "Bd3"
+   ],
+   "move_uci": "f1d3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    151.0
+   ]
+  },
+  "20": {
+   "tree": 1,
+   "parent": 82,
+   "fen": "r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN1P/PP1N1PP1/R2QK2R b KQ - 4 8",
+   "san": "Nbd2",
+   "ply": 15,
+   "abs_ply": 15,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3",
+    "Be7",
+    "Bd3",
+    "O-O",
+    "Nbd2"
+   ],
+   "move_uci": "b1d2",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [
+    "inferred_move"
+   ],
+   "inferred": true,
+   "occurrence_times": [
+    152.5
+   ]
+  },
+  "21": {
+   "tree": 5,
+   "parent": null,
+   "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w - - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 6,
+   "issues": [
+    "root_not_at_start"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    167.6
+   ]
+  },
+  "22": {
+   "tree": 5,
+   "parent": 21,
+   "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/5N2/PPP1PPPP/RNBQKB1R b - - 1 1",
+   "san": "Nf3",
+   "ply": 1,
+   "abs_ply": 1,
+   "san_path": [
+    "Nf3"
+   ],
+   "move_uci": "g1f3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 6,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    170.8
+   ]
+  },
+  "23": {
+   "tree": 5,
+   "parent": 22,
+   "fen": "rnbqkb1r/pppppp1p/5np1/8/3P4/5N2/PPP1PPPP/RNBQKB1R w - - 0 2",
+   "san": "g6",
+   "ply": 2,
+   "abs_ply": 2,
+   "san_path": [
+    "Nf3",
+    "g6"
+   ],
+   "move_uci": "g7g6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 6,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    172.7
+   ]
+  },
+  "24": {
+   "tree": 5,
+   "parent": 23,
+   "fen": "rnbqkb1r/pppppp1p/5np1/8/3P1B2/5N2/PPP1PPPP/RN1QKB1R b - - 1 2",
+   "san": "Bf4",
+   "ply": 3,
+   "abs_ply": 3,
+   "san_path": [
+    "Nf3",
+    "g6",
+    "Bf4"
+   ],
+   "move_uci": "c1f4",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 6,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    173.6
+   ]
+  },
+  "25": {
+   "tree": 5,
+   "parent": 83,
+   "fen": "rnbqk2r/ppppppbp/5np1/8/3P1B2/4PN2/PPP2PPP/RN1QKB1R b - - 0 3",
+   "san": "e3",
+   "ply": 5,
+   "abs_ply": 5,
+   "san_path": [
+    "Nf3",
+    "g6",
+    "Bf4",
+    "Bg7",
+    "e3"
+   ],
+   "move_uci": "e2e3",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 6,
+   "issues": [
+    "inferred_move"
+   ],
+   "inferred": true,
+   "occurrence_times": [
+    175.0
+   ]
+  },
+  "26": {
+   "tree": 7,
+   "parent": null,
+   "fen": "rnbq1rk1/ppppppbp/5np1/8/3P1B2/4PN2/PPP2PPP/RN1QKB1R w - - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 7,
+   "issues": [
+    "root_not_at_start"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    175.7
+   ]
+  },
+  "27": {
+   "tree": 7,
+   "parent": 26,
+   "fen": "rnbq1rk1/ppppppbp/5np1/8/3P1B2/4PN1P/PPP2PP1/RN1QKB1R b - - 0 1",
+   "san": "h3",
+   "ply": 1,
+   "abs_ply": 1,
+   "san_path": [
+    "h3"
+   ],
+   "move_uci": "h2h3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 7,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    176.3
+   ]
+  },
+  "28": {
+   "tree": 7,
+   "parent": 27,
+   "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/3P1B2/4PN1P/PPP2PP1/RN1QKB1R w - - 0 2",
+   "san": "d6",
+   "ply": 2,
+   "abs_ply": 2,
+   "san_path": [
+    "h3",
+    "d6"
+   ],
+   "move_uci": "d7d6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 7,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    183.5
+   ]
+  },
+  "29": {
+   "tree": 7,
+   "parent": 28,
+   "fen": "rnbq1rk1/ppp1ppbp/3p1np1/8/3P1B2/4PN1P/PPP1BPP1/RN1QK2R b - - 1 2",
+   "san": "Be2",
+   "ply": 3,
+   "abs_ply": 3,
+   "san_path": [
+    "h3",
+    "d6",
+    "Be2"
+   ],
+   "move_uci": "f1e2",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 7,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    185.0
+   ]
+  },
+  "30": {
+   "tree": 7,
+   "parent": 29,
+   "fen": "rnbq1rk1/pp2ppbp/3p1np1/2p5/3P1B2/4PN1P/PPP1BPP1/RN1QK2R w - c6 0 3",
+   "san": "c5",
+   "ply": 4,
+   "abs_ply": 4,
+   "san_path": [
+    "h3",
+    "d6",
+    "Be2",
+    "c5"
+   ],
+   "move_uci": "c7c5",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 7,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    197.9
+   ]
+  },
+  "31": {
+   "tree": 7,
+   "parent": 30,
+   "fen": "rnbq1rk1/pp2ppbp/3p1np1/2p5/3P1B2/2P1PN1P/PP2BPP1/RN1QK2R b - - 0 3",
+   "san": "c3",
+   "ply": 5,
+   "abs_ply": 5,
+   "san_path": [
+    "h3",
+    "d6",
+    "Be2",
+    "c5",
+    "c3"
+   ],
+   "move_uci": "c2c3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 7,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    203.9
+   ]
+  },
+  "32": {
+   "tree": 7,
+   "parent": 31,
+   "fen": "rnbq1rk1/p3ppbp/1p1p1np1/2p5/3P1B2/2P1PN1P/PP2BPP1/RN1QK2R w - - 0 4",
+   "san": "b6",
+   "ply": 6,
+   "abs_ply": 6,
+   "san_path": [
+    "h3",
+    "d6",
+    "Be2",
+    "c5",
+    "c3",
+    "b6"
+   ],
+   "move_uci": "b7b6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 7,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    205.5
+   ]
+  },
+  "33": {
+   "tree": 8,
+   "parent": null,
+   "fen": "rnbq1rk1/p3ppbp/1p1p1np1/2p5/3P1B2/2P1PN1P/PP2BPP1/RN1Q1RK1 w - - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 3,
+   "issues": [
+    "root_not_at_start"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    206.8
+   ]
+  },
+  "34": {
+   "tree": 8,
+   "parent": 84,
+   "fen": "rn1q1rk1/pb2ppbp/1p1p1np1/2p5/3P1B2/2P1PN1P/PP1NBPP1/R2Q1RK1 w - - 2 2",
+   "san": "Bb7",
+   "ply": 2,
+   "abs_ply": 2,
+   "san_path": [
+    "Nbd2",
+    "Bb7"
+   ],
+   "move_uci": "c8b7",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 3,
+   "issues": [
+    "inferred_move"
+   ],
+   "inferred": true,
+   "occurrence_times": [
+    207.9
+   ]
+  },
+  "35": {
+   "tree": 1,
+   "parent": 9,
+   "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq c6 0 4",
+   "san": "c5",
+   "ply": 6,
+   "abs_ply": 6,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5"
+   ],
+   "move_uci": "c7c5",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    273.4
+   ]
+  },
+  "36": {
+   "tree": 1,
+   "parent": 35,
+   "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq - 0 4",
+   "san": "e3",
+   "ply": 7,
+   "abs_ply": 7,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3"
+   ],
+   "move_uci": "e2e3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    279.0
+   ]
+  },
+  "37": {
+   "tree": 1,
+   "parent": 36,
+   "fen": "r1bqkb1r/pp2pppp/2n2n2/2pp4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq - 1 5",
+   "san": "Nc6",
+   "ply": 8,
+   "abs_ply": 8,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6"
+   ],
+   "move_uci": "b8c6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    280.4
+   ]
+  },
+  "38": {
+   "tree": 1,
+   "parent": 37,
+   "fen": "r1bqkb1r/pp2pppp/2n2n2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R b KQkq - 0 5",
+   "san": "c3",
+   "ply": 9,
+   "abs_ply": 9,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3"
+   ],
+   "move_uci": "c2c3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    281.6
+   ]
+  },
+  "39": {
+   "tree": 1,
+   "parent": 38,
+   "fen": "r1b1kb1r/pp2pppp/1qn2n2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq - 1 6",
+   "san": "Qb6",
+   "ply": 10,
+   "abs_ply": 10,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6"
+   ],
+   "move_uci": "d8b6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    282.7,
+    331.0
+   ]
+  },
+  "40": {
+   "tree": 1,
+   "parent": 39,
+   "fen": "r1b1kb1r/pp2pppp/1qn2n2/2pp4/3P1B2/1QP1PN2/PP3PPP/RN2KB1R b KQkq - 2 6",
+   "san": "Qb3",
+   "ply": 11,
+   "abs_ply": 11,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3"
+   ],
+   "move_uci": "d1b3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    290.2,
+    333.1
+   ]
+  },
+  "41": {
+   "tree": 1,
+   "parent": 40,
+   "fen": "r1b1kb1r/pp2pppp/1qn2n2/3p4/2pP1B2/1QP1PN2/PP3PPP/RN2KB1R w KQkq - 0 7",
+   "san": "c4",
+   "ply": 12,
+   "abs_ply": 12,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4"
+   ],
+   "move_uci": "c5c4",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    296.3
+   ]
+  },
+  "42": {
+   "tree": 1,
+   "parent": 41,
+   "fen": "r1b1kb1r/pp2pppp/1Qn2n2/3p4/2pP1B2/2P1PN2/PP3PPP/RN2KB1R b KQkq - 0 7",
+   "san": "Qxb6",
+   "ply": 13,
+   "abs_ply": 13,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qxb6"
+   ],
+   "move_uci": "b3b6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    298.6
+   ]
+  },
+  "43": {
+   "tree": 1,
+   "parent": 42,
+   "fen": "r1b1kb1r/1p2pppp/1pn2n2/3p4/2pP1B2/2P1PN2/PP3PPP/RN2KB1R w KQkq - 0 8",
+   "san": "axb6",
+   "ply": 14,
+   "abs_ply": 14,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qxb6",
+    "axb6"
+   ],
+   "move_uci": "a7b6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    300.2
+   ]
+  },
+  "44": {
+   "tree": 1,
+   "parent": 85,
+   "fen": "r1b1kb1r/pp2pppp/1qn2n2/3p4/2pP1B2/2P1PN2/PPQ2PPP/RN2KB1R b KQkq - 1 7",
+   "san": "Qc2",
+   "ply": 13,
+   "abs_ply": 13,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qc2"
+   ],
+   "move_uci": "b3c2",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [
+    "inferred_move"
+   ],
+   "inferred": true,
+   "occurrence_times": [
+    335.4
+   ]
+  },
+  "45": {
+   "tree": 1,
+   "parent": 44,
+   "fen": "r3kb1r/pp2pppp/1qn2n2/3p1b2/2pP1B2/2P1PN2/PPQ2PPP/RN2KB1R w KQkq - 2 8",
+   "san": "Bf5",
+   "ply": 14,
+   "abs_ply": 14,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qc2",
+    "Bf5"
+   ],
+   "move_uci": "c8f5",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    351.6
+   ]
+  },
+  "46": {
+   "tree": 1,
+   "parent": 45,
+   "fen": "r3kb1r/pp2pppp/1qn2n2/3p1b2/2pP1B2/2P1PN2/PP3PPP/RNQ1KB1R b KQkq - 3 8",
+   "san": "Qc1",
+   "ply": 15,
+   "abs_ply": 15,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qc2",
+    "Bf5",
+    "Qc1"
+   ],
+   "move_uci": "c2c1",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    358.9
+   ]
+  },
+  "47": {
+   "tree": 1,
+   "parent": 46,
+   "fen": "r3kb1r/pp2pppp/1qn5/3p1b1n/2pP1B2/2P1PN2/PP3PPP/RNQ1KB1R w KQkq - 4 9",
+   "san": "Nh5",
+   "ply": 16,
+   "abs_ply": 16,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qc2",
+    "Bf5",
+    "Qc1",
+    "Nh5"
+   ],
+   "move_uci": "f6h5",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    361.9
+   ]
+  },
+  "48": {
+   "tree": 1,
+   "parent": 4,
+   "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+   "san": "Bf4",
+   "ply": 3,
+   "abs_ply": 3,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4"
+   ],
+   "move_uci": "c1f4",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    416.4
+   ]
+  },
+  "49": {
+   "tree": 1,
+   "parent": 2,
+   "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq d6 0 2",
+   "san": "d5",
+   "ply": 2,
+   "abs_ply": 2,
+   "san_path": [
+    "d4",
+    "d5"
+   ],
+   "move_uci": "d7d5",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    436.6
+   ]
+  },
+  "50": {
+   "tree": 1,
+   "parent": 49,
+   "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 1 2",
+   "san": "Bf4",
+   "ply": 3,
+   "abs_ply": 3,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4"
+   ],
+   "move_uci": "c1f4",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    439.4
+   ]
+  },
+  "51": {
+   "tree": 1,
+   "parent": 50,
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 2 3",
+   "san": "Nf6",
+   "ply": 4,
+   "abs_ply": 4,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6"
+   ],
+   "move_uci": "g8f6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    453.3
+   ]
+  },
+  "52": {
+   "tree": 1,
+   "parent": 86,
+   "fen": "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq - 0 4",
+   "san": "e6",
+   "ply": 6,
+   "abs_ply": 6,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "e6"
+   ],
+   "move_uci": "e7e6",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [
+    "inferred_move"
+   ],
+   "inferred": true,
+   "occurrence_times": [
+    457.2
+   ]
+  },
+  "53": {
+   "tree": 1,
+   "parent": 51,
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+   "san": "e3",
+   "ply": 5,
+   "abs_ply": 5,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3"
+   ],
+   "move_uci": "e2e3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    459.5
+   ]
+  },
+  "54": {
+   "tree": 1,
+   "parent": 53,
+   "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq c6 0 4",
+   "san": "c5",
+   "ply": 6,
+   "abs_ply": 6,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5"
+   ],
+   "move_uci": "c7c5",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    461.8
+   ]
+  },
+  "55": {
+   "tree": 1,
+   "parent": 54,
+   "fen": "rnbqkb1r/pp2pppp/5n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR b KQkq - 0 4",
+   "san": "c3",
+   "ply": 7,
+   "abs_ply": 7,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3"
+   ],
+   "move_uci": "c2c3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    467.8,
+    477.1
+   ]
+  },
+  "56": {
+   "tree": 1,
+   "parent": 55,
+   "fen": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+   "san": "Qb6",
+   "ply": 8,
+   "abs_ply": 8,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Qb6"
+   ],
+   "move_uci": "d8b6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    473.6
+   ]
+  },
+  "57": {
+   "tree": 1,
+   "parent": 55,
+   "fen": "r1bqkb1r/pp2pppp/2n2n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq - 1 5",
+   "san": "Nc6",
+   "ply": 8,
+   "abs_ply": 8,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6"
+   ],
+   "move_uci": "b8c6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    479.4
+   ]
+  },
+  "58": {
+   "tree": 1,
+   "parent": 57,
+   "fen": "r1bqkb1r/pp2pppp/2n2n2/2pp4/3P1B2/2P1P3/PP1N1PPP/R2QKBNR b KQkq - 2 5",
+   "san": "Nd2",
+   "ply": 9,
+   "abs_ply": 9,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2"
+   ],
+   "move_uci": "b1d2",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    482.0,
+    488.4
+   ]
+  },
+  "59": {
+   "tree": 1,
+   "parent": 58,
+   "fen": "r1bqkb1r/pp2pppp/2n2n2/3p4/3p1B2/2P1P3/PP1N1PPP/R2QKBNR w KQkq - 0 6",
+   "san": "cxd4",
+   "ply": 10,
+   "abs_ply": 10,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "cxd4"
+   ],
+   "move_uci": "c5d4",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    485.8
+   ]
+  },
+  "60": {
+   "tree": 1,
+   "parent": 58,
+   "fen": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1P3/PP1N1PPP/R2QKBNR w KQkq - 0 6",
+   "san": "e6",
+   "ply": 10,
+   "abs_ply": 10,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6"
+   ],
+   "move_uci": "e7e6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    495.2
+   ]
+  },
+  "61": {
+   "tree": 1,
+   "parent": 60,
+   "fen": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R b KQkq - 1 6",
+   "san": "Ngf3",
+   "ply": 11,
+   "abs_ply": 11,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3"
+   ],
+   "move_uci": "g1f3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    497.7,
+    528.3
+   ]
+  },
+  "62": {
+   "tree": 1,
+   "parent": 87,
+   "fen": "r1bqkb1r/pp3ppp/2n1pn2/3p4/3P1B2/2P2N2/PP1N1PPP/R2QKB1R b KQkq - 0 7",
+   "san": "exd4",
+   "ply": 13,
+   "abs_ply": 13,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3",
+    "cxd4",
+    "exd4"
+   ],
+   "move_uci": "e3d4",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [
+    "inferred_move"
+   ],
+   "inferred": true,
+   "occurrence_times": [
+    513.9,
+    527.3
+   ]
+  },
+  "63": {
+   "tree": 1,
+   "parent": 62,
+   "fen": "r1bqkb1r/pp3ppp/2n1p3/3p3n/3P1B2/2P2N2/PP1N1PPP/R2QKB1R w KQkq - 1 8",
+   "san": "Nh5",
+   "ply": 14,
+   "abs_ply": 14,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3",
+    "cxd4",
+    "exd4",
+    "Nh5"
+   ],
+   "move_uci": "f6h5",
+   "state_status": "conditional_deep_attachment",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    515.0
+   ]
+  },
+  "64": {
+   "tree": 1,
+   "parent": 61,
+   "fen": "r1bqk2r/pp3ppp/2nbpn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq - 2 7",
+   "san": "Bd6",
+   "ply": 12,
+   "abs_ply": 12,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3",
+    "Bd6"
+   ],
+   "move_uci": "f8d6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    532.9
+   ]
+  },
+  "65": {
+   "tree": 13,
+   "parent": null,
+   "fen": "rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w - - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": false,
+   "tree_size": 1,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    539.9
+   ]
+  },
+  "66": {
+   "tree": 1,
+   "parent": 2,
+   "fen": "rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2",
+   "san": "Nf6",
+   "ply": 2,
+   "abs_ply": 2,
+   "san_path": [
+    "d4",
+    "Nf6"
+   ],
+   "move_uci": "g8f6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    543.3
+   ]
+  },
+  "67": {
+   "tree": 1,
+   "parent": 66,
+   "fen": "rnbqkb1r/pppppppp/5n2/8/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq - 2 2",
+   "san": "Bf4",
+   "ply": 3,
+   "abs_ply": 3,
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4"
+   ],
+   "move_uci": "c1f4",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    552.2
+   ]
+  },
+  "68": {
+   "tree": 1,
+   "parent": 67,
+   "fen": "rnbqkb1r/pppppp1p/5np1/8/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq - 0 3",
+   "san": "g6",
+   "ply": 4,
+   "abs_ply": 4,
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6"
+   ],
+   "move_uci": "g7g6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    570.4
+   ]
+  },
+  "69": {
+   "tree": 1,
+   "parent": 68,
+   "fen": "rnbqkb1r/pppppp1p/5np1/8/3P1B2/2N5/PPP1PPPP/R2QKBNR b KQkq - 1 3",
+   "san": "Nc3",
+   "ply": 5,
+   "abs_ply": 5,
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3"
+   ],
+   "move_uci": "b1c3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    574.8
+   ]
+  },
+  "70": {
+   "tree": 1,
+   "parent": 69,
+   "fen": "rnbqkb1r/ppp1pp1p/5np1/3p4/3P1B2/2N5/PPP1PPPP/R2QKBNR w KQkq d6 0 4",
+   "san": "d5",
+   "ply": 6,
+   "abs_ply": 6,
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3",
+    "d5"
+   ],
+   "move_uci": "d7d5",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    581.9
+   ]
+  },
+  "71": {
+   "tree": 1,
+   "parent": 70,
+   "fen": "rnbqkb1r/ppp1pp1p/5np1/3p4/3P1B2/2N1P3/PPP2PPP/R2QKBNR b KQkq - 0 4",
+   "san": "e3",
+   "ply": 7,
+   "abs_ply": 7,
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3",
+    "d5",
+    "e3"
+   ],
+   "move_uci": "e2e3",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    584.8
+   ]
+  },
+  "72": {
+   "tree": 1,
+   "parent": 71,
+   "fen": "rnbqk2r/ppp1ppbp/5np1/3p4/3P1B2/2N1P3/PPP2PPP/R2QKBNR w KQkq - 1 5",
+   "san": "Bg7",
+   "ply": 8,
+   "abs_ply": 8,
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3",
+    "d5",
+    "e3",
+    "Bg7"
+   ],
+   "move_uci": "f8g7",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    586.7
+   ]
+  },
+  "73": {
+   "tree": 1,
+   "parent": 72,
+   "fen": "rnbqk2r/ppp1ppbp/5np1/3p4/3P1B1P/2N1P3/PPP2PP1/R2QKBNR b KQkq h3 0 5",
+   "san": "h4",
+   "ply": 9,
+   "abs_ply": 9,
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3",
+    "d5",
+    "e3",
+    "Bg7",
+    "h4"
+   ],
+   "move_uci": "h2h4",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    588.2
+   ]
+  },
+  "74": {
+   "tree": 14,
+   "parent": null,
+   "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR w - - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": false,
+   "tree_size": 1,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    608.3
+   ]
+  },
+  "75": {
+   "tree": 15,
+   "parent": null,
+   "fen": "rnbqkbnr/ppppp1pp/8/8/3P4/8/PPP1PPPP/RNBQKBNR w - - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": false,
+   "tree_size": 1,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    610.8
+   ]
+  },
+  "76": {
+   "tree": 16,
+   "parent": null,
+   "fen": "rnbqkbnr/ppppp1pp/8/5p2/3P4/8/PPP1PPPP/RNBQKBNR w - - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": false,
+   "tree_size": 2,
+   "issues": [
+    "isolated_tree",
+    "root_not_at_start"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    611.5
+   ]
+  },
+  "77": {
+   "tree": 17,
+   "parent": null,
+   "fen": "rnbqkbnr/ppppp1pp/8/5p2/3P4/8/PPP1PPPP/RN1QKBNR w - - 0 1",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "san_path": [],
+   "move_uci": null,
+   "state_status": "conditional_on_source_state",
+   "selected": false,
+   "tree_size": 1,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    618.4
+   ]
+  },
+  "78": {
+   "tree": 16,
+   "parent": 76,
+   "fen": "rnbqkbnr/ppppp1pp/8/5p2/3P1B2/8/PPP1PPPP/RN1QKBNR b - - 1 1",
+   "san": "Bf4",
+   "ply": 1,
+   "abs_ply": 1,
+   "san_path": [
+    "Bf4"
+   ],
+   "move_uci": "c1f4",
+   "state_status": "conditional_on_source_state",
+   "selected": false,
+   "tree_size": 2,
+   "issues": [
+    "isolated_tree"
+   ],
+   "inferred": false,
+   "occurrence_times": [
+    619.3
+   ]
+  },
+  "79": {
+   "tree": 1,
+   "parent": 2,
+   "fen": "rnbqkbnr/ppp1pppp/3p4/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 0 2",
+   "san": "d6",
+   "ply": 2,
+   "abs_ply": 2,
+   "san_path": [
+    "d4",
+    "d6"
+   ],
+   "move_uci": "d7d6",
+   "state_status": "conditional_on_source_state",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    625.6
+   ]
+  },
+  "80": {
+   "tree": 1,
+   "parent": 1,
+   "fen": "rnbqkbnr/pppppppp/8/8/8/3P4/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+   "san": "d3",
+   "ply": 1,
+   "abs_ply": 1,
+   "san_path": [
+    "d3"
+   ],
+   "move_uci": "d2d3",
+   "state_status": "inferred_not_visually_verified",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    90.7
+   ]
+  },
+  "81": {
+   "tree": 1,
+   "parent": 80,
+   "fen": "rnbqkb1r/pppppppp/5n2/8/8/3P4/PPP1PPPP/RNBQKBNR w KQkq - 1 2",
+   "san": "Nf6",
+   "ply": 2,
+   "abs_ply": 2,
+   "san_path": [
+    "d3",
+    "Nf6"
+   ],
+   "move_uci": "g8f6",
+   "state_status": "inferred_not_visually_verified",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    90.7
+   ]
+  },
+  "82": {
+   "tree": 1,
+   "parent": 19,
+   "fen": "r1bq1rk1/pp2bppp/2n1pn2/2pp4/3P1B2/2PBPN1P/PP3PP1/RN1QK2R w KQ - 3 8",
+   "san": "O-O",
+   "ply": 14,
+   "abs_ply": 14,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3",
+    "Be7",
+    "Bd3",
+    "O-O"
+   ],
+   "move_uci": "e8g8",
+   "state_status": "inferred_not_visually_verified",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    152.5
+   ]
+  },
+  "83": {
+   "tree": 5,
+   "parent": 24,
+   "fen": "rnbqk2r/ppppppbp/5np1/8/3P1B2/5N2/PPP1PPPP/RN1QKB1R w - - 2 3",
+   "san": "Bg7",
+   "ply": 4,
+   "abs_ply": 4,
+   "san_path": [
+    "Nf3",
+    "g6",
+    "Bf4",
+    "Bg7"
+   ],
+   "move_uci": "f8g7",
+   "state_status": "inferred_not_visually_verified",
+   "selected": true,
+   "tree_size": 6,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    175.0
+   ]
+  },
+  "84": {
+   "tree": 8,
+   "parent": 33,
+   "fen": "rnbq1rk1/p3ppbp/1p1p1np1/2p5/3P1B2/2P1PN1P/PP1NBPP1/R2Q1RK1 b - - 1 1",
+   "san": "Nbd2",
+   "ply": 1,
+   "abs_ply": 1,
+   "san_path": [
+    "Nbd2"
+   ],
+   "move_uci": "b1d2",
+   "state_status": "inferred_not_visually_verified",
+   "selected": true,
+   "tree_size": 3,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    207.9
+   ]
+  },
+  "85": {
+   "tree": 1,
+   "parent": 40,
+   "fen": "r1b1kb1r/pp2pppp/1qn2n2/3p4/2pP1B2/1QP1PN2/PP3PPP/RN2KB1R w KQkq - 0 7",
+   "san": "c4",
+   "ply": 12,
+   "abs_ply": 12,
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4"
+   ],
+   "move_uci": "c5c4",
+   "state_status": "inferred_not_visually_verified",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    335.4
+   ]
+  },
+  "86": {
+   "tree": 1,
+   "parent": 51,
+   "fen": "rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq - 0 3",
+   "san": "e3",
+   "ply": 5,
+   "abs_ply": 5,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3"
+   ],
+   "move_uci": "e2e3",
+   "state_status": "inferred_not_visually_verified",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    457.2
+   ]
+  },
+  "87": {
+   "tree": 1,
+   "parent": 61,
+   "fen": "r1bqkb1r/pp3ppp/2n1pn2/3p4/3p1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq - 0 7",
+   "san": "cxd4",
+   "ply": 12,
+   "abs_ply": 12,
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3",
+    "cxd4"
+   ],
+   "move_uci": "c5d4",
+   "state_status": "inferred_not_visually_verified",
+   "selected": true,
+   "tree_size": 64,
+   "issues": [],
+   "inferred": false,
+   "occurrence_times": [
+    513.9
+   ]
+  }
+ },
+ "entries": [
+  {
+   "node_id": 0,
+   "occurrence_id": 0,
+   "time_s": 2.0,
+   "tree": 0,
+   "group": 0,
+   "step": 0,
+   "selected": false,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 0,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000000",
+   "segment_text": "Hello 各位朋友大家好 欢迎回来",
+   "segment_start_s": 0.27,
+   "segment_end_s": 2.21,
+   "lead_in_text": null,
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 1,
+   "occurrence_id": 0,
+   "time_s": 64.8,
+   "tree": 1,
+   "group": 1,
+   "step": 0,
+   "selected": true,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 17,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000017",
+   "segment_text": "好 那么伦敦体系第一步一定是去做第四这不齐",
+   "segment_start_s": 63.87,
+   "segment_end_s": 67.69,
+   "lead_in_text": null,
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 2,
+   "occurrence_id": 0,
+   "time_s": 66.8,
+   "tree": 1,
+   "group": 1,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "d4",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [],
+   "san_path": [
+    "d4"
+   ],
+   "inferred": false,
+   "segment_index": 17,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000017",
+   "segment_text": "好 那么伦敦体系第一步一定是去做第四这不齐",
+   "segment_start_s": 63.87,
+   "segment_end_s": 67.69,
+   "lead_in_text": null,
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 3,
+   "occurrence_id": 0,
+   "time_s": 88.2,
+   "tree": 2,
+   "group": 2,
+   "step": 0,
+   "selected": false,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 24,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000024",
+   "segment_text": "就是如果说黑方它是一个对后兵这样的一个选手",
+   "segment_start_s": 85.23,
+   "segment_end_s": 89.43,
+   "lead_in_text": null,
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 4,
+   "occurrence_id": 0,
+   "time_s": 88.6,
+   "tree": 1,
+   "group": 3,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "d5",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5"
+   ],
+   "inferred": false,
+   "segment_index": 24,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000024",
+   "segment_text": "就是如果说黑方它是一个对后兵这样的一个选手",
+   "segment_start_s": 85.23,
+   "segment_end_s": 89.43,
+   "lead_in_text": null,
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 80,
+   "occurrence_id": 0,
+   "time_s": 90.7,
+   "tree": 1,
+   "group": null,
+   "step": null,
+   "selected": true,
+   "relationship": "branch_switch",
+   "san": "d3",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [],
+   "san_path": [
+    "d3"
+   ],
+   "inferred": false,
+   "segment_index": 25,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000025",
+   "segment_text": "或者说它是一个古印度防御的选手",
+   "segment_start_s": 89.43,
+   "segment_end_s": 92.19,
+   "lead_in_text": "就是如果说黑方它是一个对后兵这样的一个选手",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 81,
+   "occurrence_id": 0,
+   "time_s": 90.7,
+   "tree": 1,
+   "group": null,
+   "step": null,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nf6",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "d3",
+    "Nf6"
+   ],
+   "inferred": false,
+   "segment_index": 25,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000025",
+   "segment_text": "或者说它是一个古印度防御的选手",
+   "segment_start_s": 89.43,
+   "segment_end_s": 92.19,
+   "lead_in_text": "就是如果说黑方它是一个对后兵这样的一个选手",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 5,
+   "occurrence_id": 0,
+   "time_s": 90.7,
+   "tree": 1,
+   "group": 4,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "d4",
+   "ply": 3,
+   "abs_ply": 3,
+   "issues": [
+    "inferred_move"
+   ],
+   "san_path": [
+    "d3",
+    "Nf6",
+    "d4"
+   ],
+   "inferred": true,
+   "segment_index": 25,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000025",
+   "segment_text": "或者说它是一个古印度防御的选手",
+   "segment_start_s": 89.43,
+   "segment_end_s": 92.19,
+   "lead_in_text": "就是如果说黑方它是一个对后兵这样的一个选手",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 6,
+   "occurrence_id": 0,
+   "time_s": 98.7,
+   "tree": 1,
+   "group": 4,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Ng8",
+   "ply": 4,
+   "abs_ply": 4,
+   "issues": [],
+   "san_path": [
+    "d3",
+    "Nf6",
+    "d4",
+    "Ng8"
+   ],
+   "inferred": false,
+   "segment_index": 29,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000029",
+   "segment_text": "我们举一个例子",
+   "segment_start_s": 98.13,
+   "segment_end_s": 99.35,
+   "lead_in_text": "但是白方的斗法都是一样的",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 4,
+   "occurrence_id": 1,
+   "time_s": 100.0,
+   "tree": 1,
+   "group": 5,
+   "step": 0,
+   "selected": true,
+   "relationship": "branch_switch",
+   "san": "d5",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5"
+   ],
+   "inferred": false,
+   "segment_index": 30,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000030",
+   "segment_text": "比如说这里你走对后兵",
+   "segment_start_s": 99.35,
+   "segment_end_s": 101.01,
+   "lead_in_text": "我们举一个例子",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 7,
+   "occurrence_id": 0,
+   "time_s": 102.1,
+   "tree": 1,
+   "group": 5,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nf3",
+   "ply": 3,
+   "abs_ply": 3,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3"
+   ],
+   "inferred": false,
+   "segment_index": 31,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000031",
+   "segment_text": "那么我Maf3",
+   "segment_start_s": 101.63,
+   "segment_end_s": 103.01,
+   "lead_in_text": "比如说这里你走对后兵",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 8,
+   "occurrence_id": 0,
+   "time_s": 104.2,
+   "tree": 1,
+   "group": 5,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nf6",
+   "ply": 4,
+   "abs_ply": 4,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6"
+   ],
+   "inferred": false,
+   "segment_index": 32,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000032",
+   "segment_text": "Maf6 向F4",
+   "segment_start_s": 103.93,
+   "segment_end_s": 105.83,
+   "lead_in_text": "那么我Maf3",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 9,
+   "occurrence_id": 0,
+   "time_s": 105.2,
+   "tree": 1,
+   "group": 5,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bf4",
+   "ply": 5,
+   "abs_ply": 5,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4"
+   ],
+   "inferred": false,
+   "segment_index": 32,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000032",
+   "segment_text": "Maf6 向F4",
+   "segment_start_s": 103.93,
+   "segment_end_s": 105.83,
+   "lead_in_text": "那么我Maf3",
+   "evidence": [
+    {
+     "kind": "square",
+     "fragment": "f4",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "square"
+   ]
+  },
+  {
+   "node_id": 10,
+   "occurrence_id": 0,
+   "time_s": 110.3,
+   "tree": 1,
+   "group": 5,
+   "step": 4,
+   "selected": true,
+   "relationship": "forward",
+   "san": "e6",
+   "ply": 6,
+   "abs_ply": 6,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6"
+   ],
+   "inferred": false,
+   "segment_index": 35,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000035",
+   "segment_text": "然后我再去走13",
+   "segment_start_s": 109.79,
+   "segment_end_s": 111.53,
+   "lead_in_text": "然后16",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 11,
+   "occurrence_id": 0,
+   "time_s": 111.0,
+   "tree": 1,
+   "group": 5,
+   "step": 5,
+   "selected": true,
+   "relationship": "forward",
+   "san": "e3",
+   "ply": 7,
+   "abs_ply": 7,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3"
+   ],
+   "inferred": false,
+   "segment_index": 35,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000035",
+   "segment_text": "然后我再去走13",
+   "segment_start_s": 109.79,
+   "segment_end_s": 111.53,
+   "lead_in_text": "然后16",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 12,
+   "occurrence_id": 0,
+   "time_s": 112.9,
+   "tree": 1,
+   "group": 5,
+   "step": 6,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c5",
+   "ply": 8,
+   "abs_ply": 8,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5"
+   ],
+   "inferred": false,
+   "segment_index": 36,
+   "attach_gap_s": 0.17,
+   "segment_id": "s000036",
+   "segment_text": "C5 C3那么注意了C5之后",
+   "segment_start_s": 113.07,
+   "segment_end_s": 115.89,
+   "lead_in_text": "然后我再去走13",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "c5",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 13,
+   "occurrence_id": 0,
+   "time_s": 114.0,
+   "tree": 1,
+   "group": 5,
+   "step": 7,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c3",
+   "ply": 9,
+   "abs_ply": 9,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3"
+   ],
+   "inferred": false,
+   "segment_index": 36,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000036",
+   "segment_text": "C5 C3那么注意了C5之后",
+   "segment_start_s": 113.07,
+   "segment_end_s": 115.89,
+   "lead_in_text": "然后我再去走13",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "c3",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 14,
+   "occurrence_id": 0,
+   "time_s": 122.3,
+   "tree": 1,
+   "group": 5,
+   "step": 8,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Qb6",
+   "ply": 10,
+   "abs_ply": 10,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Qb6"
+   ],
+   "inferred": false,
+   "segment_index": 40,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000040",
+   "segment_text": "我可以马上去走后B3",
+   "segment_start_s": 122.29,
+   "segment_end_s": 124.35,
+   "lead_in_text": "目的就是说在它走后B6之后",
+   "evidence": [
+    {
+     "kind": "piece_square",
+     "fragment": "后b6",
+     "source": "lead_in"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "piece_square"
+   ]
+  },
+  {
+   "node_id": 15,
+   "occurrence_id": 0,
+   "time_s": 123.9,
+   "tree": 1,
+   "group": 5,
+   "step": 9,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Qb3",
+   "ply": 11,
+   "abs_ply": 11,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Qb6",
+    "Qb3"
+   ],
+   "inferred": false,
+   "segment_index": 40,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000040",
+   "segment_text": "我可以马上去走后B3",
+   "segment_start_s": 122.29,
+   "segment_end_s": 124.35,
+   "lead_in_text": "目的就是说在它走后B6之后",
+   "evidence": [
+    {
+     "kind": "piece_square",
+     "fragment": "后b3",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "piece_square"
+   ]
+  },
+  {
+   "node_id": 13,
+   "occurrence_id": 1,
+   "time_s": 126.8,
+   "tree": 1,
+   "group": 6,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "c3",
+   "ply": 9,
+   "abs_ply": 9,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3"
+   ],
+   "inferred": false,
+   "segment_index": 42,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000042",
+   "segment_text": "对吧 毕竟C5的目的就是为了进岛的去走这个后B6",
+   "segment_start_s": 126.21,
+   "segment_end_s": 130.07,
+   "lead_in_text": "这样去保护住这个B2兵",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 12,
+   "occurrence_id": 1,
+   "time_s": 130.9,
+   "tree": 1,
+   "group": 7,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "c5",
+   "ply": 8,
+   "abs_ply": 8,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5"
+   ],
+   "inferred": false,
+   "segment_index": 43,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000043",
+   "segment_text": "好 那么这里它有可能就走Maf6",
+   "segment_start_s": 130.49,
+   "segment_end_s": 133.63,
+   "lead_in_text": "对吧 毕竟C5的目的就是为了进岛的去走这个后B6",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "c5",
+     "source": "lead_in"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 16,
+   "occurrence_id": 0,
+   "time_s": 131.8,
+   "tree": 1,
+   "group": 8,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nc6",
+   "ply": 10,
+   "abs_ply": 10,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6"
+   ],
+   "inferred": false,
+   "segment_index": 43,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000043",
+   "segment_text": "好 那么这里它有可能就走Maf6",
+   "segment_start_s": 130.49,
+   "segment_end_s": 133.63,
+   "lead_in_text": "对吧 毕竟C5的目的就是为了进岛的去走这个后B6",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 17,
+   "occurrence_id": 0,
+   "time_s": 134.0,
+   "tree": 1,
+   "group": 8,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "h3",
+   "ply": 11,
+   "abs_ply": 11,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3"
+   ],
+   "inferred": false,
+   "segment_index": 44,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000044",
+   "segment_text": "然后我躲一步H3",
+   "segment_start_s": 133.63,
+   "segment_end_s": 135.45,
+   "lead_in_text": "好 那么这里它有可能就走Maf6",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "h3",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 18,
+   "occurrence_id": 0,
+   "time_s": 150.1,
+   "tree": 1,
+   "group": 8,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Be7",
+   "ply": 12,
+   "abs_ply": 12,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3",
+    "Be7"
+   ],
+   "inferred": false,
+   "segment_index": 50,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000050",
+   "segment_text": "好 那么H3 向一期",
+   "segment_start_s": 148.31,
+   "segment_end_s": 151.01,
+   "lead_in_text": "长期的对这个黑格的斜线进行控制",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 19,
+   "occurrence_id": 0,
+   "time_s": 151.0,
+   "tree": 1,
+   "group": 8,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bd3",
+   "ply": 13,
+   "abs_ply": 13,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3",
+    "Be7",
+    "Bd3"
+   ],
+   "inferred": false,
+   "segment_index": 50,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000050",
+   "segment_text": "好 那么H3 向一期",
+   "segment_start_s": 148.31,
+   "segment_end_s": 151.01,
+   "lead_in_text": null,
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 82,
+   "occurrence_id": 0,
+   "time_s": 152.5,
+   "tree": 1,
+   "group": null,
+   "step": null,
+   "selected": true,
+   "relationship": "forward",
+   "san": "O-O",
+   "ply": 14,
+   "abs_ply": 14,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3",
+    "Be7",
+    "Bd3",
+    "O-O"
+   ],
+   "inferred": false,
+   "segment_index": 51,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000051",
+   "segment_text": "向第三在马BD2",
+   "segment_start_s": 151.01,
+   "segment_end_s": 153.57,
+   "lead_in_text": "好 那么H3 向一期",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 20,
+   "occurrence_id": 0,
+   "time_s": 152.5,
+   "tree": 1,
+   "group": 9,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nbd2",
+   "ply": 15,
+   "abs_ply": 15,
+   "issues": [
+    "inferred_move"
+   ],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "e6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "h3",
+    "Be7",
+    "Bd3",
+    "O-O",
+    "Nbd2"
+   ],
+   "inferred": true,
+   "segment_index": 51,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000051",
+   "segment_text": "向第三在马BD2",
+   "segment_start_s": 151.01,
+   "segment_end_s": 153.57,
+   "lead_in_text": "好 那么H3 向一期",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 21,
+   "occurrence_id": 0,
+   "time_s": 167.6,
+   "tree": 5,
+   "group": 10,
+   "step": 0,
+   "selected": true,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "root_not_at_start"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 58,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000058",
+   "segment_text": "如果说黑方它采用股运的防御的方式",
+   "segment_start_s": 165.33,
+   "segment_end_s": 168.41,
+   "lead_in_text": "好 那么我们再看看",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 22,
+   "occurrence_id": 0,
+   "time_s": 170.8,
+   "tree": 5,
+   "group": 10,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nf3",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [],
+   "san_path": [
+    "Nf3"
+   ],
+   "inferred": false,
+   "segment_index": 60,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000060",
+   "segment_text": "这里我们依旧可以启动Maf3",
+   "segment_start_s": 170.79,
+   "segment_end_s": 172.91,
+   "lead_in_text": "我们是不是也能够同样的出子呢",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 23,
+   "occurrence_id": 0,
+   "time_s": 172.7,
+   "tree": 5,
+   "group": 10,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "g6",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "Nf3",
+    "g6"
+   ],
+   "inferred": false,
+   "segment_index": 60,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000060",
+   "segment_text": "这里我们依旧可以启动Maf3",
+   "segment_start_s": 170.79,
+   "segment_end_s": 172.91,
+   "lead_in_text": "我们是不是也能够同样的出子呢",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 24,
+   "occurrence_id": 0,
+   "time_s": 173.6,
+   "tree": 5,
+   "group": 10,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bf4",
+   "ply": 3,
+   "abs_ply": 3,
+   "issues": [],
+   "san_path": [
+    "Nf3",
+    "g6",
+    "Bf4"
+   ],
+   "inferred": false,
+   "segment_index": 61,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000061",
+   "segment_text": "G6 向F4",
+   "segment_start_s": 172.91,
+   "segment_end_s": 174.71,
+   "lead_in_text": "这里我们依旧可以启动Maf3",
+   "evidence": [
+    {
+     "kind": "square",
+     "fragment": "f4",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "square"
+   ]
+  },
+  {
+   "node_id": 83,
+   "occurrence_id": 0,
+   "time_s": 175.0,
+   "tree": 5,
+   "group": null,
+   "step": null,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bg7",
+   "ply": 4,
+   "abs_ply": 4,
+   "issues": [],
+   "san_path": [
+    "Nf3",
+    "g6",
+    "Bf4",
+    "Bg7"
+   ],
+   "inferred": false,
+   "segment_index": 62,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000062",
+   "segment_text": "H3",
+   "segment_start_s": 174.71,
+   "segment_end_s": 177.07,
+   "lead_in_text": "G6 向F4",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 25,
+   "occurrence_id": 0,
+   "time_s": 175.0,
+   "tree": 5,
+   "group": 11,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "e3",
+   "ply": 5,
+   "abs_ply": 5,
+   "issues": [
+    "inferred_move"
+   ],
+   "san_path": [
+    "Nf3",
+    "g6",
+    "Bf4",
+    "Bg7",
+    "e3"
+   ],
+   "inferred": true,
+   "segment_index": 62,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000062",
+   "segment_text": "H3",
+   "segment_start_s": 174.71,
+   "segment_end_s": 177.07,
+   "lead_in_text": "G6 向F4",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 26,
+   "occurrence_id": 0,
+   "time_s": 175.7,
+   "tree": 7,
+   "group": 12,
+   "step": 0,
+   "selected": true,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "root_not_at_start"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 62,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000062",
+   "segment_text": "H3",
+   "segment_start_s": 174.71,
+   "segment_end_s": 177.07,
+   "lead_in_text": "G6 向F4",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 27,
+   "occurrence_id": 0,
+   "time_s": 176.3,
+   "tree": 7,
+   "group": 12,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "h3",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [],
+   "san_path": [
+    "h3"
+   ],
+   "inferred": false,
+   "segment_index": 62,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000062",
+   "segment_text": "H3",
+   "segment_start_s": 174.71,
+   "segment_end_s": 177.07,
+   "lead_in_text": "G6 向F4",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "h3",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 28,
+   "occurrence_id": 0,
+   "time_s": 183.5,
+   "tree": 7,
+   "group": 12,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "d6",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "h3",
+    "d6"
+   ],
+   "inferred": false,
+   "segment_index": 66,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000066",
+   "segment_text": "对吧 那么D6之后",
+   "segment_start_s": 183.45,
+   "segment_end_s": 184.75,
+   "lead_in_text": "长期的对这个斜线进行控制",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "d6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 29,
+   "occurrence_id": 0,
+   "time_s": 185.0,
+   "tree": 7,
+   "group": 12,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Be2",
+   "ply": 3,
+   "abs_ply": 3,
+   "issues": [],
+   "san_path": [
+    "h3",
+    "d6",
+    "Be2"
+   ],
+   "inferred": false,
+   "segment_index": 67,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000067",
+   "segment_text": "这里白方要去走一步向一",
+   "segment_start_s": 184.75,
+   "segment_end_s": 186.97,
+   "lead_in_text": "对吧 那么D6之后",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 30,
+   "occurrence_id": 0,
+   "time_s": 197.9,
+   "tree": 7,
+   "group": 12,
+   "step": 4,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c5",
+   "ply": 4,
+   "abs_ply": 4,
+   "issues": [],
+   "san_path": [
+    "h3",
+    "d6",
+    "Be2",
+    "c5"
+   ],
+   "inferred": false,
+   "segment_index": 73,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000073",
+   "segment_text": "好 C5",
+   "segment_start_s": 197.85,
+   "segment_end_s": 198.87,
+   "lead_in_text": "所以我们就把这个向放到一",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "c5",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 31,
+   "occurrence_id": 0,
+   "time_s": 203.9,
+   "tree": 7,
+   "group": 12,
+   "step": 5,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c3",
+   "ply": 5,
+   "abs_ply": 5,
+   "issues": [],
+   "san_path": [
+    "h3",
+    "d6",
+    "Be2",
+    "c5",
+    "c3"
+   ],
+   "inferred": false,
+   "segment_index": 76,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000076",
+   "segment_text": "所以我们走一步C3",
+   "segment_start_s": 203.59,
+   "segment_end_s": 204.99,
+   "lead_in_text": "可能是打你的这个B2兵",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "c3",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 32,
+   "occurrence_id": 0,
+   "time_s": 205.5,
+   "tree": 7,
+   "group": 12,
+   "step": 6,
+   "selected": true,
+   "relationship": "forward",
+   "san": "b6",
+   "ply": 6,
+   "abs_ply": 6,
+   "issues": [],
+   "san_path": [
+    "h3",
+    "d6",
+    "Be2",
+    "c5",
+    "c3",
+    "b6"
+   ],
+   "inferred": false,
+   "segment_index": 77,
+   "attach_gap_s": 0.39,
+   "segment_id": "s000077",
+   "segment_text": "B6 短一位",
+   "segment_start_s": 205.89,
+   "segment_end_s": 207.85,
+   "lead_in_text": "所以我们走一步C3",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "b6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 33,
+   "occurrence_id": 0,
+   "time_s": 206.8,
+   "tree": 8,
+   "group": 13,
+   "step": 0,
+   "selected": true,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "root_not_at_start"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 77,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000077",
+   "segment_text": "B6 短一位",
+   "segment_start_s": 205.89,
+   "segment_end_s": 207.85,
+   "lead_in_text": "所以我们走一步C3",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 84,
+   "occurrence_id": 0,
+   "time_s": 207.9,
+   "tree": 8,
+   "group": null,
+   "step": null,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nbd2",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [],
+   "san_path": [
+    "Nbd2"
+   ],
+   "inferred": false,
+   "segment_index": 77,
+   "attach_gap_s": 0.05,
+   "segment_id": "s000077",
+   "segment_text": "B6 短一位",
+   "segment_start_s": 205.89,
+   "segment_end_s": 207.85,
+   "lead_in_text": null,
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 34,
+   "occurrence_id": 0,
+   "time_s": 207.9,
+   "tree": 8,
+   "group": 14,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bb7",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [
+    "inferred_move"
+   ],
+   "san_path": [
+    "Nbd2",
+    "Bb7"
+   ],
+   "inferred": true,
+   "segment_index": 77,
+   "attach_gap_s": 0.05,
+   "segment_id": "s000077",
+   "segment_text": "B6 短一位",
+   "segment_start_s": 205.89,
+   "segment_end_s": 207.85,
+   "lead_in_text": null,
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 4,
+   "occurrence_id": 2,
+   "time_s": 263.1,
+   "tree": 1,
+   "group": 15,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "d5",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5"
+   ],
+   "inferred": false,
+   "segment_index": 107,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000107",
+   "segment_text": "那么这里我们还是要回到",
+   "segment_start_s": 263.07,
+   "segment_end_s": 264.85,
+   "lead_in_text": "好 那么我们回过头来看一下",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 1,
+   "occurrence_id": 1,
+   "time_s": 263.5,
+   "tree": 1,
+   "group": 16,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 107,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000107",
+   "segment_text": "那么这里我们还是要回到",
+   "segment_start_s": 263.07,
+   "segment_end_s": 264.85,
+   "lead_in_text": "好 那么我们回过头来看一下",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 2,
+   "occurrence_id": 1,
+   "time_s": 266.1,
+   "tree": 1,
+   "group": 16,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "d4",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [],
+   "san_path": [
+    "d4"
+   ],
+   "inferred": false,
+   "segment_index": 108,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000108",
+   "segment_text": "我们刚才后兵的布局",
+   "segment_start_s": 264.85,
+   "segment_end_s": 266.83,
+   "lead_in_text": "那么这里我们还是要回到",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 7,
+   "occurrence_id": 1,
+   "time_s": 268.1,
+   "tree": 1,
+   "group": 17,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nf3",
+   "ply": 3,
+   "abs_ply": 3,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3"
+   ],
+   "inferred": false,
+   "segment_index": 109,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000109",
+   "segment_text": "在这里白方Maf3对吧",
+   "segment_start_s": 266.83,
+   "segment_end_s": 269.09,
+   "lead_in_text": "我们刚才后兵的布局",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 8,
+   "occurrence_id": 1,
+   "time_s": 268.7,
+   "tree": 1,
+   "group": 17,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nf6",
+   "ply": 4,
+   "abs_ply": 4,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6"
+   ],
+   "inferred": false,
+   "segment_index": 109,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000109",
+   "segment_text": "在这里白方Maf3对吧",
+   "segment_start_s": 266.83,
+   "segment_end_s": 269.09,
+   "lead_in_text": "我们刚才后兵的布局",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 9,
+   "occurrence_id": 1,
+   "time_s": 269.4,
+   "tree": 1,
+   "group": 17,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bf4",
+   "ply": 5,
+   "abs_ply": 5,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4"
+   ],
+   "inferred": false,
+   "segment_index": 110,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000110",
+   "segment_text": "下F4",
+   "segment_start_s": 269.09,
+   "segment_end_s": 269.97,
+   "lead_in_text": "在这里白方Maf3对吧",
+   "evidence": [
+    {
+     "kind": "square",
+     "fragment": "f4",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "square"
+   ]
+  },
+  {
+   "node_id": 35,
+   "occurrence_id": 0,
+   "time_s": 273.4,
+   "tree": 1,
+   "group": 17,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c5",
+   "ply": 6,
+   "abs_ply": 6,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5"
+   ],
+   "inferred": false,
+   "segment_index": 112,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000112",
+   "segment_text": "对于黑方应该是赶紧的去充兵C5",
+   "segment_start_s": 271.33,
+   "segment_end_s": 273.87,
+   "lead_in_text": "这里最好的走法",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "c5",
+     "source": "segment"
+    },
+    {
+     "kind": "piece_square",
+     "fragment": "兵c5",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "piece_square",
+    "san"
+   ]
+  },
+  {
+   "node_id": 36,
+   "occurrence_id": 0,
+   "time_s": 279.0,
+   "tree": 1,
+   "group": 17,
+   "step": 4,
+   "selected": true,
+   "relationship": "forward",
+   "san": "e3",
+   "ply": 7,
+   "abs_ply": 7,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3"
+   ],
+   "inferred": false,
+   "segment_index": 116,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000116",
+   "segment_text": "那么我们比如说E3",
+   "segment_start_s": 278.09,
+   "segment_end_s": 279.99,
+   "lead_in_text": "去攻打你的这个B2兵",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "e3",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 37,
+   "occurrence_id": 0,
+   "time_s": 280.4,
+   "tree": 1,
+   "group": 17,
+   "step": 5,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nc6",
+   "ply": 8,
+   "abs_ply": 8,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6"
+   ],
+   "inferred": false,
+   "segment_index": 117,
+   "attach_gap_s": 0.09,
+   "segment_id": "s000117",
+   "segment_text": "Maf6",
+   "segment_start_s": 280.49,
+   "segment_end_s": 281.35,
+   "lead_in_text": "那么我们比如说E3",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 38,
+   "occurrence_id": 0,
+   "time_s": 281.6,
+   "tree": 1,
+   "group": 17,
+   "step": 6,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c3",
+   "ply": 9,
+   "abs_ply": 9,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3"
+   ],
+   "inferred": false,
+   "segment_index": 117,
+   "attach_gap_s": 0.25,
+   "segment_id": "s000117",
+   "segment_text": "Maf6",
+   "segment_start_s": 280.49,
+   "segment_end_s": 281.35,
+   "lead_in_text": "那么我们比如说E3",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 39,
+   "occurrence_id": 0,
+   "time_s": 282.7,
+   "tree": 1,
+   "group": 17,
+   "step": 7,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Qb6",
+   "ply": 10,
+   "abs_ply": 10,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6"
+   ],
+   "inferred": false,
+   "segment_index": 119,
+   "attach_gap_s": 0.15,
+   "segment_id": "s000119",
+   "segment_text": "后B6",
+   "segment_start_s": 282.85,
+   "segment_end_s": 283.61,
+   "lead_in_text": "C3",
+   "evidence": [
+    {
+     "kind": "piece_square",
+     "fragment": "后b6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "piece_square"
+   ]
+  },
+  {
+   "node_id": 40,
+   "occurrence_id": 0,
+   "time_s": 290.2,
+   "tree": 1,
+   "group": 17,
+   "step": 8,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Qb3",
+   "ply": 11,
+   "abs_ply": 11,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3"
+   ],
+   "inferred": false,
+   "segment_index": 123,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000123",
+   "segment_text": "对于常规的模式是去走",
+   "segment_start_s": 288.77,
+   "segment_end_s": 290.37,
+   "lead_in_text": "因为在这里你要去守住这个B2兵",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 41,
+   "occurrence_id": 0,
+   "time_s": 296.3,
+   "tree": 1,
+   "group": 17,
+   "step": 9,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c4",
+   "ply": 12,
+   "abs_ply": 12,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4"
+   ],
+   "inferred": false,
+   "segment_index": 127,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000127",
+   "segment_text": "黑方马上就会去走C4",
+   "segment_start_s": 294.93,
+   "segment_end_s": 297.49,
+   "lead_in_text": "在后B3之后",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "c4",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 42,
+   "occurrence_id": 0,
+   "time_s": 298.6,
+   "tree": 1,
+   "group": 17,
+   "step": 10,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Qxb6",
+   "ply": 13,
+   "abs_ply": 13,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qxb6"
+   ],
+   "inferred": false,
+   "segment_index": 128,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000128",
+   "segment_text": "这个时候你换掉",
+   "segment_start_s": 297.49,
+   "segment_end_s": 299.05,
+   "lead_in_text": "黑方马上就会去走C4",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 43,
+   "occurrence_id": 0,
+   "time_s": 300.2,
+   "tree": 1,
+   "group": 17,
+   "step": 11,
+   "selected": true,
+   "relationship": "forward",
+   "san": "axb6",
+   "ply": 14,
+   "abs_ply": 14,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qxb6",
+    "axb6"
+   ],
+   "inferred": false,
+   "segment_index": 129,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000129",
+   "segment_text": "这个是黑方非常愿意看到的",
+   "segment_start_s": 299.43,
+   "segment_end_s": 301.75,
+   "lead_in_text": "这个时候你换掉",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 39,
+   "occurrence_id": 1,
+   "time_s": 331.0,
+   "tree": 1,
+   "group": 18,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "Qb6",
+   "ply": 10,
+   "abs_ply": 10,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6"
+   ],
+   "inferred": false,
+   "segment_index": 143,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000143",
+   "segment_text": "那么这里有可能我们能不能说",
+   "segment_start_s": 330.39,
+   "segment_end_s": 332.67,
+   "lead_in_text": "这个局面其实是黑方的优势",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 40,
+   "occurrence_id": 1,
+   "time_s": 333.1,
+   "tree": 1,
+   "group": 18,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Qb3",
+   "ply": 11,
+   "abs_ply": 11,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3"
+   ],
+   "inferred": false,
+   "segment_index": 144,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000144",
+   "segment_text": "直接去走一步后C这样的骑",
+   "segment_start_s": 332.67,
+   "segment_end_s": 335.17,
+   "lead_in_text": "那么这里有可能我们能不能说",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 85,
+   "occurrence_id": 0,
+   "time_s": 335.4,
+   "tree": 1,
+   "group": null,
+   "step": null,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c4",
+   "ply": 12,
+   "abs_ply": 12,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4"
+   ],
+   "inferred": false,
+   "segment_index": 145,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000145",
+   "segment_text": "对吧",
+   "segment_start_s": 335.17,
+   "segment_end_s": 335.87,
+   "lead_in_text": "直接去走一步后C这样的骑",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 44,
+   "occurrence_id": 0,
+   "time_s": 335.4,
+   "tree": 1,
+   "group": 19,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Qc2",
+   "ply": 13,
+   "abs_ply": 13,
+   "issues": [
+    "inferred_move"
+   ],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qc2"
+   ],
+   "inferred": true,
+   "segment_index": 145,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000145",
+   "segment_text": "对吧",
+   "segment_start_s": 335.17,
+   "segment_end_s": 335.87,
+   "lead_in_text": "直接去走一步后C这样的骑",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 45,
+   "occurrence_id": 0,
+   "time_s": 351.6,
+   "tree": 1,
+   "group": 19,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bf5",
+   "ply": 14,
+   "abs_ply": 14,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qc2",
+    "Bf5"
+   ],
+   "inferred": false,
+   "segment_index": 154,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000154",
+   "segment_text": "其实就是像到F5",
+   "segment_start_s": 350.53,
+   "segment_end_s": 352.15,
+   "lead_in_text": "因为黑方也不好",
+   "evidence": [
+    {
+     "kind": "square",
+     "fragment": "f5",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "square"
+   ]
+  },
+  {
+   "node_id": 46,
+   "occurrence_id": 0,
+   "time_s": 358.9,
+   "tree": 1,
+   "group": 19,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Qc1",
+   "ply": 15,
+   "abs_ply": 15,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qc2",
+    "Bf5",
+    "Qc1"
+   ],
+   "inferred": false,
+   "segment_index": 160,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000160",
+   "segment_text": "所以你只能够把后退回",
+   "segment_start_s": 357.63,
+   "segment_end_s": 359.29,
+   "lead_in_text": "对吧",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 47,
+   "occurrence_id": 0,
+   "time_s": 361.9,
+   "tree": 1,
+   "group": 19,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nh5",
+   "ply": 16,
+   "abs_ply": 16,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Nf3",
+    "Nf6",
+    "Bf4",
+    "c5",
+    "e3",
+    "Nc6",
+    "c3",
+    "Qb6",
+    "Qb3",
+    "c4",
+    "Qc2",
+    "Bf5",
+    "Qc1",
+    "Nh5"
+   ],
+   "inferred": false,
+   "segment_index": 162,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000162",
+   "segment_text": "埋处强行的换电的像",
+   "segment_start_s": 361.59,
+   "segment_end_s": 363.45,
+   "lead_in_text": "然后黑方马上可以这种",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 4,
+   "occurrence_id": 3,
+   "time_s": 379.6,
+   "tree": 1,
+   "group": 21,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "d5",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5"
+   ],
+   "inferred": false,
+   "segment_index": 172,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000172",
+   "segment_text": "在几年前",
+   "segment_start_s": 379.53,
+   "segment_end_s": 380.21,
+   "lead_in_text": "伦敦铁系了",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 5,
+   "occurrence_id": 1,
+   "time_s": 400.5,
+   "tree": 1,
+   "group": 22,
+   "step": 0,
+   "selected": true,
+   "relationship": "branch_switch",
+   "san": "d4",
+   "ply": 3,
+   "abs_ply": 3,
+   "issues": [
+    "inferred_move"
+   ],
+   "san_path": [
+    "d3",
+    "Nf6",
+    "d4"
+   ],
+   "inferred": true,
+   "segment_index": 183,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000183",
+   "segment_text": "它是走谷云的防御和格林菲尔德的",
+   "segment_start_s": 399.03,
+   "segment_end_s": 401.75,
+   "lead_in_text": "比如说如果说黑方",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 6,
+   "occurrence_id": 1,
+   "time_s": 409.5,
+   "tree": 1,
+   "group": 22,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Ng8",
+   "ply": 4,
+   "abs_ply": 4,
+   "issues": [],
+   "san_path": [
+    "d3",
+    "Nf6",
+    "d4",
+    "Ng8"
+   ],
+   "inferred": false,
+   "segment_index": 187,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000187",
+   "segment_text": "在这里我们推荐D2的走法",
+   "segment_start_s": 408.23,
+   "segment_end_s": 410.21,
+   "lead_in_text": "那么这些具体我都会在后续的课程讲到",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 4,
+   "occurrence_id": 4,
+   "time_s": 414.9,
+   "tree": 1,
+   "group": 23,
+   "step": 0,
+   "selected": true,
+   "relationship": "branch_switch",
+   "san": "d5",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5"
+   ],
+   "inferred": false,
+   "segment_index": 189,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000189",
+   "segment_text": "我都推荐要去走一步向到F4",
+   "segment_start_s": 412.33,
+   "segment_end_s": 415.51,
+   "lead_in_text": null,
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 48,
+   "occurrence_id": 0,
+   "time_s": 416.4,
+   "tree": 1,
+   "group": 23,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bf4",
+   "ply": 3,
+   "abs_ply": 3,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4"
+   ],
+   "inferred": false,
+   "segment_index": 190,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000190",
+   "segment_text": "而不是去走Maf3",
+   "segment_start_s": 415.51,
+   "segment_end_s": 417.21,
+   "lead_in_text": "我都推荐要去走一步向到F4",
+   "evidence": [
+    {
+     "kind": "square",
+     "fragment": "f4",
+     "source": "lead_in"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "square"
+   ]
+  },
+  {
+   "node_id": 2,
+   "occurrence_id": 2,
+   "time_s": 420.8,
+   "tree": 1,
+   "group": 24,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "d4",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [],
+   "san_path": [
+    "d4"
+   ],
+   "inferred": false,
+   "segment_index": 193,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000193",
+   "segment_text": "好那么接下来",
+   "segment_start_s": 420.79,
+   "segment_end_s": 421.51,
+   "lead_in_text": "我会在稍后讲到",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 49,
+   "occurrence_id": 0,
+   "time_s": 436.6,
+   "tree": 1,
+   "group": 24,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "d5",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5"
+   ],
+   "inferred": false,
+   "segment_index": 202,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000202",
+   "segment_text": "我们将学习这个对后边",
+   "segment_start_s": 434.45,
+   "segment_end_s": 437.45,
+   "lead_in_text": "第一单元",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 50,
+   "occurrence_id": 0,
+   "time_s": 439.4,
+   "tree": 1,
+   "group": 24,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bf4",
+   "ply": 3,
+   "abs_ply": 3,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4"
+   ],
+   "inferred": false,
+   "segment_index": 204,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000204",
+   "segment_text": "黑方有几个偏变",
+   "segment_start_s": 439.05,
+   "segment_end_s": 440.59,
+   "lead_in_text": "在下F4之后",
+   "evidence": [
+    {
+     "kind": "square",
+     "fragment": "f4",
+     "source": "lead_in"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "square"
+   ]
+  },
+  {
+   "node_id": 51,
+   "occurrence_id": 0,
+   "time_s": 453.3,
+   "tree": 1,
+   "group": 24,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nf6",
+   "ply": 4,
+   "abs_ply": 4,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6"
+   ],
+   "inferred": false,
+   "segment_index": 211,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000211",
+   "segment_text": "再去E6",
+   "segment_start_s": 452.61,
+   "segment_end_s": 453.77,
+   "lead_in_text": "第二单元就是黑方去走Maf6",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 86,
+   "occurrence_id": 0,
+   "time_s": 457.2,
+   "tree": 1,
+   "group": null,
+   "step": null,
+   "selected": true,
+   "relationship": "forward",
+   "san": "e3",
+   "ply": 5,
+   "abs_ply": 5,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3"
+   ],
+   "inferred": false,
+   "segment_index": 213,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000213",
+   "segment_text": "相于三短一位等等",
+   "segment_start_s": 456.11,
+   "segment_end_s": 457.69,
+   "lead_in_text": "然后接下来它是众差的初次",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 52,
+   "occurrence_id": 0,
+   "time_s": 457.2,
+   "tree": 1,
+   "group": 25,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "e6",
+   "ply": 6,
+   "abs_ply": 6,
+   "issues": [
+    "inferred_move"
+   ],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "e6"
+   ],
+   "inferred": true,
+   "segment_index": 213,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000213",
+   "segment_text": "相于三短一位等等",
+   "segment_start_s": 456.11,
+   "segment_end_s": 457.69,
+   "lead_in_text": "然后接下来它是众差的初次",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 53,
+   "occurrence_id": 0,
+   "time_s": 459.5,
+   "tree": 1,
+   "group": 26,
+   "step": 0,
+   "selected": true,
+   "relationship": "branch_switch",
+   "san": "e3",
+   "ply": 5,
+   "abs_ply": 5,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3"
+   ],
+   "inferred": false,
+   "segment_index": 215,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000215",
+   "segment_text": "我们将会解释一下",
+   "segment_start_s": 459.01,
+   "segment_end_s": 460.59,
+   "lead_in_text": "第三单元",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 54,
+   "occurrence_id": 0,
+   "time_s": 461.8,
+   "tree": 1,
+   "group": 26,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c5",
+   "ply": 6,
+   "abs_ply": 6,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5"
+   ],
+   "inferred": false,
+   "segment_index": 216,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000216",
+   "segment_text": "就是说如果黑方尽快的",
+   "segment_start_s": 460.59,
+   "segment_end_s": 462.77,
+   "lead_in_text": "我们将会解释一下",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 55,
+   "occurrence_id": 0,
+   "time_s": 467.8,
+   "tree": 1,
+   "group": 26,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "c3",
+   "ply": 7,
+   "abs_ply": 7,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3"
+   ],
+   "inferred": false,
+   "segment_index": 220,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000220",
+   "segment_text": "那么在我们C3之后",
+   "segment_start_s": 466.69,
+   "segment_end_s": 468.01,
+   "lead_in_text": "对吧",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "c3",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 56,
+   "occurrence_id": 0,
+   "time_s": 473.6,
+   "tree": 1,
+   "group": 26,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Qb6",
+   "ply": 8,
+   "abs_ply": 8,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Qb6"
+   ],
+   "inferred": false,
+   "segment_index": 223,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000223",
+   "segment_text": "它可以尽快的去到后B6",
+   "segment_start_s": 471.87,
+   "segment_end_s": 473.65,
+   "lead_in_text": "这里黑方人员有不同的走法",
+   "evidence": [
+    {
+     "kind": "piece_square",
+     "fragment": "后b6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "piece_square"
+   ]
+  },
+  {
+   "node_id": 55,
+   "occurrence_id": 1,
+   "time_s": 477.1,
+   "tree": 1,
+   "group": 27,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "c3",
+   "ply": 7,
+   "abs_ply": 7,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3"
+   ],
+   "inferred": false,
+   "segment_index": 225,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000225",
+   "segment_text": "这个是第四单元",
+   "segment_start_s": 475.51,
+   "segment_end_s": 477.13,
+   "lead_in_text": "直接去对你的后E进行打击",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 57,
+   "occurrence_id": 0,
+   "time_s": 479.4,
+   "tree": 1,
+   "group": 27,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nc6",
+   "ply": 8,
+   "abs_ply": 8,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6"
+   ],
+   "inferred": false,
+   "segment_index": 227,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000227",
+   "segment_text": "我们将介绍黑方多马C6的走法",
+   "segment_start_s": 478.07,
+   "segment_end_s": 480.71,
+   "lead_in_text": "那么第五单元",
+   "evidence": [
+    {
+     "kind": "piece_square",
+     "fragment": "马c6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "piece_square"
+   ]
+  },
+  {
+   "node_id": 58,
+   "occurrence_id": 0,
+   "time_s": 482.0,
+   "tree": 1,
+   "group": 27,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nd2",
+   "ply": 9,
+   "abs_ply": 9,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2"
+   ],
+   "inferred": false,
+   "segment_index": 228,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000228",
+   "segment_text": "在MafBDR之后",
+   "segment_start_s": 480.71,
+   "segment_end_s": 482.31,
+   "lead_in_text": "我们将介绍黑方多马C6的走法",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 59,
+   "occurrence_id": 0,
+   "time_s": 485.8,
+   "tree": 1,
+   "group": 27,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "cxd4",
+   "ply": 10,
+   "abs_ply": 10,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "cxd4"
+   ],
+   "inferred": false,
+   "segment_index": 230,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000230",
+   "segment_text": "可以先去走一步C吃D4",
+   "segment_start_s": 484.07,
+   "segment_end_s": 486.07,
+   "lead_in_text": "白方黑方在这里",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 58,
+   "occurrence_id": 1,
+   "time_s": 488.4,
+   "tree": 1,
+   "group": 28,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "Nd2",
+   "ply": 9,
+   "abs_ply": 9,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2"
+   ],
+   "inferred": false,
+   "segment_index": 232,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000232",
+   "segment_text": "或者它可以直接去走向F",
+   "segment_start_s": 487.83,
+   "segment_end_s": 489.85,
+   "lead_in_text": "然后再去走向F",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 60,
+   "occurrence_id": 0,
+   "time_s": 495.2,
+   "tree": 1,
+   "group": 28,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "e6",
+   "ply": 10,
+   "abs_ply": 10,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6"
+   ],
+   "inferred": false,
+   "segment_index": 236,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000236",
+   "segment_text": "就是在这里去走一个E6",
+   "segment_start_s": 494.25,
+   "segment_end_s": 495.77,
+   "lead_in_text": "我们将介绍一些主变",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "e6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 61,
+   "occurrence_id": 0,
+   "time_s": 497.7,
+   "tree": 1,
+   "group": 28,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Ngf3",
+   "ply": 11,
+   "abs_ply": 11,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3"
+   ],
+   "inferred": false,
+   "segment_index": 237,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000237",
+   "segment_text": "黑方白方马上去走Maf3",
+   "segment_start_s": 496.21,
+   "segment_end_s": 498.51,
+   "lead_in_text": "就是在这里去走一个E6",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 87,
+   "occurrence_id": 0,
+   "time_s": 513.9,
+   "tree": 1,
+   "group": null,
+   "step": null,
+   "selected": true,
+   "relationship": "forward",
+   "san": "cxd4",
+   "ply": 12,
+   "abs_ply": 12,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3",
+    "cxd4"
+   ],
+   "inferred": false,
+   "segment_index": 247,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000247",
+   "segment_text": "然后再去抖马A处",
+   "segment_start_s": 513.79,
+   "segment_end_s": 515.07,
+   "lead_in_text": "它可以先吃掉",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 62,
+   "occurrence_id": 0,
+   "time_s": 513.9,
+   "tree": 1,
+   "group": 29,
+   "step": 0,
+   "selected": true,
+   "relationship": "forward",
+   "san": "exd4",
+   "ply": 13,
+   "abs_ply": 13,
+   "issues": [
+    "inferred_move"
+   ],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3",
+    "cxd4",
+    "exd4"
+   ],
+   "inferred": true,
+   "segment_index": 247,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000247",
+   "segment_text": "然后再去抖马A处",
+   "segment_start_s": 513.79,
+   "segment_end_s": 515.07,
+   "lead_in_text": "它可以先吃掉",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 63,
+   "occurrence_id": 0,
+   "time_s": 515.0,
+   "tree": 1,
+   "group": 29,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nh5",
+   "ply": 14,
+   "abs_ply": 14,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3",
+    "cxd4",
+    "exd4",
+    "Nh5"
+   ],
+   "inferred": false,
+   "segment_index": 247,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000247",
+   "segment_text": "然后再去抖马A处",
+   "segment_start_s": 513.79,
+   "segment_end_s": 515.07,
+   "lead_in_text": "它可以先吃掉",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 62,
+   "occurrence_id": 1,
+   "time_s": 527.3,
+   "tree": 1,
+   "group": 30,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "exd4",
+   "ply": 13,
+   "abs_ply": 13,
+   "issues": [
+    "inferred_move"
+   ],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3",
+    "cxd4",
+    "exd4"
+   ],
+   "inferred": true,
+   "segment_index": 255,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000255",
+   "segment_text": "好",
+   "segment_start_s": 527.11,
+   "segment_end_s": 527.47,
+   "lead_in_text": "对于主流的一个走法",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 61,
+   "occurrence_id": 1,
+   "time_s": 528.3,
+   "tree": 1,
+   "group": 31,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "Ngf3",
+   "ply": 11,
+   "abs_ply": 11,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3"
+   ],
+   "inferred": false,
+   "segment_index": 256,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000256",
+   "segment_text": "那么在第八单元",
+   "segment_start_s": 528.23,
+   "segment_end_s": 529.45,
+   "lead_in_text": "好",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 64,
+   "occurrence_id": 0,
+   "time_s": 532.9,
+   "tree": 1,
+   "group": 31,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bd6",
+   "ply": 12,
+   "abs_ply": 12,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d5",
+    "Bf4",
+    "Nf6",
+    "e3",
+    "c5",
+    "c3",
+    "Nc6",
+    "Nd2",
+    "e6",
+    "Ngf3",
+    "Bd6"
+   ],
+   "inferred": false,
+   "segment_index": 258,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000258",
+   "segment_text": "说黑方直接去抖向D6",
+   "segment_start_s": 531.19,
+   "segment_end_s": 533.03,
+   "lead_in_text": "我们将在这里介绍",
+   "evidence": [
+    {
+     "kind": "square",
+     "fragment": "d6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "square"
+   ]
+  },
+  {
+   "node_id": 65,
+   "occurrence_id": 0,
+   "time_s": 539.9,
+   "tree": 13,
+   "group": 32,
+   "step": 0,
+   "selected": false,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 263,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000263",
+   "segment_text": "我们就把这个对后兵的布局",
+   "segment_start_s": 537.79,
+   "segment_end_s": 540.13,
+   "lead_in_text": "那么在这八个单元之后",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 2,
+   "occurrence_id": 3,
+   "time_s": 541.3,
+   "tree": 1,
+   "group": 33,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "d4",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [],
+   "san_path": [
+    "d4"
+   ],
+   "inferred": false,
+   "segment_index": 265,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000265",
+   "segment_text": "然后我们要学习这个马F6的走法",
+   "segment_start_s": 541.29,
+   "segment_end_s": 544.53,
+   "lead_in_text": "就算是结束了",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 66,
+   "occurrence_id": 0,
+   "time_s": 543.3,
+   "tree": 1,
+   "group": 33,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nf6",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "Nf6"
+   ],
+   "inferred": false,
+   "segment_index": 265,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000265",
+   "segment_text": "然后我们要学习这个马F6的走法",
+   "segment_start_s": 541.29,
+   "segment_end_s": 544.53,
+   "lead_in_text": "就算是结束了",
+   "evidence": [
+    {
+     "kind": "piece_square",
+     "fragment": "马f6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "piece_square"
+   ]
+  },
+  {
+   "node_id": 67,
+   "occurrence_id": 0,
+   "time_s": 552.2,
+   "tree": 1,
+   "group": 33,
+   "step": 2,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bf4",
+   "ply": 3,
+   "abs_ply": 3,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4"
+   ],
+   "inferred": false,
+   "segment_index": 270,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000270",
+   "segment_text": "我们也是先去看一些偏变",
+   "segment_start_s": 550.27,
+   "segment_end_s": 552.35,
+   "lead_in_text": "那么在第九单元",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 68,
+   "occurrence_id": 0,
+   "time_s": 570.4,
+   "tree": 1,
+   "group": 33,
+   "step": 3,
+   "selected": true,
+   "relationship": "forward",
+   "san": "g6",
+   "ply": 4,
+   "abs_ply": 4,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6"
+   ],
+   "inferred": false,
+   "segment_index": 283,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000283",
+   "segment_text": "在这里黑方会抖一步G6",
+   "segment_start_s": 569.65,
+   "segment_end_s": 571.07,
+   "lead_in_text": "这样的一个出色方式",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "g6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 69,
+   "occurrence_id": 0,
+   "time_s": 574.8,
+   "tree": 1,
+   "group": 33,
+   "step": 4,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Nc3",
+   "ply": 5,
+   "abs_ply": 5,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3"
+   ],
+   "inferred": false,
+   "segment_index": 287,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000287",
+   "segment_text": "而不是马D2",
+   "segment_start_s": 574.61,
+   "segment_end_s": 576.13,
+   "lead_in_text": "是去抖马C3",
+   "evidence": [
+    {
+     "kind": "piece_square",
+     "fragment": "马c3",
+     "source": "lead_in"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "piece_square"
+   ]
+  },
+  {
+   "node_id": 70,
+   "occurrence_id": 0,
+   "time_s": 581.9,
+   "tree": 1,
+   "group": 33,
+   "step": 5,
+   "selected": true,
+   "relationship": "forward",
+   "san": "d5",
+   "ply": 6,
+   "abs_ply": 6,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3",
+    "d5"
+   ],
+   "inferred": false,
+   "segment_index": 292,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000292",
+   "segment_text": "黑方会去走一步D5",
+   "segment_start_s": 581.19,
+   "segment_end_s": 583.11,
+   "lead_in_text": "那么这里很有可能",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "d5",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 71,
+   "occurrence_id": 0,
+   "time_s": 584.8,
+   "tree": 1,
+   "group": 33,
+   "step": 6,
+   "selected": true,
+   "relationship": "forward",
+   "san": "e3",
+   "ply": 7,
+   "abs_ply": 7,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3",
+    "d5",
+    "e3"
+   ],
+   "inferred": false,
+   "segment_index": 294,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000294",
+   "segment_text": "我们再去抖一步E3",
+   "segment_start_s": 584.05,
+   "segment_end_s": 585.33,
+   "lead_in_text": "那么这样的话",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "e3",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 72,
+   "occurrence_id": 0,
+   "time_s": 586.7,
+   "tree": 1,
+   "group": 33,
+   "step": 7,
+   "selected": true,
+   "relationship": "forward",
+   "san": "Bg7",
+   "ply": 8,
+   "abs_ply": 8,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3",
+    "d5",
+    "e3",
+    "Bg7"
+   ],
+   "inferred": false,
+   "segment_index": 295,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000295",
+   "segment_text": "向G7",
+   "segment_start_s": 585.91,
+   "segment_end_s": 586.79,
+   "lead_in_text": "我们再去抖一步E3",
+   "evidence": [
+    {
+     "kind": "square",
+     "fragment": "g7",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "square"
+   ]
+  },
+  {
+   "node_id": 73,
+   "occurrence_id": 0,
+   "time_s": 588.2,
+   "tree": 1,
+   "group": 33,
+   "step": 8,
+   "selected": true,
+   "relationship": "forward",
+   "san": "h4",
+   "ply": 9,
+   "abs_ply": 9,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "Nf6",
+    "Bf4",
+    "g6",
+    "Nc3",
+    "d5",
+    "e3",
+    "Bg7",
+    "h4"
+   ],
+   "inferred": false,
+   "segment_index": 297,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000297",
+   "segment_text": "我们走一步H4",
+   "segment_start_s": 587.59,
+   "segment_end_s": 589.19,
+   "lead_in_text": "然后在这里",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "h4",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  },
+  {
+   "node_id": 74,
+   "occurrence_id": 0,
+   "time_s": 608.3,
+   "tree": 14,
+   "group": 34,
+   "step": 0,
+   "selected": false,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 308,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000308",
+   "segment_text": "我们将介绍一些其他的变化",
+   "segment_start_s": 607.57,
+   "segment_end_s": 609.33,
+   "lead_in_text": "然后在这个11章节讲完之后",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 75,
+   "occurrence_id": 0,
+   "time_s": 610.8,
+   "tree": 15,
+   "group": 35,
+   "step": 0,
+   "selected": false,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 309,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000309",
+   "segment_text": "比如说在这里黑方走一步F5",
+   "segment_start_s": 609.33,
+   "segment_end_s": 611.91,
+   "lead_in_text": "我们将介绍一些其他的变化",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 76,
+   "occurrence_id": 0,
+   "time_s": 611.5,
+   "tree": 16,
+   "group": 36,
+   "step": 0,
+   "selected": false,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "isolated_tree",
+    "root_not_at_start"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 309,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000309",
+   "segment_text": "比如说在这里黑方走一步F5",
+   "segment_start_s": 609.33,
+   "segment_end_s": 611.91,
+   "lead_in_text": "我们将介绍一些其他的变化",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 77,
+   "occurrence_id": 0,
+   "time_s": 618.4,
+   "tree": 17,
+   "group": 37,
+   "step": 0,
+   "selected": false,
+   "relationship": "initial",
+   "san": "",
+   "ply": 0,
+   "abs_ply": 0,
+   "issues": [
+    "isolated_tree",
+    "single_node_tree",
+    "root_not_at_start"
+   ],
+   "san_path": [],
+   "inferred": false,
+   "segment_index": 313,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000313",
+   "segment_text": "仍然是D2不向到F4",
+   "segment_start_s": 618.01,
+   "segment_end_s": 619.93,
+   "lead_in_text": "但这里我推荐的走法",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 78,
+   "occurrence_id": 0,
+   "time_s": 619.3,
+   "tree": 16,
+   "group": 38,
+   "step": 0,
+   "selected": false,
+   "relationship": "forward",
+   "san": "Bf4",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [
+    "isolated_tree"
+   ],
+   "san_path": [
+    "Bf4"
+   ],
+   "inferred": false,
+   "segment_index": 313,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000313",
+   "segment_text": "仍然是D2不向到F4",
+   "segment_start_s": 618.01,
+   "segment_end_s": 619.93,
+   "lead_in_text": "但这里我推荐的走法",
+   "evidence": [
+    {
+     "kind": "square",
+     "fragment": "f4",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "square"
+   ]
+  },
+  {
+   "node_id": 2,
+   "occurrence_id": 4,
+   "time_s": 620.6,
+   "tree": 1,
+   "group": 39,
+   "step": 0,
+   "selected": true,
+   "relationship": "backtrack",
+   "san": "d4",
+   "ply": 1,
+   "abs_ply": 1,
+   "issues": [],
+   "san_path": [
+    "d4"
+   ],
+   "inferred": false,
+   "segment_index": 314,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000314",
+   "segment_text": "然后在最后一个单元",
+   "segment_start_s": 620.55,
+   "segment_end_s": 621.89,
+   "lead_in_text": "仍然是D2不向到F4",
+   "evidence": [],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": true,
+   "confidence": "time",
+   "evidence_kinds": []
+  },
+  {
+   "node_id": 79,
+   "occurrence_id": 0,
+   "time_s": 625.6,
+   "tree": 1,
+   "group": 39,
+   "step": 1,
+   "selected": true,
+   "relationship": "forward",
+   "san": "d6",
+   "ply": 2,
+   "abs_ply": 2,
+   "issues": [],
+   "san_path": [
+    "d4",
+    "d6"
+   ],
+   "inferred": false,
+   "segment_index": 317,
+   "attach_gap_s": 0.0,
+   "segment_id": "s000317",
+   "segment_text": "比如说他抖D6",
+   "segment_start_s": 625.15,
+   "segment_end_s": 626.21,
+   "lead_in_text": "如果说黑方这里可能会抖一些小招",
+   "evidence": [
+    {
+     "kind": "san",
+     "fragment": "d6",
+     "source": "segment"
+    }
+   ],
+   "status": "accepted",
+   "reason": null,
+   "tree_switch": false,
+   "confidence": "text+time",
+   "evidence_kinds": [
+    "san"
+   ]
+  }
+ ],
+ "segments": [
+  {
+   "index": 0,
+   "id": "s000000",
+   "start_s": 0.27,
+   "end_s": 2.21,
+   "text": "Hello 各位朋友大家好 欢迎回来",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 1,
+   "id": "s000001",
+   "start_s": 2.21,
+   "end_s": 5.49,
+   "text": "从今天开始我们更新一个全新的开局系列",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 2,
+   "id": "s000002",
+   "start_s": 5.49,
+   "end_s": 9.39,
+   "text": "这期系列我们将从白方的角度详细讲解伦敦体系",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 3,
+   "id": "s000003",
+   "start_s": 9.39,
+   "end_s": 13.43,
+   "text": "为白方起手搭建一个详细的 实用的开局武器库",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 4,
+   "id": "s000004",
+   "start_s": 13.43,
+   "end_s": 16.83,
+   "text": "众所周知伦敦体系是和各个水平段位的起手",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 5,
+   "id": "s000005",
+   "start_s": 16.83,
+   "end_s": 20.37,
+   "text": "不管你是初学者 还是丁利元卡 跟这样级别的起手",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 6,
+   "id": "s000006",
+   "start_s": 20.37,
+   "end_s": 25.03,
+   "text": "都可以拿伦敦体系对自己开局武器库里最重要的一个布局",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 7,
+   "id": "s000007",
+   "start_s": 25.03,
+   "end_s": 28.45,
+   "text": "而且简单一懂 对于初学者非常的好上手",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 8,
+   "id": "s000008",
+   "start_s": 28.45,
+   "end_s": 32.49,
+   "text": "关于这一点我们在上期初学者如何选择开局的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 9,
+   "id": "s000009",
+   "start_s": 32.49,
+   "end_s": 34.69,
+   "text": "那一个视频当中已经讲过了",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 10,
+   "id": "s000010",
+   "start_s": 34.69,
+   "end_s": 38.55,
+   "text": "没有看过的同学大家可以看一看 并给我一个一介三连",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 11,
+   "id": "s000011",
+   "start_s": 38.55,
+   "end_s": 42.87,
+   "text": "那么我们环球国家将在下个星期正式开启网课",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 12,
+   "id": "s000012",
+   "start_s": 42.87,
+   "end_s": 46.13,
+   "text": "管兴趣的同学可以关注下我们的公众号",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 13,
+   "id": "s000013",
+   "start_s": 46.13,
+   "end_s": 49.81,
+   "text": "国际将期动态 或者直接在备账后台的与我私信",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 14,
+   "id": "s000014",
+   "start_s": 49.81,
+   "end_s": 51.33,
+   "text": "有关于网课的具体介绍",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 15,
+   "id": "s000015",
+   "start_s": 51.33,
+   "end_s": 54.01,
+   "text": "我们将稍后在公众号上发布",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 16,
+   "id": "s000016",
+   "start_s": 54.01,
+   "end_s": 57.21,
+   "text": "现在开始我们的伦敦体系的学习",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 17,
+   "id": "s000017",
+   "start_s": 63.87,
+   "end_s": 67.69,
+   "text": "好 那么伦敦体系第一步一定是去做第四这不齐",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 18,
+   "id": "s000018",
+   "start_s": 67.69,
+   "end_s": 71.85,
+   "text": "那么说起伦敦体系我们就必须把体系这两个字",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 19,
+   "id": "s000019",
+   "start_s": 71.85,
+   "end_s": 73.79,
+   "text": "有一个非常清晰的认知",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 20,
+   "id": "s000020",
+   "start_s": 73.79,
+   "end_s": 78.05,
+   "text": "体系就是只不管黑方用什么样的方式去出词",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 21,
+   "id": "s000021",
+   "start_s": 78.05,
+   "end_s": 81.23,
+   "text": "我白方的出词套路都是固定的一样的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 22,
+   "id": "s000022",
+   "start_s": 81.23,
+   "end_s": 84.09,
+   "text": "这也是为什么伦敦体系对于初学者特别好上手",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 23,
+   "id": "s000023",
+   "start_s": 84.09,
+   "end_s": 85.23,
+   "text": "我们举一个例子",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 24,
+   "id": "s000024",
+   "start_s": 85.23,
+   "end_s": 89.43,
+   "text": "就是如果说黑方它是一个对后兵这样的一个选手",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 25,
+   "id": "s000025",
+   "start_s": 89.43,
+   "end_s": 92.19,
+   "text": "或者说它是一个古印度防御的选手",
+   "accepted_positions": 3,
+   "flagged_positions": 0
+  },
+  {
+   "index": 26,
+   "id": "s000026",
+   "start_s": 92.19,
+   "end_s": 93.93,
+   "text": "那么看起来这两个初词套路",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 27,
+   "id": "s000027",
+   "start_s": 93.93,
+   "end_s": 95.75,
+   "text": "完全彼此之间没有任何关联",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 28,
+   "id": "s000028",
+   "start_s": 95.75,
+   "end_s": 98.13,
+   "text": "但是白方的斗法都是一样的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 29,
+   "id": "s000029",
+   "start_s": 98.13,
+   "end_s": 99.35,
+   "text": "我们举一个例子",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 30,
+   "id": "s000030",
+   "start_s": 99.35,
+   "end_s": 101.01,
+   "text": "比如说这里你走对后兵",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 31,
+   "id": "s000031",
+   "start_s": 101.63,
+   "end_s": 103.01,
+   "text": "那么我Maf3",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 32,
+   "id": "s000032",
+   "start_s": 103.93,
+   "end_s": 105.83,
+   "text": "Maf6 向F4",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 33,
+   "id": "s000033",
+   "start_s": 105.83,
+   "end_s": 108.25,
+   "text": "对吧 伦敦体系就是出马出向",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 34,
+   "id": "s000034",
+   "start_s": 109.07,
+   "end_s": 109.79,
+   "text": "然后16",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 35,
+   "id": "s000035",
+   "start_s": 109.79,
+   "end_s": 111.53,
+   "text": "然后我再去走13",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 36,
+   "id": "s000036",
+   "start_s": 113.07,
+   "end_s": 115.89,
+   "text": "C5 C3那么注意了C5之后",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 37,
+   "id": "s000037",
+   "start_s": 115.89,
+   "end_s": 117.41,
+   "text": "一定要马上去走C3",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 38,
+   "id": "s000038",
+   "start_s": 117.41,
+   "end_s": 119.59,
+   "text": "这在伦敦体系属于一个本能的反应",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 39,
+   "id": "s000039",
+   "start_s": 119.59,
+   "end_s": 122.29,
+   "text": "目的就是说在它走后B6之后",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 40,
+   "id": "s000040",
+   "start_s": 122.29,
+   "end_s": 124.35,
+   "text": "我可以马上去走后B3",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 41,
+   "id": "s000041",
+   "start_s": 124.35,
+   "end_s": 126.21,
+   "text": "这样去保护住这个B2兵",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 42,
+   "id": "s000042",
+   "start_s": 126.21,
+   "end_s": 130.07,
+   "text": "对吧 毕竟C5的目的就是为了进岛的去走这个后B6",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 43,
+   "id": "s000043",
+   "start_s": 130.49,
+   "end_s": 133.63,
+   "text": "好 那么这里它有可能就走Maf6",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 44,
+   "id": "s000044",
+   "start_s": 133.63,
+   "end_s": 135.45,
+   "text": "然后我躲一步H3",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 45,
+   "id": "s000045",
+   "start_s": 135.45,
+   "end_s": 138.21,
+   "text": "这也是在伦敦体系非常常见的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 46,
+   "id": "s000046",
+   "start_s": 138.59,
+   "end_s": 141.75,
+   "text": "目的就是避免它就走马H5去攻击的向",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 47,
+   "id": "s000047",
+   "start_s": 141.75,
+   "end_s": 144.21,
+   "text": "这样我就可以保留这个向",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 48,
+   "id": "s000048",
+   "start_s": 144.21,
+   "end_s": 145.47,
+   "text": "我可以在H2点",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 49,
+   "id": "s000049",
+   "start_s": 145.47,
+   "end_s": 148.31,
+   "text": "长期的对这个黑格的斜线进行控制",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 50,
+   "id": "s000050",
+   "start_s": 148.31,
+   "end_s": 151.01,
+   "text": "好 那么H3 向一期",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 51,
+   "id": "s000051",
+   "start_s": 151.01,
+   "end_s": 153.57,
+   "text": "向第三在马BD2",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 52,
+   "id": "s000052",
+   "start_s": 153.57,
+   "end_s": 155.63,
+   "text": "那么可以看到这就是伦敦体系里",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 53,
+   "id": "s000053",
+   "start_s": 155.63,
+   "end_s": 157.73,
+   "text": "白方最为常规的出子方式",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 54,
+   "id": "s000054",
+   "start_s": 157.73,
+   "end_s": 159.33,
+   "text": "白方的向待第三呢",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 55,
+   "id": "s000055",
+   "start_s": 159.33,
+   "end_s": 161.49,
+   "text": "其实已经对黑方的王力",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 56,
+   "id": "s000056",
+   "start_s": 161.49,
+   "end_s": 163.97,
+   "text": "尤其是H7点制造了一些的压力",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 57,
+   "id": "s000057",
+   "start_s": 163.97,
+   "end_s": 165.33,
+   "text": "好 那么我们再看看",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 58,
+   "id": "s000058",
+   "start_s": 165.33,
+   "end_s": 168.41,
+   "text": "如果说黑方它采用股运的防御的方式",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 59,
+   "id": "s000059",
+   "start_s": 168.41,
+   "end_s": 170.79,
+   "text": "我们是不是也能够同样的出子呢",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 60,
+   "id": "s000060",
+   "start_s": 170.79,
+   "end_s": 172.91,
+   "text": "这里我们依旧可以启动Maf3",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 61,
+   "id": "s000061",
+   "start_s": 172.91,
+   "end_s": 174.71,
+   "text": "G6 向F4",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 62,
+   "id": "s000062",
+   "start_s": 174.71,
+   "end_s": 177.07,
+   "text": "H3",
+   "accepted_positions": 4,
+   "flagged_positions": 0
+  },
+  {
+   "index": 63,
+   "id": "s000063",
+   "start_s": 177.07,
+   "end_s": 179.09,
+   "text": "H3的目的我们刚才已经讲过了",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 64,
+   "id": "s000064",
+   "start_s": 179.09,
+   "end_s": 180.93,
+   "text": "就是为了给向留一个H2点",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 65,
+   "id": "s000065",
+   "start_s": 180.93,
+   "end_s": 183.45,
+   "text": "长期的对这个斜线进行控制",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 66,
+   "id": "s000066",
+   "start_s": 183.45,
+   "end_s": 184.75,
+   "text": "对吧 那么D6之后",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 67,
+   "id": "s000067",
+   "start_s": 184.75,
+   "end_s": 186.97,
+   "text": "这里白方要去走一步向一",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 68,
+   "id": "s000068",
+   "start_s": 186.97,
+   "end_s": 188.35,
+   "text": "这个时候再走向第三",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 69,
+   "id": "s000069",
+   "start_s": 188.35,
+   "end_s": 189.57,
+   "text": "没有太大的意义了",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 70,
+   "id": "s000070",
+   "start_s": 189.57,
+   "end_s": 192.27,
+   "text": "因为走向第三的目的是要控制这个斜线",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 71,
+   "id": "s000071",
+   "start_s": 192.27,
+   "end_s": 195.01,
+   "text": "但是黑方已经把这个斜线控制得很好",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 72,
+   "id": "s000072",
+   "start_s": 195.01,
+   "end_s": 197.01,
+   "text": "所以我们就把这个向放到一",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 73,
+   "id": "s000073",
+   "start_s": 197.85,
+   "end_s": 198.87,
+   "text": "好 C5",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 74,
+   "id": "s000074",
+   "start_s": 198.87,
+   "end_s": 201.85,
+   "text": "那么我们都知道C5的目的就是有后B6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 75,
+   "id": "s000075",
+   "start_s": 201.85,
+   "end_s": 203.59,
+   "text": "可能是打你的这个B2兵",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 76,
+   "id": "s000076",
+   "start_s": 203.59,
+   "end_s": 204.99,
+   "text": "所以我们走一步C3",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 77,
+   "id": "s000077",
+   "start_s": 205.89,
+   "end_s": 207.85,
+   "text": "B6 短一位",
+   "accepted_positions": 4,
+   "flagged_positions": 0
+  },
+  {
+   "index": 78,
+   "id": "s000078",
+   "start_s": 208.59,
+   "end_s": 209.31,
+   "text": "B2",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 79,
+   "id": "s000079",
+   "start_s": 209.31,
+   "end_s": 211.71,
+   "text": "现在我们可以看到白方的出子套路",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 80,
+   "id": "s000080",
+   "start_s": 211.71,
+   "end_s": 215.19,
+   "text": "跟我们刚才的对后兵的套路是一样的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 81,
+   "id": "s000081",
+   "start_s": 215.19,
+   "end_s": 216.91,
+   "text": "唯一的区别就是在这里",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 82,
+   "id": "s000082",
+   "start_s": 216.91,
+   "end_s": 219.49,
+   "text": "白方的向在一样而不是在第三点",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 83,
+   "id": "s000083",
+   "start_s": 219.49,
+   "end_s": 219.97,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 84,
+   "id": "s000084",
+   "start_s": 219.97,
+   "end_s": 222.11,
+   "text": "当然这个也是要根据对方的出子套路",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 85,
+   "id": "s000085",
+   "start_s": 222.11,
+   "end_s": 223.79,
+   "text": "进行一些小的调整的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 86,
+   "id": "s000086",
+   "start_s": 223.79,
+   "end_s": 225.51,
+   "text": "那么这就是伦敦体系的优势",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 87,
+   "id": "s000087",
+   "start_s": 225.51,
+   "end_s": 227.53,
+   "text": "白方的出子非常的固定",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 88,
+   "id": "s000088",
+   "start_s": 227.53,
+   "end_s": 229.43,
+   "text": "减少了我们很多的开局出子的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 89,
+   "id": "s000089",
+   "start_s": 229.43,
+   "end_s": 231.91,
+   "text": "各种各样的套路和开局准备的时间",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 90,
+   "id": "s000090",
+   "start_s": 231.91,
+   "end_s": 233.09,
+   "text": "但与此同时",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 91,
+   "id": "s000091",
+   "start_s": 233.09,
+   "end_s": 235.31,
+   "text": "这也是伦敦体系的略势",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 92,
+   "id": "s000092",
+   "start_s": 235.31,
+   "end_s": 236.33,
+   "text": "缺点之一",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 93,
+   "id": "s000093",
+   "start_s": 236.33,
+   "end_s": 237.05,
+   "text": "为什么呢",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 94,
+   "id": "s000094",
+   "start_s": 237.05,
+   "end_s": 238.83,
+   "text": "因为白方懂识这一套出子",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 95,
+   "id": "s000095",
+   "start_s": 238.83,
+   "end_s": 241.65,
+   "text": "黑方他就有一个方法可以去针对他",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 96,
+   "id": "s000096",
+   "start_s": 241.65,
+   "end_s": 242.93,
+   "text": "那么在很多年前",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 97,
+   "id": "s000097",
+   "start_s": 242.93,
+   "end_s": 245.97,
+   "text": "其实伦敦体系并不是有特别好的名声",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 98,
+   "id": "s000098",
+   "start_s": 245.97,
+   "end_s": 248.65,
+   "text": "因为黑方有很多的方法能够去针对他",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 99,
+   "id": "s000099",
+   "start_s": 248.65,
+   "end_s": 249.29,
+   "text": "那么接下来",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 100,
+   "id": "s000100",
+   "start_s": 249.29,
+   "end_s": 250.61,
+   "text": "我们就稍微的看一看",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 101,
+   "id": "s000101",
+   "start_s": 250.61,
+   "end_s": 253.47,
+   "text": "黑方是如何去针对伦敦体系的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 102,
+   "id": "s000102",
+   "start_s": 253.47,
+   "end_s": 254.63,
+   "text": "以及近些年来",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 103,
+   "id": "s000103",
+   "start_s": 254.63,
+   "end_s": 257.33,
+   "text": "白方是如何进一步的改进这个体系",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 104,
+   "id": "s000104",
+   "start_s": 257.33,
+   "end_s": 259.13,
+   "text": "使得伦敦又变成了",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 105,
+   "id": "s000105",
+   "start_s": 259.13,
+   "end_s": 261.03,
+   "text": "白方起手对外走的布局之一",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 106,
+   "id": "s000106",
+   "start_s": 261.03,
+   "end_s": 263.07,
+   "text": "好 那么我们回过头来看一下",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 107,
+   "id": "s000107",
+   "start_s": 263.07,
+   "end_s": 264.85,
+   "text": "那么这里我们还是要回到",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 108,
+   "id": "s000108",
+   "start_s": 264.85,
+   "end_s": 266.83,
+   "text": "我们刚才后兵的布局",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 109,
+   "id": "s000109",
+   "start_s": 266.83,
+   "end_s": 269.09,
+   "text": "在这里白方Maf3对吧",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 110,
+   "id": "s000110",
+   "start_s": 269.09,
+   "end_s": 269.97,
+   "text": "下F4",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 111,
+   "id": "s000111",
+   "start_s": 269.97,
+   "end_s": 271.33,
+   "text": "这里最好的走法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 112,
+   "id": "s000112",
+   "start_s": 271.33,
+   "end_s": 273.87,
+   "text": "对于黑方应该是赶紧的去充兵C5",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 113,
+   "id": "s000113",
+   "start_s": 273.87,
+   "end_s": 274.77,
+   "text": "目的是什么呢",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 114,
+   "id": "s000114",
+   "start_s": 274.77,
+   "end_s": 275.93,
+   "text": "进化去走后B6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 115,
+   "id": "s000115",
+   "start_s": 275.93,
+   "end_s": 278.09,
+   "text": "去攻打你的这个B2兵",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 116,
+   "id": "s000116",
+   "start_s": 278.09,
+   "end_s": 279.99,
+   "text": "那么我们比如说E3",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 117,
+   "id": "s000117",
+   "start_s": 280.49,
+   "end_s": 281.35,
+   "text": "Maf6",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 118,
+   "id": "s000118",
+   "start_s": 281.89,
+   "end_s": 282.37,
+   "text": "C3",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 119,
+   "id": "s000119",
+   "start_s": 282.85,
+   "end_s": 283.61,
+   "text": "后B6",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 120,
+   "id": "s000120",
+   "start_s": 283.61,
+   "end_s": 284.23,
+   "text": "那么这个时候",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 121,
+   "id": "s000121",
+   "start_s": 284.23,
+   "end_s": 286.47,
+   "text": "其实白方其实有一点点的难办",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 122,
+   "id": "s000122",
+   "start_s": 286.47,
+   "end_s": 288.77,
+   "text": "因为在这里你要去守住这个B2兵",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 123,
+   "id": "s000123",
+   "start_s": 288.77,
+   "end_s": 290.37,
+   "text": "对于常规的模式是去走",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 124,
+   "id": "s000124",
+   "start_s": 290.37,
+   "end_s": 292.09,
+   "text": "后B3 后C2这两种",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 125,
+   "id": "s000125",
+   "start_s": 292.09,
+   "end_s": 294.01,
+   "text": "那么我们看一看",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 126,
+   "id": "s000126",
+   "start_s": 294.01,
+   "end_s": 294.93,
+   "text": "在后B3之后",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 127,
+   "id": "s000127",
+   "start_s": 294.93,
+   "end_s": 297.49,
+   "text": "黑方马上就会去走C4",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 128,
+   "id": "s000128",
+   "start_s": 297.49,
+   "end_s": 299.05,
+   "text": "这个时候你换掉",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 129,
+   "id": "s000129",
+   "start_s": 299.43,
+   "end_s": 301.75,
+   "text": "这个是黑方非常愿意看到的",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 130,
+   "id": "s000130",
+   "start_s": 301.75,
+   "end_s": 304.43,
+   "text": "黑方马上继续去充兵B5 B4",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 131,
+   "id": "s000131",
+   "start_s": 304.43,
+   "end_s": 306.45,
+   "text": "我们会在接下来的几个视频",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 132,
+   "id": "s000132",
+   "start_s": 306.45,
+   "end_s": 309.27,
+   "text": "会介绍到类似的兵型和相关的计划",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 133,
+   "id": "s000133",
+   "start_s": 309.27,
+   "end_s": 310.89,
+   "text": "但是我们是反过来",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 134,
+   "id": "s000134",
+   "start_s": 310.89,
+   "end_s": 313.27,
+   "text": "让白方尽量形成这样的一个兵型",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 135,
+   "id": "s000135",
+   "start_s": 313.27,
+   "end_s": 315.43,
+   "text": "那么如果说形成这样一个兵型之后",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 136,
+   "id": "s000136",
+   "start_s": 315.43,
+   "end_s": 318.47,
+   "text": "我们看到黑方它充兵B4是畅通无阻的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 137,
+   "id": "s000137",
+   "start_s": 318.47,
+   "end_s": 320.11,
+   "text": "哪怕你走了A3",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 138,
+   "id": "s000138",
+   "start_s": 320.11,
+   "end_s": 323.53,
+   "text": "它还是可以利用A线的签字去充兵B4",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 139,
+   "id": "s000139",
+   "start_s": 323.53,
+   "end_s": 324.01,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 140,
+   "id": "s000140",
+   "start_s": 324.01,
+   "end_s": 324.91,
+   "text": "那么现在我们可以看到",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 141,
+   "id": "s000141",
+   "start_s": 324.91,
+   "end_s": 327.97,
+   "text": "黑方的后E是有很大的出子的优势的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 142,
+   "id": "s000142",
+   "start_s": 327.97,
+   "end_s": 329.89,
+   "text": "这个局面其实是黑方的优势",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 143,
+   "id": "s000143",
+   "start_s": 330.39,
+   "end_s": 332.67,
+   "text": "那么这里有可能我们能不能说",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 144,
+   "id": "s000144",
+   "start_s": 332.67,
+   "end_s": 335.17,
+   "text": "直接去走一步后C这样的骑",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 145,
+   "id": "s000145",
+   "start_s": 335.17,
+   "end_s": 335.87,
+   "text": "对吧",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 146,
+   "id": "s000146",
+   "start_s": 335.87,
+   "end_s": 337.35,
+   "text": "因为从白方的角度",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 147,
+   "id": "s000147",
+   "start_s": 337.35,
+   "end_s": 339.39,
+   "text": "它是希望看到你充兵C4的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 148,
+   "id": "s000148",
+   "start_s": 339.39,
+   "end_s": 341.19,
+   "text": "让你的兵型变得削弱",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 149,
+   "id": "s000149",
+   "start_s": 341.19,
+   "end_s": 343.11,
+   "text": "这样的话我现在有可能去走B3",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 150,
+   "id": "s000150",
+   "start_s": 343.11,
+   "end_s": 344.87,
+   "text": "甚至有可能去充兵B4",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 151,
+   "id": "s000151",
+   "start_s": 344.87,
+   "end_s": 346.53,
+   "text": "去捣毁你这个兵型",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 152,
+   "id": "s000152",
+   "start_s": 347.01,
+   "end_s": 348.97,
+   "text": "但是白方根本没有这样的时间",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 153,
+   "id": "s000153",
+   "start_s": 349.47,
+   "end_s": 350.53,
+   "text": "因为黑方也不好",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 154,
+   "id": "s000154",
+   "start_s": 350.53,
+   "end_s": 352.15,
+   "text": "其实就是像到F5",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 155,
+   "id": "s000155",
+   "start_s": 352.15,
+   "end_s": 353.05,
+   "text": "非常好的一步气",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 156,
+   "id": "s000156",
+   "start_s": 353.05,
+   "end_s": 353.89,
+   "text": "如果你吃掉像",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 157,
+   "id": "s000157",
+   "start_s": 353.89,
+   "end_s": 355.55,
+   "text": "黑方马上吃掉B4",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 158,
+   "id": "s000158",
+   "start_s": 355.55,
+   "end_s": 357.19,
+   "text": "你的A1区就被捉死了",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 159,
+   "id": "s000159",
+   "start_s": 357.19,
+   "end_s": 357.63,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 160,
+   "id": "s000160",
+   "start_s": 357.63,
+   "end_s": 359.29,
+   "text": "所以你只能够把后退回",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 161,
+   "id": "s000161",
+   "start_s": 359.85,
+   "end_s": 361.59,
+   "text": "然后黑方马上可以这种",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 162,
+   "id": "s000162",
+   "start_s": 361.59,
+   "end_s": 363.45,
+   "text": "埋处强行的换电的像",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 163,
+   "id": "s000163",
+   "start_s": 363.95,
+   "end_s": 364.93,
+   "text": "这个时候我们看到",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 164,
+   "id": "s000164",
+   "start_s": 364.93,
+   "end_s": 367.91,
+   "text": "黑方是有一个非常舒服的双向优势",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 165,
+   "id": "s000165",
+   "start_s": 367.91,
+   "end_s": 369.97,
+   "text": "而且你白方要想冲起E4",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 166,
+   "id": "s000166",
+   "start_s": 369.97,
+   "end_s": 371.45,
+   "text": "还要再等很多步以后",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 167,
+   "id": "s000167",
+   "start_s": 371.45,
+   "end_s": 372.39,
+   "text": "那么这个局面",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 168,
+   "id": "s000168",
+   "start_s": 372.39,
+   "end_s": 374.73,
+   "text": "已经其实是黑方烧优了",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 169,
+   "id": "s000169",
+   "start_s": 374.73,
+   "end_s": 376.21,
+   "text": "也正是因为这个变化",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 170,
+   "id": "s000170",
+   "start_s": 376.21,
+   "end_s": 378.57,
+   "text": "很多白方起手就渐渐不爱走",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 171,
+   "id": "s000171",
+   "start_s": 378.57,
+   "end_s": 379.53,
+   "text": "伦敦铁系了",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 172,
+   "id": "s000172",
+   "start_s": 379.53,
+   "end_s": 380.21,
+   "text": "在几年前",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 173,
+   "id": "s000173",
+   "start_s": 380.21,
+   "end_s": 383.27,
+   "text": "伦敦铁系又重新回到了大家的事业",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 174,
+   "id": "s000174",
+   "start_s": 383.27,
+   "end_s": 386.79,
+   "text": "主要是归功于前任世界冠军卡尔森的功劳",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 175,
+   "id": "s000175",
+   "start_s": 386.79,
+   "end_s": 387.89,
+   "text": "他的伦敦铁系",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 176,
+   "id": "s000176",
+   "start_s": 387.89,
+   "end_s": 389.97,
+   "text": "他用了一些比较新鲜的思路",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 177,
+   "id": "s000177",
+   "start_s": 389.97,
+   "end_s": 391.09,
+   "text": "比如说某些时刻",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 178,
+   "id": "s000178",
+   "start_s": 391.09,
+   "end_s": 392.51,
+   "text": "我是可以去走C4",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 179,
+   "id": "s000179",
+   "start_s": 392.51,
+   "end_s": 394.81,
+   "text": "而不是常规的C3",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 180,
+   "id": "s000180",
+   "start_s": 394.81,
+   "end_s": 395.71,
+   "text": "有些时刻",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 181,
+   "id": "s000181",
+   "start_s": 395.71,
+   "end_s": 397.89,
+   "text": "我可以把这个B1的马放到C3",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 182,
+   "id": "s000182",
+   "start_s": 397.89,
+   "end_s": 399.03,
+   "text": "比如说如果说黑方",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 183,
+   "id": "s000183",
+   "start_s": 399.03,
+   "end_s": 401.75,
+   "text": "它是走谷云的防御和格林菲尔德的",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 184,
+   "id": "s000184",
+   "start_s": 401.75,
+   "end_s": 403.67,
+   "text": "我是可以去走马C3的E4的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 185,
+   "id": "s000185",
+   "start_s": 403.67,
+   "end_s": 405.69,
+   "text": "不一定非要把马放到D2",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 186,
+   "id": "s000186",
+   "start_s": 405.69,
+   "end_s": 408.23,
+   "text": "那么这些具体我都会在后续的课程讲到",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 187,
+   "id": "s000187",
+   "start_s": 408.23,
+   "end_s": 410.21,
+   "text": "在这里我们推荐D2的走法",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 188,
+   "id": "s000188",
+   "start_s": 410.21,
+   "end_s": 412.33,
+   "text": "不管你是走D5还是走Maf6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 189,
+   "id": "s000189",
+   "start_s": 412.33,
+   "end_s": 415.51,
+   "text": "我都推荐要去走一步向到F4",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 190,
+   "id": "s000190",
+   "start_s": 415.51,
+   "end_s": 417.21,
+   "text": "而不是去走Maf3",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 191,
+   "id": "s000191",
+   "start_s": 417.21,
+   "end_s": 419.35,
+   "text": "那么这两步期是有着本质的区别的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 192,
+   "id": "s000192",
+   "start_s": 419.35,
+   "end_s": 420.79,
+   "text": "我会在稍后讲到",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 193,
+   "id": "s000193",
+   "start_s": 420.79,
+   "end_s": 421.51,
+   "text": "好那么接下来",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 194,
+   "id": "s000194",
+   "start_s": 421.51,
+   "end_s": 422.61,
+   "text": "我们会把这个课程",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 195,
+   "id": "s000195",
+   "start_s": 422.61,
+   "end_s": 424.87,
+   "text": "详细的划分为13个单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 196,
+   "id": "s000196",
+   "start_s": 424.87,
+   "end_s": 425.69,
+   "text": "然后每个单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 197,
+   "id": "s000197",
+   "start_s": 425.69,
+   "end_s": 427.17,
+   "text": "我们再详细的戏分",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 198,
+   "id": "s000198",
+   "start_s": 427.17,
+   "end_s": 430.45,
+   "text": "争取每个视频的长度在5-10分钟左右",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 199,
+   "id": "s000199",
+   "start_s": 430.45,
+   "end_s": 431.05,
+   "text": "好吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 200,
+   "id": "s000200",
+   "start_s": 431.05,
+   "end_s": 433.55,
+   "text": "然后现在我介绍一下这几个单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 201,
+   "id": "s000201",
+   "start_s": 433.55,
+   "end_s": 434.45,
+   "text": "第一单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 202,
+   "id": "s000202",
+   "start_s": 434.45,
+   "end_s": 437.45,
+   "text": "我们将学习这个对后边",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 203,
+   "id": "s000203",
+   "start_s": 437.95,
+   "end_s": 439.05,
+   "text": "在下F4之后",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 204,
+   "id": "s000204",
+   "start_s": 439.05,
+   "end_s": 440.59,
+   "text": "黑方有几个偏变",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 205,
+   "id": "s000205",
+   "start_s": 440.59,
+   "end_s": 442.65,
+   "text": "比如说在这里它可以走C6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 206,
+   "id": "s000206",
+   "start_s": 442.65,
+   "end_s": 444.33,
+   "text": "它可以走向F5",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 207,
+   "id": "s000207",
+   "start_s": 444.33,
+   "end_s": 445.63,
+   "text": "走向G4",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 208,
+   "id": "s000208",
+   "start_s": 445.63,
+   "end_s": 447.89,
+   "text": "甚至是奇果林防御的下法马C6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 209,
+   "id": "s000209",
+   "start_s": 447.89,
+   "end_s": 449.39,
+   "text": "这个我们将放在第一单元里",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 210,
+   "id": "s000210",
+   "start_s": 450.37,
+   "end_s": 452.61,
+   "text": "第二单元就是黑方去走Maf6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 211,
+   "id": "s000211",
+   "start_s": 452.61,
+   "end_s": 453.77,
+   "text": "再去E6",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 212,
+   "id": "s000212",
+   "start_s": 453.77,
+   "end_s": 456.11,
+   "text": "然后接下来它是众差的初次",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 213,
+   "id": "s000213",
+   "start_s": 456.11,
+   "end_s": 457.69,
+   "text": "相于三短一位等等",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 214,
+   "id": "s000214",
+   "start_s": 458.25,
+   "end_s": 459.01,
+   "text": "第三单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 215,
+   "id": "s000215",
+   "start_s": 459.01,
+   "end_s": 460.59,
+   "text": "我们将会解释一下",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 216,
+   "id": "s000216",
+   "start_s": 460.59,
+   "end_s": 462.77,
+   "text": "就是说如果黑方尽快的",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 217,
+   "id": "s000217",
+   "start_s": 462.77,
+   "end_s": 464.03,
+   "text": "去从后E去反击",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 218,
+   "id": "s000218",
+   "start_s": 464.03,
+   "end_s": 466.13,
+   "text": "它可以尽快去从C5",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 219,
+   "id": "s000219",
+   "start_s": 466.13,
+   "end_s": 466.69,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 220,
+   "id": "s000220",
+   "start_s": 466.69,
+   "end_s": 468.01,
+   "text": "那么在我们C3之后",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 221,
+   "id": "s000221",
+   "start_s": 468.01,
+   "end_s": 469.59,
+   "text": "第四单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 222,
+   "id": "s000222",
+   "start_s": 469.59,
+   "end_s": 471.87,
+   "text": "这里黑方人员有不同的走法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 223,
+   "id": "s000223",
+   "start_s": 471.87,
+   "end_s": 473.65,
+   "text": "它可以尽快的去到后B6",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 224,
+   "id": "s000224",
+   "start_s": 473.65,
+   "end_s": 475.51,
+   "text": "直接去对你的后E进行打击",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 225,
+   "id": "s000225",
+   "start_s": 475.51,
+   "end_s": 477.13,
+   "text": "这个是第四单元",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 226,
+   "id": "s000226",
+   "start_s": 477.13,
+   "end_s": 478.07,
+   "text": "那么第五单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 227,
+   "id": "s000227",
+   "start_s": 478.07,
+   "end_s": 480.71,
+   "text": "我们将介绍黑方多马C6的走法",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 228,
+   "id": "s000228",
+   "start_s": 480.71,
+   "end_s": 482.31,
+   "text": "在MafBDR之后",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 229,
+   "id": "s000229",
+   "start_s": 482.31,
+   "end_s": 484.07,
+   "text": "白方黑方在这里",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 230,
+   "id": "s000230",
+   "start_s": 484.07,
+   "end_s": 486.07,
+   "text": "可以先去走一步C吃D4",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 231,
+   "id": "s000231",
+   "start_s": 486.07,
+   "end_s": 487.41,
+   "text": "然后再去走向F",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 232,
+   "id": "s000232",
+   "start_s": 487.83,
+   "end_s": 489.85,
+   "text": "或者它可以直接去走向F",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 233,
+   "id": "s000233",
+   "start_s": 489.85,
+   "end_s": 491.39,
+   "text": "这个就是第五单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 234,
+   "id": "s000234",
+   "start_s": 492.11,
+   "end_s": 492.93,
+   "text": "第六单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 235,
+   "id": "s000235",
+   "start_s": 492.93,
+   "end_s": 494.25,
+   "text": "我们将介绍一些主变",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 236,
+   "id": "s000236",
+   "start_s": 494.25,
+   "end_s": 495.77,
+   "text": "就是在这里去走一个E6",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 237,
+   "id": "s000237",
+   "start_s": 496.21,
+   "end_s": 498.51,
+   "text": "黑方白方马上去走Maf3",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 238,
+   "id": "s000238",
+   "start_s": 498.51,
+   "end_s": 499.15,
+   "text": "那么在这里",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 239,
+   "id": "s000239",
+   "start_s": 499.15,
+   "end_s": 501.27,
+   "text": "黑方又有两种初次思路",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 240,
+   "id": "s000240",
+   "start_s": 501.27,
+   "end_s": 503.53,
+   "text": "一个是去走向一些短一位",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 241,
+   "id": "s000241",
+   "start_s": 503.53,
+   "end_s": 505.25,
+   "text": "尽快的去完成一位",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 242,
+   "id": "s000242",
+   "start_s": 505.25,
+   "end_s": 507.27,
+   "text": "而不是去骚扰你的F4相",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 243,
+   "id": "s000243",
+   "start_s": 508.07,
+   "end_s": 509.69,
+   "text": "那么这个是第六单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 244,
+   "id": "s000244",
+   "start_s": 509.69,
+   "end_s": 510.45,
+   "text": "第七单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 245,
+   "id": "s000245",
+   "start_s": 510.45,
+   "end_s": 512.25,
+   "text": "就是说我直接去攻击的相",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 246,
+   "id": "s000246",
+   "start_s": 512.25,
+   "end_s": 513.25,
+   "text": "它可以先吃掉",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 247,
+   "id": "s000247",
+   "start_s": 513.79,
+   "end_s": 515.07,
+   "text": "然后再去抖马A处",
+   "accepted_positions": 3,
+   "flagged_positions": 0
+  },
+  {
+   "index": 248,
+   "id": "s000248",
+   "start_s": 515.07,
+   "end_s": 516.13,
+   "text": "直接打你这个相",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 249,
+   "id": "s000249",
+   "start_s": 516.13,
+   "end_s": 516.95,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 250,
+   "id": "s000250",
+   "start_s": 516.95,
+   "end_s": 518.69,
+   "text": "然后下一步再去抖向D6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 251,
+   "id": "s000251",
+   "start_s": 518.69,
+   "end_s": 521.17,
+   "text": "尽可能的去控制住斜线",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 252,
+   "id": "s000252",
+   "start_s": 521.17,
+   "end_s": 523.57,
+   "text": "那么这个是第七单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 253,
+   "id": "s000253",
+   "start_s": 523.57,
+   "end_s": 525.23,
+   "text": "也是现代的对付伦敦",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 254,
+   "id": "s000254",
+   "start_s": 525.23,
+   "end_s": 526.65,
+   "text": "对于主流的一个走法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 255,
+   "id": "s000255",
+   "start_s": 527.11,
+   "end_s": 527.47,
+   "text": "好",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 256,
+   "id": "s000256",
+   "start_s": 528.23,
+   "end_s": 529.45,
+   "text": "那么在第八单元",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 257,
+   "id": "s000257",
+   "start_s": 529.45,
+   "end_s": 531.19,
+   "text": "我们将在这里介绍",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 258,
+   "id": "s000258",
+   "start_s": 531.19,
+   "end_s": 533.03,
+   "text": "说黑方直接去抖向D6",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 259,
+   "id": "s000259",
+   "start_s": 533.03,
+   "end_s": 533.91,
+   "text": "跟你去幻象",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 260,
+   "id": "s000260",
+   "start_s": 533.91,
+   "end_s": 535.81,
+   "text": "这个也是一个非常大的主变",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 261,
+   "id": "s000261",
+   "start_s": 535.81,
+   "end_s": 536.39,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 262,
+   "id": "s000262",
+   "start_s": 536.39,
+   "end_s": 537.79,
+   "text": "那么在这八个单元之后",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 263,
+   "id": "s000263",
+   "start_s": 537.79,
+   "end_s": 540.13,
+   "text": "我们就把这个对后兵的布局",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 264,
+   "id": "s000264",
+   "start_s": 540.13,
+   "end_s": 541.29,
+   "text": "就算是结束了",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 265,
+   "id": "s000265",
+   "start_s": 541.29,
+   "end_s": 544.53,
+   "text": "然后我们要学习这个马F6的走法",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 266,
+   "id": "s000266",
+   "start_s": 544.53,
+   "end_s": 546.41,
+   "text": "黑方一般他可能是去抖古印度",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 267,
+   "id": "s000267",
+   "start_s": 546.41,
+   "end_s": 548.65,
+   "text": "或者格林菲尔德这样的一个走法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 268,
+   "id": "s000268",
+   "start_s": 548.65,
+   "end_s": 549.21,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 269,
+   "id": "s000269",
+   "start_s": 549.21,
+   "end_s": 550.27,
+   "text": "那么在第九单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 270,
+   "id": "s000270",
+   "start_s": 550.27,
+   "end_s": 552.35,
+   "text": "我们也是先去看一些偏变",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 271,
+   "id": "s000271",
+   "start_s": 552.35,
+   "end_s": 554.07,
+   "text": "比如说在这里去抖C5",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 272,
+   "id": "s000272",
+   "start_s": 554.07,
+   "end_s": 555.45,
+   "text": "再去抖B6 等等",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 273,
+   "id": "s000273",
+   "start_s": 555.45,
+   "end_s": 556.23,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 274,
+   "id": "s000274",
+   "start_s": 556.23,
+   "end_s": 557.27,
+   "text": "第十单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 275,
+   "id": "s000275",
+   "start_s": 557.65,
+   "end_s": 559.93,
+   "text": "黑方是先走一步E6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 276,
+   "id": "s000276",
+   "start_s": 559.93,
+   "end_s": 561.41,
+   "text": "尼姆多威奇士的下法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 277,
+   "id": "s000277",
+   "start_s": 561.41,
+   "end_s": 563.19,
+   "text": "然后再去抖C5 B6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 278,
+   "id": "s000278",
+   "start_s": 563.19,
+   "end_s": 563.91,
+   "text": "这样的一个走法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 279,
+   "id": "s000279",
+   "start_s": 563.91,
+   "end_s": 565.07,
+   "text": "第十一单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 280,
+   "id": "s000280",
+   "start_s": 565.07,
+   "end_s": 566.37,
+   "text": "我们将会介绍一些",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 281,
+   "id": "s000281",
+   "start_s": 566.37,
+   "end_s": 568.71,
+   "text": "对付古印度防御和格林菲尔德的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 282,
+   "id": "s000282",
+   "start_s": 568.71,
+   "end_s": 569.65,
+   "text": "这样的一个出色方式",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 283,
+   "id": "s000283",
+   "start_s": 569.65,
+   "end_s": 571.07,
+   "text": "在这里黑方会抖一步G6",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 284,
+   "id": "s000284",
+   "start_s": 571.07,
+   "end_s": 571.61,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 285,
+   "id": "s000285",
+   "start_s": 571.61,
+   "end_s": 572.99,
+   "text": "那么这里我们推荐的走法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 286,
+   "id": "s000286",
+   "start_s": 572.99,
+   "end_s": 574.61,
+   "text": "是去抖马C3",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 287,
+   "id": "s000287",
+   "start_s": 574.61,
+   "end_s": 576.13,
+   "text": "而不是马D2",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 288,
+   "id": "s000288",
+   "start_s": 576.13,
+   "end_s": 577.05,
+   "text": "这部旗的目的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 289,
+   "id": "s000289",
+   "start_s": 577.05,
+   "end_s": 579.27,
+   "text": "就是尽快的去冲起这个E4",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 290,
+   "id": "s000290",
+   "start_s": 579.27,
+   "end_s": 580.13,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 291,
+   "id": "s000291",
+   "start_s": 580.13,
+   "end_s": 581.19,
+   "text": "那么这里很有可能",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 292,
+   "id": "s000292",
+   "start_s": 581.19,
+   "end_s": 583.11,
+   "text": "黑方会去走一步D5",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 293,
+   "id": "s000293",
+   "start_s": 583.11,
+   "end_s": 584.05,
+   "text": "那么这样的话",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 294,
+   "id": "s000294",
+   "start_s": 584.05,
+   "end_s": 585.33,
+   "text": "我们再去抖一步E3",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 295,
+   "id": "s000295",
+   "start_s": 585.91,
+   "end_s": 586.79,
+   "text": "向G7",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 296,
+   "id": "s000296",
+   "start_s": 586.79,
+   "end_s": 587.59,
+   "text": "然后在这里",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 297,
+   "id": "s000297",
+   "start_s": 587.59,
+   "end_s": 589.19,
+   "text": "我们走一步H4",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 298,
+   "id": "s000298",
+   "start_s": 589.19,
+   "end_s": 592.09,
+   "text": "目的就是尽快的去冲起H5",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 299,
+   "id": "s000299",
+   "start_s": 592.09,
+   "end_s": 593.77,
+   "text": "参与对王毅的攻击",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 300,
+   "id": "s000300",
+   "start_s": 593.77,
+   "end_s": 595.15,
+   "text": "然后这时候我们可以看到",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 301,
+   "id": "s000301",
+   "start_s": 595.15,
+   "end_s": 597.01,
+   "text": "向F4和马F3的区别",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 302,
+   "id": "s000302",
+   "start_s": 597.01,
+   "end_s": 598.57,
+   "text": "如果你在马DF3",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 303,
+   "id": "s000303",
+   "start_s": 598.57,
+   "end_s": 600.17,
+   "text": "H5就抖不了了",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 304,
+   "id": "s000304",
+   "start_s": 600.17,
+   "end_s": 601.57,
+   "text": "会影响我白方的后",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 305,
+   "id": "s000305",
+   "start_s": 601.57,
+   "end_s": 603.93,
+   "text": "对H5点的控制",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 306,
+   "id": "s000306",
+   "start_s": 603.93,
+   "end_s": 604.87,
+   "text": "对吧",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 307,
+   "id": "s000307",
+   "start_s": 604.87,
+   "end_s": 607.57,
+   "text": "然后在这个11章节讲完之后",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 308,
+   "id": "s000308",
+   "start_s": 607.57,
+   "end_s": 609.33,
+   "text": "我们将介绍一些其他的变化",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 309,
+   "id": "s000309",
+   "start_s": 609.33,
+   "end_s": 611.91,
+   "text": "比如说在这里黑方走一步F5",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 310,
+   "id": "s000310",
+   "start_s": 611.91,
+   "end_s": 614.33,
+   "text": "会形成一些荷兰防御",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 311,
+   "id": "s000311",
+   "start_s": 614.33,
+   "end_s": 616.55,
+   "text": "列宁格勒和石墙体系",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 312,
+   "id": "s000312",
+   "start_s": 616.55,
+   "end_s": 618.01,
+   "text": "但这里我推荐的走法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 313,
+   "id": "s000313",
+   "start_s": 618.01,
+   "end_s": 619.93,
+   "text": "仍然是D2不向到F4",
+   "accepted_positions": 2,
+   "flagged_positions": 0
+  },
+  {
+   "index": 314,
+   "id": "s000314",
+   "start_s": 620.55,
+   "end_s": 621.89,
+   "text": "然后在最后一个单元",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 315,
+   "id": "s000315",
+   "start_s": 621.89,
+   "end_s": 622.87,
+   "text": "我们将会介绍",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 316,
+   "id": "s000316",
+   "start_s": 622.87,
+   "end_s": 625.15,
+   "text": "如果说黑方这里可能会抖一些小招",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 317,
+   "id": "s000317",
+   "start_s": 625.15,
+   "end_s": 626.21,
+   "text": "比如说他抖D6",
+   "accepted_positions": 1,
+   "flagged_positions": 0
+  },
+  {
+   "index": 318,
+   "id": "s000318",
+   "start_s": 626.21,
+   "end_s": 627.95,
+   "text": "目的是为了抖E6",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 319,
+   "id": "s000319",
+   "start_s": 627.95,
+   "end_s": 631.07,
+   "text": "B6 G6这样的出测一项的方法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 320,
+   "id": "s000320",
+   "start_s": 631.07,
+   "end_s": 633.49,
+   "text": "这个也是属于对伦敦的一个",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 321,
+   "id": "s000321",
+   "start_s": 633.49,
+   "end_s": 635.01,
+   "text": "比较偏僻的招法",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 322,
+   "id": "s000322",
+   "start_s": 635.01,
+   "end_s": 636.79,
+   "text": "我们将把它放到最后一个单元",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 323,
+   "id": "s000323",
+   "start_s": 636.79,
+   "end_s": 637.35,
+   "text": "都会解释",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 324,
+   "id": "s000324",
+   "start_s": 637.35,
+   "end_s": 639.61,
+   "text": "那么以上就是伦敦体系的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 325,
+   "id": "s000325",
+   "start_s": 639.61,
+   "end_s": 640.63,
+   "text": "一个大概的介绍",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 326,
+   "id": "s000326",
+   "start_s": 640.63,
+   "end_s": 642.45,
+   "text": "希望我也能够尽快的",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 327,
+   "id": "s000327",
+   "start_s": 642.45,
+   "end_s": 643.99,
+   "text": "就完成这个系列的视频",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 328,
+   "id": "s000328",
+   "start_s": 643.99,
+   "end_s": 646.33,
+   "text": "也想大家不要忘记报名我的网课",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 329,
+   "id": "s000329",
+   "start_s": 646.33,
+   "end_s": 647.55,
+   "text": "好 这期视频就到这里",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  },
+  {
+   "index": 330,
+   "id": "s000330",
+   "start_s": 647.55,
+   "end_s": 648.75,
+   "text": "我们下期再见 拜拜",
+   "accepted_positions": 0,
+   "flagged_positions": 0
+  }
+ ],
+ "stats": {
+  "occurrences_total": 110,
+  "accepted": 110,
+  "flagged_distant_jump": 0,
+  "unattached": 0,
+  "confidence_counts": {
+   "time": 75,
+   "text+time": 35
+  },
+  "evidence_kind_counts": {
+   "square": 9,
+   "san": 19,
+   "piece_square": 8
+  },
+  "relationship_counts": {
+   "initial": 11,
+   "forward": 81,
+   "branch_switch": 5,
+   "backtrack": 13
+  },
+  "tree_switch_count": 15,
+  "inferred_move_count": 9,
+  "segments_total": 331,
+  "segments_narrating_a_position": 82,
+  "segments_narration_only": 249,
+  "max_positions_per_segment": 4,
+  "distinct_nodes_referenced": 88,
+  "occurrences_referenced": 110,
+  "node_reference_counts": {
+   "2": 5,
+   "4": 5,
+   "1": 2,
+   "5": 2,
+   "6": 2,
+   "7": 2,
+   "8": 2,
+   "9": 2,
+   "12": 2,
+   "13": 2,
+   "39": 2,
+   "40": 2,
+   "55": 2,
+   "58": 2,
+   "61": 2,
+   "62": 2,
+   "0": 1,
+   "3": 1,
+   "80": 1,
+   "81": 1,
+   "10": 1,
+   "11": 1,
+   "14": 1,
+   "15": 1,
+   "16": 1,
+   "17": 1,
+   "18": 1,
+   "19": 1,
+   "82": 1,
+   "20": 1,
+   "21": 1,
+   "22": 1,
+   "23": 1,
+   "24": 1,
+   "83": 1,
+   "25": 1,
+   "26": 1,
+   "27": 1,
+   "28": 1,
+   "29": 1,
+   "30": 1,
+   "31": 1,
+   "32": 1,
+   "33": 1,
+   "84": 1,
+   "34": 1,
+   "35": 1,
+   "36": 1,
+   "37": 1,
+   "38": 1,
+   "41": 1,
+   "42": 1,
+   "43": 1,
+   "85": 1,
+   "44": 1,
+   "45": 1,
+   "46": 1,
+   "47": 1,
+   "48": 1,
+   "49": 1,
+   "50": 1,
+   "51": 1,
+   "86": 1,
+   "52": 1,
+   "53": 1,
+   "54": 1,
+   "56": 1,
+   "57": 1,
+   "59": 1,
+   "60": 1,
+   "87": 1,
+   "63": 1,
+   "64": 1,
+   "65": 1,
+   "66": 1,
+   "67": 1,
+   "68": 1,
+   "69": 1,
+   "70": 1,
+   "71": 1,
+   "72": 1,
+   "73": 1,
+   "74": 1,
+   "75": 1,
+   "76": 1,
+   "77": 1,
+   "78": 1,
+   "79": 1
+  },
+  "text_evidence_examples": [
+   {
+    "time_s": 105.2,
+    "tree": 1,
+    "san": "Bf4",
+    "hits": [
+     {
+      "kind": "square",
+      "fragment": "f4",
+      "source": "segment"
+     }
+    ]
+   },
+   {
+    "time_s": 112.9,
+    "tree": 1,
+    "san": "c5",
+    "hits": [
+     {
+      "kind": "san",
+      "fragment": "c5",
+      "source": "segment"
+     }
+    ]
+   },
+   {
+    "time_s": 114.0,
+    "tree": 1,
+    "san": "c3",
+    "hits": [
+     {
+      "kind": "san",
+      "fragment": "c3",
+      "source": "segment"
+     }
+    ]
+   },
+   {
+    "time_s": 122.3,
+    "tree": 1,
+    "san": "Qb6",
+    "hits": [
+     {
+      "kind": "piece_square",
+      "fragment": "后b6",
+      "source": "lead_in"
+     }
+    ]
+   },
+   {
+    "time_s": 123.9,
+    "tree": 1,
+    "san": "Qb3",
+    "hits": [
+     {
+      "kind": "piece_square",
+      "fragment": "后b3",
+      "source": "segment"
+     }
+    ]
+   },
+   {
+    "time_s": 130.9,
+    "tree": 1,
+    "san": "c5",
+    "hits": [
+     {
+      "kind": "san",
+      "fragment": "c5",
+      "source": "lead_in"
+     }
+    ]
+   },
+   {
+    "time_s": 134.0,
+    "tree": 1,
+    "san": "h3",
+    "hits": [
+     {
+      "kind": "san",
+      "fragment": "h3",
+      "source": "segment"
+     }
+    ]
+   },
+   {
+    "time_s": 173.6,
+    "tree": 5,
+    "san": "Bf4",
+    "hits": [
+     {
+      "kind": "square",
+      "fragment": "f4",
+      "source": "segment"
+     }
+    ]
+   }
+  ],
+  "root_sanity": {
+   "roots": 11,
+   "roots_not_at_start": 9,
+   "root_ids_not_at_start": [
+    3,
+    21,
+    26,
+    33,
+    65,
+    74,
+    75,
+    76,
+    77
+   ],
+   "invalid_root_fens": []
+  },
+  "flip_sanity": {
+   "rule": "mean rank of white pieces minus mean rank of black pieces >= 3 (heuristic, not a proof)",
+   "suspected_flipped_trees": [],
+   "suspected_flipped_nodes": 0,
+   "checked_nodes": 88
+  },
+  "scope": {
+   "trees_total": 11,
+   "trees_selected": 4,
+   "trees_excluded": 7,
+   "nodes_total": 88,
+   "nodes_selected": 80,
+   "nodes_excluded": 8,
+   "occurrences_selected": 102,
+   "occurrences_excluded": 8
+  },
+  "issue_counts": {
+   "root_not_at_start": 9,
+   "isolated_tree": 8,
+   "inferred_move": 7,
+   "single_node_tree": 6
+  },
+  "nodes_with_issues": 18
+ }
+}

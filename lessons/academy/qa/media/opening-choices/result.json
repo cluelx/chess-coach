@@ -1,0 +1,28 @@
+{
+ "id": "opening-choices",
+ "path": "lessons\\academy\\out\\opening-choices\\opening-choices.mp4",
+ "sha256": "39f51be574557f8f0b8b5b80385da8e792521f4370252ddcf46c8d278c4b13b4",
+ "bytes": 17730254,
+ "frames": 6332,
+ "duration": 211.06666666666666,
+ "audioSamples": 10131200,
+ "audioEnd": 211.06666666666666,
+ "cues": 41,
+ "snapshotFrames": [
+  1,
+  434,
+  452,
+  1865,
+  1883,
+  3364,
+  3382,
+  5148,
+  5166,
+  6322
+ ],
+ "listeningExcerptStarts": [
+  0.35,
+  103.42266666666666,
+  206.26666666666665
+ ]
+}

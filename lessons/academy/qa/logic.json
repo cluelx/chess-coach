@@ -1,0 +1,1391 @@
+{
+ "courses": [
+  {
+   "id": "first-game",
+   "scenes": 15,
+   "nodes": 52,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "notation",
+   "scenes": 1,
+   "nodes": 3,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "movement",
+   "scenes": 1,
+   "nodes": 3,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "check",
+   "scenes": 1,
+   "nodes": 2,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "ends",
+   "scenes": 1,
+   "nodes": 2,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "castle",
+   "scenes": 1,
+   "nodes": 2,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "special",
+   "scenes": 1,
+   "nodes": 2,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "draw",
+   "scenes": 1,
+   "nodes": 4,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "exchange",
+   "scenes": 2,
+   "nodes": 4,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "safety",
+   "scenes": 4,
+   "nodes": 18,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "mate-one",
+   "scenes": 1,
+   "nodes": 2,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "queen-box",
+   "scenes": 4,
+   "nodes": 16,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "rook-box",
+   "scenes": 1,
+   "nodes": 2,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "ladder",
+   "scenes": 1,
+   "nodes": 3,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "fork",
+   "scenes": 1,
+   "nodes": 4,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "pin",
+   "scenes": 1,
+   "nodes": 4,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "skewer",
+   "scenes": 2,
+   "nodes": 4,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "discovery",
+   "scenes": 1,
+   "nodes": 4,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "backrank",
+   "scenes": 1,
+   "nodes": 4,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "opening-choices",
+   "scenes": 4,
+   "nodes": 17,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "italian",
+   "scenes": 4,
+   "nodes": 18,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "london",
+   "scenes": 4,
+   "nodes": 20,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "caro",
+   "scenes": 4,
+   "nodes": 18,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "four-knights",
+   "scenes": 1,
+   "nodes": 3,
+   "exercise": "pass",
+   "pgn": "pass"
+  },
+  {
+   "id": "qgd",
+   "scenes": 1,
+   "nodes": 3,
+   "exercise": "pass",
+   "pgn": "pass"
+  }
+ ],
+ "uniqueNodes": 214,
+ "verifiedAt": "2026-12-18",
+ "engine": {
+  "name": "Stockfish 17.1",
+  "author": "the Stockfish developers (see AUTHORS file)"
+ },
+ "threads": 1,
+ "hashMiB": 24,
+ "exerciseNodes": 25000,
+ "selectedLineNodes": 10000,
+ "engineChecks": [
+  {
+   "id": "first-game",
+   "reference": [
+    "h5f7"
+   ],
+   "top3": [
+    {
+     "score": "#+1",
+     "depth": 15,
+     "pv": "5. Qxf7#"
+    },
+    {
+     "score": "+266",
+     "depth": 15,
+     "pv": "5. Bxf7+ Ke7 6. Nd5+ Kd6 7. Qd1 Nxe4"
+    },
+    {
+     "score": "-43",
+     "depth": 15,
+     "pv": "5. Qh4 Be7 6. Qg3 O-O 7. Bb3 d5"
+    }
+   ],
+   "teachingMove": {
+    "score": "#+1",
+    "depth": 245,
+    "pv": "5. Qxf7#"
+   },
+   "mateInOne": [
+    "h5f7"
+   ],
+   "sampledNodes": []
+  },
+  {
+   "id": "notation",
+   "reference": [
+    "d4e5"
+   ],
+   "top3": [
+    {
+     "score": "+153",
+     "depth": 12,
+     "pv": "2. dxe5 d6 3. Nf3 Nc6 4. Bf4 Nxe5"
+    },
+    {
+     "score": "+18",
+     "depth": 12,
+     "pv": "2. e4 exd4 3. Nf3 Nf6 4. e5 Ne4"
+    },
+    {
+     "score": "+13",
+     "depth": 12,
+     "pv": "2. e3 exd4 3. exd4 d5 4. Bd3 Nf6"
+    }
+   ],
+   "teachingMove": {
+    "score": "+144",
+    "depth": 13,
+    "pv": "2. dxe5 Nc6 3. Nf3 d6 4. Bg5 Qd7"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "movement",
+   "reference": [
+    "b1c3"
+   ],
+   "top3": [
+    {
+     "score": "+33",
+     "depth": 10,
+     "pv": "2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nf6"
+    },
+    {
+     "score": "+29",
+     "depth": 10,
+     "pv": "2. Bc4 Nc6"
+    },
+    {
+     "score": "+20",
+     "depth": 9,
+     "pv": "2. d4 exd4 3. Nf3 Bb4+ 4. c3 dxc3"
+    }
+   ],
+   "teachingMove": {
+    "score": "+24",
+    "depth": 13,
+    "pv": "2. Nc3 Nc6"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "check",
+   "reference": [
+    "c1d2"
+   ],
+   "top3": [
+    {
+     "score": "+3",
+     "depth": 12,
+     "pv": "1. Ke2 Kf7 2. Bf4 Ke8 3. Kd3 Bc5"
+    },
+    {
+     "score": "+2",
+     "depth": 12,
+     "pv": "1. Bd2 Ba3 2. Bc1 Kf7 3. Ke2 Be7"
+    },
+    {
+     "score": "+1",
+     "depth": 12,
+     "pv": "1. Kf1 Kh7 2. Ke2 Bf8 3. Bg5 Bg7"
+    }
+   ],
+   "teachingMove": {
+    "score": "+2",
+    "depth": 15,
+    "pv": "1. Bd2 Bf8 2. Kf2 Bg7 3. Be1 Kh7"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "ends",
+   "reference": [
+    "b6b7"
+   ],
+   "top3": [
+    {
+     "score": "#+1",
+     "depth": 245,
+     "pv": "1. Qb7#"
+    },
+    {
+     "score": "#+2",
+     "depth": 245,
+     "pv": "1. Qb4 Ka7 2. Qb7#"
+    },
+    {
+     "score": "#+2",
+     "depth": 245,
+     "pv": "1. Qb1 Ka7 2. Qb7#"
+    }
+   ],
+   "teachingMove": {
+    "score": "#+1",
+    "depth": 245,
+    "pv": "1. Qb7#"
+   },
+   "mateInOne": [
+    "b6b7"
+   ],
+   "sampledNodes": []
+  },
+  {
+   "id": "castle",
+   "reference": [
+    "e1g1"
+   ],
+   "top3": [
+    {
+     "score": "+30",
+     "depth": 10,
+     "pv": "5. c4 c6 6. O-O O-O 7. Qb3 Re8"
+    },
+    {
+     "score": "+14",
+     "depth": 10,
+     "pv": "5. O-O O-O 6. c4 c6 7. Qb3 Re8"
+    },
+    {
+     "score": "+23",
+     "depth": 9,
+     "pv": "5. a4 O-O 6. c3 c6 7. Nbd2 Nbd7"
+    }
+   ],
+   "teachingMove": {
+    "score": "+18",
+    "depth": 13,
+    "pv": "5. O-O"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "special",
+   "reference": [
+    "a7a8r"
+   ],
+   "top3": [
+    {
+     "score": "+690",
+     "depth": 13,
+     "pv": "1. Kd2 Kg7 2. Kc2 Kf6 3. Kb3 Ke6"
+    },
+    {
+     "score": "+689",
+     "depth": 13,
+     "pv": "1. Ke2 Kf7 2. Kd3 Ke6 3. Kc4 Ke5"
+    },
+    {
+     "score": "+627",
+     "depth": 12,
+     "pv": "1. Kd1 Kf7 2. Kc2 Ke6 3. Kb2 Kd6"
+    }
+   ],
+   "teachingMove": {
+    "score": "+508",
+    "depth": 16,
+    "pv": "1. a8=R+ Kf7 2. Ra2 Ke6 3. Re2+ Kf5"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "draw",
+   "reference": [
+    "f6g8"
+   ],
+   "top3": [
+    {
+     "score": "+59",
+     "depth": 10,
+     "pv": "5...c5 6. e3 Nc6 7. Nf3 Bf5 8. Bd3"
+    },
+    {
+     "score": "+47",
+     "depth": 10,
+     "pv": "5...e6 6. Nf3"
+    },
+    {
+     "score": "+48",
+     "depth": 9,
+     "pv": "5...Bf5 6. Nf3 e6 7. Bf4 c5 8. e3"
+    }
+   ],
+   "teachingMove": {
+    "score": "0",
+    "depth": 245,
+    "pv": "5...Ng8"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "exchange",
+   "reference": [
+    "e4d5"
+   ],
+   "top3": [
+    {
+     "score": "-18",
+     "depth": 9,
+     "pv": "1. exd5 cxd5 2. Kg2"
+    },
+    {
+     "score": "-497",
+     "depth": 9,
+     "pv": "1. Kf2 d4"
+    },
+    {
+     "score": "-293",
+     "depth": 8,
+     "pv": "1. Kg2 d4 2. Kg3 Kf7"
+    }
+   ],
+   "teachingMove": {
+    "score": "-50",
+    "depth": 15,
+    "pv": "1. exd5"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "safety",
+   "reference": [
+    "d3e4"
+   ],
+   "top3": [
+    {
+     "score": "+538",
+     "depth": 14,
+     "pv": "1. Qg3+ Kf7 2. Qc7+ Kg8 3. Qd8+ Kf7"
+    },
+    {
+     "score": "+525",
+     "depth": 13,
+     "pv": "1. d4 Bg6 2. d5 Bf7 3. d6 Kh7"
+    },
+    {
+     "score": "+501",
+     "depth": 13,
+     "pv": "1. dxe4 Bg6 2. Qg3 Kg7 3. e5 Kf7"
+    }
+   ],
+   "teachingMove": {
+    "score": "+516",
+    "depth": 16,
+    "pv": "1. dxe4 Bg6 2. Qa5 Bf7"
+   },
+   "mateInOne": [],
+   "sampledNodes": [
+    {
+     "node": "safety.1.2",
+     "score": "0",
+     "line": "1. Qxd4"
+    },
+    {
+     "node": "safety.1.3",
+     "score": "0",
+     "line": "1...Bxd4+ 2. cxd4 Kf7 3. Kf2 Ke6 4. Ke2"
+    },
+    {
+     "node": "safety.1.4",
+     "score": "0",
+     "line": "2. cxd4 Kf7 3. Kf2 Ke6 4. Ke2 Kd5"
+    },
+    {
+     "node": "safety.2.2",
+     "score": "+529",
+     "line": "1. cxd4 Kh8 2. Kf1 Bf8 3. Ke2 Ba3"
+    },
+    {
+     "node": "safety.2.3",
+     "score": "-658",
+     "line": "1...Bxd4+ 2. Kg2 Kf8 3. Qc2 Be5 4. Qb3"
+    },
+    {
+     "node": "safety.2.4",
+     "score": "+539",
+     "line": "2. Qxd4 Kf8 3. Qd1 Kg7 4. Qf1 Kh6"
+    },
+    {
+     "node": "safety.3.1",
+     "score": "-32",
+     "line": "4...d5 5. exd5"
+    },
+    {
+     "node": "safety.3.2",
+     "score": "-514",
+     "line": "5. O-O dxc4 6. d4 Nxd4 7. Nxd4 exd4"
+    },
+    {
+     "node": "safety.3.3",
+     "score": "+534",
+     "line": "5...dxc4 6. Nc3 cxd3 7. cxd3 Bd6 8. d4"
+    },
+    {
+     "node": "safety.3.4",
+     "score": "-518",
+     "line": "6. dxc4 Qxd1 7. Rxd1 Bg4 8. Nc3 Bxf3"
+    },
+    {
+     "node": "safety.4.2",
+     "score": "+36",
+     "line": "5. exd5 Nxd5"
+    },
+    {
+     "node": "safety.4.3",
+     "score": "-52",
+     "line": "5...Nxd5 6. O-O"
+    }
+   ]
+  },
+  {
+   "id": "mate-one",
+   "reference": [
+    "a2e6"
+   ],
+   "top3": [
+    {
+     "score": "#+1",
+     "depth": 16,
+     "pv": "17. Bxe6#"
+    },
+    {
+     "score": "-196",
+     "depth": 15,
+     "pv": "17. e5 Bxa2 18. exf6 Bf7 19. fxe7 Qxe7"
+    },
+    {
+     "score": "-245",
+     "depth": 15,
+     "pv": "17. Rxf6 Bxa2 18. Bg5 Qd4+ 19. Rf2 Be6"
+    }
+   ],
+   "teachingMove": {
+    "score": "#+1",
+    "depth": 245,
+    "pv": "17. Bxe6#"
+   },
+   "mateInOne": [
+    "a2e6"
+   ],
+   "sampledNodes": []
+  },
+  {
+   "id": "queen-box",
+   "reference": [
+    "d7b7"
+   ],
+   "top3": [
+    {
+     "score": "#+1",
+     "depth": 245,
+     "pv": "1. Qb7#"
+    },
+    {
+     "score": "#+2",
+     "depth": 245,
+     "pv": "1. Kb6 Kb8 2. Qb7#"
+    },
+    {
+     "score": "#+2",
+     "depth": 245,
+     "pv": "1. Kc7 Ka7 2. Qa4#"
+    }
+   ],
+   "teachingMove": {
+    "score": "#+1",
+    "depth": 245,
+    "pv": "1. Qb7#"
+   },
+   "mateInOne": [
+    "d7b7"
+   ],
+   "sampledNodes": [
+    {
+     "node": "queen-box.1.2",
+     "score": "0",
+     "line": "1. Qf7"
+    },
+    {
+     "node": "queen-box.2.2",
+     "score": "+533",
+     "line": "1. Qd5 Kg7 2. Qd6 Kf7 3. Kb3 Ke8"
+    },
+    {
+     "node": "queen-box.2.3",
+     "score": "-541",
+     "line": "1...Kg6 2. Kb3 Kf6 3. Qh5 Ke7 4. Qg4"
+    },
+    {
+     "node": "queen-box.2.4",
+     "score": "+523",
+     "line": "2. Qe5 Kh6 3. Kb3 Kg6 4. Qc5 Kf6"
+    },
+    {
+     "node": "queen-box.3.2",
+     "score": "#+2",
+     "line": "1. Kf6 Kg8 2. Qg7#"
+    },
+    {
+     "node": "queen-box.3.3",
+     "score": "#-1",
+     "line": "1...Kg8 2. Qg7#"
+    },
+    {
+     "node": "queen-box.3.4",
+     "score": "#+1",
+     "line": "2. Qg7#"
+    },
+    {
+     "node": "queen-box.4.2",
+     "score": "#+1",
+     "line": "1. Qg7#"
+    }
+   ]
+  },
+  {
+   "id": "rook-box",
+   "reference": [
+    "h1h8"
+   ],
+   "top3": [
+    {
+     "score": "#+1",
+     "depth": 245,
+     "pv": "1. Rh8#"
+    },
+    {
+     "score": "#+2",
+     "depth": 245,
+     "pv": "1. Kc7 Ka7 2. Ra1#"
+    },
+    {
+     "score": "#+2",
+     "depth": 245,
+     "pv": "1. Rf1 Kb8 2. Rf8#"
+    }
+   ],
+   "teachingMove": {
+    "score": "#+1",
+    "depth": 245,
+    "pv": "1. Rh8#"
+   },
+   "mateInOne": [
+    "h1h8"
+   ],
+   "sampledNodes": []
+  },
+  {
+   "id": "ladder",
+   "reference": [
+    "c5c8"
+   ],
+   "top3": [
+    {
+     "score": "#+1",
+     "depth": 181,
+     "pv": "1. Rc8#"
+    },
+    {
+     "score": "#+2",
+     "depth": 181,
+     "pv": "1. Rd5 Kf8 2. Rd8#"
+    },
+    {
+     "score": "#+2",
+     "depth": 181,
+     "pv": "1. Rf5 Kd8 2. Rf8#"
+    }
+   ],
+   "teachingMove": {
+    "score": "#+1",
+    "depth": 245,
+    "pv": "1. Rc8#"
+   },
+   "mateInOne": [
+    "c5c8"
+   ],
+   "sampledNodes": []
+  },
+  {
+   "id": "fork",
+   "reference": [
+    "b3e6"
+   ],
+   "top3": [
+    {
+     "score": "+424",
+     "depth": 12,
+     "pv": "33. Bxe6+ Kh7 34. Bxc8 Rxc8 35. Kg2 Rb8"
+    },
+    {
+     "score": "-156",
+     "depth": 12,
+     "pv": "33. f5 Rcd8 34. Bxe6+ Kh7 35. Rxd8 Rxd8"
+    },
+    {
+     "score": "-203",
+     "depth": 12,
+     "pv": "33. h4 Rce8"
+    }
+   ],
+   "teachingMove": {
+    "score": "+390",
+    "depth": 16,
+    "pv": "33. Bxe6+ Kh7 34. Bxc8 Rxc8 35. Kg2 c5"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "pin",
+   "reference": [
+    "d7b5"
+   ],
+   "top3": [
+    {
+     "score": "+473",
+     "depth": 15,
+     "pv": "12...Bb5 13. Nc3 Bxe2+ 14. Kxe2 O-O 15. Ba3"
+    },
+    {
+     "score": "-108",
+     "depth": 15,
+     "pv": "12...Rc8 13. Na3"
+    },
+    {
+     "score": "-249",
+     "depth": 14,
+     "pv": "12...O-O 13. h4 Rfc8 14. Na3 Qxb4 15. Qd1"
+    }
+   ],
+   "teachingMove": {
+    "score": "+439",
+    "depth": 16,
+    "pv": "12...Bb5 13. Nc3 Bxe2+ 14. Nxe2 Rc8 15. Ba3"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "skewer",
+   "reference": [
+    "a1f1"
+   ],
+   "top3": [
+    {
+     "score": "+475",
+     "depth": 14,
+     "pv": "1. Rf1+ Ke4 2. Rxf8 Kd3 3. Kf1 Ke3"
+    },
+    {
+     "score": "+5",
+     "depth": 14,
+     "pv": "1. Rb1 Rh8 2. Rb4 Rg8+ 3. Kf2"
+    },
+    {
+     "score": "0",
+     "depth": 14,
+     "pv": "1. Kg2 Rg8+ 2. Kf2 Rh8 3. Ra4 Rh2+"
+    }
+   ],
+   "teachingMove": {
+    "score": "+478",
+    "depth": 15,
+    "pv": "1. Rf1+ Ke4 2. Rxf8 Kd3 3. Re8 Kc3"
+   },
+   "mateInOne": [],
+   "sampledNodes": [
+    {
+     "node": "skewer.2.1",
+     "score": "+487",
+     "line": "1. Rd1+ Kc4 2. Rxd8 Kc3 3. Kf1 Kc2"
+    },
+    {
+     "node": "skewer.2.2",
+     "score": "-493",
+     "line": "1...Ke6 2. Rxd8 Ke7 3. Rb8 Kd6 4. Rb2"
+    },
+    {
+     "node": "skewer.2.3",
+     "score": "+496",
+     "line": "2. Rxd8 Ke5 3. Re8+ Kf4 4. Kg2 Kf5"
+    }
+   ]
+  },
+  {
+   "id": "discovery",
+   "reference": [
+    "c4c5"
+   ],
+   "top3": [
+    {
+     "score": "+445",
+     "depth": 13,
+     "pv": "19. c5+ Kh8 20. cxd6 d3 21. Ng5 f4"
+    },
+    {
+     "score": "+37",
+     "depth": 13,
+     "pv": "19. Ng5 Qb4"
+    },
+    {
+     "score": "-218",
+     "depth": 12,
+     "pv": "19. Bf4 Qd7 20. Ng5 Bg4 21. c5+ Kh8"
+    }
+   ],
+   "teachingMove": {
+    "score": "+454",
+    "depth": 14,
+    "pv": "19. c5+ Kh8 20. cxd6 f4 21. Ng5 e3"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "backrank",
+   "reference": [
+    "d7d8"
+   ],
+   "top3": [
+    {
+     "score": "#+2",
+     "depth": 15,
+     "pv": "25. Qd8+ Rxd8 26. Rxd8#"
+    },
+    {
+     "score": "+6",
+     "depth": 15,
+     "pv": "25. h3 h5 26. Re2 Rf8 27. Qd6"
+    },
+    {
+     "score": "+17",
+     "depth": 14,
+     "pv": "25. h4 Qc5 26. Kh2 b5 27. f5 Qe5+"
+    }
+   ],
+   "teachingMove": {
+    "score": "#+2",
+    "depth": 245,
+    "pv": "25. Qd8+ Rxd8 26. Rxd8#"
+   },
+   "mateInOne": [],
+   "sampledNodes": [
+    {
+     "node": "backrank.1.1",
+     "score": "#-2",
+     "line": "23...Bxf3 24. Qe8+ Rxe8 25. Rxe8#"
+    },
+    {
+     "node": "backrank.1.2",
+     "score": "#+2",
+     "line": "24. Qe8+ Rxe8 25. Rxe8#"
+    },
+    {
+     "node": "backrank.1.3",
+     "score": "#-1",
+     "line": "24...Rxe8 25. Rxe8#"
+    },
+    {
+     "node": "backrank.1.4",
+     "score": "#+1",
+     "line": "25. Rxe8#"
+    }
+   ]
+  },
+  {
+   "id": "opening-choices",
+   "reference": [
+    "e1g1"
+   ],
+   "top3": [
+    {
+     "score": "+35",
+     "depth": 12,
+     "pv": "5. c4 dxc4"
+    },
+    {
+     "score": "+27",
+     "depth": 11,
+     "pv": "5. O-O O-O 6. Nc3 Nbd7 7. b3 a6"
+    },
+    {
+     "score": "+27",
+     "depth": 11,
+     "pv": "5. Nbd2 O-O 6. O-O a5 7. c4 c5"
+    }
+   ],
+   "teachingMove": {
+    "score": "+15",
+    "depth": 13,
+    "pv": "5. O-O b6"
+   },
+   "mateInOne": [],
+   "sampledNodes": [
+    {
+     "node": "opening-choices.1.2",
+     "score": "+39",
+     "line": "1. e4 e5"
+    },
+    {
+     "node": "opening-choices.1.3",
+     "score": "-45",
+     "line": "1...e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4"
+    },
+    {
+     "node": "opening-choices.1.4",
+     "score": "+48",
+     "line": "2. Nf3"
+    },
+    {
+     "node": "opening-choices.1.5",
+     "score": "-45",
+     "line": "2...Nc6 3. Bb5"
+    },
+    {
+     "node": "opening-choices.2.1",
+     "score": "+65",
+     "line": "3. Bc4"
+    },
+    {
+     "node": "opening-choices.2.2",
+     "score": "-41",
+     "line": "3...Bc5 4. c3"
+    },
+    {
+     "node": "opening-choices.2.3",
+     "score": "+30",
+     "line": "4. O-O"
+    },
+    {
+     "node": "opening-choices.3.1",
+     "score": "-40",
+     "line": "3...a6 4. Ba4 Be7 5. c3 Nf6 6. d3"
+    },
+    {
+     "node": "opening-choices.3.2",
+     "score": "+36",
+     "line": "4. Ba4 Nf6"
+    },
+    {
+     "node": "opening-choices.3.3",
+     "score": "-38",
+     "line": "4...Nf6 5. d3"
+    },
+    {
+     "node": "opening-choices.4.2",
+     "score": "+51",
+     "line": "5. exd5 Nxd5"
+    },
+    {
+     "node": "opening-choices.4.3",
+     "score": "-33",
+     "line": "5...Nxd5 6. O-O Be7 7. Re1 Nb6 8. Bb3"
+    }
+   ]
+  },
+  {
+   "id": "italian",
+   "reference": [
+    "d2d3"
+   ],
+   "top3": [
+    {
+     "score": "+14",
+     "depth": 10,
+     "pv": "5. d3 d6 6. Nc3 Nd4 7. Nxd4 Bxd4"
+    },
+    {
+     "score": "+7",
+     "depth": 10,
+     "pv": "5. b4 Bb6 6. d3 d6 7. c3 O-O"
+    },
+    {
+     "score": "-9",
+     "depth": 10,
+     "pv": "5. Nc3 d6"
+    }
+   ],
+   "teachingMove": {
+    "score": "+12",
+    "depth": 15,
+    "pv": "5. d3 d6 6. h3 Bb6 7. O-O Be6"
+   },
+   "mateInOne": [],
+   "sampledNodes": [
+    {
+     "node": "italian.1.2",
+     "score": "+51",
+     "line": "1. e4 c5"
+    },
+    {
+     "node": "italian.1.3",
+     "score": "-58",
+     "line": "1...e5"
+    },
+    {
+     "node": "italian.1.4",
+     "score": "+41",
+     "line": "2. Nf3 d6"
+    },
+    {
+     "node": "italian.1.5",
+     "score": "-43",
+     "line": "2...Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5"
+    },
+    {
+     "node": "italian.1.6",
+     "score": "+34",
+     "line": "3. Bc4 Nf6"
+    },
+    {
+     "node": "italian.2.1",
+     "score": "-32",
+     "line": "3...Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4"
+    },
+    {
+     "node": "italian.2.2",
+     "score": "+12",
+     "line": "4. c3 Nf6"
+    },
+    {
+     "node": "italian.2.3",
+     "score": "-8",
+     "line": "4...Nf6"
+    },
+    {
+     "node": "italian.2.4",
+     "score": "+19",
+     "line": "5. d3"
+    },
+    {
+     "node": "italian.3.1",
+     "score": "-22",
+     "line": "3...Nf6"
+    },
+    {
+     "node": "italian.3.2",
+     "score": "+34",
+     "line": "4. d3 h6 5. a4 Bc5 6. c3 d5"
+    },
+    {
+     "node": "italian.3.3",
+     "score": "-26",
+     "line": "4...Bc5"
+    },
+    {
+     "node": "italian.4.2",
+     "score": "-275",
+     "line": "4. Bxf7+ Kxf7 5. Nxe5+ Nxe5 6. Qh5+ Kf8"
+    },
+    {
+     "node": "italian.4.3",
+     "score": "+281",
+     "line": "4...Kxf7 5. Nxe5+ Nxe5 6. Qh5+ Ng6 7. Qd5+"
+    }
+   ]
+  },
+  {
+   "id": "london",
+   "reference": [
+    "d1b3"
+   ],
+   "top3": [
+    {
+     "score": "+2",
+     "depth": 10,
+     "pv": "6. b3 e6 7. Bd3 Nh5 8. Be5 cxd4"
+    },
+    {
+     "score": "-8",
+     "depth": 10,
+     "pv": "6. Qc2 cxd4"
+    },
+    {
+     "score": "+37",
+     "depth": 9,
+     "pv": "6. Qb3 c4"
+    }
+   ],
+   "teachingMove": {
+    "score": "-38",
+    "depth": 11,
+    "pv": "6. Qb3 c4"
+   },
+   "mateInOne": [],
+   "sampledNodes": [
+    {
+     "node": "london.1.3",
+     "score": "+2",
+     "line": "5. Qb3 c4"
+    },
+    {
+     "node": "london.1.4",
+     "score": "-57",
+     "line": "5...Qxb3 6. axb3"
+    },
+    {
+     "node": "london.1.5",
+     "score": "+100",
+     "line": "6. axb3 cxd4"
+    },
+    {
+     "node": "london.2.2",
+     "score": "+5",
+     "line": "1. d4 Nf6 2. e3 d5 3. b3 e6"
+    },
+    {
+     "node": "london.2.3",
+     "score": "-13",
+     "line": "1...d5 2. Bf4"
+    },
+    {
+     "node": "london.2.4",
+     "score": "+5",
+     "line": "2. Bf4 c5"
+    },
+    {
+     "node": "london.2.5",
+     "score": "-8",
+     "line": "2...Nf6 3. e3 c5 4. c3 Nc6 5. Nd2"
+    },
+    {
+     "node": "london.2.6",
+     "score": "+14",
+     "line": "3. e3"
+    },
+    {
+     "node": "london.3.1",
+     "score": "-20",
+     "line": "3...e6 4. Nf3"
+    },
+    {
+     "node": "london.3.2",
+     "score": "+19",
+     "line": "4. Nf3 c5 5. Be2 cxd4 6. exd4 Bd6"
+    },
+    {
+     "node": "london.3.3",
+     "score": "-24",
+     "line": "4...Bd6 5. Be2 O-O 6. O-O Bxf4 7. exf4"
+    },
+    {
+     "node": "london.3.4",
+     "score": "+23",
+     "line": "5. Bg3 O-O 6. c4 c5 7. cxd5 Bxg3"
+    },
+    {
+     "node": "london.4.1",
+     "score": "-14",
+     "line": "3...c5 4. Nf3"
+    },
+    {
+     "node": "london.4.2",
+     "score": "+21",
+     "line": "4. c3"
+    },
+    {
+     "node": "london.4.3",
+     "score": "-11",
+     "line": "4...Qb6 5. Qc2"
+    },
+    {
+     "node": "london.4.4",
+     "score": "-13",
+     "line": "5. Qb3 c4"
+    }
+   ]
+  },
+  {
+   "id": "caro",
+   "reference": [
+    "c6d5"
+   ],
+   "top3": [
+    {
+     "score": "-22",
+     "depth": 11,
+     "pv": "4...cxd5 5. Nf3 Nc6 6. Bb5 e6 7. O-O"
+    },
+    {
+     "score": "-40",
+     "depth": 11,
+     "pv": "4...Nxd5 5. Bd3 g6 6. Nf3 Bg7 7. Nxd5"
+    },
+    {
+     "score": "-87",
+     "depth": 11,
+     "pv": "4...Bg4"
+    }
+   ],
+   "teachingMove": {
+    "score": "-10",
+    "depth": 14,
+    "pv": "4...cxd5 5. h3"
+   },
+   "mateInOne": [],
+   "sampledNodes": [
+    {
+     "node": "caro.1.1",
+     "score": "+32",
+     "line": "1. e4 c5 2. Nf3 e6 3. d4 cxd4"
+    },
+    {
+     "node": "caro.1.2",
+     "score": "-55",
+     "line": "1...c6 2. d4 d5 3. e5 Bf5 4. Nc3"
+    },
+    {
+     "node": "caro.1.3",
+     "score": "+70",
+     "line": "2. d4 d5"
+    },
+    {
+     "node": "caro.1.4",
+     "score": "-40",
+     "line": "2...d5 3. e5 Bf5 4. Nf3 e6 5. Nc3"
+    },
+    {
+     "node": "caro.2.1",
+     "score": "+51",
+     "line": "3. e5 Bf5"
+    },
+    {
+     "node": "caro.2.2",
+     "score": "-34",
+     "line": "3...Bf5 4. c4"
+    },
+    {
+     "node": "caro.2.3",
+     "score": "+55",
+     "line": "4. Nf3 e6"
+    },
+    {
+     "node": "caro.2.4",
+     "score": "-43",
+     "line": "4...e6"
+    },
+    {
+     "node": "caro.2.5",
+     "score": "+50",
+     "line": "5. Be2"
+    },
+    {
+     "node": "caro.2.6",
+     "score": "-49",
+     "line": "5...c5 6. Be3"
+    },
+    {
+     "node": "caro.3.1",
+     "score": "+31",
+     "line": "3. exd5 cxd5"
+    },
+    {
+     "node": "caro.3.2",
+     "score": "-31",
+     "line": "3...cxd5 4. c3"
+    },
+    {
+     "node": "caro.3.3",
+     "score": "+34",
+     "line": "4. Bd3"
+    },
+    {
+     "node": "caro.3.4",
+     "score": "-26",
+     "line": "4...Nc6"
+    },
+    {
+     "node": "caro.4.1",
+     "score": "+14",
+     "line": "4. c4 Nf6"
+    },
+    {
+     "node": "caro.4.2",
+     "score": "-20",
+     "line": "4...Nf6 5. Nc3"
+    },
+    {
+     "node": "caro.4.3",
+     "score": "+18",
+     "line": "5. Nc3"
+    }
+   ]
+  },
+  {
+   "id": "four-knights",
+   "reference": [
+    "d2d4"
+   ],
+   "top3": [
+    {
+     "score": "+52",
+     "depth": 11,
+     "pv": "5. d4 exd4 6. Nxd4 d5 7. Nxc6 bxc6"
+    },
+    {
+     "score": "+27",
+     "depth": 11,
+     "pv": "5. Be2 d5"
+    },
+    {
+     "score": "-2",
+     "depth": 10,
+     "pv": "5. h3 d5 6. exd5 Nxd5 7. Bc4 Nxc3"
+    }
+   ],
+   "teachingMove": {
+    "score": "+56",
+    "depth": 14,
+    "pv": "5. d4 exd4 6. Nxd4 d6 7. h3 g6"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  },
+  {
+   "id": "qgd",
+   "reference": [
+    "f8e7"
+   ],
+   "top3": [
+    {
+     "score": "-11",
+     "depth": 11,
+     "pv": "4...c5 5. e3 Nc6 6. Bd3 dxc4 7. Bxc4"
+    },
+    {
+     "score": "-13",
+     "depth": 11,
+     "pv": "4...Be7 5. cxd5"
+    },
+    {
+     "score": "-19",
+     "depth": 10,
+     "pv": "4...Bb4 5. e3 c5 6. dxc5 O-O 7. Be2"
+    }
+   ],
+   "teachingMove": {
+    "score": "-27",
+    "depth": 15,
+    "pv": "4...Be7 5. Bf4 c5 6. dxc5 Bxc5 7. e3"
+   },
+   "mateInOne": [],
+   "sampledNodes": []
+  }
+ ]
+}

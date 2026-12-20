@@ -1,0 +1,18 @@
+{
+ "routes": {
+  "GET /api/practice?level=1&count=1": 200,
+  "GET /api/puzzles/5aavJ": 200,
+  "POST /api/attempt": 200,
+  "POST /api/game-import/preview": 200,
+  "POST /api/review": 200,
+  "GET /api/review/saved/1": 200,
+  "POST /api/review/saved/1/position": 200,
+  "PUT /api/academy-courses/progress/london": 200,
+  "GET /api/academy-courses/progress": 200
+ },
+ "reviewId": 1,
+ "puzzle": "5aavJ",
+ "stockfishDepth": 5,
+ "learner": "isolated seed only",
+ "remoteCalls": 0
+}

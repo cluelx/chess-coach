@@ -1,0 +1,28 @@
+{
+ "id": "queen-box",
+ "path": "lessons\\academy\\out\\queen-box\\queen-box.mp4",
+ "sha256": "73705c4311fbaa771bd01905a4aafbf92f55c8174b1d1d29163ad251e7ed4ea3",
+ "bytes": 12394650,
+ "frames": 6083,
+ "duration": 202.76666666666668,
+ "audioSamples": 9732800,
+ "audioEnd": 202.76666666666668,
+ "cues": 42,
+ "snapshotFrames": [
+  1,
+  428,
+  446,
+  1727,
+  1745,
+  3614,
+  3632,
+  5343,
+  5361,
+  6073
+ ],
+ "listeningExcerptStarts": [
+  0.35,
+  99.35566666666666,
+  197.96666666666667
+ ]
+}

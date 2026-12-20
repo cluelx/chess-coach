@@ -1,0 +1,561 @@
+{
+ "approximate": true,
+ "model": "Systran faster-whisper tiny / local d90ca5fe260221311c53c58e660288d3deb8d356",
+ "language": "zh",
+ "decodedAudioSeconds": 217.1,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 3.8000000000000003,
+   "asr": "白兵兩步來到中心 輪到黑房",
+   "overlappingCaptions": "白兵两步来到中心。轮到黑方。你会马上占住另一块中心地，",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 3.8000000000000003,
+   "end": 6.8,
+   "asr": "你會馬上站住另一塊中心底",
+   "overlappingCaptions": "白兵两步来到中心。轮到黑方。你会马上占住另一块中心地，",
+   "roughSimilarity": 0.389
+  },
+  {
+   "start": 6.8,
+   "end": 10.0,
+   "asr": "還是先給下一步與被一個支點",
+   "overlappingCaptions": "还是先给下一步预备一个支点？",
+   "roughSimilarity": 0.538
+  },
+  {
+   "start": 11.4,
+   "end": 15.6,
+   "asr": "這個小兵只前進一格看起來很低調",
+   "overlappingCaptions": "这个小兵只前进一格，看起来很低调。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 15.6,
+   "end": 18.0,
+   "asr": "黑房不是放棄中心",
+   "overlappingCaptions": "黑方不是放弃中心，而是想用它撑住下一步的后兵。",
+   "roughSimilarity": 0.414
+  },
+  {
+   "start": 18.0,
+   "end": 21.0,
+   "asr": "而是享用它稱著下一步的後兵",
+   "overlappingCaptions": "黑方不是放弃中心，而是想用它撑住下一步的后兵。",
+   "roughSimilarity": 0.529
+  },
+  {
+   "start": 21.0,
+   "end": 25.0,
+   "asr": "白房當然不必等 兩個兵減並減",
+   "overlappingCaptions": "黑方不是放弃中心，而是想用它撑住下一步的后兵。白方当然不必等。两个兵肩并肩，控制了前面好几格。",
+   "roughSimilarity": 0.218
+  },
+  {
+   "start": 25.0,
+   "end": 27.0,
+   "asr": "控制了前面 好幾格",
+   "overlappingCaptions": "白方当然不必等。两个兵肩并肩，控制了前面好几格。",
+   "roughSimilarity": 0.483
+  },
+  {
+   "start": 27.0,
+   "end": 30.48,
+   "asr": "可是其盤中間不是先到就歸誰",
+   "overlappingCaptions": "白方当然不必等。两个兵肩并肩，控制了前面好几格。可是棋盘中间不是先到就归谁。",
+   "roughSimilarity": 0.34
+  },
+  {
+   "start": 30.48,
+   "end": 33.04,
+   "asr": "第二個黑兵 塔上中心",
+   "overlappingCaptions": "第二个黑兵踏上中心，攻击白方的王兵。",
+   "roughSimilarity": 0.56
+  },
+  {
+   "start": 33.04,
+   "end": 35.04,
+   "asr": "攻擊白方的王兵",
+   "overlappingCaptions": "第二个黑兵踏上中心，攻击白方的王兵。",
+   "roughSimilarity": 0.522
+  },
+  {
+   "start": 35.04,
+   "end": 37.4,
+   "asr": "再看剛才 那個小兵",
+   "overlappingCaptions": "再看刚才那个小兵，它已经准备好了回吃。",
+   "roughSimilarity": 0.48
+  },
+  {
+   "start": 37.4,
+   "end": 39.84,
+   "asr": "他已經準備好了回遲",
+   "overlappingCaptions": "再看刚才那个小兵，它已经准备好了回吃。",
+   "roughSimilarity": 0.308
+  },
+  {
+   "start": 39.84,
+   "end": 43.64,
+   "asr": "白方陷在要選推進還是交換",
+   "overlappingCaptions": "白方现在要选，推进，还是交换？",
+   "roughSimilarity": 0.583
+  },
+  {
+   "start": 45.36,
+   "end": 47.16,
+   "asr": "白兵向前一步",
+   "overlappingCaptions": "白兵向前一步，避开交换，把黑马本来喜欢的落点控制起来。",
+   "roughSimilarity": 0.4
+  },
+  {
+   "start": 47.16,
+   "end": 51.0,
+   "asr": "必開交換把黑馬本來喜歡的落點控制起來",
+   "overlappingCaptions": "白兵向前一步，避开交换，把黑马本来喜欢的落点控制起来。",
+   "roughSimilarity": 0.476
+  },
+  {
+   "start": 51.0,
+   "end": 53.44,
+   "asr": "請住一白兵鏈的根部",
+   "overlappingCaptions": "请注意白兵链的根部。前面的兵并不是孤零零守住这里。",
+   "roughSimilarity": 0.312
+  },
+  {
+   "start": 53.44,
+   "end": 56.64,
+   "asr": "前面的兵兵不是孤零零手助這裡",
+   "overlappingCaptions": "请注意白兵链的根部。前面的兵并不是孤零零守住这里。",
+   "roughSimilarity": 0.486
+  },
+  {
+   "start": 56.64,
+   "end": 59.64,
+   "asr": "黑方把錢格向放到冰鏈外面",
+   "overlappingCaptions": "黑方把浅格象放到兵链外面。王兵现在还在原位，",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 59.64,
+   "end": 61.64,
+   "asr": "黃冰現在還在原味",
+   "overlappingCaptions": "黑方把浅格象放到兵链外面。王兵现在还在原位，",
+   "roughSimilarity": 0.214
+  },
+  {
+   "start": 61.64,
+   "end": 63.84,
+   "asr": "沒有賭注它的寫線",
+   "overlappingCaptions": "黑方把浅格象放到兵链外面。王兵现在还在原位，没有堵住它的斜线。这是常见办法，",
+   "roughSimilarity": 0.143
+  },
+  {
+   "start": 63.84,
+   "end": 65.64,
+   "asr": "這是長漸辦法",
+   "overlappingCaptions": "没有堵住它的斜线。这是常见办法，",
+   "roughSimilarity": 0.2
+  },
+  {
+   "start": 65.64,
+   "end": 68.64,
+   "asr": "但不是推進變化中偉一能走的起",
+   "overlappingCaptions": "没有堵住它的斜线。这是常见办法，但不是推进变化中唯一能走的棋。",
+   "roughSimilarity": 0.476
+  },
+  {
+   "start": 68.64,
+   "end": 72.64,
+   "asr": "白方出馬也增加了對幾方後冰的保護",
+   "overlappingCaptions": "但不是推进变化中唯一能走的棋。白方出马，也增加了对己方后兵的保护。",
+   "roughSimilarity": 0.435
+  },
+  {
+   "start": 72.64,
+   "end": 74.64,
+   "asr": "將來黑方向拆冰鏈",
+   "overlappingCaptions": "白方出马，也增加了对己方后兵的保护。将来黑方想拆兵链，往往不是硬碰最前面的兵，",
+   "roughSimilarity": 0.14
+  },
+  {
+   "start": 74.64,
+   "end": 77.64,
+   "asr": "往往不是硬碰最前面的冰",
+   "overlappingCaptions": "将来黑方想拆兵链，往往不是硬碰最前面的兵，",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 77.64,
+   "end": 80.64,
+   "asr": "而是挑戰直稱它的那一格",
+   "overlappingCaptions": "将来黑方想拆兵链，往往不是硬碰最前面的兵，而是挑战支撑它的那一格。",
+   "roughSimilarity": 0.39
+  },
+  {
+   "start": 80.64,
+   "end": 83.64,
+   "asr": "這是黑方在用黃冰保護後冰",
+   "overlappingCaptions": "而是挑战支撑它的那一格。这时黑方再用王兵保护后兵。象已经走了出来，",
+   "roughSimilarity": 0.238
+  },
+  {
+   "start": 83.64,
+   "end": 85.64,
+   "asr": "向已經走了出來",
+   "overlappingCaptions": "这时黑方再用王兵保护后兵。象已经走了出来，",
+   "roughSimilarity": 0.308
+  },
+  {
+   "start": 85.64,
+   "end": 87.96000000000001,
+   "asr": "剛好把門關在身後",
+   "overlappingCaptions": "这时黑方再用王兵保护后兵。象已经走了出来，刚好把门关在身后。记住这个顺序的理由，",
+   "roughSimilarity": 0.182
+  },
+  {
+   "start": 87.96000000000001,
+   "end": 90.28,
+   "asr": "記住這個順序的理由",
+   "overlappingCaptions": "刚好把门关在身后。记住这个顺序的理由，",
+   "roughSimilarity": 0.385
+  },
+  {
+   "start": 90.28,
+   "end": 93.0,
+   "asr": "彼此寄四個隔自的名字容易",
+   "overlappingCaptions": "刚好把门关在身后。记住这个顺序的理由，比只记四个格子的名字容易。",
+   "roughSimilarity": 0.293
+  },
+  {
+   "start": 93.0,
+   "end": 95.08,
+   "asr": "看白方這一者",
+   "overlappingCaptions": "比只记四个格子的名字容易。看白方这一着，出象给王让路，并没有急着突破。",
+   "roughSimilarity": 0.216
+  },
+  {
+   "start": 95.08,
+   "end": 98.56,
+   "asr": "出向給王讓路並沒有急著突破",
+   "overlappingCaptions": "看白方这一着，出象给王让路，并没有急着突破。",
+   "roughSimilarity": 0.438
+  },
+  {
+   "start": 98.56,
+   "end": 101.32,
+   "asr": "白方手裡的優勢是空間",
+   "overlappingCaptions": "看白方这一着，出象给王让路，并没有急着突破。白方手里的优势是空间，不是每一步都必须攻击。",
+   "roughSimilarity": 0.245
+  },
+  {
+   "start": 101.32,
+   "end": 103.56,
+   "asr": "不是買一步都必須攻擊",
+   "overlappingCaptions": "白方手里的优势是空间，不是每一步都必须攻击。",
+   "roughSimilarity": 0.467
+  },
+  {
+   "start": 103.56,
+   "end": 106.56,
+   "asr": "黑方原來的支點再向前",
+   "overlappingCaptions": "白方手里的优势是空间，不是每一步都必须攻击。黑方原来的支点再向前，开始挑战兵链的根部。",
+   "roughSimilarity": 0.327
+  },
+  {
+   "start": 106.56,
+   "end": 108.8,
+   "asr": "開始挑戰兵鏈的根部",
+   "overlappingCaptions": "黑方原来的支点再向前，开始挑战兵链的根部。",
+   "roughSimilarity": 0.429
+  },
+  {
+   "start": 108.8,
+   "end": 110.88,
+   "asr": "這個兵走了兩次",
+   "overlappingCaptions": "黑方原来的支点再向前，开始挑战兵链的根部。这个兵走了两次，是为了改变中心结构，不是白白花时间。",
+   "roughSimilarity": 0.163
+  },
+  {
+   "start": 110.88,
+   "end": 115.47999999999999,
+   "asr": "是為了改變中心結構不是白白花時間",
+   "overlappingCaptions": "这个兵走了两次，是为了改变中心结构，不是白白花时间。",
+   "roughSimilarity": 0.513
+  },
+  {
+   "start": 115.47999999999999,
+   "end": 117.67999999999999,
+   "asr": "回到剛才的插口",
+   "overlappingCaptions": "回到刚才的岔口。这次白方不想维持那条兵链，而是在中心交换。",
+   "roughSimilarity": 0.303
+  },
+  {
+   "start": 117.67999999999999,
+   "end": 120.67999999999999,
+   "asr": "這次白方不想為時納條冰鏈",
+   "overlappingCaptions": "回到刚才的岔口。这次白方不想维持那条兵链，而是在中心交换。",
+   "roughSimilarity": 0.263
+  },
+  {
+   "start": 120.67999999999999,
+   "end": 122.88,
+   "asr": "而是在中心交換",
+   "overlappingCaptions": "回到刚才的岔口。这次白方不想维持那条兵链，而是在中心交换。",
+   "roughSimilarity": 0.364
+  },
+  {
+   "start": 122.88,
+   "end": 125.28,
+   "asr": "猜一下輪到黑方時",
+   "overlappingCaptions": "猜一下轮到黑方时，哪个兵能恢复中心据点？",
+   "roughSimilarity": 0.462
+  },
+  {
+   "start": 125.28,
+   "end": 128.07999999999998,
+   "asr": "納個冰能恢復中心具點",
+   "overlappingCaptions": "猜一下轮到黑方时，哪个兵能恢复中心据点？",
+   "roughSimilarity": 0.286
+  },
+  {
+   "start": 129.28,
+   "end": 132.28,
+   "asr": "答案正是第一步走過的納個冰",
+   "overlappingCaptions": "答案正是第一步走过的那个兵。它斜着回吃。",
+   "roughSimilarity": 0.581
+  },
+  {
+   "start": 132.28,
+   "end": 133.88,
+   "asr": "他寫著回遲",
+   "overlappingCaptions": "答案正是第一步走过的那个兵。它斜着回吃。",
+   "roughSimilarity": 0.087
+  },
+  {
+   "start": 133.88,
+   "end": 137.48,
+   "asr": "比較兩個局面黑方站著同一格",
+   "overlappingCaptions": "比较两个局面：黑方占着同一格，但原来的后兵已经换掉，",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 137.48,
+   "end": 139.88,
+   "asr": "但原來的後冰已經換掉",
+   "overlappingCaptions": "比较两个局面：黑方占着同一格，但原来的后兵已经换掉，",
+   "roughSimilarity": 0.303
+  },
+  {
+   "start": 139.88,
+   "end": 142.88,
+   "asr": "站在这里的事后一过来的冰",
+   "overlappingCaptions": "站在这里的是后翼过来的兵。",
+   "roughSimilarity": 0.75
+  },
+  {
+   "start": 142.88,
+   "end": 144.79999999999998,
+   "asr": "白芳可以出乡",
+   "overlappingCaptions": "白方可以出象，瞄着王翼，再组织发展。",
+   "roughSimilarity": 0.381
+  },
+  {
+   "start": 144.79999999999998,
+   "end": 147.12,
+   "asr": "描着王毅在组之发展",
+   "overlappingCaptions": "白方可以出象，瞄着王翼，再组织发展。",
+   "roughSimilarity": 0.417
+  },
+  {
+   "start": 147.12,
+   "end": 149.0,
+   "asr": "现在双方各有一个后",
+   "overlappingCaptions": "现在双方各有一个后兵在同一纵线上顶住，",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 149.0,
+   "end": 151.07999999999998,
+   "asr": "冰在同一宗线上顶住",
+   "overlappingCaptions": "现在双方各有一个后兵在同一纵线上顶住，",
+   "roughSimilarity": 0.519
+  },
+  {
+   "start": 151.07999999999998,
+   "end": 154.12,
+   "asr": "已经不是刚才那条白冰练了",
+   "overlappingCaptions": "已经不是刚才那条白兵链了。",
+   "roughSimilarity": 0.833
+  },
+  {
+   "start": 154.12,
+   "end": 156.44,
+   "asr": "注意黑马落在哪里",
+   "overlappingCaptions": "注意黑马落在哪里。原来那格被黑兵占住，现在兵去了中心，",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 156.44,
+   "end": 158.76,
+   "asr": "原来那格被黑冰站住",
+   "overlappingCaptions": "注意黑马落在哪里。原来那格被黑兵占住，现在兵去了中心，",
+   "roughSimilarity": 0.424
+  },
+  {
+   "start": 158.76,
+   "end": 160.72,
+   "asr": "现在冰去了中心",
+   "overlappingCaptions": "注意黑马落在哪里。原来那格被黑兵占住，现在兵去了中心，",
+   "roughSimilarity": 0.387
+  },
+  {
+   "start": 160.72,
+   "end": 162.24,
+   "asr": "这个空给马",
+   "overlappingCaptions": "这格空给马。在这条示范线中，显得拖慢出马的第一步，",
+   "roughSimilarity": 0.296
+  },
+  {
+   "start": 162.24,
+   "end": 164.28,
+   "asr": "在这条市犯线中",
+   "overlappingCaptions": "这格空给马。在这条示范线中，显得拖慢出马的第一步，",
+   "roughSimilarity": 0.345
+  },
+  {
+   "start": 164.28,
+   "end": 166.8,
+   "asr": "现在脱满出马的第一步",
+   "overlappingCaptions": "这格空给马。在这条示范线中，显得拖慢出马的第一步，",
+   "roughSimilarity": 0.438
+  },
+  {
+   "start": 166.8,
+   "end": 168.68,
+   "asr": "又了后续解释",
+   "overlappingCaptions": "有了后续解释。",
+   "roughSimilarity": 0.833
+  },
+  {
+   "start": 168.68,
+   "end": 171.6,
+   "asr": "還是交換後的同意局面",
+   "overlappingCaptions": "还是交换后的同一局面，这次白方改为立刻用后翼兵攻击中心。",
+   "roughSimilarity": 0.333
+  },
+  {
+   "start": 171.6,
+   "end": 174.96,
+   "asr": "這次白方改為立刻用後 以兵攻擊重新",
+   "overlappingCaptions": "还是交换后的同一局面，这次白方改为立刻用后翼兵攻击中心。",
+   "roughSimilarity": 0.429
+  },
+  {
+   "start": 174.96,
+   "end": 178.44,
+   "asr": "這就是一個反立 兵換掉一堆",
+   "overlappingCaptions": "这就是一个反例：兵换掉一对，并不说明接下来一定安静。",
+   "roughSimilarity": 0.4
+  },
+  {
+   "start": 178.44,
+   "end": 181.04000000000002,
+   "asr": "並不說明接下來一定按鏡",
+   "overlappingCaptions": "这就是一个反例：兵换掉一对，并不说明接下来一定安静。",
+   "roughSimilarity": 0.353
+  },
+  {
+   "start": 181.04000000000002,
+   "end": 183.28,
+   "asr": "黑方殼以先出馬",
+   "overlappingCaptions": "黑方可以先出马，既发展，又给受到攻击的兵增加保护。",
+   "roughSimilarity": 0.345
+  },
+  {
+   "start": 183.28,
+   "end": 186.72,
+   "asr": "即發展又給受到攻擊的兵增加保護",
+   "overlappingCaptions": "黑方可以先出马，既发展，又给受到攻击的兵增加保护。",
+   "roughSimilarity": 0.541
+  },
+  {
+   "start": 186.72,
+   "end": 190.76000000000002,
+   "asr": "面對變化不必把前面出過的向機械頒到同意",
+   "overlappingCaptions": "面对变化不必把前面出过的象机械地搬到同一处。",
+   "roughSimilarity": 0.6
+  },
+  {
+   "start": 190.76000000000002,
+   "end": 191.76000000000002,
+   "asr": "製作",
+   "overlappingCaptions": "面对变化不必把前面出过的象机械地搬到同一处。",
+   "roughSimilarity": 0.0
+  },
+  {
+   "start": 191.76000000000002,
+   "end": 193.96,
+   "asr": "白方也加派一批馬",
+   "overlappingCaptions": "白方也加派一匹马。把双方最后两步连起来看，不是背四个着法，",
+   "roughSimilarity": 0.353
+  },
+  {
+   "start": 193.96,
+   "end": 196.56,
+   "asr": "霸雙方最後兩部連起來看",
+   "overlappingCaptions": "白方也加派一匹马。把双方最后两步连起来看，不是背四个着法，",
+   "roughSimilarity": 0.216
+  },
+  {
+   "start": 196.56,
+   "end": 198.52,
+   "asr": "不是被四个招法",
+   "overlappingCaptions": "白方也加派一匹马。把双方最后两步连起来看，不是背四个着法，",
+   "roughSimilarity": 0.303
+  },
+  {
+   "start": 198.52,
+   "end": 202.84,
+   "asr": "而是在数同一个中心格上的进攻者和防守者",
+   "overlappingCaptions": "而是在数同一个中心格上的进攻者和防守者。",
+   "roughSimilarity": 1.0
+  },
+  {
+   "start": 202.84,
+   "end": 204.88,
+   "asr": "现在回想开头",
+   "overlappingCaptions": "现在回想开头。先走小兵，是为了让后兵向中心提问。",
+   "roughSimilarity": 0.444
+  },
+  {
+   "start": 204.88,
+   "end": 208.24,
+   "asr": "先走小兵是为了让后冰向中心提问",
+   "overlappingCaptions": "现在回想开头。先走小兵，是为了让后兵向中心提问。",
+   "roughSimilarity": 0.778
+  },
+  {
+   "start": 208.24,
+   "end": 211.48,
+   "asr": "白方推进就观察兵练和向的出口",
+   "overlappingCaptions": "白方推进，就观察兵链和象的出口；白方交换，就看谁回吃，",
+   "roughSimilarity": 0.649
+  },
+  {
+   "start": 211.48,
+   "end": 213.88,
+   "asr": "白方交换就看水毁池",
+   "overlappingCaptions": "白方推进，就观察兵链和象的出口；白方交换，就看谁回吃，",
+   "roughSimilarity": 0.375
+  },
+  {
+   "start": 213.88,
+   "end": 216.12,
+   "asr": "又给水藤出格子",
+   "overlappingCaptions": "又给谁腾出格子。",
+   "roughSimilarity": 0.714
+  }
+ ]
+}

@@ -1,0 +1,62 @@
+--- a/web/js/board.js
++++ b/web/js/board.js
+@@ -164,5 +164,7 @@
+             const img = document.createElement("img");
+             const color = piece.color === "w" ? "w" : "b";
+-            img.src = this.pieceBase + color + PIECES[piece.type].toUpperCase() + ".svg";
++            const key = color + PIECES[piece.type].toUpperCase();
++            // Offline lessons supply an embedded SVG resolver. URL prefixes remain the default.
++            img.src = typeof this.pieceBase === "function" ? this.pieceBase(key) : this.pieceBase + key + ".svg";
+             img.alt = color + piece.type;
+             el.appendChild(img);
+--- a/web/js/app.js
++++ b/web/js/app.js
+@@ -127,4 +127,5 @@
+     [/^#\/video$/, () => window.DesktopMedia.render(app)],
+     [/^#\/home$/, viewHome],
++    [/^#\/first-game$/, () => window.FirstGame.mount(app)],
+     [/^#\/learning$/, () => {location.hash='#/agent';}],
+     [/^#\/agent$/, () => window.CoachChat.mount(app)],
+@@ -1097,4 +1098,7 @@
+   async function viewFavorites(focusId) {
+     await window.CoachLibrary.render(app,focusId);
++    if (!focusId && location.hash === "#/favorites") {
++      app.querySelector(".coach-library h1")?.after(link("入门棋谱课：只吃一个兵，怎么就赢了？", "#/first-game"));
++    }
+     // Retain previous web and desktop bookmarks without conflating those
+     // independent stores with the Agent's transactional collection.
+@@ -1383,4 +1387,5 @@
+       <div class="hero-actions">
+         <a class="btn primary" href="#/agent">打开 AI 教练</a>
++        <a class="btn" href="#/first-game">国际象棋入门</a>
+         <a class="btn" href="#/review">导入棋谱复盘</a>
+         <a class="btn hero-cta-extra" href="#/library">去题库练题</a>
+@@ -1490,4 +1495,5 @@
+     const topics = el("section");
+     topics.append(label("h1", "", "国际象棋教程"));
++    topics.append(link("国际象棋入门", "#/first-game"));
+     const availableThemes = new Set(state.boot.practice_themes);
+     function sourceLink(title, url) {
+--- a/web/index.html
++++ b/web/index.html
+@@ -8,4 +8,5 @@
+ <link rel="stylesheet" href="/static/styles.css?v=20261211-resgroup5" />
+ <link rel="stylesheet" href="/static/coach-sidebar.css?v=20261214-research" />
++<link rel="stylesheet" href="/static/first-game/player.css?v=1" />
+ </head>
+ <body>
+@@ -51,5 +52,6 @@
+ 
+ <script src="/static/vendor/chess.min.js"></script>
+-<script src="/static/js/board.js"></script>
++<script src="/static/js/board.js?v=fg1"></script>
++<script src="/static/first-game/player.js?v=1"></script>
+ <script src="/static/js/variation-tree.js?v=20261126"></script>
+ <script src="/static/js/concept-timeline.js"></script>
+@@ -66,5 +68,5 @@
+ <script src="/static/js/analysis-board.js?v=20261210"></script>
+ <script src="/static/js/desktop-media.js?v=1.1.3"></script>
+-<script src="/static/js/app.js?v=1.1.3"></script>
++<script src="/static/js/app.js?v=1.1.3-fg1"></script>
+ </body>
+ </html>

@@ -1,0 +1,28 @@
+{
+ "id": "italian",
+ "path": "lessons\\academy\\out\\italian\\italian.mp4",
+ "sha256": "f25b3fbac6cbe650cbd5a4a18fc201a6b1baf52b430e3181c9503bdf2684147f",
+ "bytes": 18539504,
+ "frames": 6732,
+ "duration": 224.4,
+ "audioSamples": 10771200,
+ "audioEnd": 224.39999999999998,
+ "cues": 43,
+ "snapshotFrames": [
+  1,
+  487,
+  505,
+  2269,
+  2287,
+  3757,
+  3775,
+  5569,
+  5587,
+  6722
+ ],
+ "listeningExcerptStarts": [
+  0.35,
+  109.956,
+  219.6
+ ]
+}

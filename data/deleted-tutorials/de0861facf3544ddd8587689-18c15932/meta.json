@@ -1,0 +1,43 @@
+{
+ "cache_key": "518b662462c015178d70dd08bb110df60030d45e6f48ad2a67db1732b8048a96",
+ "page_schema": "tutorial-page-v1",
+ "build_version": "tutorial-page-build-v1",
+ "intake_id": "de0861facf3544ddd8587689",
+ "media_sha256": "a5b5bb605bc478a79daad13235b741a568afbc1be3e06211c9fd671b3a56419d",
+ "video_id": "BV1XC4y1F7Z4_p1",
+ "title": "【一个视频讲透一个开局系列】1.西班牙开局",
+ "graph_revision": "eb35eabfe3844b8ea3d4a1e99a1cee4c190a4913da3cb5372bc2b9560d1ed444",
+ "params": {
+  "min_tree_nodes": 3,
+  "gap_tolerance_s": 2.5,
+  "lead_in_s": 2.5,
+  "branch_backtrack_limit": 8
+ },
+ "stats": {
+  "positions_total": 101,
+  "positions_selected": 47,
+  "positions_unattached": 0,
+  "trees_total": 43,
+  "trees_selected": 8,
+  "trees_excluded": 35,
+  "nodes_total": 74,
+  "nodes_with_issues": 70,
+  "segments_total": 231,
+  "segments_with_positions": 54,
+  "issue_counts": {
+   "suspected_flip": 67,
+   "root_not_at_start": 43,
+   "isolated_tree": 40,
+   "single_node_tree": 30,
+   "inferred_move": 1
+  },
+  "suspected_flipped_trees": 40
+ },
+ "warnings": [
+  "board_verified=false：二维棋盘属性未经严格核验",
+  "识谱状态 completed_with_pending：存在待复核项，不代表识谱全部正确",
+  "40 棵树疑似画面方向读反（启发式标注，需人工确认）"
+ ],
+ "built_at": "2026-11-30T17:30:02+0800",
+ "data_bytes": 104276
+}

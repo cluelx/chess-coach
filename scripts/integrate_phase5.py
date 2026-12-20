@@ -33,7 +33,7 @@ def main():
             'tutorial_index':report,'audit':{'version':audit['audit_version'],'mode':audit['archive']['mode'],'recommendations':audit['recommendations'],
                 'source_sha256':hashlib.sha256(audit_path.read_bytes()).hexdigest()},
             'analysis_unchanged':before==analysis_fingerprint(),'engine_analysis_started':False}
-    Path('docs/phase5-external-integration.json').write_text(json.dumps(status,ensure_ascii=False,indent=2),encoding='utf-8')
+    Path('bench/legacy/phase5-external-integration.json').write_text(json.dumps(status,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in status.items() if k not in ('audit','tutorial_index')},ensure_ascii=False,indent=2))
     if not status['analysis_unchanged']:raise RuntimeError('Unexpected change to saved engine analysis')
 

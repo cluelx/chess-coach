@@ -1,0 +1,491 @@
+{
+ "approximate": true,
+ "model": "Systran faster-whisper tiny / local d90ca5fe260221311c53c58e660288d3deb8d356",
+ "language": "zh",
+ "decodedAudioSeconds": 202.7666875,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 3.68,
+   "asr": "白方多一个后 黑王所在角落",
+   "overlappingCaptions": "白方多一个后，黑王缩在角落。",
+   "roughSimilarity": 0.917
+  },
+  {
+   "start": 3.68,
+   "end": 7.2,
+   "asr": "你只需在两个爱着的格子理选一个",
+   "overlappingCaptions": "你只需在两个挨着的格子里选一个。",
+   "roughSimilarity": 0.867
+  },
+  {
+   "start": 7.2,
+   "end": 10.6,
+   "asr": "看起来都是把黑王为的言言实实",
+   "overlappingCaptions": "看起来都是把黑王围得严严实实，有什么区别？",
+   "roughSimilarity": 0.606
+  },
+  {
+   "start": 10.6,
+   "end": 12.040000000000001,
+   "asr": "又什么区别",
+   "overlappingCaptions": "看起来都是把黑王围得严严实实，有什么区别？",
+   "roughSimilarity": 0.333
+  },
+  {
+   "start": 13.56,
+   "end": 15.4,
+   "asr": "先按下这一步",
+   "overlappingCaptions": "先按下这一步。黑王不能走到相邻的三个格子，",
+   "roughSimilarity": 0.48
+  },
+  {
+   "start": 15.4,
+   "end": 18.400000000000002,
+   "asr": "黑王不能走到箱林的三个格子",
+   "overlappingCaptions": "先按下这一步。黑王不能走到相邻的三个格子，",
+   "roughSimilarity": 0.688
+  },
+  {
+   "start": 18.400000000000002,
+   "end": 20.72,
+   "asr": "可现在他自己站的格子",
+   "overlappingCaptions": "可现在它自己站的格子有没有被攻击？",
+   "roughSimilarity": 0.692
+  },
+  {
+   "start": 20.72,
+   "end": 22.0,
+   "asr": "有没有被攻击",
+   "overlappingCaptions": "可现在它自己站的格子有没有被攻击？",
+   "roughSimilarity": 0.545
+  },
+  {
+   "start": 22.0,
+   "end": 24.0,
+   "asr": "没有轮到黑房",
+   "overlappingCaptions": "没有。轮到黑方，却没有合法着法，这是逼和。",
+   "roughSimilarity": 0.435
+  },
+  {
+   "start": 24.0,
+   "end": 25.84,
+   "asr": "却没有合法招法",
+   "overlappingCaptions": "没有。轮到黑方，却没有合法着法，这是逼和。",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 25.84,
+   "end": 27.2,
+   "asr": "这是笔合",
+   "overlappingCaptions": "没有。轮到黑方，却没有合法着法，这是逼和。",
+   "roughSimilarity": 0.19
+  },
+  {
+   "start": 27.2,
+   "end": 34.2,
+   "asr": "其盘上的優勢沒有消失,是比賽規則堅結數了這盤期。",
+   "overlappingCaptions": "没有。轮到黑方，却没有合法着法，这是逼和。棋盘上的优势没有消失，是比赛规则先结束了这盘棋。",
+   "roughSimilarity": 0.295
+  },
+  {
+   "start": 34.2,
+   "end": 38.2,
+   "asr": "把對方美有路當作答案,只答對了一半。",
+   "overlappingCaptions": "棋盘上的优势没有消失，是比赛规则先结束了这盘棋。把“对方没有路”当作答案，只答对了一半。",
+   "roughSimilarity": 0.429
+  },
+  {
+   "start": 38.2,
+   "end": 41.2,
+   "asr": "第二問是對方正被將軍嗎?",
+   "overlappingCaptions": "把“对方没有路”当作答案，只答对了一半。第二问是：对方正被将军吗？",
+   "roughSimilarity": 0.3
+  },
+  {
+   "start": 42.2,
+   "end": 49.2,
+   "asr": "把黑王請回中復後飛長事和當為藍,橫著管一整牌,",
+   "overlappingCaptions": "把黑王请回中腹。后非常适合当围栏：横着管一整排，",
+   "roughSimilarity": 0.381
+  },
+  {
+   "start": 49.2,
+   "end": 56.2,
+   "asr": "數著管一整列,先不急著將軍,看看怎樣用這兩度強化小黑王活動的範圍。",
+   "overlappingCaptions": "竖着管一整列。先不急着将军，看看怎样用这两堵墙划小黑王活动的范围。",
+   "roughSimilarity": 0.533
+  },
+  {
+   "start": 56.2,
+   "end": 59.080000000000005,
+   "asr": "白后站到中心便宜",
+   "overlappingCaptions": "看看怎样用这两堵墙划小黑王活动的范围。白后站到中心偏右，黑王在它的右上方。",
+   "roughSimilarity": 0.286
+  },
+  {
+   "start": 59.080000000000005,
+   "end": 61.2,
+   "asr": "可以网在他的右上方",
+   "overlappingCaptions": "白后站到中心偏右，黑王在它的右上方。",
+   "roughSimilarity": 0.4
+  },
+  {
+   "start": 61.2,
+   "end": 64.32000000000001,
+   "asr": "黑王不能从下面那一排月过去",
+   "overlappingCaptions": "白后站到中心偏右，黑王在它的右上方。黑王不能从下面那一排越过去，也不能轻易横穿这条直线。",
+   "roughSimilarity": 0.453
+  },
+  {
+   "start": 64.32000000000001,
+   "end": 66.92,
+   "asr": "也不能轻易横穿这条纸线",
+   "overlappingCaptions": "黑王不能从下面那一排越过去，也不能轻易横穿这条直线。",
+   "roughSimilarity": 0.571
+  },
+  {
+   "start": 66.92,
+   "end": 69.64,
+   "asr": "你不必买一部都喊将军",
+   "overlappingCaptions": "黑王不能从下面那一排越过去，也不能轻易横穿这条直线。你不必每一步都喊将军。",
+   "roughSimilarity": 0.364
+  },
+  {
+   "start": 69.64,
+   "end": 72.04,
+   "asr": "黑王网又测走了一个",
+   "overlappingCaptions": "你不必每一步都喊将军。黑王往右侧走了一格。黑王是活的棋子，会寻找最宽的口子。",
+   "roughSimilarity": 0.233
+  },
+  {
+   "start": 72.04,
+   "end": 74.12,
+   "asr": "黑王是活的旗子",
+   "overlappingCaptions": "黑王往右侧走了一格。黑王是活的棋子，会寻找最宽的口子。",
+   "roughSimilarity": 0.387
+  },
+  {
+   "start": 74.12,
+   "end": 76.36,
+   "asr": "会选找罪宽的口子",
+   "overlappingCaptions": "黑王往右侧走了一格。黑王是活的棋子，会寻找最宽的口子。",
+   "roughSimilarity": 0.375
+  },
+  {
+   "start": 76.36,
+   "end": 79.2,
+   "asr": "与其指丁者他现在在哪",
+   "overlappingCaptions": "黑王往右侧走了一格。黑王是活的棋子，会寻找最宽的口子。与其只盯着它现在在哪，不如检查它下一步能到哪里。",
+   "roughSimilarity": 0.214
+  },
+  {
+   "start": 79.2,
+   "end": 81.88,
+   "asr": "不如检查他下一部能到哪里",
+   "overlappingCaptions": "与其只盯着它现在在哪，不如检查它下一步能到哪里。",
+   "roughSimilarity": 0.588
+  },
+  {
+   "start": 81.88,
+   "end": 83.64,
+   "asr": "后向右平移",
+   "overlappingCaptions": "与其只盯着它现在在哪，不如检查它下一步能到哪里。后向右平移，限制线也跟着向右。",
+   "roughSimilarity": 0.25
+  },
+  {
+   "start": 83.64,
+   "end": 85.92,
+   "asr": "限制线也跟着向优",
+   "overlappingCaptions": "后向右平移，限制线也跟着向右。",
+   "roughSimilarity": 0.667
+  },
+  {
+   "start": 85.92,
+   "end": 90.12,
+   "asr": "每次收网都要先看黑网能不能直接之后",
+   "overlappingCaptions": "每次收网都要先看黑王能不能直接吃后。",
+   "roughSimilarity": 0.882
+  },
+  {
+   "start": 90.12,
+   "end": 92.92,
+   "asr": "孤零零的把后贴在网面前",
+   "overlappingCaptions": "孤零零地把后贴在王面前，并不一定安全。",
+   "roughSimilarity": 0.643
+  },
+  {
+   "start": 92.92,
+   "end": 94.8,
+   "asr": "并不一定安全",
+   "overlappingCaptions": "孤零零地把后贴在王面前，并不一定安全。",
+   "roughSimilarity": 0.522
+  },
+  {
+   "start": 94.8,
+   "end": 97.44,
+   "asr": "别因为后能走变全盘",
+   "overlappingCaptions": "别因为后能走遍全盘，就让自己的王睡大觉。",
+   "roughSimilarity": 0.593
+  },
+  {
+   "start": 97.44,
+   "end": 99.84,
+   "asr": "就让自己的王税大决",
+   "overlappingCaptions": "别因为后能走遍全盘，就让自己的王睡大觉。",
+   "roughSimilarity": 0.519
+  },
+  {
+   "start": 99.84,
+   "end": 102.32,
+   "asr": "收紧到合适大小以后",
+   "overlappingCaptions": "收紧到合适大小以后，往往最有效的不是再挪后，",
+   "roughSimilarity": 0.621
+  },
+  {
+   "start": 102.32,
+   "end": 105.0,
+   "asr": "网网罪有效的不是在网后",
+   "overlappingCaptions": "收紧到合适大小以后，往往最有效的不是再挪后，",
+   "roughSimilarity": 0.387
+  },
+  {
+   "start": 105.0,
+   "end": 108.0,
+   "asr": "而是利用安全为何把网带来",
+   "overlappingCaptions": "而是利用安全回合把王带来。",
+   "roughSimilarity": 0.75
+  },
+  {
+   "start": 108.0,
+   "end": 110.48,
+   "asr": "在这个教学百利利",
+   "overlappingCaptions": "在这个教学摆例里，黑王已经到边上，白后在第七横线上。",
+   "roughSimilarity": 0.323
+  },
+  {
+   "start": 110.48,
+   "end": 114.64,
+   "asr": "黑王已经到边上白后在地期恒现上",
+   "overlappingCaptions": "在这个教学摆例里，黑王已经到边上，白后在第七横线上。",
+   "roughSimilarity": 0.579
+  },
+  {
+   "start": 114.64,
+   "end": 117.44,
+   "asr": "先输黑王还剩几格可走",
+   "overlappingCaptions": "先数黑王还剩几格可走，再问白方最缺什么。",
+   "roughSimilarity": 0.643
+  },
+  {
+   "start": 117.44,
+   "end": 119.64,
+   "asr": "在问白方最缺什么",
+   "overlappingCaptions": "先数黑王还剩几格可走，再问白方最缺什么。",
+   "roughSimilarity": 0.538
+  },
+  {
+   "start": 119.64,
+   "end": 121.24000000000001,
+   "asr": "白王向前",
+   "overlappingCaptions": "白王向前。它在路上控制关键的相邻格子，",
+   "roughSimilarity": 0.381
+  },
+  {
+   "start": 121.24000000000001,
+   "end": 124.36,
+   "asr": "他在路上控制关键的相林格子",
+   "overlappingCaptions": "白王向前。它在路上控制关键的相邻格子，",
+   "roughSimilarity": 0.733
+  },
+  {
+   "start": 124.36,
+   "end": 127.2,
+   "asr": "却没有直接贴着对方的王",
+   "overlappingCaptions": "却没有直接贴着对方的王。棋王永远不能互相相邻。",
+   "roughSimilarity": 0.688
+  },
+  {
+   "start": 127.2,
+   "end": 129.72,
+   "asr": "其王永远不能互相相领",
+   "overlappingCaptions": "却没有直接贴着对方的王。棋王永远不能互相相邻。",
+   "roughSimilarity": 0.516
+  },
+  {
+   "start": 129.72,
+   "end": 131.84,
+   "asr": "对方还有一部期",
+   "overlappingCaptions": "对方还有一步棋，这反而是好事。因为我们刚才没将军，",
+   "roughSimilarity": 0.345
+  },
+  {
+   "start": 131.84,
+   "end": 133.56,
+   "asr": "这份而是好事",
+   "overlappingCaptions": "对方还有一步棋，这反而是好事。因为我们刚才没将军，",
+   "roughSimilarity": 0.357
+  },
+  {
+   "start": 133.56,
+   "end": 135.88,
+   "asr": "因为我们刚才没将军",
+   "overlappingCaptions": "对方还有一步棋，这反而是好事。因为我们刚才没将军，",
+   "roughSimilarity": 0.581
+  },
+  {
+   "start": 135.88,
+   "end": 138.84,
+   "asr": "如果把最后的活动格也封死",
+   "overlappingCaptions": "如果把最后的活动格也封死，命运就会重演。",
+   "roughSimilarity": 0.8
+  },
+  {
+   "start": 138.84,
+   "end": 140.92000000000002,
+   "asr": "命運就會重嚴",
+   "overlappingCaptions": "如果把最后的活动格也封死，命运就会重演。",
+   "roughSimilarity": 0.25
+  },
+  {
+   "start": 140.92000000000002,
+   "end": 143.48,
+   "asr": "現在後貼到黑王前面",
+   "overlappingCaptions": "现在后贴到黑王前面，是真正的将军。",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 143.48,
+   "end": 145.4,
+   "asr": "是真正的將軍",
+   "overlappingCaptions": "现在后贴到黑王前面，是真正的将军。",
+   "roughSimilarity": 0.381
+  },
+  {
+   "start": 145.4,
+   "end": 147.84,
+   "asr": "黑王部能吃掉這美後",
+   "overlappingCaptions": "黑王不能吃掉这枚后，因为白王在斜后方保护它。",
+   "roughSimilarity": 0.345
+  },
+  {
+   "start": 147.84,
+   "end": 150.84,
+   "asr": "因為白王在血後方保護他",
+   "overlappingCaptions": "黑王不能吃掉这枚后，因为白王在斜后方保护它。",
+   "roughSimilarity": 0.387
+  },
+  {
+   "start": 150.84,
+   "end": 153.0,
+   "asr": "退路也不再存在",
+   "overlappingCaptions": "退路也不再存在。",
+   "roughSimilarity": 1.0
+  },
+  {
+   "start": 153.0,
+   "end": 156.0,
+   "asr": "這種往後配合的畫面值得記住",
+   "overlappingCaptions": "这种王后配合的画面值得记住。不是因为后很贵所以赢，",
+   "roughSimilarity": 0.389
+  },
+  {
+   "start": 156.0,
+   "end": 158.56,
+   "asr": "不是因為後很貴所以言",
+   "overlappingCaptions": "这种王后配合的画面值得记住。不是因为后很贵所以赢，",
+   "roughSimilarity": 0.364
+  },
+  {
+   "start": 158.56,
+   "end": 160.4,
+   "asr": "而是將軍風路",
+   "overlappingCaptions": "而是将军、封路、保护这三个条件同时成立。",
+   "roughSimilarity": 0.261
+  },
+  {
+   "start": 160.4,
+   "end": 163.48000000000002,
+   "asr": "保護這三個條件同時成立",
+   "overlappingCaptions": "而是将军、封路、保护这三个条件同时成立。",
+   "roughSimilarity": 0.429
+  },
+  {
+   "start": 163.48000000000002,
+   "end": 166.48000000000002,
+   "asr": "現在重新擺出偏頭的局面",
+   "overlappingCaptions": "现在重新摆出片头的局面。请先不要看白后能走多少格，",
+   "roughSimilarity": 0.412
+  },
+  {
+   "start": 166.48,
+   "end": 169.44,
+   "asr": "請先不要看白後能走多少格",
+   "overlappingCaptions": "现在重新摆出片头的局面。请先不要看白后能走多少格，",
+   "roughSimilarity": 0.571
+  },
+  {
+   "start": 169.44,
+   "end": 173.23999999999998,
+   "asr": "只看黑王,那一部劑波躲他的討論",
+   "overlappingCaptions": "只看黑王。哪一步既剥夺它的逃路，又真正攻击它所在的格子？",
+   "roughSimilarity": 0.308
+  },
+  {
+   "start": 173.23999999999998,
+   "end": 175.92,
+   "asr": "又真正攻擊他所在的格子",
+   "overlappingCaptions": "只看黑王。哪一步既剥夺它的逃路，又真正攻击它所在的格子？",
+   "roughSimilarity": 0.5
+  },
+  {
+   "start": 177.51999999999998,
+   "end": 180.72,
+   "asr": "對了把後走到白王能保護的那一格",
+   "overlappingCaptions": "对了，把后走到白王能保护的那一格。",
+   "roughSimilarity": 0.8
+  },
+  {
+   "start": 181.0,
+   "end": 184.23999999999998,
+   "asr": "對手不能吃好,不能移動逃走",
+   "overlappingCaptions": "对手不能吃后，不能移动逃走，",
+   "roughSimilarity": 0.75
+  },
+  {
+   "start": 184.39999999999998,
+   "end": 187.79999999999998,
+   "asr": "面對愛著的後也沒法插一沒其自擋住",
+   "overlappingCaptions": "面对挨着的后也没法插一枚棋子挡住。",
+   "roughSimilarity": 0.438
+  },
+  {
+   "start": 188.07999999999998,
+   "end": 190.92,
+   "asr": "和剛才的逼和香炸只有一格",
+   "overlappingCaptions": "和刚才的逼和相差只有一格。下一盘如果拿到单后优势，",
+   "roughSimilarity": 0.514
+  },
+  {
+   "start": 190.92,
+   "end": 193.72,
+   "asr": "下一盤如果拿到單後優勢",
+   "overlappingCaptions": "和刚才的逼和相差只有一格。下一盘如果拿到单后优势，",
+   "roughSimilarity": 0.353
+  },
+  {
+   "start": 193.92,
+   "end": 196.12,
+   "asr": "先化圍攔在代王靠近",
+   "overlappingCaptions": "先画围栏，再带王靠近，最后两问验收：在将吗？",
+   "roughSimilarity": 0.296
+  },
+  {
+   "start": 196.12,
+   "end": 200.28,
+   "asr": "最後兩問驗手再將嗎?能應嗎?",
+   "overlappingCaptions": "先画围栏，再带王靠近，最后两问验收：在将吗？能应吗？",
+   "roughSimilarity": 0.121
+  }
+ ]
+}

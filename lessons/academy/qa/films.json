@@ -1,0 +1,555 @@
+[
+ {
+  "id": "first-game",
+  "num": "01",
+  "title": "国际象棋入门：只吃一个兵，怎么就赢了？",
+  "path": "lessons\\first-game\\out\\first-game.mp4",
+  "sha256": "3c2796f5a290c8378b16a4f9fbb7b1efb6e92fee9cb537e3916f80634d670d31",
+  "bytes": 82755198,
+  "frames": 8736,
+  "duration": 291.2,
+  "audioSamples": 13977600,
+  "audioEnd": 291.20000000000005,
+  "cues": 68,
+  "snapshotFrames": [
+   1,
+   57,
+   1120,
+   1803,
+   2214,
+   2787,
+   3018,
+   3522,
+   4247,
+   4806,
+   5391,
+   5849,
+   6613,
+   6805,
+   7209,
+   7519,
+   8726
+  ],
+  "listeningExcerptStarts": [
+   0.35,
+   142.688,
+   286.4
+  ],
+  "playback": true,
+  "dropped": 4,
+  "fileLinks": [
+   [
+    "交互教程",
+    "academy-offline.html#/academy-courses/first-game"
+   ],
+   [
+    "注释棋谱",
+    "first-game/first-game.pgn"
+   ],
+   [
+    "设计与研究",
+    "first-game/research.md"
+   ],
+   [
+    "资料来源",
+    "first-game/sources.json"
+   ],
+   [
+    "MP4",
+    "../../first-game/out/first-game.mp4"
+   ],
+   [
+    "SRT",
+    "../../first-game/out/first-game.zh-CN.srt"
+   ],
+   [
+    "影片棋谱",
+    "../../first-game/out/first-game.pgn"
+   ],
+   [
+    "16:9 封面",
+    "first-game/cover.jpg"
+   ],
+   [
+    "发布资料",
+    "first-game/publication.md"
+   ],
+   [
+    "脚本",
+    "../../first-game/out/script.md"
+   ],
+   [
+    "分镜",
+    "../../first-game/out/storyboard.md"
+   ]
+  ]
+ },
+ {
+  "id": "safety",
+  "num": "02",
+  "title": "落子前看什么？怎样少送棋子？",
+  "path": "lessons\\academy\\out\\safety\\safety.mp4",
+  "sha256": "72646a5852e1e7807d265063513dce4f613eb02a51cf8894868ea262bc70b3d4",
+  "bytes": 15598680,
+  "frames": 6315,
+  "duration": 210.5,
+  "audioSamples": 10104000,
+  "audioEnd": 210.5,
+  "cues": 40,
+  "snapshotFrames": [
+   1,
+   391,
+   409,
+   2173,
+   2191,
+   3579,
+   3597,
+   5257,
+   5275,
+   6305
+  ],
+  "listeningExcerptStarts": [
+   0.35,
+   103.145,
+   205.7
+  ],
+  "playback": true,
+  "dropped": 8,
+  "fileLinks": [
+   [
+    "交互教程",
+    "academy-offline.html#/academy-courses/safety"
+   ],
+   [
+    "注释棋谱",
+    "safety/safety.pgn"
+   ],
+   [
+    "设计与研究",
+    "safety/research.md"
+   ],
+   [
+    "资料来源",
+    "safety/sources.json"
+   ],
+   [
+    "MP4",
+    "safety/safety.mp4"
+   ],
+   [
+    "SRT",
+    "safety/safety.srt"
+   ],
+   [
+    "影片棋谱",
+    "safety/safety.pgn"
+   ],
+   [
+    "16:9 封面",
+    "safety/cover.jpg"
+   ],
+   [
+    "发布资料",
+    "safety/publication.md"
+   ],
+   [
+    "脚本",
+    "safety/script.md"
+   ],
+   [
+    "分镜",
+    "safety/storyboard.md"
+   ]
+  ]
+ },
+ {
+  "id": "queen-box",
+  "num": "03",
+  "title": "多一个后，怎样赢下来？",
+  "path": "lessons\\academy\\out\\queen-box\\queen-box.mp4",
+  "sha256": "73705c4311fbaa771bd01905a4aafbf92f55c8174b1d1d29163ad251e7ed4ea3",
+  "bytes": 12394650,
+  "frames": 6083,
+  "duration": 202.76666666666668,
+  "audioSamples": 9732800,
+  "audioEnd": 202.76666666666668,
+  "cues": 42,
+  "snapshotFrames": [
+   1,
+   428,
+   446,
+   1727,
+   1745,
+   3614,
+   3632,
+   5343,
+   5361,
+   6073
+  ],
+  "listeningExcerptStarts": [
+   0.35,
+   99.35566666666666,
+   197.96666666666667
+  ],
+  "playback": true,
+  "dropped": 7,
+  "fileLinks": [
+   [
+    "交互教程",
+    "academy-offline.html#/academy-courses/queen-box"
+   ],
+   [
+    "注释棋谱",
+    "queen-box/queen-box.pgn"
+   ],
+   [
+    "设计与研究",
+    "queen-box/research.md"
+   ],
+   [
+    "资料来源",
+    "queen-box/sources.json"
+   ],
+   [
+    "MP4",
+    "queen-box/queen-box.mp4"
+   ],
+   [
+    "SRT",
+    "queen-box/queen-box.srt"
+   ],
+   [
+    "影片棋谱",
+    "queen-box/queen-box.pgn"
+   ],
+   [
+    "16:9 封面",
+    "queen-box/cover.jpg"
+   ],
+   [
+    "发布资料",
+    "queen-box/publication.md"
+   ],
+   [
+    "脚本",
+    "queen-box/script.md"
+   ],
+   [
+    "分镜",
+    "queen-box/storyboard.md"
+   ]
+  ]
+ },
+ {
+  "id": "opening-choices",
+  "num": "04",
+  "title": "开局前几步，为什么这样走？",
+  "path": "lessons\\academy\\out\\opening-choices\\opening-choices.mp4",
+  "sha256": "39f51be574557f8f0b8b5b80385da8e792521f4370252ddcf46c8d278c4b13b4",
+  "bytes": 17730254,
+  "frames": 6332,
+  "duration": 211.06666666666666,
+  "audioSamples": 10131200,
+  "audioEnd": 211.06666666666666,
+  "cues": 41,
+  "snapshotFrames": [
+   1,
+   434,
+   452,
+   1865,
+   1883,
+   3364,
+   3382,
+   5148,
+   5166,
+   6322
+  ],
+  "listeningExcerptStarts": [
+   0.35,
+   103.42266666666666,
+   206.26666666666665
+  ],
+  "playback": true,
+  "dropped": 2,
+  "fileLinks": [
+   [
+    "交互教程",
+    "academy-offline.html#/academy-courses/opening-choices"
+   ],
+   [
+    "注释棋谱",
+    "opening-choices/opening-choices.pgn"
+   ],
+   [
+    "设计与研究",
+    "opening-choices/research.md"
+   ],
+   [
+    "资料来源",
+    "opening-choices/sources.json"
+   ],
+   [
+    "MP4",
+    "opening-choices/opening-choices.mp4"
+   ],
+   [
+    "SRT",
+    "opening-choices/opening-choices.srt"
+   ],
+   [
+    "影片棋谱",
+    "opening-choices/opening-choices.pgn"
+   ],
+   [
+    "16:9 封面",
+    "opening-choices/cover.jpg"
+   ],
+   [
+    "发布资料",
+    "opening-choices/publication.md"
+   ],
+   [
+    "脚本",
+    "opening-choices/script.md"
+   ],
+   [
+    "分镜",
+    "opening-choices/storyboard.md"
+   ]
+  ]
+ },
+ {
+  "id": "italian",
+  "num": "05",
+  "title": "意大利开局：为什么白象走到 c4？",
+  "path": "lessons\\academy\\out\\italian\\italian.mp4",
+  "sha256": "f25b3fbac6cbe650cbd5a4a18fc201a6b1baf52b430e3181c9503bdf2684147f",
+  "bytes": 18539504,
+  "frames": 6732,
+  "duration": 224.4,
+  "audioSamples": 10771200,
+  "audioEnd": 224.39999999999998,
+  "cues": 43,
+  "snapshotFrames": [
+   1,
+   487,
+   505,
+   2269,
+   2287,
+   3757,
+   3775,
+   5569,
+   5587,
+   6722
+  ],
+  "listeningExcerptStarts": [
+   0.35,
+   109.956,
+   219.6
+  ],
+  "playback": true,
+  "dropped": 0,
+  "fileLinks": [
+   [
+    "交互教程",
+    "academy-offline.html#/academy-courses/italian"
+   ],
+   [
+    "注释棋谱",
+    "italian/italian.pgn"
+   ],
+   [
+    "设计与研究",
+    "italian/research.md"
+   ],
+   [
+    "资料来源",
+    "italian/sources.json"
+   ],
+   [
+    "MP4",
+    "italian/italian.mp4"
+   ],
+   [
+    "SRT",
+    "italian/italian.srt"
+   ],
+   [
+    "影片棋谱",
+    "italian/italian.pgn"
+   ],
+   [
+    "16:9 封面",
+    "italian/cover.jpg"
+   ],
+   [
+    "发布资料",
+    "italian/publication.md"
+   ],
+   [
+    "脚本",
+    "italian/script.md"
+   ],
+   [
+    "分镜",
+    "italian/storyboard.md"
+   ]
+  ]
+ },
+ {
+  "id": "london",
+  "num": "06",
+  "title": "伦敦体系：什么时候要改变布阵？",
+  "path": "lessons\\academy\\out\\london\\london.mp4",
+  "sha256": "eece06d27d330ae7984871218d7cab87c847629787f16acbafc4e2189cce69b6",
+  "bytes": 19674173,
+  "frames": 6940,
+  "duration": 231.33333333333334,
+  "audioSamples": 11104000,
+  "audioEnd": 231.33333333333331,
+  "cues": 43,
+  "snapshotFrames": [
+   1,
+   848,
+   866,
+   2198,
+   2216,
+   3795,
+   3813,
+   5199,
+   5217,
+   6930
+  ],
+  "listeningExcerptStarts": [
+   0.35,
+   113.35333333333334,
+   226.53333333333333
+  ],
+  "playback": true,
+  "dropped": 2,
+  "fileLinks": [
+   [
+    "交互教程",
+    "academy-offline.html#/academy-courses/london"
+   ],
+   [
+    "注释棋谱",
+    "london/london.pgn"
+   ],
+   [
+    "设计与研究",
+    "london/research.md"
+   ],
+   [
+    "资料来源",
+    "london/sources.json"
+   ],
+   [
+    "MP4",
+    "london/london.mp4"
+   ],
+   [
+    "SRT",
+    "london/london.srt"
+   ],
+   [
+    "影片棋谱",
+    "london/london.pgn"
+   ],
+   [
+    "16:9 封面",
+    "london/cover.jpg"
+   ],
+   [
+    "发布资料",
+    "london/publication.md"
+   ],
+   [
+    "脚本",
+    "london/script.md"
+   ],
+   [
+    "分镜",
+    "london/storyboard.md"
+   ]
+  ]
+ },
+ {
+  "id": "caro",
+  "num": "07",
+  "title": "卡罗康防御：黑方为什么先走 c6？",
+  "path": "lessons\\academy\\out\\caro\\caro.mp4",
+  "sha256": "0dd935c7c79e500d9a31e88df85087c36dfa48ffa55c509a815b4ddf05727153",
+  "bytes": 18342693,
+  "frames": 6513,
+  "duration": 217.1,
+  "audioSamples": 10420800,
+  "audioEnd": 217.1,
+  "cues": 44,
+  "snapshotFrames": [
+   1,
+   19,
+   37,
+   1374,
+   1392,
+   3483,
+   3501,
+   5082,
+   5100,
+   6503
+  ],
+  "listeningExcerptStarts": [
+   0.35,
+   106.37899999999999,
+   212.29999999999998
+  ],
+  "playback": true,
+  "dropped": 2,
+  "fileLinks": [
+   [
+    "交互教程",
+    "academy-offline.html#/academy-courses/caro"
+   ],
+   [
+    "注释棋谱",
+    "caro/caro.pgn"
+   ],
+   [
+    "设计与研究",
+    "caro/research.md"
+   ],
+   [
+    "资料来源",
+    "caro/sources.json"
+   ],
+   [
+    "MP4",
+    "caro/caro.mp4"
+   ],
+   [
+    "SRT",
+    "caro/caro.srt"
+   ],
+   [
+    "影片棋谱",
+    "caro/caro.pgn"
+   ],
+   [
+    "16:9 封面",
+    "caro/cover.jpg"
+   ],
+   [
+    "发布资料",
+    "caro/publication.md"
+   ],
+   [
+    "脚本",
+    "caro/script.md"
+   ],
+   [
+    "分镜",
+    "caro/storyboard.md"
+   ]
+  ]
+ }
+]

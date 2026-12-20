@@ -1,0 +1,52 @@
+{
+  "modes": [
+    {
+      "mode": "python run.py",
+      "lessons": 25,
+      "nodes": 214,
+      "scenes": 59,
+      "solved": 25
+    },
+    {
+      "mode": "file+network-blocked",
+      "lessons": 25,
+      "nodes": 214,
+      "scenes": 59,
+      "solved": 25
+    }
+  ],
+  "oldRoutes": [
+    {
+      "r": "first-game",
+      "chars": 306
+    },
+    {
+      "r": "favorites",
+      "chars": 145
+    },
+    {
+      "r": "library",
+      "chars": 796
+    },
+    {
+      "r": "review",
+      "chars": 454
+    },
+    {
+      "r": "training",
+      "chars": 1516
+    },
+    {
+      "r": "agent",
+      "chars": 287
+    },
+    {
+      "r": "home",
+      "chars": 387
+    }
+  ],
+  "storage": [
+    "cross process and port: http://127.0.0.1:49353 → http://127.0.0.1:53689"
+  ],
+  "errors": []
+}

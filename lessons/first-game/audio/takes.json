@@ -1,0 +1,546 @@
+{
+  "hook-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.03,
+      "text": "你看，白棋只吃了一个兵，怎么就赢了呢？"
+    },
+    "sha256": "7dc4b6a6c326cb9130c3827f47612cb90cb25b43b6666bbfa5b0abfe2da71598"
+  },
+  "hook-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.03,
+      "text": "黑王就在旁边，为什么不能把白后吃掉？"
+    },
+    "sha256": "9bd92031e278d945158fe1cc7413a893760a897864fcf3fa3d1f5f89728c8c66"
+  },
+  "hook-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "先记住这条斜线。等你认识了六种棋子，答案就出来了。"
+    },
+    "sha256": "516f92344b5637e4439fb06f3e504f2d43dcfc060b05199c7ae9d161c75c188b"
+  },
+  "setup-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "国际象棋，两个人下。棋盘横竖各八格。"
+    },
+    "sha256": "f24efd6547c5eabbc6d9bc69aa0b760448d66d642803c0fbf5fabad60f916e8d"
+  },
+  "setup-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "摆好棋盘，右下角应该是浅色格。"
+    },
+    "sha256": "1e36d49a50214b98679ac576befdfeaf59ea31797f56d4d4ddd47fa79f43b75b"
+  },
+  "setup-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "开局时，双方各有两排棋子。前面一排是八个兵。"
+    },
+    "sha256": "5d8058f0f3ee81bde62fad4f20d167a41ce40238bfa4d03fbbed3364123620a4"
+  },
+  "setup-04": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "后排两角放车，往里是马，再往里是象。"
+    },
+    "sha256": "6a68dd0043559d6669959d4fc9029329a1c7f7be72d999ce7ff696194837d948"
+  },
+  "setup-05": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "中间是王和后。记住，白后站浅格，黑后站深格。"
+    },
+    "sha256": "e1c3c7d1b0bc8f754def8e841e4744d8eb5e8e92e6e8cc2e3fc11ffb5fd52537"
+  },
+  "setup-06": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "白棋先走。"
+    },
+    "sha256": "35c48a3b313ced0a9b4641e72749380427f9d08865bc564685311f02f7bc212f"
+  },
+  "setup-07": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "接着是黑棋，双方轮流，一人一步。"
+    },
+    "sha256": "f4ee5e95a4a49f32814ccc1d24c2027acd316d34d66c0666b926a80f9c288e32"
+  },
+  "setup-08": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "这颗白兵一上来，就送到了黑兵嘴边。"
+    },
+    "sha256": "e4b6e199f98467ae90afd1e160a14adb35efbb5500399701361404eef07431d0"
+  },
+  "setup-09": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "看！黑兵占住它的格子，白兵就退场了。这叫吃子。"
+    },
+    "sha256": "3f433a4104aa59b9eda9d6bd482d33c1c4c145ddcac58ebdd1dd89319ee686e1"
+  },
+  "king-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "王最重要，平常每步只走一格。"
+    },
+    "sha256": "88f518d8edd458159e257e3da22d6c5c19d95da6528e1803e3767de3231a864c"
+  },
+  "king-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "横、竖、斜，都能走。可这格不行，黑兵正盯着呢。"
+    },
+    "sha256": "ce2739a6d9ba77d25f17e17403c18011b2189b674456452d28fd623c9cd4cb53"
+  },
+  "king-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "白王改走右边。"
+    },
+    "sha256": "1f2547f97aee6ec3850648c559cd4f41f02f2f2fd7bf2b0ced0af72184906868"
+  },
+  "king-04": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "黑兵也往前挪了一格。谁能保护它？"
+    },
+    "sha256": "4fae19fec98336e63cf55a5cdadffac3a39a1aa825a304d94e4cb25bae45bf9c"
+  },
+  "king-05": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "没人保护它，白王可以把它吃掉。"
+    },
+    "sha256": "6e47f607e1038812b3eb8aed6814d6cd990156b73adb43f3f5b286adc78f3651"
+  },
+  "queen-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "后能走的方向跟王一样，步子却大得多。"
+    },
+    "sha256": "45bb435c14efa23ebbef2084c7b60fbe58050b31baebd5e8171dca8450b07606"
+  },
+  "queen-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "一条线上，前面空着，想走几格都行。"
+    },
+    "sha256": "b4e00ee03357ef75c4f351e2f92b4003548b4dcf51478b89566239bc31c8a8da"
+  },
+  "queen-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "等黑棋走完，"
+    },
+    "sha256": "3e6024a270b6e04e7efe2d2ec1ae883ae584cc76849a52b6545eec7c63da7615"
+  },
+  "queen-04": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "白后再斜着吃掉黑车。一步里可不能拐弯。"
+    },
+    "sha256": "4a7ec2d961e41b7382a20d9c6db73e73348f8618d9baada40d64ba3196497e85"
+  },
+  "rook-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "车的路线，像一个十字。只能横走，或者竖走。"
+    },
+    "sha256": "19e7f7f4491d1877b96de4101766ef15dd02bf1d76e6ba083061b53789851a9e"
+  },
+  "rook-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "往上有自己的兵挡路，车不能越过去吃象。"
+    },
+    "sha256": "40327e65bf909d3bc42345ef186e30aea482a9930912366f8acd2c670447a0b1"
+  },
+  "rook-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "向右呢？碰到对方的马，可以吃，但就停在这儿。"
+    },
+    "sha256": "575c22eee3fc0b002a8c4d50d8397311547e4c2c6be261206277d4efe08f2441"
+  },
+  "bishop-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "象正好相反，只走斜线。"
+    },
+    "sha256": "3fc3f5eb6f29637ab7bb450d833c51e384507513b85cabff1c128e0ae8aa2303"
+  },
+  "bishop-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "看脚下，从深色格出发，落点还是深色格。"
+    },
+    "sha256": "23fe8247e3ed500943e0eb9753928807b769e1750876d870e38502c018519eac"
+  },
+  "bishop-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "黑兵往前走。"
+    },
+    "sha256": "2053c446f930b89bec6abbb476994177c9313b09b18ad5832472857f7816cf99"
+  },
+  "bishop-04": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "白象换条斜线吃车。这只象始终走在深色格上。"
+    },
+    "sha256": "cc712f0cc0f67608bf3b1665d9e2584b7b029bf1ada2017ceb7ad208a1987a1d"
+  },
+  "knight-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "回到开局。后排挤成这样，谁能先出来？"
+    },
+    "sha256": "557f844ce0f9c13ebf466d5045150d96e7154e9c284e82a86fee72b44b2470ad"
+  },
+  "knight-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "马就能！先横走或者竖走两格，再拐个直角走一格。"
+    },
+    "sha256": "a8e32f47bbe6ab4e78443e7bb119f98feb0a2200ce2333c9d112c842a8f9dffe"
+  },
+  "knight-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "合起来才是一步。马可以越过挡路的棋子。"
+    },
+    "sha256": "b6292d23ef91a398dc9607799e1bad8d275b7b754f986e4e8febf2697a8d1485"
+  },
+  "knight-04": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "黑兵一上来，正好到了马的落点。"
+    },
+    "sha256": "73f5d9410840eec9de2edf454413ad014340270d9e5eccf0f047943371893e4e"
+  },
+  "knight-05": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "马再跳一次，只吃落点上的棋子。"
+    },
+    "sha256": "0e13b2b125d476365725902d84307c2234b93f12d64bb4c9f6692719871ca9c9"
+  },
+  "pawn-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "最容易弄反的是兵。它走路和吃子，方向不一样。"
+    },
+    "sha256": "cd098b83fadb268d7abe3d50a487512c5d4216999f99c9c78d7775612ea7e10c"
+  },
+  "pawn-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "平时前进一步。第一次动，前面两格都空，也能走两格。"
+    },
+    "sha256": "529047f68bb72517810cbc9f465424cc63f15758097d2cad750765b63a51d616"
+  },
+  "pawn-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "正前方要是堵上了，就过不去，也不能直着吃。"
+    },
+    "sha256": "d84bddabb5058e5af9fa4c4edaa8b107c4fab00328dd4ac97d13bb0e9895665f"
+  },
+  "pawn-04": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "要是对手走到斜前方呢？"
+    },
+    "sha256": "62db43e0293bbab443a599bc9e1f5c808088968f59d97022951b133a48b7931f"
+  },
+  "pawn-05": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "这才轮到兵出手。斜着一步，吃掉它。"
+    },
+    "sha256": "c8b1348431223b37bf35f67fca22004860305120e7d29027a841a6c8a1ca3f2b"
+  },
+  "pawn-06": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "白兵朝上，黑兵朝下。谁也不能后退。"
+    },
+    "sha256": "f9c8b4a470d8b41c37075ebe7d905739eec86fd0ba903d1e5ac2a1646f025481"
+  },
+  "check-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "现在，白车横着一走，瞄准了黑王。"
+    },
+    "sha256": "63a1c52c81632c848ba6d4d383e6d676c44f3e4bd7a81cf2df600554c2cd437e"
+  },
+  "check-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "这就叫将军。黑棋这一手，必须先救王。"
+    },
+    "sha256": "d4fcaf777d4802b6daa2291cec6c0dd8c6008e38d121a32ff7afe7a2b01bfa3b"
+  },
+  "check-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "可以躲，把王挪到安全的格子。"
+    },
+    "sha256": "7612e6bb3bf95d8f302e051eb6d3beb7e2429d54dd8cb6476cf97ed868fafd2c"
+  },
+  "check-04": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "也可以吃，让黑车吃掉白车。"
+    },
+    "sha256": "78ade42912fe4a8fb505ad1fa3882fa30fb7d16ca9043b0223ff86a8318393cb"
+  },
+  "check-05": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "这一局，黑方选择挡。黑象封住路线，王就安全了。"
+    },
+    "sha256": "408ba80833b128ba475aa0842f8600ddb999fb7d2ec6e8bf7e9dd5bd60a8419c"
+  },
+  "mate-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "再看这里。白后将军，黑王往哪儿躲？"
+    },
+    "sha256": "2c7897229e3158fc506e42711dd08eee3f3046856563af28751dbc736b55c052"
+  },
+  "mate-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "退路都被白后封住。黑王也不能吃白后，因为白王在保护她。"
+    },
+    "sha256": "be7bb6343ea4c6c0b9795a619bc092a550359c09fdf102664d1060d4e18941f3"
+  },
+  "mate-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.03,
+      "text": "王被将军，又没有办法解围，这叫将死。棋局就此结束。"
+    },
+    "sha256": "b3e606d2f1765554d686b4192a6722814fdfaaec04af7dfb6abddf718afaeda9"
+  },
+  "stalemate-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.03,
+      "text": "可白后要是少走一格呢？"
+    },
+    "sha256": "13b3496d76c9f24bc79b9d0cf3186ab00a711450def36aa0f2c0e2f3a9842099"
+  },
+  "stalemate-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "黑棋没棋可走，王却没被攻击。这叫逼和，双方打平。"
+    },
+    "sha256": "1a8ddbbc77af9003c331d063ecc6b2094719b346d9fb1c3a0b5fc7ab85d5396d"
+  },
+  "castle-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "还有三招特别的。第一招，王车易位。"
+    },
+    "sha256": "d6ba5ac194510439c7849c203b9813f81fc590992e21d9fdaa96aeae734131e2"
+  },
+  "castle-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "王和车都没动过，中间没有棋子。王沿途的三个格子都安全。"
+    },
+    "sha256": "735b991d9ff2829d2eb9dbc8d19a834fa2c114bba491fdf67771d85ccbf1a221"
+  },
+  "castle-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "王向车走两格，车放到王刚跨过的格子。合起来算一步。"
+    },
+    "sha256": "373c1e13facb049ba7554cc89a56af9dcc583bc05e2d23ba47bbe6bfa27f15be"
+  },
+  "ep-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "第二招，吃过路兵。黑兵一下走两格，停在白兵身旁。"
+    },
+    "sha256": "88415078fa58d87b584b2f5e9e02d635c57fadf2ffc254502c73725aecb5e45c"
+  },
+  "ep-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "白兵斜着走到黑兵经过的空格，就能把它吃掉。"
+    },
+    "sha256": "4a3ab06dd756cd872d0446b433910f2da4f8dd0982f3a9a38ce24a0c84b5e90e"
+  },
+  "ep-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "只有紧接着的这一步能吃。错过就没了。"
+    },
+    "sha256": "3f3250f3fbd2e4045b865c7961e5663d9daa13d7028cf7dd259b4585d515ab82"
+  },
+  "promote-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "第三招，兵走到最远那一排，就必须升变。"
+    },
+    "sha256": "20990f0d35af4481eda84ce8cf93ccd25927f590e3eda6dadd41f2e5c929d2d6"
+  },
+  "promote-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "后、车、象、马，任选一个。场上有两个后，也没问题。"
+    },
+    "sha256": "e6b919b5bc44b97ce6cadd7685ef896ac905428e60e373c74b69bab1a019e7fc"
+  },
+  "game-01": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "现在从头走一遍。白棋先把王前面的兵推出去。"
+    },
+    "sha256": "834f2ad895805843a69c00c32429b1674f647b3368a24b156cb52373c6efbfc9"
+  },
+  "game-02": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "黑方也走兵，双方争夺中心。"
+    },
+    "sha256": "63397f777e8969c6207f2abcad5dabf3ddf412bc28626b9ea1fc780b85ff9d96"
+  },
+  "game-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "白象出来了。还记得开场那条斜线吗？"
+    },
+    "sha256": "aaaa0835f4a642826bf692dff86b249f49349c63335b3a0493a77e7e72d3ebd9"
+  },
+  "game-04": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "黑马跳出来，保护中间的兵。"
+    },
+    "sha256": "3521160d54e772cdbb226502f989591309768444b490227f89b5e850b1d8aa13"
+  },
+  "game-05": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "白后也来了。看，后和象盯上了同一个兵。"
+    },
+    "sha256": "7230c4cd230a3eb492269eaa53a256c2c020ca9856ca38877e51a990577df42d"
+  },
+  "game-06": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "黑马来赶白后，却没防住这个兵。"
+    },
+    "sha256": "4b17739834527a86b1c401003813a2ae705bf352f5bd23be53b9d888f9d3bd63"
+  },
+  "game-07": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.03,
+      "text": "白后吃兵，将军！黑王能把它吃掉吗？"
+    },
+    "sha256": "3a429d88ae5212a335c0e58c49ea307bf6f67adfe3784f8751c7c7fe43edd23c"
+  },
+  "game-08": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.03,
+      "text": "不能！白象一直在远处保护着白后。黑王无路可走。"
+    },
+    "sha256": "0b6b6b974719dc250bd4c9c005d36b9a28ed43261353f98d2df3a29d4b8ac906"
+  },
+  "game-09": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "这就是为什么，只吃一个兵也能赢。"
+    },
+    "sha256": "8cb5b02109937b3ec843b751c9bba83831c6f3d6623c77a9a713dea51c52e9c8"
+  },
+  "game-10": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "国际象棋比的不是谁吃得多，而是谁能将死对方的王。"
+    },
+    "sha256": "7772099340c8ca0ca2ecc574c8d75af54a08cb3c020c3f1b28d8e447425d4d90"
+  },
+  "stalemate-03": {
+    "settings": {
+      "voice": 76,
+      "speed": 1.105,
+      "text": "实战中，也有人会认输，或者和对手商量和棋。"
+    },
+    "sha256": "05caded694b6c0fdf3ac4d3c31479bad1c2078fd656cf63e6cf414066385a875"
+  }
+}

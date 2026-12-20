@@ -74,7 +74,7 @@ def main():
         'equal_depth_10':{'before':measured(lambda:before(10,10)),'after':measured(lambda:after(10))},
         'default_budgets':{'before_review16_comparison19':measured(lambda:before(16,19)),
                            'after_review20':measured(lambda:after(20))}}
-    output=ROOT/'docs/analysis-overhaul-performance.json';output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8')
+    output=ROOT/'bench/legacy/analysis-overhaul-performance.json';output.write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding='utf8')
     print(json.dumps(result,ensure_ascii=False,indent=2))
 
 

@@ -1,0 +1,28 @@
+{
+ "id": "safety",
+ "path": "lessons\\academy\\out\\safety\\safety.mp4",
+ "sha256": "72646a5852e1e7807d265063513dce4f613eb02a51cf8894868ea262bc70b3d4",
+ "bytes": 15598680,
+ "frames": 6315,
+ "duration": 210.5,
+ "audioSamples": 10104000,
+ "audioEnd": 210.5,
+ "cues": 40,
+ "snapshotFrames": [
+  1,
+  391,
+  409,
+  2173,
+  2191,
+  3579,
+  3597,
+  5257,
+  5275,
+  6305
+ ],
+ "listeningExcerptStarts": [
+  0.35,
+  103.145,
+  205.7
+ ]
+}

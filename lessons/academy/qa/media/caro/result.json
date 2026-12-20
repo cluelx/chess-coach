@@ -1,0 +1,28 @@
+{
+ "id": "caro",
+ "path": "lessons\\academy\\out\\caro\\caro.mp4",
+ "sha256": "0dd935c7c79e500d9a31e88df85087c36dfa48ffa55c509a815b4ddf05727153",
+ "bytes": 18342693,
+ "frames": 6513,
+ "duration": 217.1,
+ "audioSamples": 10420800,
+ "audioEnd": 217.1,
+ "cues": 44,
+ "snapshotFrames": [
+  1,
+  19,
+  37,
+  1374,
+  1392,
+  3483,
+  3501,
+  5082,
+  5100,
+  6503
+ ],
+ "listeningExcerptStarts": [
+  0.35,
+  106.37899999999999,
+  212.29999999999998
+ ]
+}
